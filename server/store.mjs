@@ -1,5 +1,6 @@
 import {cartomancerAfterRest,cartomancerClasses,cartomancerFeatId,cartomancerSpellListClass,cartomancerSpellWarnings,cartomancerView,changeCartomancer,parseCartomancerPreview,validateCartomancerCommand} from './cartomancer.mjs';
 import Casting from '../client/casting.js';
+import Health from '../client/health.js';
 import {adeptSpellViews,configureAdeptSpell,configureInitiateSpell,configureTouchedSpell,divinelyFavoredFeatId,dragonmarkFeatId,initiateSpellViews,
   initiateSpellReferences,initiateSpellWarnings,parseInitiateSpellPreview,strixhavenFeatId,touchedSpellViews,validateAdeptSpellCommand,
   validateInitiateSpellCommand,validateTouchedSpellCommand} from './feat-spell-choices.mjs';
@@ -534,7 +535,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     const next = validateState(request.state);
     const { expectedRevision, label } = request;
     const operation=confirmedProfileRest?'profile-long-rest':undefined;
-    const scope=confirmedProfileRest?{operation,characterId:request.characterId}:{};
+    const scope=confirmedProfileRest?{operation,characterId:request.characterId,...(request.zeroHpRest?{zeroHpRest:true}:{})}:{};
     const hash = createHash('sha256').update(JSON.stringify({ expectedRevision, label, state: next, ...scope })).digest('hex');
     return mutate(request, hash, label, () => {
       const current=read();
@@ -548,8 +549,10 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         throw new AppError(409,'Счётчики собственного класса изменяются в ручном листе');
       }
       if(confirmedProfileRest){
+        const start=Health.longRestStart(current.state);
         if(request.characterId!==current.context.characterId||!current.characterSheet||
-           current.state.hp===0||next.hp!==current.state.maxHp||next.maxHp!==current.state.maxHp||
+           start==='dead'||(start==='zero')!==(request.zeroHpRest===true)||
+           next.hp!==current.state.maxHp||next.maxHp!==current.state.maxHp||
            next.tempHp!==0||next.concentration!==null){
           throw new AppError(409,'Проверь персонажа и хиты перед длительным отдыхом');
         }
@@ -561,6 +564,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
   }
   function restProfile(request) {
     const fields=['mutationId','expectedRevision','characterId','label','state'];
+    if(request?.zeroHpRest===true)fields.push('zeroHpRest');
     if(!request||Object.keys(request).length!==fields.length||!fields.every(field=>Object.hasOwn(request,field))||
        typeof request.characterId!=='string')throw new AppError(422,'Подтверди длительный отдых выбранного персонажа');
     return update(request,true);

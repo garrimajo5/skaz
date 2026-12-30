@@ -2054,78 +2054,83 @@ function returnFromCampaign(){
  else if(back.page!=='play')document.getElementById('main').focus({preventScroll:true});
 }
 function restDialog(trigger=null) {
- const shortFeatRest=SkazStorage.featShortRestAvailable?.()===true;
- if (state.hp === 0 && !shortFeatRest) {
-  toast('При 0 хитах сначала нужна помощь или стабилизация');
+ const start=SkazHealth.longRestStart(state);
+ const restKey=SkazStorage.snapshotKey();
+ const current=()=>{
+  if(restKey!==SkazStorage.snapshotKey()||start!==SkazHealth.longRestStart(state)){
+   toast('Игра изменилась. Открой отдых заново');
+   return false;
+  }
+  return canChange();
+ };
+ if(start==='dead'){
+  modal('<h2 id="rest-title">Отдых</h2><p>Персонаж погиб. Отдых не воскрешает персонажа.</p>',{focusReturn:trigger,revealFocusOnResize:true});
   return;
  }
- if (SkazStorage.sheet?.()) {
-  const restKey = SkazStorage.snapshotKey();
-  const cartomancerRest=SkazStorage.cartomancer?.()?.writable===true;
-  const confirmedProfileRest=SkazStorage.hasBoundFeatCounters()||cartomancerRest;
-  const resources=confirmedProfileRest
-   ?'Привязанные ресурсы восстановятся по их правилам. Остальные счётчики и кости хитов проверь вручную.'
-   :'Счётчики класса и кости хитов проверь вручную.';
-  const inscriptions=SkazStorage.runeShaper?.()?.hasInscriptions?' Начертания рун закончатся.':'';
-  const longDescription=state.hp===0
-   ?'При 0 хитах для длительного отдыха сначала нужна помощь или стабилизация.'
-   :'Если по правилам отдыха можно восстановить хиты, восстанови их до максимума и сними временные. Концентрация будет завершена. '+resources+inscriptions+(cartomancerRest?' После отдыха можно подготовить карту Картоманта.':'');
-  modal(`<h2 id="rest-title">${shortFeatRest?'Отдых':'Длительный отдых'}</h2>
-  ${shortFeatRest?'<p class="rest-details">Короткий отдых восстанавливает привязанные ресурсы по их правилам.</p>':''}
-  <p class="rest-details">${longDescription}</p>
-  <div class="dialog-actions">
-   ${shortFeatRest?'<button id="short-rest">Завершить короткий отдых</button>':''}
-   ${state.hp>0?'<button id="long-rest" class="primary">Восстановить хиты после отдыха</button>':''}
-  </div>`,{focusReturn:trigger,revealFocusOnResize:true});
-  if(shortFeatRest)$('#short-rest').onclick=async()=>{
-   if(restKey!==SkazStorage.snapshotKey())return toast('Игра изменилась. Открой отдых заново');
-   if(!canChange())return;
-   closeModal();
+ const profile=Boolean(SkazStorage.sheet?.());
+ const shortFeatRest=profile&&SkazStorage.featShortRestAvailable?.()===true;
+ const cartomancerRest=profile&&SkazStorage.cartomancer?.()?.writable===true;
+ const confirmedProfileRest=profile&&(SkazStorage.hasBoundFeatCounters()||cartomancerRest);
+ const resources=confirmedProfileRest
+  ?'Привязанные ресурсы восстановятся по их правилам. Остальные счётчики и кости хитов проверь вручную.'
+  :'Счётчики класса и кости хитов проверь вручную.';
+ const inscriptions=profile&&SkazStorage.runeShaper?.()?.hasInscriptions?' Начертания рун закончатся.':'';
+ const zeroHpRest=start==='zero';
+ const details=profile
+  ?'Длительный отдых восстановит хиты до максимума, снимет временные хиты и завершит концентрацию. '+resources+inscriptions+(cartomancerRest?' После отдыха можно подготовить карту Картоманта.':'')
+  :'Долгий отдых восстановит хиты, ячейки и вдохновение. Короткий восстановит вдохновение барда 5-го уровня. Кости хитов не расходуются.';
+ const title=zeroHpRest||shortFeatRest?'Отдых':profile?'Длительный отдых':'Время перевести дух';
+ const action=zeroHpRest?'Длительный отдых при 0 хитов':profile?'Восстановить хиты после отдыха':'Долгий';
+ const short=shortFeatRest||!profile?'<button id="short-rest">'+(profile?'Завершить короткий отдых':zeroHpRest?'Короткий отдых':'Короткий')+'</button>':'';
+ const actions=`<button id="long-rest" class="${zeroHpRest?'':'primary'}">${action}</button>`;
+ const description=`${shortFeatRest?'<p class="rest-details">Короткий отдых восстанавливает привязанные ресурсы по их правилам.</p>':''}
+  <p class="rest-details">${details}</p>`;
+ const choices=content=>`<div class="rest-choices" role="region" aria-label="Варианты отдыха" tabindex="0">${content}</div>`;
+ const body=zeroHpRest?choices(`
+  <p><strong>Сейчас 0 хитов.</strong> Для длительного отдыха по правилам 2014 нужен хотя бы 1 хит в начале.</p>
+  <button id="rest-heal" class="primary">Внести лечение</button>
+  ${description}
+  ${short}
+  <p>Если играете с исключением, можно начать длительный отдых при 0 хитов. Спасброски от смерти сбросятся.</p>
+  <label class="rest-agreement"><input type="checkbox" id="rest-agreed">Согласовано с мастером</label>
+  ${actions}
+ `):shortFeatRest?choices(description+short+actions):`${description}<div class="dialog-actions">${short}${actions}</div>`;
+ modal(`${profile||zeroHpRest?'':'<div class="overline rest-kind">ПЕРЕДЫШКА</div>'}
+  <h2 id="rest-title">${title}</h2>${body}`,{focusReturn:trigger,revealFocusOnResize:true});
+ if(zeroHpRest)$('#rest-heal').onclick=()=>{
+  if(!current())return;
+  closeModal();
+  hpDialog(true);
+ };
+ if(shortFeatRest||!profile)$('#short-rest').onclick=async()=>{
+  if(!current())return;
+  closeModal();
+  if(shortFeatRest){
    try{await SkazStorage.shortRestProfile();toast('Короткий отдых завершён');}
    catch(error){toast('Не сохранено: '+error.message);}
-  };
-  const longRest=$('#long-rest');
-  if(longRest)longRest.onclick = () => {
-   if (restKey !== SkazStorage.snapshotKey()) return toast('Игра изменилась. Открой отдых заново');
-   if (!canChange()) return;
-   closeModal();
-   change('Хиты после длительного отдыха', () => {
-    state.hp = state.maxHp;
-    state.tempHp = 0;
-    state.concentration = null;
-    if(state.concentrationChecks)state.concentrationChecks=[];
-    log('Длительный отдых', 'Хиты восстановлены, временные сняты.');
-   },{undoable:!confirmedProfileRest,confirmedProfileRest});
-  };
-  return;
- }
- modal(`<div class="overline rest-kind">ПЕРЕДЫШКА</div>
-  <h2 id="rest-title">Время перевести дух</h2>
-  <p class="rest-details">Долгий отдых восстановит хиты, ячейки и вдохновение. Короткий восстановит вдохновение барда 5-го уровня. Кости хитов не расходуются.</p>
-  <div class="dialog-actions">
-   <button id="short-rest">Короткий</button>
-   <button id="long-rest" class="primary">Долгий</button>
-  </div>`,{focusReturn:trigger,revealFocusOnResize:true});
- $('#short-rest').onclick = () => {
-  if (!canChange()) return;
-  closeModal();
-  change('Короткий отдых завершён', () => {
+   return;
+  }
+  return change('Короткий отдых завершён',()=>{
    restoreDemoResources('short-rest');
-   log('Короткий отдых', 'Вдохновение восстановлено. Кости хитов не потрачены.');
+   log('Короткий отдых','Вдохновение восстановлено. Кости хитов не потрачены.');
   });
  };
- $('#long-rest').onclick = () => {
-  if (!canChange()) return;
+ $('#long-rest').onclick=()=>{
+  if(!current())return;
+  const agreed=zeroHpRest&&$('#rest-agreed').checked;
+  const note=zeroHpRest?' Начало при 0 хитов.'+(agreed?' Согласовано с мастером.':''):'';
   closeModal();
-  change('Долгий отдых завершён', () => {
-   state.hp = state.maxHp;
-   state.tempHp = 0;
-   restoreDemoResources('long-rest');
-   state.concentration = null;
-   log('Долгий отдых', 'Хиты, ячейки и вдохновение восстановлены.');
-  });
+  return change(profile?'Хиты после длительного отдыха':'Долгий отдых завершён',()=>{
+   state.hp=state.maxHp;
+   state.tempHp=0;
+   state.concentration=null;
+   if(state.concentrationChecks)state.concentrationChecks=[];
+   if(!profile)restoreDemoResources('long-rest');
+   log(profile?'Длительный отдых':'Долгий отдых',(profile?'Хиты восстановлены, временные сняты.':'Хиты, ячейки и вдохновение восстановлены.')+note);
+  },{undoable:!confirmedProfileRest,confirmedProfileRest,zeroHpRest});
  };
 }
+
 
 let workspaceDialogTrigger = null;
 let historySheetReturn=null,lastBiographyEditor=null;
@@ -3426,7 +3431,7 @@ function canChange(allowed=SkazStorage.editable()){
  }else toast(message);
  return false;
 }
-async function change(label,fn,{undoable=true,confirmedProfileRest=false}={}){
+async function change(label,fn,{undoable=true,confirmedProfileRest=false,zeroHpRest=false}={}){
   if(!canChange()){render();return}
   const before=structuredClone(state);
   const contextBefore=SkazStorage.contextKey();
@@ -3436,7 +3441,7 @@ async function change(label,fn,{undoable=true,confirmedProfileRest=false}={}){
     if(state.deathSaves&&state.hp>0)state.deathSaves={successes:0,failures:0,status:'alive'};
     const next=structuredClone(state);
     state=before;
-    const result=await SkazStorage.commit(next,label,undefined,{confirmedProfileRest});
+    const result=await SkazStorage.commit(next,label,undefined,{confirmedProfileRest,zeroHpRest});
     state={...(result?.state||next),theme:state.theme};
     if(!confirmedProfileRest||!result)render();
     const savedKey=SkazStorage.snapshotKey();

@@ -47,6 +47,11 @@ const SkazHealth=(()=>{
   resource:'После этого действия менялся связанный ресурс. Проверь его остаток.',
  };
  const undoConflictMessage=reason=>undoConflictMessages[reason];
- return {project,overlaps,deathState,undoConflict,undoConflictMessage};
+ // Zero HP is a table exception. A rest never acts as resurrection.
+ function longRestStart({hp,deathSaves}){
+  if(deathState(hp,deathSaves).status==='dead')return 'dead';
+  return hp===0?'zero':'normal';
+ }
+ return {project,overlaps,deathState,undoConflict,undoConflictMessage,longRestStart};
 })();
 if(typeof module!=='undefined')module.exports=SkazHealth;

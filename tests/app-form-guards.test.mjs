@@ -2692,6 +2692,74 @@ test('temporary entry replaces rather than adds, can clear, and damage preview i
  h.run('hpDialog()');h.get('#hp-temporary').onclick();h.get('#hp-value').value='0';await h.get('#apply-hp').onclick();assert.equal(h.state().tempHp,0);
 });
 
+function zeroRestHarness(status='dying'){
+ const h=harness();
+ h.run('state.hp=0;state.tempHp=4;state.deathSaves='+JSON.stringify({
+  status,successes:status==='dying'?1:0,failures:status==='dead'?3:0
+ }));
+ return h;
+}
+
+test('zero HP rest is an explicit exception with an optional single-use agreement, including undo',async()=>{
+ for(const profile of [false,true])for(const agreed of [false,true]){
+  const h=zeroRestHarness();
+  if(profile)h.run('SkazStorage.sheet=()=>({counters:[]})');
+  const before=h.state();
+  h.click('rest');
+  const html=h.get('#dialog-content').innerHTML;
+  assert.match(html,/Сейчас 0 хитов/);
+  assert.match(html,/хотя бы 1 хит в начале/);
+  assert.match(html,/Длительный отдых при 0 хитов/);
+  assert.doesNotMatch(html,/checked|required/);
+  assert.equal(h.writes.length,0);
+  h.get('#rest-agreed').checked=agreed;
+  await h.get('#long-rest').onclick();
+  const after=h.state();
+  assert.equal(h.writes.length,1);
+  assert.equal(after.hp,before.maxHp);
+  assert.equal(after.tempHp,0);
+  assert.deepEqual(after.deathSaves,{successes:0,failures:0,status:'alive'});
+  assert.deepEqual(after.journal,before.journal);
+  const text=after.notes.at(-1).text;
+  assert.match(text,/Начало при 0 хитов/);
+  assert.equal(text.includes('Согласовано с мастером'),agreed);
+  if(profile)assert.deepEqual(after.slots,before.slots);
+  await h.get('#undo').onclick();
+  assert.deepEqual(h.state(),before);
+ }
+});
+
+test('zero HP rest preserves the current sheet on denied and stale actions and never revives a dead actor',async()=>{
+ for(const id of ['#long-rest','#rest-heal','#short-rest']){
+  for(const stale of [false,true]){
+   const h=zeroRestHarness('stable');
+   const before=h.state();
+   h.click('rest');
+   if(stale)h.run('SkazStorage.snapshotKey=()=>"changed"');else h.block();
+   await h.get(id).onclick();
+   assert.equal(h.get('#dialog').open,true);
+   assert.deepEqual(h.state(),before);
+   assert.equal(h.writes.length,0);
+  }
+ }
+ const h=zeroRestHarness('dead');
+ h.click('rest');
+ assert.match(h.get('#dialog-content').innerHTML,/не воскрешает/);
+ assert.doesNotMatch(h.get('#dialog-content').innerHTML,/long-rest|rest-heal|short-rest/);
+ assert.equal(h.writes.length,0);
+});
+
+test('zero HP rest keeps short-rest feat recovery separate from the long-rest exception',async()=>{
+ const h=zeroRestHarness();
+ h.run('SkazStorage.sheet=()=>({counters:[]});SkazStorage.featShortRestAvailable=()=>true;SkazStorage.hasBoundFeatCounters=()=>true;globalThis.shortCount=0;SkazStorage.shortRestProfile=async()=>shortCount++');
+ const before=h.state();
+ h.click('rest');
+ await h.get('#short-rest').onclick();
+ assert.equal(h.run('shortCount'),1);
+ assert.deepEqual(h.state(),before);
+ assert.equal(h.writes.length,0);
+});
+
 test('long rest clears temporary HP and one undo restores that reserve',async()=>{
  const h=harness();h.run('state.tempHp=8');h.click('rest');await h.get('#long-rest').onclick();await new Promise(r=>setImmediate(r));assert.equal(h.state().tempHp,0);assert.equal(h.state().hp,38);await h.get('#undo').onclick();assert.equal(h.state().tempHp,8);assert.equal(h.state().hp,28);
 });

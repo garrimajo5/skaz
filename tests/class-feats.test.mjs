@@ -43,6 +43,56 @@ function advancement(store, selected) {
     reviewedFeatures: plan.requiresFeatureReview };
 }
 
+test('zero HP rest requires explicit intent, binds the chosen character and restores linked charges once',t=>{
+  const store=openStore(':memory:',{classAdvancement:true,featWrites:true,featCounterWrites:true});
+  t.after(()=>store.close());
+  prepare(store);install(store);
+  const saved=store.advanceCharacter(advancement(store,{feat:{catalogId:luckyId}}));
+  const counter=saved.characterSheet.counters.find(c=>c.id===saved.classFeats[0].chargeCounterId);
+  const manual={id:'manual-luck-points',name:'Удача игрока',current:1,max:2};
+  store.saveCharacterSheet({...header(store),sheet:{...saved.characterSheet,counters:[manual,{...counter,current:0}]}});
+  const setHealth=(hp,status)=>{
+    const {revision,state}=store.read();
+    store.update({mutationId:randomUUID(),expectedRevision:revision,label:'Подготовка',state:{
+      ...state,hp,tempHp:0,concentration:null,deathSaves:{successes:0,failures:status==='dead'?3:0,status}}});
+  };
+  const rest=()=>{
+    const {state}=store.read();
+    return {...header(store),zeroHpRest:true,label:'Длительный отдых',state:{
+      ...state,hp:state.maxHp,tempHp:0,concentration:null,deathSaves:{successes:0,failures:0,status:'alive'}}};
+  };
+  const refuse=(cmd,code=409)=>{
+    const before=store.read();
+    assert.throws(()=>store.restProfile(cmd),err=>err.status===code);
+    const after=store.read();
+    assert.equal(after.revision,before.revision);
+    assert.deepEqual(after.state,before.state);
+    assert.deepEqual(after.characterSheet,before.characterSheet);
+  };
+  setHealth(1,'alive');
+  refuse(rest());
+  setHealth(0,'dead');
+  refuse(rest());
+  setHealth(0,'dying');
+  const stale=rest();
+  setHealth(0,'stable');
+  refuse(stale);
+  const command=rest();
+  const {zeroHpRest,...ordinary}=command;
+  refuse(ordinary);
+  refuse({...command,zeroHpRest:false},422);
+  refuse({...command,zeroHpRest:'true'},422);
+  refuse({...command,characterId:randomUUID()});
+  refuse({...command,state:{...command.state,hp:1}});
+  const result=store.restProfile(command);
+  assert.equal(result.state.hp,result.state.maxHp);
+  assert.equal(result.state.deathSaves.status,'alive');
+  assert.deepEqual(result.characterSheet.counters,[manual,{...counter,current:counter.max}]);
+  assert.equal(store.restProfile(command).replayed,true);
+  assert.equal(store.read().revision,command.expectedRevision+1);
+  refuse(ordinary);
+});
+
 test('fixed feat maximum is advisory through replay, advancement, transfer and rest',t=>{
   const create=()=>openStore(':memory:',{classAdvancement:true,featWrites:true,featCounterWrites:true});
   const store=create(),receiver=create();
