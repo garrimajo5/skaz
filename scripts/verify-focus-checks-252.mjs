@@ -3,8 +3,10 @@ import {createRequire} from 'node:module';
 import {mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
-const [pkg,out,mode,...extra]=process.argv.slice(2);
-if(!pkg||!out||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-focus-checks-252.mjs PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type]');
+const [pkg,out,...flags]=process.argv.slice(2);
+if(!pkg||!out||flags.some(flag=>!['--large-type','--keyboard-contrast'].includes(flag)))throw Error('Usage: node scripts/verify-focus-checks-252.mjs PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type] [--keyboard-contrast]');
+const keyboard=flags.includes('--keyboard-contrast');
+const activate=button=>keyboard?button.press('Enter'):button.tap();
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const workspace=async()=>await (await fetch(origin+'/api/workspace')).json();
@@ -12,12 +14,52 @@ const endpoint=origin+'/api/resources/change';
 mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({
  ...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),
- ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]
+ ignoreDefaultArgs:['--hide-scrollbars'],args:flags.includes('--large-type')?['--blink-settings=minimumFontSize=24']:[]
 });
 const ready=p=>p.locator('#sync-status[data-state=ready]').waitFor();
+async function reopenReview(p,l,revision,shot){
+  // clip-path alone cannot detect another panel covering the prompt.
+  const inspect=async (target,key)=>{
+   await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+   const overlap=await target.evaluate(node=>{
+    const rect=node.getBoundingClientRect();
+    return [...document.querySelectorAll('.concentration-question')].some(panel=>{
+     const box=panel.getBoundingClientRect();
+     return Math.min(rect.right,box.right)>Math.max(rect.left,box.left)
+      &&Math.min(rect.bottom,box.bottom)>Math.max(rect.top,box.top);
+    });
+   });
+   await shot(key);
+   if(overlap)console.warn('Inspect overlap with concentration panel:',p.viewportSize(),key);
+  };
+  const trigger=l('#session-menu-trigger'), prompt=l('#toast.show[data-resource-notice="problem"]');
+  const promptIsUnclipped=async visible=>{
+   assert.match(await prompt.textContent(),/Сверить очередь/);
+   assert.equal(await prompt.evaluate(node=>getComputedStyle(node).clipPath==='none'),visible);
+  };
+  await promptIsUnclipped(true);
+  await trigger.press('Enter');await promptIsUnclipped(false);
+  await inspect(l('#session-menu-state'),'menu');
+  await p.keyboard.press('Escape');
+  await l('#session-menu:not([open])').waitFor({state:'attached'});
+  await promptIsUnclipped(true);
+  await inspect(prompt,'prompt');
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'session-menu-trigger');
+  await p.keyboard.press('Enter');
+  await promptIsUnclipped(false);
+  const review=l('#resource-review');
+  await review.press('Enter');
+  await l('#resource-review-accept').waitFor();
+  await p.keyboard.press('Escape');
+  await l('#dialog').waitFor({state:'hidden'});
+  assert.equal((await workspace()).revision,revision);
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'session-menu-trigger');
+  if(!await l('#session-menu[open]').isVisible())await p.keyboard.press('Enter');
+  await review.press('Enter');
+}
 async function changedChecks(width,height,theme,mode='single'){
  const game=createQuickAccessFixture({campaignPeople:true,lastSlot:true});
- const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true});
+ const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,forcedColors:keyboard?'active':'none'});
  p.setDefaultTimeout(5000);
  const l=x=>p.locator(x);
  const shot=key=>p.screenshot({path:resolve(out,[width,height,mode,key].join('-')+'.png')});
@@ -47,13 +89,16 @@ async function changedChecks(width,height,theme,mode='single'){
    else await update('damage-second',28,14);
    await route.continue();
   },{times:1});
-  const [conflict]=await Promise.all([p.waitForResponse(endpoint),missile.tap()]);
+  const [conflict]=await Promise.all([p.waitForResponse(endpoint),activate(missile)]);
   assert.equal(conflict.status(),409);
   const latest=await workspace();
   assert.equal(latest.state.slots[1],1);
   await l('#sync-status[data-state=problem]').waitFor();
-  await l('#session-menu-trigger').tap();
-  await l('#resource-review').tap();
+  if(keyboard)await reopenReview(p,l,latest.revision,shot);
+  else{
+   await l('#session-menu-trigger').tap();
+   await l('#resource-review').tap();
+  }
   const row=l('.queue-focus');
   await row.waitFor();await row.evaluate(el=>el.scrollIntoView({block:'center'}));
   await shot('review');
@@ -71,7 +116,7 @@ async function changedChecks(width,height,theme,mode='single'){
   }
   assert.doesNotMatch(await row.textContent(),/damage-|unchanged-check/);
   assert.ok(await row.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-  await l('#resource-review-accept').tap();await ready(p);
+  await activate(l('#resource-review-accept'));await ready(p);
   const after=await workspace();
   assert.equal(after.revision,latest.revision);
   assert.deepEqual(after.state,latest.state);
