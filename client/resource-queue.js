@@ -4,6 +4,10 @@ const SkazResourceQueue = (() => {
  const clone=value=>JSON.parse(JSON.stringify(value));
  const sameContext=(a,b)=>a&&b&&['campaignId','characterId','sessionId'].every(k=>typeof a[k]==='string'&&a[k]===b[k]);
  const castCost=r=>r.operation==='restore'?r.receipt.cost:r.command?.cost??r.cost??null;
+ const changesFocus=r=>r.operation==='restore'?r.receipt.changesFocus:SkazCasting.touches(r.command,{kind:'concentration'});
+ const focusChanged=(local,remote)=>local.state.concentration!==remote.state.concentration||
+  JSON.stringify(local.state.concentrationChecks||[])!==JSON.stringify(remote.state.concentrationChecks||[]);
+ const changedBalance=message=>Object.assign(Error(message),{code:'BALANCE_CHANGED'});
  function balance(snapshot,r){
   if(r.kind==='note')return {value:snapshot.state.notes?.length,maximum:SkazPersonalNote.maxCount};
   if(r.kind==='cast')return SkazCasting.balance(snapshot,castCost(r));
@@ -80,8 +84,7 @@ const SkazResourceQueue = (() => {
    let concentration=false,health=false;
    for(const {resource} of this.data.commands){
     if(resource.kind==='cast'){
-     concentration ||= resource.operation==='restore'?resource.receipt.changesFocus:
-      SkazCasting.touches(resource.command,{kind:'concentration'});
+     concentration ||= changesFocus(resource)||Boolean(remote.state&&focusChanged(this.data.baseline,remote));
     }
     health ||= resource.kind==='health'||resource.kind==='hp';
     const cost=resource.kind==='cast'?castCost(resource):resource;
@@ -180,14 +183,24 @@ const SkazResourceQueue = (() => {
    if(!sameContext(command.context,payload.context)||(!verified&&payload.revision!==command.expectedRevision+1))throw new Error('После отправки игра изменилась. Очередь сохранена для сверки');
    const expected=projectOne(this.data.baseline,command),actual={...clone(payload),inventory:payload.inventory??expected.inventory,spellbook:payload.spellbook??expected.spellbook};
    const before=balance(expected,command.resource),after=balance(actual,command.resource);
+   const laterReplay=verified&&payload.replayed===true&&Number.isSafeInteger(payload.revision)&&
+    payload.revision>receipt.revision&&receipt.after===before.value;
    if(command.resource.kind==='cast'){
     const r=command.resource;
-    if(actual.state.concentration!==expected.state.concentration||JSON.stringify(actual.state.concentrationChecks||[])!==JSON.stringify(expected.state.concentrationChecks||[]))
-     throw Error('Сервер не подтвердил концентрацию');
     if(r.operation==='cast'&&JSON.stringify(receipt.casting)!==JSON.stringify(SkazCasting.project(this.data.baseline,r.command).receipt))
      throw Error('Неверная квитанция сотворения');
     const record=r.operation==='restore'?r.receipt.record:receipt.casting?.record;
     if(record&&!SkazCasting.confirmsManualNote(actual,record,r.operation==='cast'))throw Error('Сервер не подтвердил ручную запись');
+    if(focusChanged(expected,actual)){
+     const name=actual.state.concentration;
+     if(!laterReplay||!(name===null||typeof name==='string'&&name.trim()&&name.length<=200)||
+        !Array.isArray(actual.state.concentrationChecks))throw Error('Сервер не подтвердил концентрацию');
+     // A queued cast or health command also carries a snapshot of focus.
+     if(changesFocus(r)||this.data.commands.slice(1).some(({resource})=>['cast','health'].includes(resource.kind))||
+        actual.state.concentrationChecks.length||expected.state.concentrationChecks?.length){
+      throw changedBalance('Изменилась концентрация или её проверки. Очередь сохранена.');
+     }
+    }
    }
    if(command.resource.kind==='note'){
     const note=actual.state.notes?.[command.before],wanted=expected.state.notes[command.before];
@@ -200,11 +213,10 @@ const SkazResourceQueue = (() => {
     if(JSON.stringify(receipt.chargeAgreementAfter??null)!==JSON.stringify(agreement))throw Error('Сервер не подтвердил согласование зарядов');
    }
    // A replay can confirm our operation and carry a newer balance in the same response.
-   if(verified&&payload.replayed===true&&Number.isSafeInteger(payload.revision)&&payload.revision>receipt.revision&&
-      receipt.after===before.value&&Number.isSafeInteger(after?.value)&&after.value!==before.value){
+   if(laterReplay&&Number.isSafeInteger(after?.value)&&after.value!==before.value){
     const cost=command.resource.kind==='cast'?castCost(command.resource):command.resource;
     if(cost?.kind==='slot'||cost?.kind==='counter'){
-     throw Object.assign(Error('После этой операции остаток изменился. Очередь сохранена.'),{code:'BALANCE_CHANGED'});
+     throw changedBalance('После этой операции остаток изменился. Очередь сохранена.');
     }
    }
    if(!after||after.value!==before.value||after.maximum!==before.maximum)throw new Error('Сервер не подтвердил ожидаемый результат');
