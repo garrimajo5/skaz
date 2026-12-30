@@ -2631,6 +2631,11 @@ function revealWorkspaceResource(target){
   }
  }
  revealBelowFixedCrest(target);
+ // The marker can clear the crest while its spell level is still underneath.
+ if(page==='spells'){
+  const level=target.closest('.resource-group')?.querySelector('.tracker-heading');
+  if(level)revealBelowFixedCrest(level,target);
+ }
 }
 function revealResourceGroup(target){
  const rail=target.closest('#quick-resource-list');
