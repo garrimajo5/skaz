@@ -151,8 +151,9 @@ function replaceBiographySection(id){
   const draft=biographyDrafts.get(id);
   if(draft)rememberBiographyPosition(draft,id);
   const markup=biographySection(id,SkazCharacterBiography.fields[id]);
-  const field=current.querySelector('textarea');
-  if(!draft||!field||!SkazStorage.can('character')||!refreshAroundBiography(current,field,markup))current.outerHTML=markup;
+  // Only an open, editable draft can carry a native editing session.
+  const field=draft&&SkazStorage.can('character')&&current.querySelector('textarea');
+  if(!field||!refreshAroundBiography(current,field,markup))current.outerHTML=markup;
   if(draft)restoreBiographyPosition(draft,id);
   syncHeroKeyboardSpace();
  }
