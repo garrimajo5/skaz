@@ -4,7 +4,8 @@ import {mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 const [pkg,out,...flags]=process.argv.slice(2);
-if(!pkg||!out||flags.some(flag=>!['--large-type','--keyboard-contrast'].includes(flag)))throw Error('Usage: node scripts/verify-focus-checks-252.mjs PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type] [--keyboard-contrast]');
+if(!pkg||!out||flags.some(flag=>!['--large-type','--keyboard-contrast','--lost-hit'].includes(flag)))throw Error('Usage: node scripts/verify-focus-checks-252.mjs PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type] [--keyboard-contrast] [--lost-hit]');
+const lostHit=flags.includes('--lost-hit');
 const keyboard=flags.includes('--keyboard-contrast');
 const activate=button=>keyboard?button.press('Enter'):button.tap();
 const {chromium}=createRequire(resolve(pkg))('playwright');
@@ -101,7 +102,33 @@ async function verifyDamage({p,l,shot,write,mode,before}){
  }
  await preview.scrollIntoViewIfNeeded();
  await shot('preview');
- const updated=await write(l('#apply-hp'));
+ const writeDamage=async control=>{
+  if(!lostHit||mode!=='second')return write(control);
+  // Drop only the response after a successful write. The next online event must replay its ID.
+  await p.route(endpoint,async route=>{
+   const reply=await route.fetch();
+   assert.equal(reply.status(),200);
+   await reply.dispose();
+   await route.abort('failed');
+  },{times:1});
+  const [failed]=await Promise.all([p.waitForEvent('requestfailed',r=>r.url()===endpoint),activate(control)]);
+  await l('#sync-status[data-state=problem]').waitFor();
+  const committed=await workspace();
+  const message=l('#toast.show');
+  assert.match(await message.textContent(),/в очереди/);
+  const [retry]=await Promise.all([p.waitForResponse(endpoint),p.evaluate(()=>window.dispatchEvent(new Event('online')))]);
+  assert.equal(retry.status(),200);
+  assert.ok(failed.postDataJSON().mutationId);
+  assert.equal(retry.request().postDataJSON().mutationId,failed.postDataJSON().mutationId);
+  await ready(p);
+  assert.match(await message.textContent(),/сохранено/);
+  await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+  const confirmed=await workspace();
+  assert.equal(confirmed.revision,committed.revision);
+  assert.deepEqual(confirmed.state,committed.state);
+  return confirmed;
+ };
+ const updated=await writeDamage(l('#apply-hp'));
  assert.equal(updated.revision,before.revision+1);
  assert.equal(updated.state.slots[1],1);
  const checks=updated.state.concentrationChecks;
@@ -130,7 +157,7 @@ async function verifyDamage({p,l,shot,write,mode,before}){
  }
  await shot('damage');
  if(mode==='second'){
-  const restored=await write(l('#toast.show #undo'));
+  const restored=await writeDamage(l('#toast.show #undo'));
   assert.equal(restored.revision,updated.revision+1);
   assert.equal(restored.state.hp,before.state.hp);
   assert.equal(restored.state.tempHp,before.state.tempHp);
@@ -145,7 +172,7 @@ async function changedChecks(width,height,theme,mode='single'){
  const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,forcedColors:keyboard?'active':'none'});
  p.setDefaultTimeout(5000);
  const l=x=>p.locator(x);
- const shot=key=>p.screenshot({path:resolve(out,[width,height,mode,key].join('-')+'.png')});
+ const shot=key=>p.screenshot({path:resolve(out,[width,height,theme,mode,key].join('-')+'.png')});
  const update=async(id,damage,dc)=>{
   const {revision,state}=await workspace();
   const spell='Невидимость';
@@ -261,15 +288,15 @@ async function changedChecks(width,height,theme,mode='single'){
    assert.ok(await control.evaluate(reachable),'restored check covered');
   }
   await verifyDamage({p,l,shot,write,mode,before:reverted});
-  console.log(width,height,theme,mode,'different checks OK');
+  console.log(width,height,theme,mode,lostHit?'hit and undo replay OK':'different checks OK');
  }catch(e){await shot('failed');throw e}
  finally{await p.close();await game.stop()}
 }
 try{
  for(const dims of [[320,568,'coal'],[568,320,'atlas'],[390,844,'polar'],[844,390,'polar'],[820,1180,'polar'],[1180,820,'coal'],[1512,982,'polar']]){
-  await changedChecks(...dims);
+  if(!lostHit)await changedChecks(...dims);
   await changedChecks(...dims,'second');
  }
  await changedChecks(320,568,'atlas','second');
- await changedChecks(390,844,'coal','events');
+ if(!lostHit)await changedChecks(390,844,'coal','events');
 }finally{await browser.close()}
