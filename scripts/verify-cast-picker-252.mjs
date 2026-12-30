@@ -190,12 +190,14 @@ try{
   await chosen.focus();
   await chosen.evaluate(el=>scrollBy(0,el.getBoundingClientRect().top-330));
   await frame(page);
-  const position=await page.evaluate(()=>scrollY);
+  // Native scroll anchoring may adjust scrollY to preserve this screen coordinate.
+  const position=await chosen.evaluate(el=>el.getBoundingClientRect().top);
   assert.ok(await chosen.evaluate(el=>el.getBoundingClientRect().top>=innerHeight));
   for(const height of [420,421]){
    await page.setViewportSize({width,height});
    await frame(page);
-   assert.equal(await page.evaluate(()=>scrollY),position,'Partially exposed choice pulled the page at '+width);
+   const top=await chosen.evaluate(el=>el.getBoundingClientRect().top);
+   assert.ok(Math.abs(top-position)<=1,'Partially exposed choice moved at '+width+': '+position+' → '+top);
    assert.ok(await chosen.evaluate(el=>{
     const rect=el.getBoundingClientRect(),dock=document.querySelector('.bottomnav').getBoundingClientRect();
     return el===document.activeElement&&rect.top<dock.top&&rect.bottom>dock.top;

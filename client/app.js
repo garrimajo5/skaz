@@ -2673,7 +2673,7 @@ function readingFocusGroup(target){
 function revealReadingFocus(target){
  if(target!==document.activeElement)return;
  const {top,bottom}=workspaceVerticalBounds(window.visualViewport,target);
- const margin=workspaceFocusMargin(target);
+ let margin=workspaceFocusMargin(target);
  // Keep the summon selector above HP when both fit below the fixed crest.
  if(target.id==='workspace-health'){
   const screen=target.closest('.play-screen[data-play-summon-id]');
@@ -2693,6 +2693,11 @@ function revealReadingFocus(target){
  const rect=group?.getBoundingClientRect();
  const fits=rect&&rect.height+margin*2<=bottom-top;
  const bounds=fits?rect:target.getBoundingClientRect();
+ // At large type the button may fit above the dock without its full focus margin.
+ if(target.dataset?.playCast&&!fits){
+  const spare=bottom-top-bounds.height;
+  if(spare>=0)margin=Math.min(margin,Math.floor(spare/2));
+ }
  // With enlarged text a spell or item can exceed the space above the dock.
  if(bounds.height+margin*2>bottom-top){
   if(target.dataset?.playRead||target.dataset?.inventoryRead!==undefined)return revealCatalogTitle(target);
@@ -4191,7 +4196,10 @@ function rememberPlayControlVisibility(){
  // A tall result can still be on screen after the reader has scrolled past its name.
  const anchor=hasCardTitle(focus.target)?catalogTitle(focus.target):focus.target;
  const rail=focus.resource&&page==='play'&&anchor.closest('#quick-resource-list');
- let visible=workspaceControlVisible(anchor);
+ // A scroll event from native anchoring may follow resize. A sliver above the dock
+ // must not reactivate a circle that the reader deliberately scrolled away from.
+ const returningChoice=focus.cast&&focus.view?.visible===false;
+ let visible=workspaceControlVisible(anchor,{fully:returningChoice});
  if(visible&&rail&&rail!==anchor){
   const button=anchor.getBoundingClientRect(),strip=rail.getBoundingClientRect();
   visible=button.right>strip.left&&button.left<strip.right;
