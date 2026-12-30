@@ -109,6 +109,17 @@ async function verifyDamage({p,l,shot,write,mode,before}){
   assert.equal(updated.state.hp,before.state.hp);
   assert.equal(updated.state.tempHp,before.state.tempHp-damage);
   assert.deepEqual(checks.slice(0,-1),before.state.concentrationChecks);
+  const receipt=l('#toast.show');
+  assert.ok((await receipt.textContent()).includes('Урон '+damage+' · временные 40 → '+updated.state.tempHp));
+  const balance=receipt.locator('.slot-notice-balance');
+  assert.equal((await balance.textContent()).trim(),'Врем. 40 → '+updated.state.tempHp);
+  const hits=await receipt.evaluate(el=>{
+   const box=el.getBoundingClientRect();
+   const overlap=r=>Math.min(box.right,r.right)-Math.max(box.left,r.left)>1&&Math.min(box.bottom,r.bottom)-Math.max(box.top,r.top)>1;
+   return [...document.querySelectorAll('#workspace-health,.concentration-question,#session-menu-trigger,.bottomnav button')]
+    .filter(n=>n.checkVisibility()&&overlap(n.getBoundingClientRect())).map(n=>n.id||n.className);
+  });
+  assert.deepEqual(hits,[],'damage receipt overlaps a control');
   const added=checks.at(-1);
   assert.deepEqual(added,{id:added.id,spell:before.state.concentration,damage,dc});
   assert.equal(new Set(checks.map(check=>check.id)).size,checks.length);
@@ -118,6 +129,16 @@ async function verifyDamage({p,l,shot,write,mode,before}){
   assert.deepEqual(checks,[]);
  }
  await shot('damage');
+ if(mode==='second'){
+  const restored=await write(l('#toast.show #undo'));
+  assert.equal(restored.revision,updated.revision+1);
+  assert.equal(restored.state.hp,before.state.hp);
+  assert.equal(restored.state.tempHp,before.state.tempHp);
+  assert.equal(restored.state.slots[1],1);
+  assert.equal(restored.state.concentration,before.state.concentration);
+  assert.deepEqual(restored.state.concentrationChecks,before.state.concentrationChecks);
+  await shot('damage-undo');
+ }
 }
 async function changedChecks(width,height,theme,mode='single'){
  const game=createQuickAccessFixture({campaignPeople:true,lastSlot:true});

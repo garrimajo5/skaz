@@ -3512,11 +3512,16 @@ function resourceAction(resource,delta,label,undoable=true,targetMutationId,{cha
   const undo=undoable&&(actual||health&&(health.tempHp!==resource.temporaryBefore||health.concentration!==resource.concentrationBefore||JSON.stringify(health.concentrationChecks||[])!==JSON.stringify(command.resource.checksBefore||[])||JSON.stringify(health.deathSaves)!==JSON.stringify(command.resource.deathBefore)))?()=>{if(context!==SkazStorage.contextKey()||generation!==SkazStorage.resourceGeneration())return toast('После этого были другие действия. Открой историю для сверки');resourceAction(inverse,health?1:-actual,label,false,command.mutationId);}:undefined;
   const notice=resourceNotice(resource.kind,label,command.before,after,Boolean(targetMutationId));
   // Passing one check can leave another question open. Undo restores the original queue.
-  const checkReceipt=Boolean(health?.concentrationChecks?.length&&(targetMutationId||resource.operation==='pass'));
-  const slotBalance=undo&&checkReceipt?'Пройдена':undo&&(resource.kind==='slot'||resource.kind==='counter'&&SkazStorage.isSpellSlotCounter?.(resource.counterId))
-   ?command.before+' → '+after
-   :undo&&resource.kind==='charges'?'Заряды '+command.before+' → '+after
-   :undo&&health?.concentrationChecks?.length&&actual<0?'Хиты '+command.before+' → '+after:null;
+  const absorbed=health&&['damage','critical-damage'].includes(resource.operation)&&health.tempHp<resource.temporaryBefore;
+  const checkReceipt=Boolean(health?.concentrationChecks?.length&&(targetMutationId||resource.operation==='pass'||absorbed));
+  let slotBalance=null;
+  if(undo){
+   if(absorbed&&actual===0)slotBalance='Врем. '+resource.temporaryBefore+' → '+health.tempHp;
+   else if(checkReceipt&&resource.operation==='pass')slotBalance='Пройдена';
+   else if(resource.kind==='slot'||resource.kind==='counter'&&SkazStorage.isSpellSlotCounter?.(resource.counterId))slotBalance=command.before+' → '+after;
+   else if(resource.kind==='charges')slotBalance='Заряды '+command.before+' → '+after;
+   else if(health?.concentrationChecks?.length&&actual<0)slotBalance='Хиты '+command.before+' → '+after;
+  }
   const undoControl=undo&&resource.kind==='health'?healthUndoControl():chargeControl;
   toast(notice,undo,{resourceMutationId:command.mutationId,resourceUndo:true,queuedUndo:Boolean(targetMutationId),checkReceipt,undoControl,slotBalance});return true;
  }catch(error){toast(error.message,undefined,{error:true,persistent:true});return false;}
@@ -3559,9 +3564,13 @@ function hpDialog(heal=false,critical=false){
   if(SkazStorage.resourceDelta&&location.protocol!=='file:'?!SkazStorage.canResource():!canChange())return;
   const n=amount(),projection=result(),next=projection.hp;
   const concentration=!heal&&!temporary&&state.concentration?(next===0?' · Концентрация завершена':' · Проверь концентрацию: Телосложение Сл '+SkazHealth.concentrationDC(n)):'';
+  const shield=state.tempHp||0;
+  const label=temporary?'Временные '+shield+' → '+projection.tempHp
+   :!heal&&projection.tempHp<shield?'Урон '+n+' · временные '+shield+' → '+projection.tempHp+(old!==next?' · хиты '+old+' → '+next:'')
+   :(heal?'+':'−')+n+' хитов · '+old+' → '+next;
   const remember=()=>{healthRecent.set(context,[value(),...recent.filter(x=>x!==value())].slice(0,3));if(healthRecent.size>50)healthRecent.delete(healthRecent.keys().next().value);submitted=true;apply.disabled=true;};
-  if(SkazStorage.resourceDelta&&location.protocol!=='file:'){const applyHealth=()=>{if(resourceAction({kind:'health',operation:temporary?'temporary':heal?'heal':critical?'critical-damage':'damage',temporaryBefore:state.tempHp||0,concentrationBefore:state.concentration},n,(temporary?'Временные '+(state.tempHp||0)+' → '+projection.tempHp:(heal?'+':'−')+n+' хитов · '+old+' → '+next)+concentration)){remember();closeModal();}};if(projection.deathSaves?.status==='dead')confirmDeath(applyHealth,openedKey);else applyHealth();return;}
-  const applyDemo=()=>{remember();closeModal();return change((heal?'+':'−')+n+' хитов · '+old+' → '+next+concentration,()=>{Object.assign(state,projection);log(temporary?'Временные хиты':heal?'Лечение':'Получен урон',old+' → '+next+' хитов');});};if(projection.deathSaves?.status==='dead')return confirmDeath(applyDemo,openedKey);return applyDemo();
+  if(SkazStorage.resourceDelta&&location.protocol!=='file:'){const applyHealth=()=>{if(resourceAction({kind:'health',operation:temporary?'temporary':heal?'heal':critical?'critical-damage':'damage',temporaryBefore:state.tempHp||0,concentrationBefore:state.concentration},n,label+concentration)){remember();closeModal();}};if(projection.deathSaves?.status==='dead')confirmDeath(applyHealth,openedKey);else applyHealth();return;}
+  const applyDemo=()=>{remember();closeModal();return change(label+concentration,()=>{Object.assign(state,projection);log(temporary?'Временные хиты':heal?'Лечение':'Получен урон',old+' → '+next+' хитов');});};if(projection.deathSaves?.status==='dead')return confirmDeath(applyDemo,openedKey);return applyDemo();
  };
  update();
 }

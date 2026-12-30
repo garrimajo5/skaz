@@ -2508,6 +2508,25 @@ test('health entry starts empty, previews clamping and submits explicit numbers 
  await h.get('#confirm-death').onclick();await new Promise(r=>setImmediate(r));assert.equal(h.state().hp,0);assert.match(h.writes[0].label,/−99 хитов · 28 → 0/);
 });
 
+test('health receipt separates temporary HP spent from damage to ordinary HP',async()=>{
+ for(const [damage,expected,hp,shield] of [
+  [5,'Урон 5 · временные 12 → 7',28,7],
+  [12,'Урон 12 · временные 12 → 0',28,0],
+  [17,'Урон 17 · временные 12 → 0 · хиты 28 → 23',23,0]
+ ]){
+  const h=harness();
+  h.run('state.tempHp=12;hpDialog()');
+  h.get('#hp-value').value=String(damage);
+  await h.get('#apply-hp').onclick();
+  assert.equal(h.writes[0].label,expected);
+  assert.equal(h.state().hp,hp);
+  assert.equal(h.state().tempHp,shield);
+  await h.get('#undo').onclick();
+  assert.equal(h.writes[1].label,'Отмена: '+expected);
+  assert.equal(h.state().hp,28);
+  assert.equal(h.state().tempHp,12);
+ }
+});
 test('health preview and confirmation agree on concentration after damage modifiers',async()=>{
  for(const [input,modifier,dc] of [[43,'#hp-half',10],[45,'#hp-half',11],[14,'#hp-double',14]]){
   const h=harness();
