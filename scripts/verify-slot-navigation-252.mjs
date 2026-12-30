@@ -4,13 +4,16 @@ import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {frame,resizeVisibleArea} from './summon-viewport-252.mjs';
 
-const [pkg,mode]=process.argv.slice(2);
-if(!pkg||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-slot-navigation-252.mjs PLAYWRIGHT_PACKAGE [--large-type]');
+const [pkg,...flags]=process.argv.slice(2);
+const large=flags.includes('--large-type'),sheet=flags.includes('--last-counter');
+if(!pkg||flags.length!==Number(large)+Number(sheet))throw Error('Usage: node scripts/verify-slot-navigation-252.mjs PLAYWRIGHT_PACKAGE [--large-type] [--last-counter]');
+const key=sheet?'slot-first-111':'slot1';
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const endpoint=origin+'/api/resources/change';
 const workspace=async()=>await (await fetch(origin+'/api/workspace')).json();
-const fixture=createQuickAccessFixture({campaignPeople:true,lastSlot:true});
+const fixture=createQuickAccessFixture({campaignPeople:true,lastSlot:!sheet,
+ wizardBook:sheet,wizardCounters:sheet?[{id:key,name:'Ячейки 1 круга',current:1,max:4}]:[]});
 
 async function checkUndoReceipt(page,saved){
  const receipt=page.locator('#toast.show[data-resource-notice='+(saved?'saved':'pending')+'] .undo-status');
@@ -87,7 +90,7 @@ async function check(browser,width,height,theme,from,manual=false,viaCatalog=fal
  const gate=Promise.withResolvers();
  const ready=()=>page.locator('#sync-status[data-state=ready]').waitFor();
  const problem=()=>page.locator('#sync-status[data-state=problem]').waitFor();
- const group=k=>page.locator((k==='play'?'#quick-resource-list':'#magic-slot-balances')+' [data-resource-key=slot1]');
+ const group=k=>page.locator((k==='play'?'#quick-resource-list':'#magic-slot-balances')+' [data-resource-key='+key+']');
  const navigate=async k=>{await page.locator('nav:visible [data-page='+k+']:visible').tap();await group(k).waitFor()};
  const retry=async()=>{
   if(manual){
@@ -100,7 +103,7 @@ async function check(browser,width,height,theme,from,manual=false,viaCatalog=fal
   await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
   await page.goto(origin+'/#'+from);await ready();
   const before=await workspace();
-  assert.equal(before.state.slots[1],1);
+  assert.equal(sheet?before.characterSheet.counters[0].current:before.state.slots[1],1);
   // Keep the writes. Lose the original replies to both the spend and its undo.
   await page.route(endpoint,async route=>{
    commands.push(route.request().postDataJSON());
@@ -109,7 +112,7 @@ async function check(browser,width,height,theme,from,manual=false,viaCatalog=fal
    if(index===1)await gate.promise;
    await route.fulfill(index===1||index===3?{response,body:'{'}:{response});
   });
-  const first=group(from).locator('button[data-resource=slot1]').first();
+  const first=group(from).locator(sheet?'button[data-counter-id='+key+']':'button[data-resource=slot1]').first();
   await Promise.all([page.waitForRequest(endpoint),first.tap()]);
   if(viaCatalog){
    await page.locator('nav:visible [data-page=library]:visible').tap();
@@ -129,7 +132,8 @@ async function check(browser,width,height,theme,from,manual=false,viaCatalog=fal
   }else await retryDuringEdit(page,{to,width,height,from,theme,gate,problem,retry});
   const spent=await workspace();
   assert.equal(spent.revision,before.revision+1);
-  assert.deepEqual(spent.state.slots,{...before.state.slots,1:0});
+  assert.deepEqual(spent.state.slots,sheet?before.state.slots:{...before.state.slots,1:0});
+  if(sheet)assert.equal(spent.characterSheet.counters[0].current,0);
   assert.deepEqual(commands[0],commands[1]);
   const undo=page.locator('#toast.show #undo');
   await undo.waitFor();await frame(page);
@@ -156,6 +160,7 @@ async function check(browser,width,height,theme,from,manual=false,viaCatalog=fal
   assert.notEqual(commands[0].mutationId,commands[2].mutationId);
   assert.equal(after.revision,before.revision+2);
   assert.deepEqual(after.state,before.state);
+  if(sheet)assert.deepEqual(after.characterSheet,before.characterSheet);
   assert.deepEqual(after.context,before.context);
   assert.equal(await group(manual?to:from).evaluate(el=>el.hasAttribute('data-resource-pending')),false);
   console.log(theme,width,height,viaCatalog?'catalog':from,manual?'menu':'online','OK');
@@ -165,7 +170,7 @@ async function check(browser,width,height,theme,from,manual=false,viaCatalog=fal
 try{
  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
  const engine=process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'};
- const browser=await chromium.launch({...engine,args:mode?['--blink-settings=minimumFontSize=24']:[],ignoreDefaultArgs:['--hide-scrollbars']});
+ const browser=await chromium.launch({...engine,args:large?['--blink-settings=minimumFontSize=24']:[],ignoreDefaultArgs:['--hide-scrollbars']});
  try{
   for(const [w,h,theme] of [[320,212,'polar'],[568,320,'atlas'],[390,270,'coal'],[700,212,'polar']]){
    for(const from of ['play','spells'])await check(browser,w,h,theme,from,true);
