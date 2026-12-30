@@ -1014,7 +1014,8 @@ function revealBelowCheck(target){
  if(document.activeElement!==target||target.closest('.concentration-question,.hero-toolbar'))return;
  const panel=$('.concentration-question');
  if(!panel)return;
- const foldable=panel.querySelector('.concentration-fold')?.getClientRects().length;
+ const fold=panel.querySelector('.concentration-fold');
+ const foldable=fold?.getClientRects().length;
  if(!foldable&&!target.closest('.play-screen[data-play-summon-id]'))return;
  const box=target.getBoundingClientRect(),question=panel.getBoundingClientRect();
  if(!foldable){
@@ -1027,9 +1028,16 @@ function revealBelowCheck(target){
  }
  const top=question.bottom+4;
  if(box.right<=question.left||box.left>=question.right||box.bottom<=question.top||box.top>=top)return;
- if(top+box.height<=workspaceVerticalBounds(window.visualViewport,target).bottom){
-  window.scrollBy({top:Math.floor(box.top-top),behavior:'instant'});
+ const fits=top+box.height<=workspaceVerticalBounds(window.visualViewport,target).bottom;
+ // At the start of the page the actor switcher cannot scroll down any further.
+ if((!fits||box.top+window.scrollY<top)&&!panel.hasAttribute('data-folded')&&
+    target.closest('.play-actor-tools, .play-screen[data-play-summon-id]')){
+  setConcentrationFold(fold,true);
+  syncCheckClearance();
+  scheduleWorkspaceNotice();
+  return revealBelowCheck(target);
  }
+ if(fits)window.scrollBy({top:Math.floor(box.top-top),behavior:'instant'});
 }
 function setConcentrationFold(button,folded){
  const question=button.closest('.concentration-question');
@@ -2823,7 +2831,7 @@ function revealReadingFocus(target){
  if(fits)revealBelowFixedCrest(group,target);
  revealBelowFixedCrest(target);
  // A touch return from the bestiary also restores focus, without :focus-visible.
- if(target.id==='play-summon-stat-block'||target.id==='play-remove-active-summon')revealBelowCheck(target);
+ if(target.id==='play-summon-stat-block'||target.id==='play-remove-active-summon'||target.matches?.('.play-actor-tools button:focus-visible'))revealBelowCheck(target);
  scheduleWorkspaceNotice();
 }
 function revealCharacterTabsAtTop(){

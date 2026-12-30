@@ -4,7 +4,8 @@ import {mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 const [pkg,out,...flags]=process.argv.slice(2);
-if(!pkg||!out||flags.some(flag=>!['--large-type','--keyboard-contrast'].includes(flag)))throw Error('Usage: node scripts/verify-summon-check-focus-252.mjs PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type] [--keyboard-contrast]');
+if(!pkg||!out||flags.some(flag=>!['--large-type','--keyboard-contrast','--switcher'].includes(flag)))throw Error('Usage: node scripts/verify-summon-check-focus-252.mjs PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type] [--keyboard-contrast] [--switcher]');
+const switcher=flags.includes('--switcher');
 const keyboard=flags.includes('--keyboard-contrast');
 const activate=button=>keyboard?button.press('Enter'):button.tap();
 const {chromium}=createRequire(resolve(pkg))('playwright');
@@ -18,7 +19,7 @@ const browser=await chromium.launch({
 const ready=p=>p.locator('#sync-status[data-state=ready]').waitFor();
 
 try{
-const sizes=[[320,568,'polar'],[568,320,'coal'],[540,720,'polar'],[720,540,'atlas'],[744,1133,'atlas'],[1133,744,'coal'],[1180,820,'coal'],[1512,982,'polar']];
+const sizes=switcher?[[568,320,'coal'],[540,270,'polar'],[640,360,'atlas'],[700,212,'polar'],[820,360,'polar']]:[[320,568,'polar'],[568,320,'coal'],[540,720,'polar'],[720,540,'atlas'],[744,1133,'atlas'],[1133,744,'coal'],[1180,820,'coal'],[1512,982,'polar']];
 for(const [width,height,theme] of sizes){
  const game=createQuickAccessFixture({campaignPeople:true,lastSlot:true});
  const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,forcedColors:keyboard?'active':'none'});
@@ -87,6 +88,25 @@ for(const [width,height,theme] of sizes){
   await activate(p.getByRole('button',{name:'К призыву',exact:true}).first());
   await l('#dialog').waitFor({state:'hidden'});
   await verify('back');
+  if(switcher){
+   const stops=['play-actor-next','play-summons','play-actor-prev'];
+   // Walk the actual tab order, including any intervening turn counters.
+   for(let i=0;i<18&&stops.length;i++){
+    await p.keyboard.press('Shift+Tab');await frame();
+    const id=await p.evaluate(()=>document.activeElement?.id);
+    if(!stops.includes(id))continue;
+    assert.equal(id,stops.shift());
+    const hits=await l('#'+id).evaluate(hitPoints);
+    await p.screenshot({path:resolve(out,width+'-'+id+'.png')});
+    assert.ok(hits.every(pt=>pt.hit),id+' '+width+' '+JSON.stringify(hits));
+   }
+   assert.deepEqual(stops,[]);
+   assert.equal(await actor(),wolf);
+   if(await fold.getAttribute('aria-expanded')==='false')await activate(fold);
+   assert.equal(await fold.getAttribute('aria-expanded'),'true');
+   assert.match(await l('.concentration-copy').innerText(),/Урон 22/);
+   assert.equal(await l('.concentration-question').getAttribute('data-check-id'),'hero-only');
+  }
   const after=await workspace();
   assert.equal(after.revision,before.revision);
   assert.deepEqual(after.state.concentrationChecks,before.state.concentrationChecks);
