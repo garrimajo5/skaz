@@ -139,7 +139,9 @@ const SkazStorage = (() => {
     const rest=root.querySelector?.('#rest');
     if(rest){
       const unavailable=!can('character');
-      rest.disabled=unavailable;
+      // Pending HP writes can close a dialog back onto Rest. Keep its keyboard
+      // target mounted and focusable, but do not allow another rest to start.
+      rest.disabled=unavailable&&!(resourceQueue?.length&&canResource());
       rest.setAttribute('aria-disabled',String(unavailable));
       rest.title=unavailable?'Отдых доступен после сохранения, если у тебя есть права на персонажа':'Отдых';
     }

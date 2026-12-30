@@ -1,0 +1,126 @@
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {mkdirSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import {resolve} from 'node:path';
+import {createApp} from '../server/app.mjs';
+import {openStore} from '../server/store.mjs';
+import {frame} from './summon-viewport-252.mjs';
+
+const [pkg,out,mode,...extra]=process.argv.slice(2);
+if(!pkg||!out||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-health-return-252.mjs PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type]');
+mkdirSync(out,{recursive:true});
+const {chromium}=createRequire(resolve(pkg))('playwright');
+const origin='http://127.0.0.1:4337';
+const change=origin+'/api/resources/change';
+const browser=await chromium.launch({
+ ...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),
+ ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]
+});
+
+async function check(width,height,theme,source,queued=false){
+ const store=openStore(':memory:');
+ const server=createApp(store);
+ const context=await browser.newContext({viewport:{width,height},hasTouch:true,isMobile:true});
+ const p=await context.newPage();
+ const errors=[],writes=[];
+ p.on('pageerror',e=>errors.push(e.message));
+ p.setDefaultTimeout(5000);
+ const l=s=>p.locator(s);
+ const ready=async()=>{await l('#sync-status[data-state=ready]').waitFor();await frame(p)};
+ const press=async key=>{await p.keyboard.press(key);await frame(p)};
+ const shot=name=>p.screenshot({path:resolve(out,[source,width,height,name].join('-')+'.png')});
+ const focused=async id=>{
+  const result=await l('#'+id).evaluate(el=>{
+   const r=el.getBoundingClientRect();
+   const visible=[3,r.height/2,r.height-3].every(y=>el.contains(document.elementFromPoint(r.left+r.width/2,r.top+y)));
+   return {active:document.activeElement.id||document.activeElement.tagName,visible};
+  });
+  assert.deepEqual(result,{active:id,visible:true});
+ };
+ const gate=Promise.withResolvers(),pending=Promise.withResolvers();
+ try{
+  const {revision,state}=store.read();
+  store.update({mutationId:randomUUID(),expectedRevision:revision,label:'Подготовка',state:{
+   ...state,hp:0,tempHp:3,slots:{1:0,2:0,3:0},inspiration:0,
+   deathSaves:{successes:0,failures:0,status:'stable'}
+  }});
+  const before=store.read();
+  await new Promise((ok,fail)=>server.once('error',fail).listen(4337,'127.0.0.1',ok));
+  await p.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
+  await p.route(change,async route=>{
+   writes.push(route.request().postDataJSON());
+   const response=await route.fetch();
+   if(writes.length===1){pending.resolve();await gate.promise}
+   await route.fulfill({response});
+  });
+  await p.goto(origin+'/#play');await ready();
+  const filter=l('#quick-filter-exhausted');
+  if(width>=1000)await filter.tap();
+  const pressed=await filter.getAttribute('aria-pressed');
+  const enter=async()=>{
+   await l('#'+source).tap();
+   await l(source==='rest'?'#rest-heal':'#death-heal').tap();
+   await l('#hp-value').fill('1');
+  };
+  await enter();await press('Escape');await focused(source);
+  assert.deepEqual(store.read().state,before.state);
+  await enter();
+  await p.setViewportSize({width:height,height:width});await frame(p);
+  await l('#hp-value').press('Enter');
+  await l('#sync-status:not([data-state=ready])').waitFor();
+  await Promise.race([pending.promise,new Promise((_,reject)=>AbortSignal.timeout(6000).addEventListener('abort',()=>reject(Error('missing health response'))))]);
+  await frame(p);
+  await focused(source);
+  assert.equal(await l('#rest').getAttribute('aria-disabled'),'true');
+  if(source==='rest'){
+   await press('Enter');
+   assert.equal(await l('#dialog').isVisible(),false);
+   const originBox=await l('#rest').boundingBox();
+   await p.touchscreen.tap(originBox.x+originBox.width/2,originBox.y+originBox.height/2);
+   await frame(p);
+   assert.equal(await l('#dialog').isVisible(),false);
+  }
+  assert.equal(store.read().state.hp,1);
+  assert.equal(writes.length,1);
+  await press('Tab');await focused('undo');
+  await press('Shift+Tab');await focused(source);
+  if(!queued){gate.resolve();await ready();await focused(source)}
+  await press('Tab');await focused('undo');await shot('undo');
+  await press('Enter');gate.resolve();
+  await ready();await focused(source);
+  await shot('return');
+  const receipt=await l('#toast').evaluate(el=>{
+   const note=el.getBoundingClientRect();
+   const dots=[...document.querySelectorAll('#quick-resource-list button[data-resource]')];
+   let overlaps=0;
+   for(const button of dots){
+    const r=button.getBoundingClientRect();
+    const x=(Math.min(note.right,r.right)+Math.max(note.left,r.left))/2;
+    const y=(Math.min(note.bottom,r.bottom)+Math.max(note.top,r.top))/2;
+    if(x<=r.left||x>=r.right||y<=r.top||y>=r.bottom||x<=0||x>=innerWidth||y<=0||y>=innerHeight)continue;
+    overlaps++;
+    if(el.contains(document.elementFromPoint(x,y)))throw Error('receipt catches pointer events');
+   }
+   return {overlaps,events:getComputedStyle(el).pointerEvents};
+  });
+  assert.equal(receipt.events,'none');
+  if(receipt.overlaps)console.log('receipt passes through',receipt.overlaps);
+  assert.equal(await filter.getAttribute('aria-pressed'),pressed);
+  assert.equal(await l('#rest').getAttribute('aria-disabled'),'false');
+  assert.equal(writes.length,2);
+  assert.equal(store.read().revision,before.revision+2);
+  const after=store.read().state;
+  for(const key of ['hp','tempHp','deathSaves','slots','inspiration'])assert.deepEqual(after[key],before.state[key],key);
+  assert.deepEqual(errors,[]);
+  console.log(source,width,height,queued?'queued':'settled','OK');
+ }catch(error){await shot('failed');console.error(source,width,height,errors);throw error}
+ finally{gate.resolve();await context.close();server.closeAllConnections();server.close();store.close()}
+}
+try{
+ for(const source of ['rest','workspace-health']){
+  for(const [w,h,t,q] of [[1180,820,'polar',true],[820,1180,'coal'],[844,390,'atlas'],[390,844,'polar',true],[568,320,'coal',true],[320,568,'atlas']]){
+   await check(w,h,t,source,q);
+  }
+ }
+}finally{await browser.close()}

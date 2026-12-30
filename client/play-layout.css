@@ -1773,6 +1773,7 @@ body[data-page="play"] .play-layout { display: block; }
   white-space: normal;
 }
 #quick-state #rest { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+#quick-state #rest[aria-disabled="true"]:not(:disabled) { opacity: .65; cursor: wait; }
 #quick-state #rest svg { width: 18px; height: 18px; }
 #quick-state :is(#quick-filter-exhausted, .quick-rest-label) { display: none; }
 #quick-state .quick-resources {
