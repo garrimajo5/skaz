@@ -18,7 +18,7 @@ async function check(browser,width,height,theme,reload){
  const context=await browser.newContext({viewport:{width,height},hasTouch:true});
  const page=await context.newPage();
  page.setDefaultTimeout(6000);
- const writes=[];
+ const writes=[],senders=[];
  // Each tab has its own selected character. An unscoped read sees the default hero.
  let view;
  page.on('request',req=>{
@@ -33,7 +33,10 @@ async function check(browser,width,height,theme,reload){
  try{
   await new Promise((ok,fail)=>game.server.once('error',fail).listen(4337,'127.0.0.1',ok));
   await context.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
-  context.on('request',req=>{if(req.url()===change)writes.push(req.postDataJSON())});
+  context.on('request',req=>{if(req.url()===change){
+   writes.push(req.postDataJSON());
+   senders.push(req.headers()['x-skaz-view']);
+  }});
   await page.goto(origin+'/#play');
   const ready=async()=>{await page.locator('#sync-status[data-state=ready]').waitFor();await frame(page)};
   const hero=page.locator('.play-hero-name strong').first();
@@ -112,6 +115,7 @@ async function check(browser,width,height,theme,reload){
   assert.equal(writes.length,2);
   assert.ok(writes[0].mutationId);
   assert.deepEqual(writes[1],writes[0]);
+  assert.deepEqual(senders,[view,view]);
   assert.match(await action.getAttribute('aria-label'),/нет доступного счётчика/);
   if(!reload)await undo.waitFor();
   await choose('Лира','1 ячейка · 1 круг',reload);
@@ -150,6 +154,7 @@ async function check(browser,width,height,theme,reload){
   assert.deepEqual(final.context,other.context);
   assert.deepEqual(final.state.slots,{...other.state.slots,1:other.state.slots[1]-1});
   assert.equal(writes.length,3);
+  assert.deepEqual(senders,[view,view,view]);
   console.log(width,height,theme,reload?'reload':'retry','OK');
  }finally{
   await context.close();
