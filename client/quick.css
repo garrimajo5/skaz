@@ -1134,6 +1134,10 @@ nav i[hidden]{display:none}
   gap: 6px;
   padding: 3px 6px;
  }
+ /* Leave the actor switcher reachable when both answers fit side by side. */
+ body:has(.play-screen[data-has-summons]) .concentration-question:not([data-folded]) {
+  grid-template-columns: 44px minmax(0, 1fr) fit-content(208px);
+ }
  .concentration-question .concentration-copy { gap: 0; align-content: center; line-height: 1.1; white-space: normal; overflow-wrap: anywhere; }
  .concentration-question > .concentration-answers { align-items: stretch; gap: 4px; }
  .concentration-question button { padding: 0 8px; flex: 1 0 auto; }

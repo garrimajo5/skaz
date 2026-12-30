@@ -967,13 +967,14 @@ function concentrationQuestion(){
   if(!check||!state.concentration||check.spell!==state.concentration)return '';
   const enabled=SkazStorage.canResource?.()??SkazStorage.editable();
   const snapshot=esc(SkazStorage.snapshotKey());
+  const title=page==='play'&&SkazPlay.summonActive()?'Концентрация героя':'Проверка концентрации';
   const answers=[['pass','Прошёл'],['fail','Провалил']].map(([answer,label])=>
     `<button data-concentration-answer="${answer}" data-check-id="${esc(check.id)}" data-snapshot="${snapshot}" ${enabled?'':'disabled'}>${label}</button>`
   ).join('');
   return `<div class="concentration-question" role="status" data-check-id="${esc(check.id)}">
     <button type="button" class="concentration-fold" aria-expanded="true" aria-label="Свернуть проверку концентрации" title="Свернуть проверку концентрации"><span>СЛ ${check.dc}</span></button>
-    <div class="concentration-copy" tabindex="-1" role="group" aria-label="Проверка концентрации · СЛ ${check.dc} · Урон ${check.damage}">
-      <strong><span>Проверка концентрации</span> <span class="concentration-difficulty">СЛ ${check.dc}</span></strong>
+    <div class="concentration-copy" tabindex="-1" role="group" aria-label="${title} · СЛ ${check.dc} · Урон ${check.damage}">
+      <strong><span>${title}</span> <span class="concentration-difficulty">СЛ ${check.dc}</span></strong>
       <span>Урон ${check.damage} · осталось ${checks.length}</span>
     </div>
     <div class="concentration-answers">${answers}</div>
