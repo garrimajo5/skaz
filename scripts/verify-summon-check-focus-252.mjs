@@ -163,7 +163,11 @@ for(const [width,height,theme] of sizes){
     await p.screenshot({path:resolve(out,width+'-undo.png')});
     assert.ok((await hp.evaluate(hitPoints))[1].hit);
     assert.ok((await undo.evaluate(hitPoints))[1].hit);
-    assert.match(await l('#toast').textContent(),/Герой/);
+    // The tightest layout shows only an arrow. Hidden receipt text alone
+    // does not identify whose change the button will undo.
+    const action='Отменить изменение героя';
+    assert.equal(await l('#toast').getByRole('button',{name:action,exact:true}).getAttribute('id',{timeout:1500}),'undo');
+    assert.equal(await undo.getAttribute('title'),action);
     await activate(undo);await frame();
     assert.equal(await actor(),second);assert.equal(await l('.play-hp-current').textContent(),'75');
     assert.equal(writes.length,1);
