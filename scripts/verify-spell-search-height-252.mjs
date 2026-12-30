@@ -36,6 +36,7 @@ async function checkFeedback(page,field,matches,query,visibleHeight,label){
  await field.press('Enter');
  const status=page.locator('#play-search-status');
  await status.filter({hasText:unavailable?'Поиск недоступен':'Ничего не найдено'}).waitFor();
+ assert.equal(await status.innerText(),unavailable?'Поиск недоступен. Повтори запрос.':'Ничего не найдено. Измени название.',label);
  const submit=page.locator('#play-search-form button');
  // Cover the transition between compact and full layout without closing the keyboard.
  for(const h of new Set([visibleHeight,140,155,240,270])){
