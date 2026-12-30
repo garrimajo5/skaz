@@ -2976,6 +2976,14 @@ function positionWorkspaceNotice(campaign=false){
  const undoReceipt=(page==='play'||page==='spells')&&message.querySelector('.undo-status');
  const title=undoReceipt&&$('.play-heading h1')?.getBoundingClientRect();
  const withTitle=title?.width?[...withLabels,title]:(filter||captions.length?upper:withLabels);
+ // A passive review receipt should also spare the session caption and hero
+ // when possible. Keep interactive controls first if space runs out.
+ if(message.dataset.reviewReceipt==='true'&&title?.width){
+  for(const node of $$('.play-heading .play-session > span, .play-hero-band')){
+   const rect=node.getBoundingClientRect();
+   if(rect.width&&rect.height)withTitle.push(rect);
+  }
+ }
  let shift=offset(undefined,withTitle);
  if(shift===undefined&&withTitle!==withLabels)shift=offset(0,withTitle);
  // A summon has no hero resource panel. Use free space below its controls
@@ -3276,7 +3284,7 @@ function confirmResourceNotice(acknowledged){
  }
  scheduleWorkspaceNotice();
 }
-function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,persistent=false,inDialog=false,dialogTop=false,workspaceTop=false,dialogAction=null,castUndoId=null,spentItemId=null,undoControl=null,resourceUndo=false,resourceProblem=false,queuedUndo=false,slotBalance=null,bookSaved=false,biographyStatus=''}={}){
+function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,persistent=false,inDialog=false,dialogTop=false,workspaceTop=false,dialogAction=null,castUndoId=null,spentItemId=null,undoControl=null,resourceUndo=false,resourceProblem=false,queuedUndo=false,receiptLabel=null,slotBalance=null,bookSaved=false,biographyStatus=''}={}){
  const notification=$('#toast'),dialog=$('#dialog');
  dismissBookNotice=null;
  dismissBiographyConflict=null;
@@ -3348,16 +3356,18 @@ function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,
  notification.dataset.persistent=String(persistent);
  notification.dataset.resourceMutation=resourceMutationId||'';
  notification.dataset.castReceipt=castUndoId?'true':'';
+ notification.dataset.reviewReceipt=receiptLabel?'true':'';
  notification.dataset.resourceNotice=resourceMutationId?'pending':resourceProblem?'problem':'';
  notification.dataset.position=(workspaceTop||resourceProblem||inDialog&&dialogTop||undo&&!error&&!persistent&&!inDialog)?'top':'default';
  const undoMarkup='<button id="undo" title="Отменить" aria-label="Отменить"><span class="toast-undo-label">Отменить</span><span class="toast-undo-icon" data-ui-icon="undo" aria-hidden="true"></span></button>';
  const detail=esc(text)+(resourceMutationId?' · <span class="resource-receipt" data-alternate="сохранено"><span data-resource-status>в очереди</span></span>':'');
- const body=slotBalance?`<span class="slot-notice-detail">${detail}</span><span class="slot-notice-balance" aria-hidden="true"><span data-ui-icon="pending"></span>${esc(slotBalance)}</span>`:queuedUndo?`<span class="undo-detail">${detail}</span><span class="undo-short" aria-hidden="true"><span data-ui-icon="pending"></span>Отмена</span>`:detail;
+ const shortReceipt=queuedUndo?'<span data-ui-icon="pending"></span>Отмена':esc(receiptLabel||'');
+ const body=slotBalance?`<span class="slot-notice-detail">${detail}</span><span class="slot-notice-balance" aria-hidden="true"><span data-ui-icon="pending"></span>${esc(slotBalance)}</span>`:shortReceipt?`<span class="undo-detail">${detail}</span><span class="undo-short" aria-hidden="true">${shortReceipt}</span>`:detail;
  const receipt=biographyStatus
   ?`<span class="biography-detail">${body}</span><span class="biography-short" aria-hidden="true">${biographyStatus==='saved'?'Сохранено':'Черновик'}</span>`
   :body;
  const owner=resourceUndo?'<span data-resource-owner></span>':'';
- notification.innerHTML=`<span${queuedUndo?' class="undo-status"':''}${persistent||dialogTop?' tabindex="0"':''}>${owner}${receipt}</span>${undo?undoMarkup:''}`;
+ notification.innerHTML=`<span${shortReceipt?' class="undo-status"':''}${persistent||dialogTop?' tabindex="0"':''}>${owner}${receipt}</span>${undo?undoMarkup:''}`;
  notification.classList.add('show');
  positionDialogNotice();
  if(workspaceNoticeVisible())positionWorkspaceNotice();

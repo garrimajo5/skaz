@@ -284,6 +284,9 @@ body[data-page]:not([data-concentration-question="true"]) > #toast.show[data-pos
   transform: none;
  }
 }
+/* The open menu already explains the conflict. Keep the prompt in the live
+   region and reveal it again if the menu closes before the toast expires. */
+body:has(#session-menu[open] [data-review-needed]) > #toast[data-resource-notice="problem"] { clip-path: inset(50%); }
 #toast[data-resource-notice="problem"] > span {
  max-block-size: none;
  line-height: 1.15;

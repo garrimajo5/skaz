@@ -3286,6 +3286,7 @@ test('explicit queue reconciliation archives exact commands, checks intervening 
  current={...current,revision:2};await h.get('#resource-review-accept').onclick();assert.equal(local.getItem(key),saved);
  await h.click('resource-review');await h.get('#resource-review-accept').onclick();
  assert.equal(h.state().hp,10);assert.equal(h.api.editable(),true);
+ assert.deepEqual({...h.messageOptions.at(-1)},{dismissible:true,workspaceTop:true,receiptLabel:'Сверено'});
  const archived=[...local.values.keys()].find(k=>k.startsWith(key+':archive:'));assert.equal(local.getItem(archived),saved);
  h.api.settings();h.get('#saved-drafts').onclick();assert.match(h.dialog(),/Архив очереди/);
 });
