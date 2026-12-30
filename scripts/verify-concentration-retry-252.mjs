@@ -11,7 +11,7 @@ const change=origin+'/api/resources/change';
 const read=async()=> (await fetch(origin+'/api/workspace')).json();
 const frame=p=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 async function check(browser,width,height,theme,mode){
- const fixture=createQuickAccessFixture({extraSpells:mode==='cantrip'||mode==='adjacent'||mode==='conflict'?['resistance']:[]});
+ const fixture=createQuickAccessFixture({extraSpells:mode.endsWith('Slot')?['fly']:mode==='cantrip'||mode==='adjacent'||mode==='conflict'?['resistance']:[]});
  let p;
  try{
   await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
@@ -37,6 +37,54 @@ async function check(browser,width,height,theme,mode){
    await reply.dispose();
    await route.abort('failed');
   },{times:1});
+  if(mode==='firstSlot'||mode==='replaceSlot'||mode==='retrySlot'){
+   const fly=cast('fly'),replace=mode!=='firstSlot';
+   await p.locator('[data-play-spell-scope=all]').tap();
+   await write(cast('fireball'));
+   if(replace)await write(cast('detect-magic'));
+   const before=await read();
+   assert.equal(before.state.slots[3],1);
+   assert.equal(Boolean(before.state.concentration),replace);
+   const geometry=()=>fly.evaluate(el=>{
+    const button=el.getBoundingClientRect(),row=el.closest('.play-spell-action').getBoundingClientRect();
+    return [button.x,button.y-row.y,button.width,button.height,row.height];
+   });
+   const baseline=await geometry();
+   const ids=[];
+   p.on('request',req=>{if(req.url()===change)ids.push(req.postDataJSON().mutationId)});
+   if(replace){
+    await fly.press('Enter');
+    assert.ok((await p.locator('#cast-replacement').innerText()).includes(before.state.concentration));
+    await p.keyboard.press('Escape');await frame(p);
+    assert.deepEqual(ids,[]);
+    assert.equal((await read()).revision,before.revision);
+    assert.ok(await fly.evaluate(el=>document.activeElement===el));
+    await fly.press('Enter');
+   }
+   if(mode==='retrySlot'){
+    await lose();
+    await submit.press('Enter');
+    await p.locator('#sync-status[data-state=problem]').waitFor();await frame(p);
+    assert.deepEqual(await geometry(),baseline,'lost reply');
+    await p.evaluate(()=>window.dispatchEvent(new Event('online')));
+    await ready();
+    assert.equal(ids.length,2);
+    assert.ok(ids[0]&&ids[0]===ids[1]);
+   }else await write(replace?submit:fly);
+   const after=await read();
+   assert.equal(after.revision,before.revision+1);
+   assert.equal(after.state.slots[3],0);
+   assert.ok(after.state.concentration&&after.state.concentration!==before.state.concentration);
+   assert.match(await fly.getAttribute('aria-label'),/Концентрация не изменится/);
+   assert.deepEqual(await geometry(),baseline,'manual fallback');
+   await write(p.locator('#undo'));
+   await p.reload();await ready();
+   const restored=await read();
+   assert.equal(restored.revision,after.revision+1);
+   assert.deepEqual(restored.state.slots,before.state.slots);
+   assert.equal(restored.state.concentration,before.state.concentration);
+   return;
+  }
   if(mode==='fold'||mode==='foldRetry'||mode==='foldSummon'){
    const summon=mode==='foldSummon';
    if(summon){
@@ -455,8 +503,15 @@ async function check(browser,width,height,theme,mode){
   assert.equal(ids.length,4);
  }finally{await p?.close();if(fixture.server.listening)await fixture.stop()}
 }
-const browser=await chromium.launch({channel:'msedge',args:option?['--blink-settings=minimumFontSize=24']:[]});
+const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args:option?['--blink-settings=minimumFontSize=24']:[]});
 async function suite(){
+ if(process.env.SKAZ_QA_LAST_SLOT==='1'){
+  for(const [w,h,theme] of [[320,568,'polar'],[568,320,'atlas'],[390,844,'coal'],[744,1133,'atlas'],[1133,744,'coal'],[1512,982,'polar']]){
+   for(const mode of ['firstSlot','replaceSlot','retrySlot'])await check(browser,w,h,theme,mode);
+   console.log(w,h,theme,'first, replace and retry OK');
+  }
+  return;
+ }
  for(const [w,h,theme] of [[520,300,'atlas'],[568,320,'polar'],[640,360,'coal'],[740,320,'atlas'],[844,390,'polar'],[915,412,'coal']]){
   await check(browser,w,h,theme,'fold');
   console.log(w,h,theme,'fold, round, rotation and answer OK');

@@ -120,22 +120,34 @@ const SkazPlayPresentation = (() => {
     return {label:manualLabel,cost,html:price+'<span class="play-command-label">'+(hasPicker?'Вручную':manualLabel)+'</span>'};
   }
 
-  /** Formats the label, cost and warning already chosen by the action controller.
+  /** @param {{manual:boolean, reserveManual:boolean, current?:string|null}} state */
+  function concentrationNote({manual,reserveManual,current}){
+    const replacing=!manual&&Boolean(current);
+    if(!reserveManual&&!replacing)return null;
+    const style=replacing?'play-cast-warning':'play-cast-note';
+    const replace='Сменит конц.',keep='Без смены конц.';
+    const text=manual?keep:replacing?replace:'Начнёт конц.';
+    const description=manual?'Концентрация не изменится':replacing?'Сменит концентрацию «'+current+'»':'Начнёт концентрацию';
+    const html=reserveManual
+      ? '<small class="'+style+'" data-alternate="'+(manual?replace:keep)+'"><span>'+text+'</span></small>'
+      : '<small class="'+style+'">'+text+'</small>';
+    return {description,html};
+  }
+
+  /** Formats the label and cost already chosen by the action controller.
    * @param {string} label
    * @param {string} [cost]
-   * @param {string} [warning]
    * @param {boolean} [hasFixedPrice] The cost is known before opening the action.
    * @param {boolean} [reserveManual] Keep the manual fallback in the same place after the final slot.
    */
-  function commandCopy(label, cost = '', warning = '', hasFixedPrice = false, reserveManual = false) {
+  function commandCopy(label, cost = '', hasFixedPrice = false, reserveManual = false) {
     const caption = hasFixedPrice && cost ? '<small class="play-price-caption" aria-hidden="true">Цена</small>' : '';
     const price = cost ? `${caption}<small class="play-cost">${escape(cost)}</small>` : '';
-    const caution = warning ? `<small class="play-cast-warning">${escape(warning)}</small>` : '';
     if (reserveManual && cost) {
       const command = '<span class="play-command-label" data-alternate="'+escape(manualLabel)+'"><span>'+escape(label)+'</span></span>';
-      return caption + reservedPrice(cost,approval) + command + caution;
+      return caption + reservedPrice(cost,approval) + command;
     }
-    return `${price}<span class="play-command-label">${escape(label)}</span>${caution}`;
+    return `${price}<span class="play-command-label">${escape(label)}</span>`;
   }
 
   /** @param {'short-rest' | 'long-rest'} recovery */
@@ -487,5 +499,5 @@ const SkazPlayPresentation = (() => {
     return count?'Завершатся проверки прежней концентрации: '+count+'.':'';
   }
 
-  return {slotPreview, checkPreview, castCost, manualCastCopy, counterPrice, commandCopy, coinGold, coinCount, walletAmount, resourceRecovery, healthStatusLabel, identityCopy, sessionDetails, prepare, refreshActor, reserveActorHeight, resources, historyButton, screen, refreshBattleControls, actorName, turnLabels, note};
+  return {slotPreview, checkPreview, castCost, manualCastCopy, concentrationNote, counterPrice, commandCopy, coinGold, coinCount, walletAmount, resourceRecovery, healthStatusLabel, identityCopy, sessionDetails, prepare, refreshActor, reserveActorHeight, resources, historyButton, screen, refreshBattleControls, actorName, turnLabels, note};
 })();

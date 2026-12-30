@@ -1209,6 +1209,31 @@ test('health refresh keeps the actor band, vital value and progress nodes mounte
  }
 });
 
+test('a fixed-circle concentration spell distinguishes starting, replacing and manual recording',async()=>{
+ const h=harness(),fly=spell('Fly',3);
+ fly.entry.spell.concentration=true;
+ await loaded(h,[fly]);
+ const render=async()=>{
+  await h.click('',{playSpellScope:'all'});
+  return h.get('play-content').innerHTML;
+ };
+ let html=h.get('play-content').innerHTML;
+ assert.match(html,/aria-label="Сотворить: Fly · 1 ячейка · 3 круг · Начнёт концентрацию"/);
+ assert.doesNotMatch(html,/class="play-cast-warning"/);
+ h.concentration('Old focus');
+ html=await render();
+ assert.match(html,/aria-label="Сотворить: Fly · 1 ячейка · 3 круг · Сменит концентрацию «Old focus»"/);
+ assert.match(html,/class="play-cast-warning"[^>]*><span>Сменит конц\.<\/span>/);
+ h.setSlots({1:0,2:0,3:0});
+ await h.click('',{playSpellScope:'combat'});
+ html=await render();
+ assert.match(html,/aria-label="Записать вручную: Fly · нет ячеек 3\+ · Концентрация не изменится"/);
+ assert.doesNotMatch(html,/class="play-cast-warning"/);
+ await h.click('',{playCast:'Fly'});
+ assert.match(h.html(),/id="play-manual-cast-form"/);
+ assert.equal(h.casts.length,0);
+});
+
 test('a spell with one circle keeps manual space but announces only its active command',async()=>{
  const h=harness(),last=spell('Last',3);
  await loaded(h,[last]);

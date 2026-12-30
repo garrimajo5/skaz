@@ -379,7 +379,7 @@ body[data-theme="polar"] .play-effects {
   background: var(--workspace-play-price-bg, var(--raised));
 }
 .play-layout .play-cast:not(:disabled):hover { border-color: var(--accent); }
-.play-layout .play-action-command > :is(.play-cost, .play-command-label, .play-cast-warning) {
+.play-layout .play-action-command > :is(.play-cost, .play-command-label, .play-cast-warning, .play-cast-note) {
   display: block;
   line-height: var(--play-command-line-height, 1.35);
 }
@@ -393,7 +393,8 @@ body[data-theme="polar"] .play-effects {
 .play-action-command > [data-alternate]::after { content: attr(data-alternate); visibility: hidden; }
 .play-action-command:not(:disabled) .play-command-label { color: var(--accent); }
 .play-layout .play-cast-warning { color: var(--warn); }
-.play-layout .play-cast:has(.play-cast-warning) {
+.play-layout .play-cast-note { color: inherit; }
+.play-layout .play-cast:has(.play-cast-warning, .play-cast-note) {
   --play-command-line-height: 1.25;
   padding-block: 1px;
 }

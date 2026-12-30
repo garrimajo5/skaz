@@ -686,7 +686,6 @@ const SkazPlay = (()=>{
   const reviewHint=queueReviewHint();
   const canCast=Number.isInteger(level)&&(manual||state.hp>0&&(level===0||levels.length>0||counters.length>0));
   const enabled=SkazStorage.canResource?.()&&canCast;
-  const warning=!manual&&spell?.concentration&&state.concentration?'Сменит концентрацию «'+state.concentration+'»':'';
   const circle=selectedLevel(item);
   const choices=circles.length>1?castLevelControls(item,circles,levels,circle,name):'';
   const agreement=manual&&SkazCasting.manualAgreement(snapshot,item.catalogId,level);
@@ -696,8 +695,10 @@ const SkazPlay = (()=>{
   const cost=manualCopy?.cost??SkazPlayPresentation.castCost(showCost,level,!!sheet,circle);
   const visibleCost=choices&&!manual?SkazPlayPresentation.castCost(showCost,level,!!sheet,circle,true):cost;
   const reserveManual=!sheet&&level>0&&circles.length===1;
-  const copy=manualCopy?.html??SkazPlayPresentation.commandCopy(label,visibleCost,warning?'Сменит конц.':'',level===0||!sheet,reserveManual);
-  return '<div class="play-casting-controls">'+choices+'<button class="play-cast play-action-command" data-play-cast="'+escape(item.catalogId)+'" '+(enabled?'':'disabled')+' aria-label="'+escape(label+': '+name+(cost?' · '+cost:'')+(warning?' · '+warning:'')+reviewHint)+'">'+copy+'</button></div>';
+  const note=spell?.concentration?SkazPlayPresentation.concentrationNote({manual,reserveManual,current:state.concentration}):null;
+  const detail=note?.description;
+  const copy=manualCopy?.html??SkazPlayPresentation.commandCopy(label,visibleCost,level===0||!sheet,reserveManual);
+  return '<div class="play-casting-controls">'+choices+'<button class="play-cast play-action-command" data-play-cast="'+escape(item.catalogId)+'" '+(enabled?'':'disabled')+' aria-label="'+escape(label+': '+name+(cost?' · '+cost:'')+(detail?' · '+detail:'')+reviewHint)+'">'+copy+(note?.html??'')+'</button></div>';
  }
  function openManualCast(item,captured,snapshot,trigger){
   const {catalogId,entry}=item,level=entry.spell.level;
@@ -837,7 +838,7 @@ const SkazPlay = (()=>{
   const reviewHint=queueReviewHint();
   const action=charges
    ?`<button class="play-action-command" data-play-charges="${id}" aria-label="${chargeAction}: ${name}${reviewHint}"${reviewHint?' disabled':''}>${SkazPlayPresentation.commandCopy(chargeAction)}</button>`
-   :`<button class="play-action-command" data-play-spend="${id}" aria-label="Списать один: ${name}${reviewHint}" ${SkazStorage.editable()?'':'disabled'}>${SkazPlayPresentation.commandCopy('Списать','1 предмет','',true)}</button>`;
+   :`<button class="play-action-command" data-play-spend="${id}" aria-label="Списать один: ${name}${reviewHint}" ${SkazStorage.editable()?'':'disabled'}>${SkazPlayPresentation.commandCopy('Списать','1 предмет',true)}</button>`;
   const art=typeof SkazArt!=='undefined'?SkazArt.markup(entry):'';
   return `<div class="play-item"><button class="play-row" data-play-read="item" data-id="${id}">${art}<span class="play-item-copy"><strong>${name}</strong><span class="play-item-balance">${details}</span></span></button>${action}</div>`;
  }
