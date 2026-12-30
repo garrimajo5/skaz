@@ -4,8 +4,10 @@ import {mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 const [pkg,out,...flags]=process.argv.slice(2);
-if(!pkg||!out||flags.some(flag=>!['--large-type','--keyboard-contrast','--switcher'].includes(flag)))throw Error('Usage: node scripts/verify-summon-check-focus-252.mjs PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type] [--keyboard-contrast] [--switcher]');
+if(!pkg||!out||flags.some(flag=>!['--large-type','--keyboard-contrast','--switcher','--twins'].includes(flag)))throw Error('Usage: node scripts/verify-summon-check-focus-252.mjs PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type] [--keyboard-contrast] [--switcher | --twins]');
+const twins=flags.includes('--twins');
 const switcher=flags.includes('--switcher');
+if(twins&&switcher)throw Error('Choose one scenario');
 const keyboard=flags.includes('--keyboard-contrast');
 const activate=button=>keyboard?button.press('Enter'):button.tap();
 const {chromium}=createRequire(resolve(pkg))('playwright');
@@ -24,7 +26,7 @@ for(const [width,height,theme] of sizes){
  const game=createQuickAccessFixture({campaignPeople:true,lastSlot:true});
  const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,forcedColors:keyboard?'active':'none'});
  p.setDefaultTimeout(6000);
- const errors=[];
+ const errors=[],release=Promise.withResolvers();
  p.on('pageerror',e=>errors.push(e.message));
  const hitPoints=el=>{
   const r=el.getBoundingClientRect(),x=r.left+r.width/2;
@@ -39,31 +41,34 @@ for(const [width,height,theme] of sizes){
   const response=await fetch(origin+'/api/workspace',{method:'PUT',
    headers:{'Content-Type':'application/json','X-Skaz-Client':'local-v1',Origin:origin},
    body:JSON.stringify({mutationId:crypto.randomUUID(),expectedRevision:revision,label:'Проверка',state:{
-    ...state,tempHp:18,concentration:'Невидимость',concentrationChecks:[{id:'hero-only',spell:'Невидимость',damage:22,dc:11}]}})});
+    ...state,tempHp:twins?40:18,concentration:'Невидимость',concentrationChecks:twins?[]:[{id:'hero-only',spell:'Невидимость',damage:22,dc:11}]}})});
   assert.ok(response.ok);
-  const before=await workspace();
+  const initial=await workspace();
   await p.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
   await p.goto(origin+'/#play');await ready(p);
 
   const stat=l('#play-summon-stat-block');
   const fold=l('.concentration-fold');
   if(await fold.isVisible())await activate(fold);
-  await tap('#play-summons');
-  await tap('#play-summon-bestiary');
-  const search=l('#catalog-search input[name=q]');
-  await search.fill('Полярный волк');
-  await search.press('Enter');
-  const tile=l('.catalog-tile').filter({hasText:'Полярный волк'}).getByRole('button').first();
-  await activate(tile);
-  await tap('#catalog-add-summon');
-  await stat.waitFor();
-  const wolf=await actor();
+  const addWolf=async()=>{
+   await tap('#play-summons');
+   await tap('#play-summon-bestiary');
+   const search=l('#catalog-search input[name=q]');
+   await search.fill('Полярный волк');
+   await search.press('Enter');
+   const tile=l('.catalog-tile').filter({hasText:'Полярный волк'}).getByRole('button').first();
+   await activate(tile);
+   await tap('#catalog-add-summon');
+   await stat.waitFor();
+   return actor();
+  };
+  const wolf=await addWolf();
   assert.ok(wolf);
-  const verify=async phase=>{
+  const verify=async(phase,checkId='hero-only')=>{
    await frame();
    assert.equal(await actor(),wolf);
    assert.equal(await l('.play-hp-current').textContent(),'75');
-   assert.equal(await l('.concentration-question').getAttribute('data-check-id'),'hero-only');
+   assert.equal(await l('.concentration-question').getAttribute('data-check-id'),checkId);
    assert.match(await l('.concentration-copy').textContent(),/Концентрация героя/);
    assert.ok(await stat.evaluate(el=>document.activeElement===el),phase+' focus '+width);
    const points=await stat.evaluate(hitPoints);
@@ -77,42 +82,129 @@ for(const [width,height,theme] of sizes){
    assert.match(await dialog.innerText(),/Полярный волк/);
    assert.match(await dialog.textContent(),/Ледяное дыхание/);
   };
-  await verify('added');
-  await open();
-  await p.setViewportSize({width:height,height:width});await frame();
-  await p.keyboard.press('Escape');
-  await l('#dialog').waitFor({state:'hidden'});
-  await verify('escape');
-  await open();
-  await p.setViewportSize({width,height});await frame();
-  await activate(p.getByRole('button',{name:'К призыву',exact:true}).first());
-  await l('#dialog').waitFor({state:'hidden'});
-  await verify('back');
-  if(switcher){
-   const stops=['play-actor-next','play-summons','play-actor-prev'];
-   // Walk the actual tab order, including any intervening turn counters.
-   for(let i=0;i<18&&stops.length;i++){
-    await p.keyboard.press('Shift+Tab');await frame();
-    const id=await p.evaluate(()=>document.activeElement?.id);
-    if(!stops.includes(id))continue;
-    assert.equal(id,stops.shift());
-    const hits=await l('#'+id).evaluate(hitPoints);
-    await p.screenshot({path:resolve(out,width+'-'+id+'.png')});
-    assert.ok(hits.every(pt=>pt.hit),id+' '+width+' '+JSON.stringify(hits));
-   }
-   assert.deepEqual(stops,[]);
+  async function replayWithTwins(){
+   const returnToSwitcher=async()=>{
+    await p.evaluate(()=>window.scrollTo(0,0));await frame();
+    if(await fold.isVisible()&&await fold.getAttribute('aria-expanded')==='true')await activate(fold);
+    await frame();
+   };
+   await returnToSwitcher();
+   const second=await addWolf();
+   assert.ok(second&&second!==wolf);
+   await returnToSwitcher();
+   await tap('#play-actor-next');
+
+   await tap('#workspace-health');
+   await l('#hp-value').fill('22');
+   const writes=[],endpoint=origin+'/api/resources/change';
+   // The server commits the hit before the player starts editing the second wolf.
+   const received=Promise.withResolvers();
+   p.on('request',req=>{if(req.url()===endpoint)writes.push(req.postDataJSON())});
+   await p.route(endpoint,async route=>{
+    try{
+     const reply=await route.fetch({timeout:6000});
+     assert.ok(reply.ok());
+     received.resolve();
+     await release.promise;
+     await route.abort('failed');
+    }catch(error){errors.push(error.message);received.reject(error);await route.abort()}
+   },{times:1});
+   await Promise.all([p.waitForRequest(endpoint),tap('#apply-hp'),received.promise]);
+   await frame();
+
+   const before=await workspace();
+   assert.equal(before.state.concentrationChecks.length,1);
+   assert.equal(before.state.concentrationChecks[0].dc,11);
+   assert.equal(before.state.concentrationChecks[0].damage,22);
+   assert.equal(before.revision,initial.revision+1);
+   assert.equal(before.state.tempHp,18);
+   assert.equal(before.state.hp,initial.state.hp);
+   await returnToSwitcher();await tap('#play-actor-prev');
+   assert.equal(await actor(),second);
+   assert.match(await l('#play-summons').innerText(),/№2/);
+   await tap('#workspace-health');
+   const field=l('#play-summon-hp');
+   assert.equal(await field.inputValue(),'75');
+   if(keyboard){
+    await field.press('Control+a');await field.press('0');
+   }else await field.fill('0');
+   const focused=await field.elementHandle();
+   await p.setViewportSize({width:height,height:width});await frame();
+   release.resolve();await l('#sync-status[data-state=problem]').waitFor();await frame();
+   assert.ok(await focused.evaluate(el=>document.activeElement===el&&el.isConnected&&!!el.closest('#dialog')),'focus on error '+width);
+   const [retry]=await Promise.all([p.waitForResponse(endpoint),p.evaluate(()=>window.dispatchEvent(new Event('online')))]);
+   assert.equal(retry.status(),200);
+   assert.ok(writes[0].mutationId);
+   assert.deepEqual(writes,[writes[0],writes[0]]);
+   await ready(p);await frame();
+   assert.ok(await focused.evaluate(el=>document.activeElement===el&&el.isConnected),'focus on retry '+width);
+   assert.equal(await field.inputValue(),'0');
+   assert.ok((await field.evaluate(hitPoints)).every(pt=>pt.hit),'HP field covered '+width);
+   await p.screenshot({path:resolve(out,width+'-retry.png')});
+   await p.setViewportSize({width,height});await frame();
+   assert.ok(await focused.evaluate(el=>document.activeElement===el&&el.value==='0'));
+   await tap('#play-summon-form [type=submit]');
+   await l('#dialog').waitFor({state:'hidden'});
+   assert.equal(await actor(),second);
+   assert.equal(await l('.play-hp-current').textContent(),'0');
+   await p.reload();await ready(p);await frame();
+   assert.equal(await actor(),second);
+   assert.equal(await l('.play-hp-current').textContent(),'0');
+   await returnToSwitcher();await tap('#play-actor-prev');
    assert.equal(await actor(),wolf);
-   if(await fold.getAttribute('aria-expanded')==='false')await activate(fold);
-   assert.equal(await fold.getAttribute('aria-expanded'),'true');
-   assert.match(await l('.concentration-copy').innerText(),/Урон 22/);
-   assert.equal(await l('.concentration-question').getAttribute('data-check-id'),'hero-only');
+   assert.equal(await l('.play-hp-current').textContent(),'75');
+   assert.match(await l('#play-summons').innerText(),/№1/);
+   await open();await p.keyboard.press('Escape');
+   await verify('switch',before.state.concentrationChecks[0].id);
+   await returnToSwitcher();await tap('#play-actor-next');
+   assert.equal(await actor(),second);
+   await tap('#play-remove-active-summon');
+   assert.match(await l('#play-remove-member').textContent(),/№2 · .*хиты 0\/75/);
+   await tap('#play-confirm-remove-summon');
+   await returnToSwitcher();await tap('#play-summons');
+   assert.deepEqual(await l('[data-play-select-summon]').evaluateAll(nodes=>nodes.map(el=>el.dataset.playSelectSummon)),['',wolf]);
+   assert.equal(writes.length,2);
+   return before;
+  }
+  const expected=twins?await replayWithTwins():initial;
+  if(!twins){
+   await verify('added');
+   await open();
+   await p.setViewportSize({width:height,height:width});await frame();
+   await p.keyboard.press('Escape');
+   await l('#dialog').waitFor({state:'hidden'});
+   await verify('escape');
+   await open();
+   await p.setViewportSize({width,height});await frame();
+   await activate(p.getByRole('button',{name:'К призыву',exact:true}).first());
+   await l('#dialog').waitFor({state:'hidden'});
+   await verify('back');
+   if(switcher){
+    const stops=['play-actor-next','play-summons','play-actor-prev'];
+    // Walk the actual tab order, including any intervening turn counters.
+    for(let i=0;i<18&&stops.length;i++){
+     await p.keyboard.press('Shift+Tab');await frame();
+     const id=await p.evaluate(()=>document.activeElement?.id);
+     if(!stops.includes(id))continue;
+     assert.equal(id,stops.shift());
+     const hits=await l('#'+id).evaluate(hitPoints);
+     await p.screenshot({path:resolve(out,width+'-'+id+'.png')});
+     assert.ok(hits.every(pt=>pt.hit),id+' '+width+' '+JSON.stringify(hits));
+    }
+    assert.deepEqual(stops,[]);
+    assert.equal(await actor(),wolf);
+    if(await fold.getAttribute('aria-expanded')==='false')await activate(fold);
+    assert.equal(await fold.getAttribute('aria-expanded'),'true');
+    assert.match(await l('.concentration-copy').innerText(),/Урон 22/);
+    assert.equal(await l('.concentration-question').getAttribute('data-check-id'),'hero-only');
+   }
   }
   const after=await workspace();
-  assert.equal(after.revision,before.revision);
-  assert.deepEqual(after.state.concentrationChecks,before.state.concentrationChecks);
-  assert.equal(after.state.concentration,before.state.concentration);
+  assert.equal(after.revision,expected.revision);
+  assert.deepEqual(after.state.concentrationChecks,expected.state.concentrationChecks);
+  assert.equal(after.state.concentration,expected.state.concentration);
   assert.deepEqual(errors,[]);
   console.log(width,height,theme,'OK');
- }finally{await p.close();await game.stop()}
+ }finally{release.resolve();await p.close();await game.stop()}
 }
 }finally{await browser.close()}
