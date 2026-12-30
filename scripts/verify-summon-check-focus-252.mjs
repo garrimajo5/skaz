@@ -4,12 +4,13 @@ import {mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 const [pkg,out,...flags]=process.argv.slice(2);
-if(!pkg||!out||flags.some(flag=>!['--large-type','--keyboard-contrast','--switcher','--twins','--mixed','--undo-check'].includes(flag)))throw Error('Usage: node scripts/verify-summon-check-focus-252.mjs PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type] [--keyboard-contrast] [--switcher | --twins | --mixed | --undo-check]');
+if(!pkg||!out||flags.some(flag=>!['--large-type','--keyboard-contrast','--switcher','--twins','--mixed','--undo-check','--answer-check'].includes(flag)))throw Error('Usage: node scripts/verify-summon-check-focus-252.mjs PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type] [--keyboard-contrast] [--switcher | --twins | --mixed | --undo-check | --answer-check]');
 const undoCheck=flags.includes('--undo-check');
-const twins=flags.includes('--twins')||undoCheck;
+const answerCheck=flags.includes('--answer-check');
+const twins=flags.includes('--twins')||undoCheck||answerCheck;
 const switcher=flags.includes('--switcher');
 const mixed=flags.includes('--mixed');
-if([flags.includes('--twins'),undoCheck,switcher,mixed].filter(Boolean).length>1)throw Error('Choose one scenario');
+if([flags.includes('--twins'),undoCheck,answerCheck,switcher,mixed].filter(Boolean).length>1)throw Error('Choose one scenario');
 const keyboard=flags.includes('--keyboard-contrast');
 const activate=button=>keyboard?button.press('Enter'):button.tap();
 const {chromium}=createRequire(resolve(pkg))('playwright');
@@ -23,11 +24,12 @@ const browser=await chromium.launch({
 const ready=p=>p.locator('#sync-status[data-state=ready]').waitFor();
 
 try{
-const sizes=undoCheck?[[1180,820,'coal']]:mixed?[[212,700,'polar'],[240,680,'coal'],[319,720,'atlas'],[320,640,'polar'],[360,800,'coal']]:
+const sizes=answerCheck?[]:undoCheck?[[1180,820,'coal']]:mixed?[[212,700,'polar'],[240,680,'coal'],[319,720,'atlas'],[320,640,'polar'],[360,800,'coal']]:
  switcher?[[568,320,'coal'],[540,270,'polar'],[640,360,'atlas'],[700,212,'polar'],[820,360,'polar']]:[[320,568,'polar'],[568,320,'coal'],[540,720,'polar'],[720,540,'atlas'],[744,1133,'atlas'],[1133,744,'coal'],[1180,820,'coal'],[1512,982,'polar']];
 // Rotate the same dialog on both sides of the compact layout breakpoint.
 if(twins)sizes.push([700,212,'polar'],[680,240,'coal'],[720,319,'atlas'],[640,320,'polar']);
-for(const [width,height,theme] of sizes){
+const cases=answerCheck?sizes.flatMap(size=>[[...size,'pass'],[...size,'fail']]):sizes;
+for(const [width,height,theme,decision] of cases){
  const game=createQuickAccessFixture({campaignPeople:true,lastSlot:true});
  const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,forcedColors:keyboard?'active':'none'});
  p.setDefaultTimeout(6000);
@@ -117,6 +119,73 @@ for(const [width,height,theme] of sizes){
    assert.match(await dialog.innerText(),/Полярный волк/);
    assert.match(await dialog.textContent(),/Ледяное дыхание/);
   };
+  async function answerFromSummon(answer){
+   await p.setViewportSize({width:height,height:width});await frame();
+   const target=l('[data-concentration-answer='+answer+']');
+   if(keyboard){
+    const focused=el=>el===document.activeElement&&el.matches(':focus-visible');
+    for(let i=0;i<40&&!await target.evaluate(focused);i++){
+     await p.keyboard.press('Tab');await frame();
+    }
+    assert.ok(await target.evaluate(focused),'Tab never reached '+answer);
+   }
+   assert.ok((await target.evaluate(hitPoints)).every(pt=>pt.hit),'answer hidden '+answer);
+   await p.screenshot({path:resolve(out,width+'-'+answer+'.png')});
+   if(keyboard)await p.keyboard.press('Enter');
+   else await target.tap();
+   await frame();
+   assert.equal(await l('.concentration-question').count(),0);
+  }
+  async function undoFromSummon(hp){
+   const undo=l('#toast #undo');
+   await hp.scrollIntoViewIfNeeded();await frame();
+   await p.screenshot({path:resolve(out,width+'-undo.png')});
+   assert.ok((await hp.evaluate(hitPoints))[1].hit);
+   assert.ok((await undo.evaluate(hitPoints))[1].hit);
+   // The tightest layout shows only an arrow. Hidden receipt text alone
+   // does not identify whose change the button will undo.
+   const action='Отменить изменение героя';
+   assert.equal(await l('#toast').getByRole('button',{name:action,exact:true}).getAttribute('id',{timeout:1500}),'undo');
+   assert.equal(await undo.getAttribute('title'),action);
+   if(keyboard){
+    const focused=el=>el===document.activeElement&&el.matches(':focus-visible');
+    const key=async name=>{await p.keyboard.press(name);await frame()};
+    assert.ok(await l('#play-actor-prev').evaluate(focused));
+    for(let i=0;i<40&&!await undo.evaluate(focused);i++)await key('Tab');
+    assert.ok(await undo.evaluate(focused),'Tab never reached Undo');
+    assert.ok((await undo.evaluate(hitPoints)).every(pt=>pt.hit),'Undo clipped before rotation');
+    await p.setViewportSize({width:height,height:width});await frame();
+    await p.screenshot({path:resolve(out,width+'-rotated-undo.png')});
+    assert.ok(await undo.evaluate(focused),'focus lost after rotation');
+    assert.ok((await undo.evaluate(hitPoints)).every(pt=>pt.hit),'Undo clipped after rotation');
+    const answers=l('.concentration-answers button');
+    assert.equal(await answers.count(),2);
+    assert.ok(await l('.concentration-copy').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'check text scrolls sideways at '+height);
+    for(const answer of await answers.all()){
+     assert.ok(await answer.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      // Probe the four edges, avoiding the rounded corners.
+      const x=r.left+r.width/2,y=r.top+r.height/2;
+      return r.width>=44&&r.height>=44&&[[x,r.top+2],[x,r.bottom-2],[r.left+2,y],[r.right-2,y],[x,y]]
+       .every(([px,py])=>el.contains(document.elementFromPoint(px,py)));
+     }),'answer clipped at '+height);
+    }
+    assert.ok(await l('#toast [data-resource-owner]').evaluate(el=>{
+     const range=document.createRange();range.selectNodeContents(el);
+     const text=range.getBoundingClientRect(),box=el.parentElement.getBoundingClientRect();
+     return range.getClientRects().length===1&&text.width>0&&text.left>=box.left-1&&text.top>=box.top-1&&
+      text.right<=box.right+1&&text.bottom<=box.bottom+1&&el.parentElement.scrollWidth<=el.parentElement.clientWidth+1;
+    }),'hero caption clipped at '+height);
+    await key('Shift+Tab');
+    assert.ok(await answers.last().evaluate(focused),'reverse Tab missed last answer');
+    await key('Tab');
+    assert.ok(await undo.evaluate(focused),'reverse navigation failed');
+    await key('Enter');
+    assert.ok(await hp.evaluate(focused),'focus lost after Undo');
+   }else{
+    await activate(undo);await frame();
+   }
+  }
   async function replayWithTwins(){
    const returnToSwitcher=async()=>{
     await p.evaluate(()=>window.scrollTo(0,0));await frame();
@@ -157,55 +226,10 @@ for(const [width,height,theme] of sizes){
    await returnToSwitcher();await tap('#play-actor-prev');
    assert.equal(await actor(),second);
    assert.match(await l('#play-summons').innerText(),/№2/);
-   if(undoCheck){
-    const hp=l('#workspace-health'),undo=l('#toast #undo');
-    await hp.scrollIntoViewIfNeeded();await frame();
-    await p.screenshot({path:resolve(out,width+'-undo.png')});
-    assert.ok((await hp.evaluate(hitPoints))[1].hit);
-    assert.ok((await undo.evaluate(hitPoints))[1].hit);
-    // The tightest layout shows only an arrow. Hidden receipt text alone
-    // does not identify whose change the button will undo.
-    const action='Отменить изменение героя';
-    assert.equal(await l('#toast').getByRole('button',{name:action,exact:true}).getAttribute('id',{timeout:1500}),'undo');
-    assert.equal(await undo.getAttribute('title'),action);
-    if(keyboard){
-     const focused=el=>el===document.activeElement&&el.matches(':focus-visible');
-     const key=async name=>{await p.keyboard.press(name);await frame()};
-     assert.ok(await l('#play-actor-prev').evaluate(focused));
-     for(let i=0;i<40&&!await undo.evaluate(focused);i++)await key('Tab');
-     assert.ok(await undo.evaluate(focused),'Tab never reached Undo');
-     assert.ok((await undo.evaluate(hitPoints)).every(pt=>pt.hit),'Undo clipped before rotation');
-     await p.setViewportSize({width:height,height:width});await frame();
-     await p.screenshot({path:resolve(out,width+'-rotated-undo.png')});
-     assert.ok(await undo.evaluate(focused),'focus lost after rotation');
-     assert.ok((await undo.evaluate(hitPoints)).every(pt=>pt.hit),'Undo clipped after rotation');
-     const answers=l('.concentration-answers button');
-     assert.equal(await answers.count(),2);
-     assert.ok(await l('.concentration-copy').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'check text scrolls sideways at '+height);
-     for(const answer of await answers.all()){
-      assert.ok(await answer.evaluate(el=>{
-       const r=el.getBoundingClientRect();
-       // Probe the four edges, avoiding the rounded corners.
-       const x=r.left+r.width/2,y=r.top+r.height/2;
-       return r.width>=44&&r.height>=44&&[[x,r.top+2],[x,r.bottom-2],[r.left+2,y],[r.right-2,y],[x,y]]
-        .every(([px,py])=>el.contains(document.elementFromPoint(px,py)));
-      }),'answer clipped at '+height);
-     }
-     assert.ok(await l('#toast [data-resource-owner]').evaluate(el=>{
-      const range=document.createRange();range.selectNodeContents(el);
-      const text=range.getBoundingClientRect(),box=el.parentElement.getBoundingClientRect();
-      return range.getClientRects().length===1&&text.width>0&&text.left>=box.left-1&&text.top>=box.top-1&&
-       text.right<=box.right+1&&text.bottom<=box.bottom+1&&el.parentElement.scrollWidth<=el.parentElement.clientWidth+1;
-     }),'hero caption clipped at '+height);
-     await key('Shift+Tab');
-     assert.ok(await answers.last().evaluate(focused),'reverse Tab missed last answer');
-     await key('Tab');
-     assert.ok(await undo.evaluate(focused),'reverse navigation failed');
-     await key('Enter');
-     assert.ok(await hp.evaluate(focused),'focus lost after Undo');
-    }else{
-     await activate(undo);await frame();
-    }
+   if(undoCheck||decision){
+    const hp=l('#workspace-health');
+    if(decision)await answerFromSummon(decision);
+    else await undoFromSummon(hp);
     assert.equal(await actor(),second);assert.equal(await l('.play-hp-current').textContent(),'75');
     assert.equal(writes.length,1);
     release.resolve();await l('#sync-status[data-state=problem]').waitFor();await frame();
@@ -213,14 +237,17 @@ for(const [width,height,theme] of sizes){
     await ready(p);await frame();
     if(keyboard)assert.ok(await hp.evaluate(el=>el===document.activeElement),'focus lost after replay');
     assert.equal(writes.length,3);assert.deepEqual(writes[0],writes[1]);
-    assert.equal(writes[2].targetMutationId,writes[0].mutationId);
+    if(decision){
+     assert.equal(writes[2].resource.operation,decision);
+     assert.equal(writes[2].resource.checkId,before.state.concentrationChecks[0].id);
+    }else assert.equal(writes[2].targetMutationId,writes[0].mutationId);
     assert.notEqual(writes[2].mutationId,writes[0].mutationId);
     const after=await workspace();
     assert.equal(after.revision,initial.revision+2);
-    assert.equal(after.state.tempHp,40);
+    assert.equal(after.state.tempHp,decision?18:40);
     assert.equal(after.state.hp,initial.state.hp);
     assert.deepEqual(after.state.concentrationChecks,[]);
-    assert.equal(after.state.concentration,initial.state.concentration);
+    assert.equal(after.state.concentration,decision==='fail'?null:initial.state.concentration);
     assert.equal(await actor(),second);
     await p.reload();await ready(p);await frame();
     assert.equal(await actor(),second);
@@ -340,7 +367,7 @@ for(const [width,height,theme] of sizes){
   assert.deepEqual(after.state.concentrationChecks,expected.state.concentrationChecks);
   assert.equal(after.state.concentration,expected.state.concentration);
   assert.deepEqual(errors,[]);
-  console.log(width,height,theme,'OK');
+  console.log(width,height,theme,decision||'','OK');
  }finally{release.resolve();await p.close();await game.stop()}
 }
 }finally{await browser.close()}
