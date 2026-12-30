@@ -429,6 +429,11 @@ body[data-theme="polar"] .play-effects {
 .play-layout .play-cast-levels ~ .play-cast .play-command-label {
   min-inline-size: 10ch;
 }
+/* Let the agreement wrap before moving the circle selector to another line. */
+.play-layout .play-cast-levels ~ .play-cast > .play-cost[data-alternate] {
+  max-inline-size: 11ch;
+  margin-inline: auto;
+}
 .play-layout .play-cast-levels button:disabled {
   color: var(--muted);
   background: var(--panel);
