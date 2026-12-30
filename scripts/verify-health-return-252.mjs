@@ -48,7 +48,10 @@ async function check(width,height,theme,source,queued=false){
   const before=store.read();
   await new Promise((ok,fail)=>server.once('error',fail).listen(4337,'127.0.0.1',ok));
   await p.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
-  await p.route(change,async route=>{
+  const resting=source==='short-rest'||source==='long-rest';
+  const launcher=resting?'rest':source;
+  await p.route(resting?origin+'/api/workspace':change,async route=>{
+   if(resting&&route.request().method()!=='PUT')return route.continue();
    writes.push(route.request().postDataJSON());
    const response=await route.fetch();
    if(writes.length===1){pending.resolve();await gate.promise}
@@ -59,21 +62,22 @@ async function check(width,height,theme,source,queued=false){
   if(width>=1000)await filter.tap();
   const pressed=await filter.getAttribute('aria-pressed');
   const enter=async()=>{
-   await l('#'+source).tap();
+   await l('#'+launcher).tap();
+   if(resting)return;
    await l(source==='rest'?'#rest-heal':'#death-heal').tap();
    await l('#hp-value').fill('1');
   };
-  await enter();await press('Escape');await focused(source);
+  await enter();await press('Escape');await focused(launcher);
   assert.deepEqual(store.read().state,before.state);
   await enter();
   await p.setViewportSize({width:height,height:width});await frame(p);
-  await l('#hp-value').press('Enter');
+  if(resting)await l('#'+source).tap();else await l('#hp-value').press('Enter');
   await l('#sync-status:not([data-state=ready])').waitFor();
   await Promise.race([pending.promise,new Promise((_,reject)=>AbortSignal.timeout(6000).addEventListener('abort',()=>reject(Error('missing health response'))))]);
   await frame(p);
-  await focused(source);
+  await focused(launcher);
   assert.equal(await l('#rest').getAttribute('aria-disabled'),'true');
-  if(source==='rest'){
+  if(launcher==='rest'){
    await press('Enter');
    assert.equal(await l('#dialog').isVisible(),false);
    const originBox=await l('#rest').boundingBox();
@@ -81,33 +85,46 @@ async function check(width,height,theme,source,queued=false){
    await frame(p);
    assert.equal(await l('#dialog').isVisible(),false);
   }
-  assert.equal(store.read().state.hp,1);
+  assert.equal(store.read().state.hp,resting?(source==='short-rest'?0:before.state.maxHp):1);
+  if(resting)assert.equal(store.read().state.inspiration,4);
   assert.equal(writes.length,1);
-  await press('Tab');await focused('undo');
-  await press('Shift+Tab');await focused(source);
-  if(!queued){gate.resolve();await ready();await focused(source)}
-  await press('Tab');await focused('undo');await shot('undo');
-  await press('Enter');gate.resolve();
-  await ready();await focused(source);
-  await shot('return');
-  const receipt=await l('#toast').evaluate(el=>{
-   const note=el.getBoundingClientRect();
-   const dots=[...document.querySelectorAll('#quick-resource-list button[data-resource]')];
-   let overlaps=0;
-   for(const button of dots){
-    const r=button.getBoundingClientRect();
-    const x=(Math.min(note.right,r.right)+Math.max(note.left,r.left))/2;
-    const y=(Math.min(note.bottom,r.bottom)+Math.max(note.top,r.top))/2;
-    if(x<=r.left||x>=r.right||y<=r.top||y>=r.bottom||x<=0||x>=innerWidth||y<=0||y>=innerHeight)continue;
-    overlaps++;
-    if(el.contains(document.elementFromPoint(x,y)))throw Error('receipt catches pointer events');
-   }
-   return {overlaps,events:getComputedStyle(el).pointerEvents};
-  });
-  assert.equal(receipt.events,'none');
-  if(receipt.overlaps)console.log('receipt passes through',receipt.overlaps);
-  assert.equal(await filter.getAttribute('aria-pressed'),pressed);
-  assert.equal(await l('#rest').getAttribute('aria-disabled'),'false');
+  if(resting&&queued){
+   await l('nav:visible [data-page=inventory]:visible').first().tap();
+   await l('body[data-page=inventory]').waitFor();await frame(p);
+   const position=()=>p.evaluate(()=>[document.activeElement?.id||document.activeElement?.dataset?.page||document.activeElement.tagName,scrollY]);
+   const start=await position();
+   gate.resolve();await ready();
+   assert.deepEqual(await position(),start);
+   await l('#undo').tap();await ready();
+   assert.equal(new URL(p.url()).hash,'#inventory');
+  }else{
+   if(resting){gate.resolve();await ready();await focused(launcher)}
+   await press('Tab');await focused('undo');
+   await press('Shift+Tab');await focused(launcher);
+   if(!resting&&!queued){gate.resolve();await ready();await focused(launcher)}
+   await press('Tab');await focused('undo');await shot('undo');
+   await press('Enter');gate.resolve();
+   await ready();await focused(launcher);
+   await shot('return');
+   const receipt=await l('#toast').evaluate(el=>{
+    const note=el.getBoundingClientRect();
+    const dots=[...document.querySelectorAll('#quick-resource-list button[data-resource]')];
+    let overlaps=0;
+    for(const button of dots){
+     const r=button.getBoundingClientRect();
+     const x=(Math.min(note.right,r.right)+Math.max(note.left,r.left))/2;
+     const y=(Math.min(note.bottom,r.bottom)+Math.max(note.top,r.top))/2;
+     if(x<=r.left||x>=r.right||y<=r.top||y>=r.bottom||x<=0||x>=innerWidth||y<=0||y>=innerHeight)continue;
+     overlaps++;
+     if(el.contains(document.elementFromPoint(x,y)))throw Error('receipt catches pointer events');
+    }
+    return {overlaps,events:getComputedStyle(el).pointerEvents};
+   });
+   assert.equal(receipt.events,'none');
+   if(receipt.overlaps)console.log('receipt passes through',receipt.overlaps);
+   assert.equal(await filter.getAttribute('aria-pressed'),pressed);
+   assert.equal(await l('#rest').getAttribute('aria-disabled'),'false');
+  }
   assert.equal(writes.length,2);
   assert.equal(store.read().revision,before.revision+2);
   const after=store.read().state;
@@ -118,7 +135,7 @@ async function check(width,height,theme,source,queued=false){
  finally{gate.resolve();await context.close();server.closeAllConnections();server.close();store.close()}
 }
 try{
- for(const source of ['rest','workspace-health']){
+ for(const source of ['short-rest','long-rest','rest','workspace-health']){
   for(const [w,h,t,q] of [[1180,820,'polar',true],[820,1180,'coal'],[844,390,'atlas'],[390,844,'polar',true],[568,320,'coal',true],[320,568,'atlas']]){
    await check(w,h,t,source,q);
   }

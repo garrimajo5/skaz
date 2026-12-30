@@ -2054,7 +2054,7 @@ function returnFromCampaign(){
  else if(back.page!=='play')document.getElementById('main').focus({preventScroll:true});
 }
 function restDialog(trigger=null) {
- if(trigger?.getAttribute?.('aria-disabled')==='true')return;
+ if(!SkazStorage.can('character')||trigger?.getAttribute?.('aria-disabled')==='true')return;
  const start=SkazHealth.longRestStart(state);
  const restKey=SkazStorage.snapshotKey();
  const current=()=>{
@@ -2103,6 +2103,7 @@ function restDialog(trigger=null) {
  };
  if(shortFeatRest||!profile)$('#short-rest').onclick=async()=>{
   if(!current())return;
+  const undoControl=healthUndoControl();
   closeModal();
   if(shortFeatRest){
    try{await SkazStorage.shortRestProfile();toast('Короткий отдых завершён');}
@@ -2112,10 +2113,11 @@ function restDialog(trigger=null) {
   return change('Короткий отдых завершён',()=>{
    restoreDemoResources('short-rest');
    log('Короткий отдых','Вдохновение восстановлено. Кости хитов не потрачены.');
-  });
+  },{undoControl});
  };
  $('#long-rest').onclick=()=>{
   if(!current())return;
+  const undoControl=healthUndoControl();
   const agreed=zeroHpRest&&$('#rest-agreed').checked;
   const note=zeroHpRest?' Начало при 0 хитов.'+(agreed?' Согласовано с мастером.':''):'';
   closeModal();
@@ -2126,7 +2128,7 @@ function restDialog(trigger=null) {
    if(state.concentrationChecks)state.concentrationChecks=[];
    if(!profile)restoreDemoResources('long-rest');
    log(profile?'Длительный отдых':'Долгий отдых',(profile?'Хиты восстановлены, временные сняты.':'Хиты, ячейки и вдохновение восстановлены.')+note);
-  },{undoable:!confirmedProfileRest,confirmedProfileRest,zeroHpRest});
+  },{undoable:!confirmedProfileRest,confirmedProfileRest,zeroHpRest,undoControl});
  };
 }
 
@@ -3431,7 +3433,7 @@ function canChange(allowed=SkazStorage.editable()){
  }else toast(message);
  return false;
 }
-async function change(label,fn,{undoable=true,confirmedProfileRest=false,zeroHpRest=false}={}){
+async function change(label,fn,{undoable=true,confirmedProfileRest=false,zeroHpRest=false,undoControl=null}={}){
   if(!canChange()){render();return}
   const before=structuredClone(state);
   const contextBefore=SkazStorage.contextKey();
@@ -3446,7 +3448,7 @@ async function change(label,fn,{undoable=true,confirmedProfileRest=false,zeroHpR
     if(!confirmedProfileRest||!result)render();
     const savedKey=SkazStorage.snapshotKey();
     const undo=undoable&&contextBefore===SkazStorage.contextKey()?()=>{if(contextBefore!==SkazStorage.contextKey())return toast('Эта отмена относится к другой игре');if(savedKey!==SkazStorage.snapshotKey())return toast('Игра изменилась. Эта отмена больше недоступна');return change('Отмена: '+label,()=>{state={...structuredClone(before),...(next.conditions!==undefined?{conditions:SkazConditions.validate(before.conditions)}:{}),theme:state.theme}},{undoable:false})}:undefined;
-    toast(label,undo);
+    toast(label,undo,{undoControl});
   }catch(error){state=before;render();toast('Не сохранено: '+error.message)}
 }
 function log(title,text='',kind='Изменение'){text=state.profile.name+': '+text;((SkazStorage.can?.('shared')??true)?state.journal:state.notes).push({title,text,kind,at:Date.now(),time:new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})})}

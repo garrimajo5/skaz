@@ -123,6 +123,15 @@ const SkazStorage = (() => {
   const transferVersionLimit=()=>document.body?.dataset?.profileWriteFormat==='14'?14:17;
   const activeTransferVersion=()=>Object.keys(characterBiography).length||featCounterIds.length||characterSheet?.dragonbornBreath?17:state.coins?16:SkazProfileRules.requiresV15({stats:characterStats,sheet:characterSheet})?15:state.conditions!==undefined?14:document.body?.dataset?.classAdvancement==='enabled'?13:12;
   const coinNames=Object.freeze({cp:'Медные монеты',sp:'Серебряные монеты',ep:'Электрумовые монеты',gp:'Золотые монеты',pp:'Платиновые монеты'});
+  function updateRestControl(rest){
+    if(!rest)return;
+    const unavailable=!can('character');
+    // Keep a keyboard return target while a permitted write is being confirmed.
+    const waiting=status==='saving'&&characterPermission()||resourceQueue?.length&&canResource();
+    rest.disabled=unavailable&&!waiting;
+    rest.setAttribute('aria-disabled',String(unavailable));
+    rest.title=unavailable?'Отдых доступен после сохранения, если у тебя есть права на персонажа':'Отдых';
+  }
   function decorate(root=document){
     if(!root.querySelectorAll)return;
     if(!profileEditorsAvailable())for(const control of root.querySelectorAll('#edit-sheet,#edit-sheet-resources,#edit-stats')){control.disabled=true;control.setAttribute('aria-disabled','true');control.title='Редакторы профиля временно отключены для восстановления. Игра и экспорт доступны.';}
@@ -136,15 +145,7 @@ const SkazStorage = (() => {
       control.disabled=demo?!can('character'):!canResource();
       control.setAttribute('aria-disabled',String(control.disabled));
     }
-    const rest=root.querySelector?.('#rest');
-    if(rest){
-      const unavailable=!can('character');
-      // Pending HP writes can close a dialog back onto Rest. Keep its keyboard
-      // target mounted and focusable, but do not allow another rest to start.
-      rest.disabled=unavailable&&!(resourceQueue?.length&&canResource());
-      rest.setAttribute('aria-disabled',String(unavailable));
-      rest.title=unavailable?'Отдых доступен после сохранения, если у тебя есть права на персонажа':'Отдых';
-    }
+    updateRestControl(root.querySelector?.('#rest'));
     const catalogSave=root.querySelector?.('[data-catalog-save="edit"]');
     catalogSave?.setAttribute('aria-disabled',String(!can('character')));
     for(const [action,selector]of Object.entries(selectors))for(const control of root.querySelectorAll(selector))if(!can(action)){control.disabled=true;control.setAttribute('aria-disabled','true');control.title=action==='shared'||action==='manageCampaign'?'Доступно мастеру или владельцу':'Недоступно с текущими правами';}
@@ -576,6 +577,7 @@ const SkazStorage = (() => {
   }
 
   function paint() {
+    updateRestControl(document.querySelector?.('#rest'));
     if(typeof SkazPersonalArtView!=='undefined')SkazPersonalArtView.sync();
     if(typeof SkazPersonalArtCards!=='undefined')SkazPersonalArtCards.sweep();
     if(typeof SkazGameArtTransferShell!=='undefined')SkazGameArtTransferShell.sweep();
