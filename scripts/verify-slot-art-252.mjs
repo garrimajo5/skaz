@@ -4,15 +4,19 @@ import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
 const mode=process.argv[3];
-if(!process.argv[2]||mode&&!['--lost-reply','--last-slot','--delayed-art'].includes(mode)||process.argv.length>4)
- throw Error('Usage: node scripts/verify-slot-art-252.mjs PLAYWRIGHT_PACKAGE_JSON [--lost-reply|--last-slot|--delayed-art]');
+if(!process.argv[2]||mode&&!['--lost-reply','--last-counter','--last-slot','--delayed-art'].includes(mode)||process.argv.length>4)
+ throw Error('Usage: node scripts/verify-slot-art-252.mjs PLAYWRIGHT_PACKAGE_JSON [--lost-reply|--last-counter|--last-slot|--delayed-art]');
 const lastSlot=mode==='--last-slot';
-const lose=lastSlot||mode==='--lost-reply';
-const initial=lastSlot?1:3;
+const sheet=mode==='--last-counter';
+const counterId='slot-first-111';
+const lose=sheet||lastSlot||mode==='--lost-reply';
+const initial=sheet||lastSlot?1:3;
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const origin='http://127.0.0.1:4337';
 const url=origin+'/api/resources/change';
-const fixture=createQuickAccessFixture({chargedItem:true,campaignPeople:lose,lastSlot,extraSpells:lastSlot?['protection-from-evil-and-good']:[]});
+const fixture=createQuickAccessFixture({chargedItem:true,campaignPeople:lose,lastSlot,
+ wizardBook:sheet,wizardCounters:sheet?[{id:counterId,name:'Ячейки 1 круга',current:initial,max:4}]:[],
+ extraSpells:lastSlot?['protection-from-evil-and-good']:[]});
 const read=async()=>await (await fetch(origin+'/api/workspace')).json();
 const settle=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 
@@ -64,7 +68,9 @@ async function delayedArt(browser,width,height,theme){
 
 async function check(page,route,touch){
  const magic=route==='spells';
- const slot=page.locator((magic?'#magic-slot-balances':'#quick-resource-list')+' button[data-resource=slot1]').nth(initial-1);
+ const panel=page.locator(magic?'#magic-slot-balances':'#quick-resource-list');
+ const slot=panel.locator(sheet?'button[data-counter-id="'+counterId+'"]':'button[data-resource=slot1]').nth(initial-1);
+ const balance=snapshot=>sheet?snapshot.characterSheet.counters.find(c=>c.id===counterId).current:snapshot.state.slots[1];
  const cards=magic?'#personal-spell-results .book-spell-card':'[data-play-read=spell], [data-play-read=item]';
  const ready=()=>page.locator('#sync-status[data-status=ready]').waitFor();
  // The first request validates the local art registry. Measure that step
@@ -139,7 +145,7 @@ async function check(page,route,touch){
  },{cards,magic});
  assert.ok(count>0);
  const before=await read();
- assert.equal(before.state.slots[1],initial);
+ assert.equal(balance(before),initial);
  const commands=[];
  page.on('request',req=>{if(req.url()===url)commands.push({method:req.method(),body:req.postDataJSON()})});
  for(const remaining of [initial-1,initial]){
@@ -176,7 +182,7 @@ async function check(page,route,touch){
    await settle(page);
    assert.deepEqual(await page.evaluate(()=>window.artChecks()),[],route+' lost '+remaining);
    const savedState=await read();
-   assert.equal(savedState.state.slots[1],remaining);
+   assert.equal(balance(savedState),remaining);
    assert.equal(savedState.revision,expectedRevision);
    const [reply]=await Promise.all([page.waitForResponse(url),page.evaluate(()=>window.dispatchEvent(new Event('online')))]);
    assert.equal(reply.status(),200);
@@ -185,8 +191,16 @@ async function check(page,route,touch){
   await settle(page);
   assert.deepEqual(await page.evaluate(()=>window.artChecks()),[],route+' saved '+remaining);
   const confirmed=await read();
-  assert.equal(confirmed.state.slots[1],remaining);
+  assert.equal(balance(confirmed),remaining);
   assert.equal(confirmed.revision,expectedRevision);
+  if(sheet){
+   assert.deepEqual(confirmed.state.slots,before.state.slots);
+   assert.deepEqual(confirmed.context,before.context);
+   if(!magic){
+    const action=page.locator('[data-play-cast$=":magic-missile"]');
+    assert.match(await action.getAttribute('aria-label'),remaining?/Выбор счётчика/:/нет доступного счётчика/);
+   }
+  }
   if(lastSlot&&!magic){
    await checkCircle(remaining===0?'2':'1');
    const circle=page.locator('[data-play-cast-level][data-level="1"]').first();
