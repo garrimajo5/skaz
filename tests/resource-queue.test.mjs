@@ -2,6 +2,68 @@ import test from 'node:test';import assert from 'node:assert/strict';import vm f
 const source=readFileSync(new URL('../client/resource-queue.js',import.meta.url),'utf8');const ctx=vm.createContext({});vm.runInContext(readFileSync(new URL('../client/item-charges.js',import.meta.url),'utf8')+'\n'+readFileSync(new URL('../client/health.js',import.meta.url),'utf8')+'\n'+readFileSync(new URL('../client/personal-note.js',import.meta.url),'utf8')+'\n'+source,ctx);const Queue=vm.runInContext('SkazResourceQueue',ctx);
 const memory=()=>{const data=new Map();return {data,getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)};};
 const plain=x=>JSON.parse(JSON.stringify(x));
+test('a later spend of a restored slot requires review and keeps the original command',()=>{
+ const s=openStore(':memory:'),m=memory(),q=new Queue(m,'restored');
+ try{
+  q.resetBaseline(s.read());
+  const slot={kind:'slot',level:1};
+  const spend=plain(q.enqueue(slot,-1,randomUUID()));
+  q.acknowledge(spend,s.changeResource(spend));
+  const undo=plain(q.enqueue(slot,1,randomUUID(),spend.mutationId));
+  const saved=m.getItem('restored');
+  const restored=s.changeResource(undo);
+  const latest=s.changeResource({...spend,expectedRevision:restored.revision,mutationId:randomUUID()});
+  const response=s.changeResource(undo);
+  assert.equal(response.replayed,true);
+  assert.equal(response.revision,latest.revision);
+  assert.equal(response.resourceReceipt.revision,restored.revision);
+  for(const invalid of [{...response,replayed:false},{...response,revision:restored.revision}]){
+   assert.throws(()=>q.acknowledge(undo,invalid),/не подтвердил ожидаемый результат/);
+  }
+  assert.throws(()=>q.acknowledge(undo,response),{code:'BALANCE_CHANGED'});
+  assert.equal(m.getItem('restored'),saved);
+  assert.deepEqual(plain(q.reviewBalances(response)),[{level:1,name:null,local:3,server:2}]);
+  assert.equal(s.read().revision,latest.revision);
+ }finally{s.close();}
+});
+
+test('a later counter change requires review with both balances and the command intact',()=>{
+ const s=openStore(':memory:'),q=new Queue(memory(),'counter');
+ try{
+  const {revision,context}=s.read();
+  const counter={id:'counter-synthetic',name:'Заряды',current:3,max:4};
+  s.saveCharacterSheet({mutationId:randomUUID(),expectedRevision:revision,characterId:context.characterId,
+   sheet:{ruleset:'5e-2014',ancestry:'',className:'Synthetic',subclass:'',level:2,counters:[counter]}});
+  q.resetBaseline(s.read());
+  const head=plain(q.enqueue({kind:'counter',counterId:counter.id},-1,randomUUID()));
+  const saved=s.changeResource(head);
+  const next=s.changeResource({...head,mutationId:randomUUID(),before:2,expectedRevision:saved.revision});
+  const replay=s.changeResource(head);
+  assert.throws(()=>q.acknowledge(head,replay),{code:'BALANCE_CHANGED'});
+  assert.equal(q.head.mutationId,head.mutationId);
+  assert.equal(s.read().revision,next.revision);
+  assert.deepEqual(plain(q.reviewBalances(replay)),[{level:null,name:counter.name,local:2,server:1}]);
+ }finally{s.close();}
+});
+
+test('a later HP change does not turn a verified slot replay into a conflict',()=>{
+ const s=openStore(':memory:'),q=new Queue(memory(),'other');
+ try{
+  q.resetBaseline(s.read());
+  const head=plain(q.enqueue({kind:'slot',level:1},-1,randomUUID()));
+  const saved=s.changeResource(head);
+  const remote=s.changeResource({mutationId:randomUUID(),context:saved.context,expectedRevision:saved.revision,
+   resource:{kind:'hp'},before:saved.state.hp,maximum:saved.state.maxHp,delta:-1});
+  const replay=s.changeResource(head);
+  assert.equal(replay.replayed,true);
+  assert.equal(replay.revision,remote.revision);
+  q.acknowledge(head,replay);
+  assert.equal(q.length,0);
+  assert.equal(q.snapshot.state.hp,saved.state.hp-1);
+  assert.deepEqual(plain(q.snapshot.state.slots),saved.state.slots);
+ }finally{s.close();}
+});
+
 test('queue review shows each affected circle once, without rebasing or comparing different games',()=>{
  const s=openStore(':memory:');
  try{

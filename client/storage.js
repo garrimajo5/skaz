@@ -230,10 +230,11 @@ const SkazStorage = (() => {
       }
       status='ready';
     }catch(error){
-      status=[401,403,404].includes(error.status)?'denied':error.status===409?'resource-conflict':'resource-pending';
+      const conflict=error.status===409||error.code==='BALANCE_CHANGED';
+      status=[401,403,404].includes(error.status)?'denied':conflict?'resource-conflict':'resource-pending';
       // A retry can lose access without advancing the revision or sending a new command.
       if(status==='denied')resourceGeneration++;
-      resourceFailure=(error.message||'Нет связи с сервером.')+(!error.status&&resourceQueue?.length?' Очередь сохранена в браузере. Можно повторить отправку.':'');
+      resourceFailure=(error.message||'Нет связи с сервером.')+(!conflict&&!error.status&&resourceQueue?.length?' Очередь сохранена в браузере. Можно повторить отправку.':'');
       const pendingNotice=$('#toast')?.matches?.('.show[data-resource-notice="pending"]');
       if(resourceConflictInContext()&&(pendingNotice||document.body?.dataset.page==='play')){
         toast('СКАЗ → Сверить очередь',undefined,{error:true,resourceProblem:true});

@@ -199,6 +199,14 @@ const SkazResourceQueue = (() => {
     const agreement=SkazItemCharges.agreementFor(item,unit);
     if(JSON.stringify(receipt.chargeAgreementAfter??null)!==JSON.stringify(agreement))throw Error('Сервер не подтвердил согласование зарядов');
    }
+   // A replay can confirm our operation and carry a newer balance in the same response.
+   if(verified&&payload.replayed===true&&Number.isSafeInteger(payload.revision)&&payload.revision>receipt.revision&&
+      receipt.after===before.value&&Number.isSafeInteger(after?.value)&&after.value!==before.value){
+    const cost=command.resource.kind==='cast'?castCost(command.resource):command.resource;
+    if(cost?.kind==='slot'||cost?.kind==='counter'){
+     throw Object.assign(Error('После этой операции остаток изменился. Очередь сохранена.'),{code:'BALANCE_CHANGED'});
+    }
+   }
    if(!after||after.value!==before.value||after.maximum!==before.maximum)throw new Error('Сервер не подтвердил ожидаемый результат');
    if(command.resource.kind==='health'&&Object.hasOwn(command.resource,'deathBefore')&&(JSON.stringify(actual.state.deathSaves)!==JSON.stringify(expected.state.deathSaves)||JSON.stringify(receipt.deathAfter)!==JSON.stringify(expected.state.deathSaves)))throw new Error('Сервер не подтвердил спасброски от смерти');
    if(command.resource.kind==='health'&&Object.hasOwn(command.resource,'checksBefore')&&(JSON.stringify(actual.state.concentrationChecks||[])!==JSON.stringify(expected.state.concentrationChecks||[])||JSON.stringify(receipt.checksAfter)!==JSON.stringify(expected.state.concentrationChecks)))throw new Error('Сервер не подтвердил вопросы концентрации');
