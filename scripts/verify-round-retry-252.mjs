@@ -15,7 +15,9 @@ const read=async()=>{
  return response.json();
 };
 
-async function check(browser,width,height,theme,direct=false){
+async function check(browser,width,height,theme,method='touch'){
+ const direct=method==='enter',tab=method==='tab';
+ const library='.bottomnav:visible [data-page=library],.sidebar nav:visible [data-page=library]';
  const fixture=createQuickAccessFixture({lastSlot:true});
  const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:width<1000});
  p.setDefaultTimeout(5000);
@@ -24,6 +26,9 @@ async function check(browser,width,height,theme,direct=false){
  const controls=async(label,actor,focus)=>{
   await frame(p);
   assert.equal(await id(),actor);
+  const queued=label==='pending'||label==='problem';
+  assert.equal(await l('#toast.show').getAttribute('data-resource-notice'),queued?'pending':'saved');
+  assert.equal(await l('#toast.show [data-resource-status]').textContent(),queued?'в очереди':'сохранено');
   const state=await p.evaluate(()=>{
    const box=document.querySelector('#toast.show');
    const rect=box.getBoundingClientRect();
@@ -114,7 +119,19 @@ async function check(browser,width,height,theme,direct=false){
   assert.equal(spent.revision,before.revision+1);
   await retry();await verify(raven,2,3);
   await controls('confirmed',raven,'play-next-round');
-  if(direct){
+  if(tab){
+   const undo=p.getByRole('button',{name:'Отменить изменение героя',exact:true});
+   const focused=node=>node.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible'));
+   const last=l(library);
+   for(let i=0;i<40&&!await focused(last);i++)await p.keyboard.press('Tab');
+   assert.ok(await focused(last));
+   await p.keyboard.press('Tab');await frame(p);
+   assert.ok(await focused(undo));
+   await p.setViewportSize({width,height});await frame(p);
+   assert.ok(await focused(undo));
+   await p.keyboard.press('Enter');await problem();
+   assert.ok(await focused(last));
+  }else if(direct){
    await p.getByRole('button',{name:'Отменить изменение героя',exact:true}).press('Enter');
    await problem();
   }else{
@@ -125,9 +142,12 @@ async function check(browser,width,height,theme,direct=false){
   }
   await verify(raven,2,3);
   if(direct)assert.equal(await p.evaluate(()=>document.activeElement?.id),'play-next-round');
-  await p.setViewportSize({width,height});await frame(p);
+  assert.equal(await l('#toast.show [data-resource-status]').textContent(),'в очереди');
+  if(!tab)await p.setViewportSize({width,height});
+  await frame(p);
   await retry();await verify(raven,2,3);
-  await controls('restored',raven,direct?'play-next-round':'play-actor-next');
+  if(tab)assert.ok(await l(library).evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')));
+  await controls('restored',raven,tab?'':direct?'play-next-round':'play-actor-next');
   await p.reload();await ready();await verify(raven,2,3);
   assert.equal(await l('.play-hp-current').innerText(),'7');
   await tap('#play-actor-prev');await verify(null,2,2);
@@ -142,7 +162,7 @@ async function check(browser,width,height,theme,direct=false){
   assert.deepEqual(end.context,before.context);
   assert.equal(end.revision,before.revision+2);
   assert.deepEqual(errors,[]);
-  console.log(width,height,theme,'OK');
+  console.log(width,height,theme,method,'OK');
  }catch(e){
   console.error(width,commands.length,await p.evaluate(()=>[document.activeElement?.id,document.querySelector('#toast')?.innerText,document.querySelector('#sync-status')?.dataset.state]));
   throw e;
@@ -151,6 +171,8 @@ async function check(browser,width,height,theme,direct=false){
 const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args:mode?['--blink-settings=minimumFontSize=24']:[]});
 try{
  for(const [w,h,t] of [[1512,982,'polar'],[820,1180,'coal'],[1180,820,'atlas'],[390,844,'polar'],[320,568,'coal']])await check(browser,w,h,t);
- await check(browser,568,320,'atlas',true);
- await check(browser,744,1133,'polar',true);
+ await check(browser,568,320,'atlas','enter');
+ await check(browser,744,1133,'polar','enter');
+ await check(browser,320,568,'coal','tab');
+ await check(browser,1133,744,'atlas','tab');
 }finally{await browser.close()}
