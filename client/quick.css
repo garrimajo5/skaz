@@ -503,14 +503,6 @@ nav i[hidden]{display:none}
   max-width: none;
   max-height: calc(100dvh - 16px);
  }
- #dialog-content:has(> #rest-title) {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-height: calc(100dvh - 18px);
-  padding: 8px 16px 12px;
-  overflow: hidden;
- }
  #dialog:has(#rest-title) > .dialog-close {
   inset-block-start: 8px;
   inset-inline-end: 8px;
@@ -527,20 +519,9 @@ nav i[hidden]{display:none}
   font-size: 22px;
   line-height: 1.2;
  }
- #rest-title + .rest-details {
-  min-height: 0;
-  margin: 0;
-  overflow: auto;
-  line-height: 1.45;
- }
- .rest-details + :is(.dialog-actions, button) {
-  flex: none;
-  margin: 0;
- }
- .rest-details + .dialog-actions button { min-width: 0; }
 }
 
-/* Keep the title and Close outside the scrollable choices when multiple options need space. */
+/* Keep the title and Close outside the scrollable choices for every rest. */
 #dialog-content:has(> .rest-choices) {
  display:flex;
  flex-direction:column;

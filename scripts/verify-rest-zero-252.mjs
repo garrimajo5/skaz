@@ -64,7 +64,14 @@ async function check(width,height,theme,role,agreed=false){
  };
  const open=async()=>{await tap('#rest');await l('#rest-title').waitFor();await frame(p)};
  try{
-  const before=prepare(store,role==='conflict'?'linked':role);
+  const healthy=role.startsWith('healthy-');
+  let before=prepare(store,healthy?role.slice(8):role==='conflict'?'linked':role);
+  if(healthy){
+   store.update({mutationId:randomUUID(),expectedRevision:before.revision,label:'Лечение',state:{
+    ...before.state,hp:3,deathSaves:{successes:0,failures:0,status:'alive'}
+   }});
+   before=store.read();
+  }
   await new Promise((ok,fail)=>server.once('error',fail).listen(4337,'127.0.0.1',ok));
   await p.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
   await p.goto(origin+'/#play');await ready();
@@ -79,8 +86,15 @@ async function check(width,height,theme,role,agreed=false){
    assert.deepEqual(errors,[]);
    return;
   }
-  assert.match(await l('.rest-choices').innerText(),/хотя бы 1 хит/);
+  if(!healthy)assert.match(await l('.rest-choices').innerText(),/хотя бы 1 хит/);
   const panel=l('.rest-choices');
+  const scrollToEnd=async()=>{
+   const box=await panel.boundingBox();
+   await p.mouse.move(box.x+box.width/2,box.y+box.height/2);
+   await p.mouse.wheel(0,2000);
+   await p.waitForFunction(()=>{const el=document.querySelector('.rest-choices');return el.scrollHeight-el.scrollTop<=el.clientHeight+1});
+   await frame(p);
+  };
   const checkLabels=async()=>{
    const clipped=await panel.locator('button').evaluateAll(buttons=>buttons.filter(button=>{
     const box=button.getBoundingClientRect();
@@ -92,6 +106,22 @@ async function check(width,height,theme,role,agreed=false){
   };
   await checkLabels();
   assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollTop===0));
+  if(healthy){
+   assert.equal(await l('#rest-agreed,#rest-heal').count(),0);
+   const target=l('#long-rest');
+   await scrollToEnd();
+   assert.ok(await target.evaluate(hit),'ordinary long rest reachable by scrolling');
+   await shot('end');
+   const b=await target.boundingBox();
+   await p.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);
+   await ready();
+   const saved=store.read();
+   assert.equal(saved.revision,before.revision+1);
+   assert.equal(saved.state.hp,before.state.maxHp);
+   assert.doesNotMatch(saved.state.journal.at(-1).text,/Начало при 0/);
+   assert.deepEqual(errors,[]);
+   return;
+  }
   assert.equal(await l('#rest-agreed').isChecked(),false);
   await p.keyboard.press('Escape');await frame(p);
   assert.ok(await l('#rest').evaluate(el=>el===document.activeElement));
@@ -125,11 +155,7 @@ async function check(width,height,theme,role,agreed=false){
    if(role==='short'){
     await checkLabels();
     await shot('positive');
-    const box=await panel.boundingBox();
-    await p.mouse.move(box.x+box.width/2,box.y+box.height/2);
-    await p.mouse.wheel(0,2000);
-    await p.waitForFunction(()=>{const el=document.querySelector('.rest-choices');return el.scrollHeight-el.scrollTop<=el.clientHeight+1});
-    await frame(p);
+    await scrollToEnd();
     assert.ok(await l('#long-rest').evaluate(hit),'long rest reachable by scrolling');
     assert.equal(await l('#dialog-content').evaluate(el=>el.scrollTop),0);
     await shot('scrolled');
@@ -230,7 +256,7 @@ async function check(width,height,theme,role,agreed=false){
  assert.deepEqual(errors,[]);
 }
 try{
- for(const args of [[568,320,'coal','short'],[320,212,'atlas','short'],[744,1133,'atlas','linked',true],[390,844,'polar','conflict'],[568,320,'coal','linked',true],[820,1180,'polar','linked'],[1180,820,'atlas','manual',true],[320,568,'atlas','demo'],[390,844,'coal','heal'],[1512,982,'polar','dead'],[700,212,'polar','manual'],[320,212,'atlas','demo',true],[212,320,'coal','linked'],[1133,744,'coal','manual'],[1512,982,'polar','linked',true]]){
+ for(const args of [[320,212,'polar','healthy-demo'],[320,212,'coal','healthy-manual'],[320,568,'atlas','healthy-linked'],[568,320,'coal','short'],[320,212,'atlas','short'],[744,1133,'atlas','linked',true],[390,844,'polar','conflict'],[568,320,'coal','linked',true],[820,1180,'polar','linked'],[1180,820,'atlas','manual',true],[320,568,'atlas','demo'],[390,844,'coal','heal'],[1512,982,'polar','dead'],[700,212,'polar','manual'],[320,212,'atlas','demo',true],[212,320,'coal','linked'],[1133,744,'coal','manual'],[1512,982,'polar','linked',true]]){
   await check(...args);console.log(...args,'OK');
  }
 }finally{await browser.close()}
