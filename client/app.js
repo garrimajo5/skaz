@@ -3092,7 +3092,7 @@ function positionWorkspaceNotice(campaign=false){
     message.classList.add('slot-notice-tight');
     compact=compactOffset();
    }
-   if(summonBand&&message.dataset.castReceipt&&(compact===undefined||!fits())){
+   if(heroReceipt&&message.dataset.castReceipt&&(compact===undefined||!fits())){
     message.classList.add('summon-undo');
     compact=compactOffset()??besideSummon();
     if(compact===undefined||!fits()){

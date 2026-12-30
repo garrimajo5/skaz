@@ -1,26 +1,66 @@
 import assert from 'node:assert/strict';
+import {frame,resizeVisibleArea,assertEditorFocus} from './summon-viewport-252.mjs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
+const proof=process.env.SKAZ_ROUND_PROOF;
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
-const [pkg,mode,...extra]=process.argv.slice(2);
-if(!pkg||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-round-retry-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type]');
+const [pkg,...flags]=process.argv.slice(2);
+const large=flags.includes('--large-type'),contrast=flags.includes('--contrast');
+if(!pkg||flags.length!==Number(large)+Number(contrast))throw Error('Usage: node scripts/verify-round-retry-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type] [--contrast]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const endpoint=origin+'/api/resources/change';
-const frame=p=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 const read=async()=>{
  const response=await fetch(origin+'/api/workspace');
  assert.equal(response.status,200);
  return response.json();
 };
 
+async function checkContrast(undo){
+ const style=await undo.evaluate(el=>{
+  const button=getComputedStyle(el);
+  const label=el.querySelector('.toast-undo-label');
+  const icon=el.querySelector('.toast-undo-icon svg');
+  const caption=label.getBoundingClientRect().width>0;
+  const stroke=icon&&getComputedStyle(icon).stroke;
+  return {focus:button.outlineStyle!=='none'&&parseFloat(button.outlineWidth)>0,
+   label:caption?button.color!==button.backgroundColor:
+    Boolean(icon&&icon.getBoundingClientRect().width>0&&stroke&&stroke!=='none'&&stroke!==button.backgroundColor)};
+ });
+ assert.deepEqual(style,{focus:true,label:true});
+}
+
+async function editDuringRestore({p,tap,l,restore,problem,retry,width,height}){
+ await Promise.all([p.waitForRequest(endpoint),tap('#toast #undo')]);
+ await tap('#workspace-health');
+ const hp=l('#play-summon-hp');
+ assert.equal(await hp.inputValue(),'7');
+ await hp.fill('10');await p.keyboard.press('ArrowLeft');
+ const original=await hp.elementHandle();
+ const checkInput=async(value,cursor)=>{
+  await frame(p);await assertEditorFocus(hp);
+  assert.deepEqual(await original.evaluate(el=>[
+   el===document.activeElement,el.value,el.selectionStart,el.selectionEnd
+  ]),[true,value,cursor,cursor]);
+ };
+ await p.setViewportSize({width,height});await checkInput('10',1);
+ await resizeVisibleArea(p,165,40);await checkInput('10',1);
+ restore.resolve();await problem();await checkInput('10',1);
+ await p.keyboard.press('Backspace');await checkInput('0',0);
+ await retry();await checkInput('0',0);
+ await resizeVisibleArea(p,null,null);await checkInput('0',0);
+ await tap('#play-summon-form [type=submit]');
+}
+
 async function check(browser,width,height,theme,method='touch'){
+ const draft=method==='draft';
  const direct=method==='enter',tab=method==='tab';
  const library='.bottomnav:visible [data-page=library],.sidebar nav:visible [data-page=library]';
  const fixture=createQuickAccessFixture({lastSlot:true});
  const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:width<1000});
  p.setDefaultTimeout(5000);
+ if(contrast)await p.emulateMedia({forcedColors:'active',reducedMotion:'reduce'});
  const l=s=>p.locator(s);
  const tap=async s=>{await l(s).tap();await frame(p)};
  const controls=async(label,actor,focus)=>{
@@ -81,30 +121,42 @@ async function check(browser,width,height,theme,method='touch'){
   await Promise.all([p.waitForRequest(endpoint),p.evaluate(()=>window.dispatchEvent(new Event('online')))]);
   await ready();await frame(p);
  };
- const release=Promise.withResolvers(),commands=[],errors=[];
+ const release=Promise.withResolvers(),restore=Promise.withResolvers(),commands=[],errors=[];
  p.on('pageerror',e=>errors.push(e.message));
  try{
   await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
   await p.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
   await p.goto(origin+'/#play');await ready();
   assert.equal(await l('body').getAttribute('data-theme'),theme);
+  if(contrast)assert.ok(await p.evaluate(()=>matchMedia('(forced-colors: active) and (prefers-reduced-motion: reduce)').matches));
   const before=await read();
   await tap('#play-battle-toggle');
   await turn(2);
-  await tap('#play-summons');
-  await l('#play-summon-form [name=name]').fill('Ворон');
-  await l('#play-summon-hp').fill('7');
-  await l('#play-summon-form [name=maximum]').fill('12');
-  await tap('#play-summon-form [type=submit]');
-  const raven=await id();
+  const addRaven=async hp=>{
+   await tap('#play-summons');
+   if(await id())await tap('#play-summon-new');
+   await l('#play-summon-form [name=name]').fill('Ворон');
+   await l('#play-summon-hp').fill(hp);
+   await l('#play-summon-form [name=maximum]').fill('12');
+   await tap('#play-summon-form [type=submit]');
+   return id();
+  };
+  const raven=await addRaven('7');
   assert.ok(raven);
   await turn(3);await verify(raven,1,0);
+  let twin;
+  if(draft){
+   twin=await addRaven('9');
+   assert.ok(twin&&twin!==raven);
+   await tap('#play-actor-prev');await verify(raven,1,0);
+  }
   await tap('#play-actor-prev');await verify(null,1,0);
   await p.route(endpoint,async route=>{
    commands.push(route.request().postDataJSON());
    const index=commands.length;
    const response=await route.fetch();
    if(index===1)await release.promise;
+   if(draft&&index===3)await restore.promise;
    await route.fulfill(index===1||index===3?{response,body:'{'}:{response});
   });
   await Promise.all([p.waitForRequest(endpoint),tap('[data-play-cast$=":magic-missile"]')]);
@@ -119,7 +171,10 @@ async function check(browser,width,height,theme,method='touch'){
   assert.equal(spent.revision,before.revision+1);
   await retry();await verify(raven,2,3);
   await controls('confirmed',raven,'play-next-round');
-  if(tab){
+  if(draft){
+   await editDuringRestore({p,tap,l,restore,problem,retry,width,height});
+   await verify(raven,2,3);
+  }else if(tab){
    const undo=p.getByRole('button',{name:'Отменить изменение героя',exact:true});
    const focused=node=>node.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible'));
    const last=l(library);
@@ -127,8 +182,19 @@ async function check(browser,width,height,theme,method='touch'){
    assert.ok(await focused(last));
    await p.keyboard.press('Tab');await frame(p);
    assert.ok(await focused(undo));
+   if(contrast)await checkContrast(undo);
    await p.setViewportSize({width,height});await frame(p);
    assert.ok(await focused(undo));
+   if(contrast)await checkContrast(undo);
+   assert.ok(await l('#toast [data-resource-owner]').evaluate(el=>{
+    const rect=el.getBoundingClientRect();
+    // The label intentionally passes pointer events through to the page.
+    const box=el.closest('#toast').getBoundingClientRect();
+    return !el.closest('.workspace-notice-action-only')&&rect.width>1&&rect.height>1&&
+     rect.left>=Math.max(0,box.left)-1&&rect.right<=Math.min(innerWidth,box.right)+1&&
+     rect.top>=Math.max(0,box.top)-1&&rect.bottom<=Math.min(innerHeight,box.bottom)+1;
+   }),'hero label visible after keyboard scroll and rotation');
+   if(contrast&&proof)await p.screenshot({path:resolve(proof,'undo-focus-'+width+'.png')});
    await p.keyboard.press('Enter');await problem();
    assert.ok(await focused(last));
   }else if(direct){
@@ -142,14 +208,24 @@ async function check(browser,width,height,theme,method='touch'){
   }
   await verify(raven,2,3);
   if(direct)assert.equal(await p.evaluate(()=>document.activeElement?.id),'play-next-round');
-  assert.equal(await l('#toast.show [data-resource-status]').textContent(),'в очереди');
-  if(!tab)await p.setViewportSize({width,height});
-  await frame(p);
-  await retry();await verify(raven,2,3);
-  if(tab)assert.ok(await l(library).evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')));
-  await controls('restored',raven,tab?'':direct?'play-next-round':'play-actor-next');
+  if(!draft){
+   assert.equal(await l('#toast.show [data-resource-status]').textContent(),'в очереди');
+   if(!tab)await p.setViewportSize({width,height});
+   await frame(p);
+   await retry();await verify(raven,2,3);
+   if(tab)assert.ok(await l(library).evaluate(el=>el===document.activeElement&&el.matches(':focus-visible')));
+   await controls('restored',raven,tab?'':direct?'play-next-round':'play-actor-next');
+  }
   await p.reload();await ready();await verify(raven,2,3);
-  assert.equal(await l('.play-hp-current').innerText(),'7');
+  assert.equal(await l('.play-hp-current').innerText(),draft?'0':'7');
+  if(draft){
+   await tap('#play-summons');
+   assert.deepEqual(await l('[data-play-select-summon]').evaluateAll(nodes=>nodes.map(el=>el.dataset.playSelectSummon)),['',raven,twin]);
+   await p.keyboard.press('Escape');await frame(p);
+   await tap('#play-actor-next');assert.equal(await id(),twin);
+   assert.equal(await l('.play-hp-current').innerText(),'9');
+   await tap('#play-actor-prev');await verify(raven,2,3);
+  }
   await tap('#play-actor-prev');await verify(null,2,2);
   const end=await read();
   assert.equal(commands.length,4);
@@ -164,15 +240,18 @@ async function check(browser,width,height,theme,method='touch'){
   assert.deepEqual(errors,[]);
   console.log(width,height,theme,method,'OK');
  }catch(e){
-  console.error(width,commands.length,await p.evaluate(()=>[document.activeElement?.id,document.querySelector('#toast')?.innerText,document.querySelector('#sync-status')?.dataset.state]));
+  console.error(errors,width,commands.length,await p.evaluate(()=>[document.activeElement?.id,document.querySelector('#toast')?.innerText,document.querySelector('#sync-status')?.dataset.state]));
   throw e;
- }finally{release.resolve();await p.close();if(fixture.server.listening)await fixture.stop()}
+ }finally{restore.resolve();release.resolve();await p.close();if(fixture.server.listening)await fixture.stop()}
 }
-const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args:mode?['--blink-settings=minimumFontSize=24']:[]});
+const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args:large?['--blink-settings=minimumFontSize=24']:[]});
 try{
- for(const [w,h,t] of [[1512,982,'polar'],[820,1180,'coal'],[1180,820,'atlas'],[390,844,'polar'],[320,568,'coal']])await check(browser,w,h,t);
- await check(browser,568,320,'atlas','enter');
- await check(browser,744,1133,'polar','enter');
+ if(!contrast){
+  for(const [w,h,t] of [[320,568,'coal'],[568,320,'atlas'],[820,1180,'polar'],[1180,820,'coal'],[1512,982,'atlas']])await check(browser,w,h,t,'draft');
+  for(const [w,h,t] of [[1512,982,'polar'],[820,1180,'coal'],[1180,820,'atlas'],[390,844,'polar'],[320,568,'coal']])await check(browser,w,h,t);
+  await check(browser,568,320,'atlas','enter');
+  await check(browser,744,1133,'polar','enter');
+ }
  await check(browser,320,568,'coal','tab');
  await check(browser,1133,744,'atlas','tab');
 }finally{await browser.close()}
