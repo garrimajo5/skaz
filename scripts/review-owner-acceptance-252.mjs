@@ -282,10 +282,14 @@ async function screen(page, profile, route) {
    assert.ok(revealed.some(icon=>icon.ready),route+' expected art after scrolling');
    info.revealedIllustrations=revealed.length;
    await page.screenshot({path:join(out,(profile.captureKey??profile.width)+'-'+route+'-scroll.png'),scale:'css'});
-   if(route==='spells'&&largePhone)await checkSlotBelowCrest(page,profile);
    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
    await frame(page);
   }
+ }
+ if(route==='spells'&&largePhone){
+  await checkSlotBelowCrest(page,profile);
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+  await frame(page);
  }
  return {route,...info,menu:await checkSessionMenu(page,profile,route)};
 }
