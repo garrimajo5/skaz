@@ -149,6 +149,19 @@ for(const [width,height,theme] of sizes){
    assert.equal(await l('.play-hp-current').textContent(),'7');
    assert.equal((await workspace()).revision,before.revision+1);
    assert.equal(await l('.concentration-question').count(),1);
+   if(keyboard){
+    await p.setViewportSize({width,height});await frame();await frame();
+    assert.ok(await remove.evaluate(el=>document.activeElement===el&&el.matches(':focus-visible')));
+    assert.ok(await remove.evaluate(reachable),'focus covered on return '+width);
+    await p.screenshot({path:resolve(out,width+'-return.png')});
+    if(width===568){
+     // The reader scrolls back to the actor strip without moving keyboard focus.
+     await p.evaluate(()=>window.scrollTo(0,0));await frame();
+     assert.equal(await remove.evaluate(reachable),false);
+     await p.setViewportSize({width:width+4,height});await frame();await frame();
+     assert.equal(await p.evaluate(()=>window.scrollY),0,'manual scroll was undone');
+    }
+   }
    assert.deepEqual(errors,[]);
    console.log(width,height,theme,'rotate OK');
    continue;

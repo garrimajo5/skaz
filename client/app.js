@@ -4422,7 +4422,8 @@ function rememberWorkspaceResizeFocus(event,castingEntry=false){
  const resourceControl=event.target.closest?.(inventoryAmountSelector)||event.target.closest?.(magicTrackerSelector)||
   event.target.closest?.('#play-summon-stat-block, #skip-to-resources, #play-resource-toggle, #quick-filter-exhausted, #rest, #quick-tools-toggle, #quick-resource-list:focus, #quick-resource-list :is(button, .tracker-empty), [data-play-turn-counter]');
  const castChoice=event.target.closest?.('[data-play-cast-select], [data-play-cast-level]');
- const reading=(castingEntry&&event.target)||event.target.closest?.(headerControlSelector)||event.target.closest?.(inventoryReadSelector)||
+ const reading=(castingEntry&&event.target)||event.target.closest?.('#play-remove-active-summon:focus-visible')||
+  event.target.closest?.(headerControlSelector)||event.target.closest?.(inventoryReadSelector)||
   event.target.closest?.('#inventory-page :is(#inventory-query, #inventory-attunement, #inventory-search button, [data-inventory-group])')||
   event.target.closest?.('#play-actions-title, .play-spell-scopes button')||
   event.target.closest?.(consumablesFocusSelector+', [data-play-list="items"]:focus, [data-play-read], [data-play-cast], [data-play-spend]')||
@@ -4515,7 +4516,10 @@ function restoreWorkspaceResizeFocus(){
     }
     else if(hasCardTitle(target))revealCatalogTitle(target);
     else if(target.dataset?.catalogBook!==undefined)revealCatalogBookAfterResize(target);
-    else if(focus.reading)revealReadingFocus(target);
+    else if(focus.reading){
+     revealReadingFocus(target);
+     if(target.id==='play-remove-active-summon')revealBelowCheck(target);
+    }
     else {
      revealWorkspaceResource(target);
      revealResourceGroup(target);

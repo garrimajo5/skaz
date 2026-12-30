@@ -204,6 +204,35 @@ test('a form that expands after rotation scrolls its outer dialog instead of the
  assert.equal(result,true);
 });
 
+test('summon removal keeps keyboard focus above the hero check but respects deliberate scrolling',()=>{
+ const h=harness({hash:'#play'});
+ const result=h.run(`(()=>{
+  const shifts=[];
+  window.innerHeight=820;
+  window.scrollBy=options=>shifts.push(options.top);
+  let top=200;
+  const box=()=>({top,bottom:top+44,height:44,left:180,right:305});
+  const control={
+   id:'play-remove-active-summon',isConnected:true,dataset:{},
+   getBoundingClientRect:box,getClientRects:()=>[box()],getAttribute:()=>null,
+   matches:()=>false,closest:selector=>selector==='#play-remove-active-summon:focus-visible'||
+    selector==='.play-screen[data-play-summon-id]'?control:null
+  };
+  const question={querySelector:()=>null,getBoundingClientRect:()=>({top:405,bottom:496,left:12,right:308})};
+  document.querySelector=selector=>selector==='.concentration-question'?question:null;
+  getComputedStyle=()=>({position:'static'});
+  document.activeElement=control;
+  rememberWorkspaceResizeFocus({target:control});
+  top=375;window.innerHeight=568;
+  restoreWorkspaceResizeFocus();
+  top=890;rememberPlayControlVisibility();
+  window.innerHeight=570;
+  restoreWorkspaceResizeFocus();
+  return JSON.stringify(shifts);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[20]);
+});
+
 test('sticky battle controls stay visible across rotation without following a reader who scrolled away',()=>{
  const h=harness({hash:'#play'});
  const result=h.run(`(()=>{
