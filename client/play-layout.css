@@ -2354,15 +2354,12 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
 #play-remove-active-summon { grid-column: 2; }
 /* Overflow behind the HP dialog makes mobile browsers shrink the whole page. */
 .play-summon-actions > button { overflow-wrap: anywhere; }
+.play-summon-actions > [inert] { visibility: hidden; }
 @media (max-width: 359px) {
   .play-summon-actions > button { padding-inline: 6px; }
 }
 @media (max-width: 319px) {
-  .play-summon-actions {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: repeat(2, 1fr);
-  }
-  .play-summon-actions > button { min-block-size: max(var(--touch), calc(2lh + 22px)); }
+  .play-summon-actions { grid-template-columns: minmax(0, 1fr); }
   #play-remove-active-summon { grid-area: 2 / 1; }
 }
 @media (orientation: portrait), (min-height: 501px) {

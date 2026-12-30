@@ -4,11 +4,12 @@ import {mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 const [pkg,out,...flags]=process.argv.slice(2);
-if(!pkg||!out||flags.some(flag=>!['--large-type','--keyboard-contrast','--switcher','--twins','--mixed'].includes(flag)))throw Error('Usage: node scripts/verify-summon-check-focus-252.mjs PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type] [--keyboard-contrast] [--switcher | --twins | --mixed]');
-const twins=flags.includes('--twins');
+if(!pkg||!out||flags.some(flag=>!['--large-type','--keyboard-contrast','--switcher','--twins','--mixed','--undo-check'].includes(flag)))throw Error('Usage: node scripts/verify-summon-check-focus-252.mjs PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type] [--keyboard-contrast] [--switcher | --twins | --mixed | --undo-check]');
+const undoCheck=flags.includes('--undo-check');
+const twins=flags.includes('--twins')||undoCheck;
 const switcher=flags.includes('--switcher');
 const mixed=flags.includes('--mixed');
-if([twins,switcher,mixed].filter(Boolean).length>1)throw Error('Choose one scenario');
+if([flags.includes('--twins'),undoCheck,switcher,mixed].filter(Boolean).length>1)throw Error('Choose one scenario');
 const keyboard=flags.includes('--keyboard-contrast');
 const activate=button=>keyboard?button.press('Enter'):button.tap();
 const {chromium}=createRequire(resolve(pkg))('playwright');
@@ -22,7 +23,7 @@ const browser=await chromium.launch({
 const ready=p=>p.locator('#sync-status[data-state=ready]').waitFor();
 
 try{
-const sizes=mixed?[[212,700,'polar'],[240,680,'coal'],[319,720,'atlas'],[320,640,'polar'],[360,800,'coal']]:
+const sizes=undoCheck?[[1180,820,'coal']]:mixed?[[212,700,'polar'],[240,680,'coal'],[319,720,'atlas'],[320,640,'polar'],[360,800,'coal']]:
  switcher?[[568,320,'coal'],[540,270,'polar'],[640,360,'atlas'],[700,212,'polar'],[820,360,'polar']]:[[320,568,'polar'],[568,320,'coal'],[540,720,'polar'],[720,540,'atlas'],[744,1133,'atlas'],[1133,744,'coal'],[1180,820,'coal'],[1512,982,'polar']];
 // Rotate the same dialog on both sides of the compact layout breakpoint.
 if(twins)sizes.push([700,212,'polar'],[680,240,'coal'],[720,319,'atlas'],[640,320,'polar']);
@@ -85,7 +86,10 @@ for(const [width,height,theme] of sizes){
    const slot=await removal();
    assert.ok(await stat.isVisible());
    await tap('#play-actor-prev');assert.equal(await actor(),manual);
-   assert.ok(!await stat.isVisible());
+   assert.equal(await stat.count(),0);
+   const actions=l('.play-summon-actions');
+   assert.equal(await actions.getByRole('button').count(),1);
+   assert.ok(await actions.getByRole('button',{name:'Убрать призыв'}).isEnabled());
    assert.deepEqual(await removal(),slot,'remove moved into stat block on '+width);
    await tap('#play-actor-next');assert.equal(await actor(),catalog);
    assert.deepEqual(await removal(),slot);
@@ -153,6 +157,37 @@ for(const [width,height,theme] of sizes){
    await returnToSwitcher();await tap('#play-actor-prev');
    assert.equal(await actor(),second);
    assert.match(await l('#play-summons').innerText(),/№2/);
+   if(undoCheck){
+    const hp=l('#workspace-health'),undo=l('#toast #undo');
+    await hp.scrollIntoViewIfNeeded();await frame();
+    await p.screenshot({path:resolve(out,width+'-undo.png')});
+    assert.ok((await hp.evaluate(hitPoints))[1].hit);
+    assert.ok((await undo.evaluate(hitPoints))[1].hit);
+    assert.match(await l('#toast').textContent(),/Герой/);
+    await activate(undo);await frame();
+    assert.equal(await actor(),second);assert.equal(await l('.play-hp-current').textContent(),'75');
+    assert.equal(writes.length,1);
+    release.resolve();await l('#sync-status[data-state=problem]').waitFor();await frame();
+    await p.evaluate(()=>window.dispatchEvent(new Event('online')));
+    await ready(p);await frame();
+    assert.equal(writes.length,3);assert.deepEqual(writes[0],writes[1]);
+    assert.equal(writes[2].targetMutationId,writes[0].mutationId);
+    assert.notEqual(writes[2].mutationId,writes[0].mutationId);
+    const after=await workspace();
+    assert.equal(after.revision,initial.revision+2);
+    assert.equal(after.state.tempHp,40);
+    assert.equal(after.state.hp,initial.state.hp);
+    assert.deepEqual(after.state.concentrationChecks,[]);
+    assert.equal(after.state.concentration,initial.state.concentration);
+    assert.equal(await actor(),second);
+    await p.reload();await ready(p);await frame();
+    assert.equal(await actor(),second);
+    assert.equal(await l('.play-hp-current').textContent(),'75');
+    assert.match(await l('#play-summons').innerText(),/№2/);
+    await returnToSwitcher();await tap('#play-actor-prev');assert.equal(await actor(),wolf);
+    assert.equal(await l('.play-hp-current').textContent(),'75');
+    return after;
+   }
    if(!keyboard&&height<=240){
     const hp=l('#workspace-health');
     await hp.scrollIntoViewIfNeeded();await frame();
