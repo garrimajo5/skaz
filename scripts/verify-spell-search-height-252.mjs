@@ -7,9 +7,10 @@ import {createApp} from '../server/app.mjs';
 
 const [pkg,...args]=process.argv.slice(2);
 const rotate=args.includes('--rotate');
-const [mode,...extra]=args.filter(arg=>arg!=='--rotate');
+const supersede=args.includes('--supersede');
+const [mode,...extra]=args.filter(arg=>arg!=='--rotate'&&arg!=='--supersede');
 if(!pkg||extra.length||mode&&mode!=='--large-type'){
- throw Error('Usage: node scripts/verify-spell-search-height-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type] [--rotate]');
+ throw Error('Usage: node scripts/verify-spell-search-height-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type] [--rotate] [--supersede]');
 }
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
@@ -28,6 +29,7 @@ function readable(el){
 async function check(browser,store,[width,height,visibleHeight,theme],query,late){
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  const gate=Promise.withResolvers();
+ const old=Promise.withResolvers();
  const label=[width,height,theme,query,late?'after':'before'].join(' ');
  page.setDefaultTimeout(6000);
  try{
@@ -39,6 +41,30 @@ async function check(browser,store,[width,height,visibleHeight,theme],query,late
   const field=page.locator('#play-search-query');
   const results=page.locator('[data-play-search-result]');
   const matches=url=>url.pathname==='/api/catalog'&&url.searchParams.get('q')===query;
+  // Delay the first response until the replacement row has focus. A reopened
+  // dialog can use exactly the same query, so compare row identity as well.
+  const reopen=rotate&&late;
+  let first;
+  if(supersede){
+   const initial=late?query:query==='огн'?'Тишина':'огн';
+   const previous=url=>url.pathname==='/api/catalog'&&url.searchParams.get('q')===initial;
+   await page.route(previous,async route=>{
+    await old.promise;
+    if(late)await route.fulfill({status:503,body:''});
+    else await route.continue();
+   },{times:1});
+   await field.fill(initial);
+   await resizeVisibleArea(page,visibleHeight,12);
+   [first]=await Promise.all([page.waitForRequest(req=>previous(new URL(req.url()))),field.press('Enter')]);
+   await page.getByText('Ищем…',{exact:true}).waitFor();
+   if(reopen){
+    await field.press('Escape');
+    await page.locator('#play-search-panel').waitFor({state:'hidden'});
+    await resizeVisibleArea(page,null,null);
+    await page.locator('#book-add-spell').tap();
+    assert.equal(await field.inputValue(),'',label);
+   }
+  }
   let requests=0;
   await page.route(matches,async route=>{
    requests++;
@@ -70,6 +96,20 @@ async function check(browser,store,[width,height,visibleHeight,theme],query,late
   const choice=multiple?results.last():results.first();
   const title=await choice.innerText();
   assert.match(title,multiple?/огн/iu:/Тишина/u,label);
+  if(supersede){
+   const row=await choice.elementHandle();
+   await choice.focus();
+   await frame(page);
+   const finished=page.waitForEvent('requestfinished',req=>req===first);
+   old.resolve();
+   await finished;
+   assert.equal((await first.response()).status(),late?503:200,label);
+   await frame(page);
+   assert.equal(await field.inputValue(),query,label);
+   assert.equal(await choice.innerText(),title,label);
+   assert.ok(await row.evaluate(el=>el.isConnected&&el===document.activeElement),label+' late response replaced row or moved focus');
+   assert.ok(await choice.evaluate(readable),label+' focused row clipped');
+  }
   await choice.tap();
   const back=page.locator('#spellbook-search-back');
   await back.waitFor();
@@ -86,6 +126,7 @@ async function check(browser,store,[width,height,visibleHeight,theme],query,late
   console.log(label,'OK');
  }finally{
   gate.resolve();
+  old.resolve();
   await page.close();
  }
 }
