@@ -172,7 +172,7 @@ async function changedChecks(width,height,theme,mode='single'){
  const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,forcedColors:keyboard?'active':'none'});
  p.setDefaultTimeout(5000);
  const l=x=>p.locator(x);
- const shot=key=>p.screenshot({path:resolve(out,[width,height,mode,key].join('-')+'.png')});
+ const shot=key=>p.screenshot({path:resolve(out,[width,height,theme,mode,key].join('-')+'.png')});
  const update=async(id,damage,dc)=>{
   const {revision,state}=await workspace();
   const spell='Невидимость';
