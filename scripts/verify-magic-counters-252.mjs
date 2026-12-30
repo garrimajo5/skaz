@@ -26,11 +26,12 @@ async function checkReceipt(p,control,label,unsent=false){
   if(!notice)return null;
   const r=n.getBoundingClientRect(),b=notice.getBoundingClientRect();
   const short=notice.matches('.biography-compact');
-  const caption=short?notice.querySelector('.biography-short'):notice.firstElementChild;
+  // The short label is inline. Only its container exposes overflow dimensions.
+  const caption=notice.firstElementChild;
   const crest=document.querySelector('#session-menu-trigger').getBoundingClientRect();
-  return {text:notice.textContent,short:short?caption.innerText:null,focus:document.activeElement===n,
+  return {text:notice.textContent,short:short?notice.querySelector('.biography-short').innerText:null,focus:document.activeElement===n,
    overlap:b.left<r.right&&b.right>r.left&&b.top<r.bottom&&b.bottom>r.top,
-   readable:caption.scrollWidth<=caption.clientWidth+1&&caption.scrollHeight<=caption.clientHeight+1,
+   readable:caption.clientWidth>0&&caption.clientHeight>0&&caption.scrollWidth<=caption.clientWidth+1&&caption.scrollHeight<=caption.clientHeight+1,
    mark:notice.matches('.book-saved-check,.biography-draft-mark'),
    unsent:notice.matches('.biography-draft-mark'),
    onCrest:b.left>=crest.left-1&&b.right<=crest.right+1&&b.top>=crest.top-1&&b.bottom<=crest.bottom+1};
