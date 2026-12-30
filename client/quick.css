@@ -540,6 +540,52 @@ nav i[hidden]{display:none}
  .rest-details + .dialog-actions button { min-width: 0; }
 }
 
+/* Keep the title and Close outside the scrollable choices at zero HP. */
+#dialog-content:has(> .rest-zero) {
+ display:flex;
+ flex-direction:column;
+ gap:12px;
+ padding:16px;
+ max-height:inherit;
+ overflow:hidden;
+}
+#dialog-content:has(> .rest-zero) #rest-title {
+ flex:none;
+ min-height:44px;
+ align-content:center;
+ margin:0 50px 0 0;
+}
+.rest-zero {
+ min-height:0;
+ overflow:auto;
+ display:grid;
+ grid-auto-rows:max-content;
+ grid-template-columns:minmax(0,1fr);
+ gap:12px;
+ padding:6px;
+ scroll-padding-block:6px;
+}
+.rest-zero > * { margin:0; line-height:1.35; }
+#dialog-content .rest-zero > button {
+ min-width:0;
+ height:auto;
+ min-height:var(--touch,44px);
+ padding-block:8px;
+ white-space:normal;
+ overflow-wrap:anywhere;
+}
+.rest-zero .rest-agreement {
+ display:flex;
+ align-items:center;
+ gap:10px;
+ min-height:44px;
+ cursor:pointer;
+}
+.rest-zero .rest-agreement input { flex:none; width:22px; height:22px; margin:0; }
+@media (max-height:360px) {
+ #dialog-content:has(> .rest-zero) { max-height:calc(100dvh - 18px); padding:8px 10px; gap:4px; }
+}
+
 /* Keep the first dialog action on screen in low landscape. */
 @media (max-height: 320px) and (orientation: landscape) {
  #dialog:has(.death-actions, #confirm-death) {

@@ -965,7 +965,7 @@ const SkazStorage = (() => {
       throw error;
     }
   }
-  async function commit(next, label, formDraftKey, {walletOnly=false,confirmedProfileRest=false}={}) {
+  async function commit(next, label, formDraftKey, {walletOnly=false,confirmedProfileRest=false,zeroHpRest=false}={}) {
     if (demo) {
       localStorage.setItem('skaz-v1', JSON.stringify(next));
       return;
@@ -973,7 +973,7 @@ const SkazStorage = (() => {
     if (status !== 'ready') throw new Error('Сначала заверши сохранение или восстанови соединение');
     requirePermission('character');
     pending = { mutationId: crypto.randomUUID(), expectedRevision: revision, label, state: clean(next),
-      ...(confirmedProfileRest?{operation:'profile-long-rest',characterId:activeContext.characterId}:{}),
+      ...(confirmedProfileRest?{operation:'profile-long-rest',characterId:activeContext.characterId,...(zeroHpRest?{zeroHpRest:true}:{})}:{}),
       ...(formDraftKey?{formDraftKey}:{}), ...(walletOnly?{walletOnly}:{}) };
     rememberDraft();
     return sendPending();
