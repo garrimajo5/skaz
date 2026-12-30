@@ -2567,6 +2567,9 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
 }
 .sidebar nav { margin-block-end: auto; }
 .sidebar { z-index: 22; }
+/* Compact navigation uses display: contents on the sidebar, so the fixed
+   crest itself must sit above the concentration check (35) while open. */
+.sync-status:has(#session-menu[open]) { z-index: 36; }
 .workspace-brand {
   display: flex;
   align-items: center;

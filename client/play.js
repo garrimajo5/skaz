@@ -1241,6 +1241,8 @@ const SkazPlay = (()=>{
    const kind=list.dataset.playList;
    if(kind!=='scopes')list.scrollTop=scrollPositions[kind]||0;
   });
+  // Inventory can add the consumables button after a review closed.
+  if(typeof scheduleWorkspaceNotice==='function'&&document.querySelector('#toast.show[data-review-receipt="true"]'))scheduleWorkspaceNotice();
  }
 
  let readKey=null;
