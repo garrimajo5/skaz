@@ -109,7 +109,9 @@ async function check(browser,width,height,theme,mode){
    assert.ok(await price.evaluate(el=>{
     const range=document.createRange(),b=el.closest('button').getBoundingClientRect();
     range.selectNodeContents(el);
-    return [...range.getClientRects()].every(r=>r.top>=b.top-1&&r.bottom<=b.bottom+1&&r.left>=b.left-1&&r.right<=b.right+1);
+    const lines=[...range.getClientRects()];
+    return getComputedStyle(el).visibility==='visible'&&lines.length>0&&lines.every(r=>
+     r.width>0&&r.height>0&&r.top>=b.top-1&&r.bottom<=b.bottom+1&&r.left>=b.left-1&&r.right<=b.right+1);
    }),'agreement clipped');
    await write(p.locator('#undo'));
    assert.equal(await price.innerText(),'0 ячеек');
