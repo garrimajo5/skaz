@@ -3106,6 +3106,39 @@ test('a pending concentration check remains actionable on Map without the resour
  assert.match(h.get("#quick-state").innerHTML,/data-check-id="check-1"/);
 });
 
+test('actor focus folds only an obstructing check that cannot be cleared by scrolling',()=>{
+ const h=harness({hash:'#play'});
+ const result=h.run(`(()=>{
+  const shifts=[];
+  window.innerHeight=320;
+  window.scrollY=160;
+  window.scrollBy=options=>shifts.push(options.top);
+  let top=80,hasSummons=true;
+  const target={
+   closest:s=>s==='.play-actor-tools, .play-screen[data-play-summon-id]'&&hasSummons?target:null,
+   getBoundingClientRect:()=>({left:100,right:280,top,bottom:top+44,height:44})
+  };
+  const button={closest:()=>panel,textContent:'СЛ 11',getClientRects:()=>[{}],setAttribute(k,v){this[k]=v}};
+  const panel={dataset:{checkId:'hero'},querySelector:()=>button,folded:false,
+   hasAttribute(){return this.folded},toggleAttribute(k,v){this.folded=v},
+   getBoundingClientRect:()=>({left:60,right:520,top:2,bottom:panel.folded?48:116})};
+  document.querySelector=s=>s==='.concentration-question'?panel:null;
+  document.activeElement=target;
+  revealBelowCheck(target);
+  const expanded=!panel.folded;
+  window.scrollY=0;hasSummons=false;
+  revealBelowCheck(target);
+  const unchanged=!panel.folded;
+  hasSummons=true;document.activeElement=button;
+  revealBelowCheck(target);
+  const moved=!panel.folded;
+  document.activeElement=target;
+  revealBelowCheck(target);
+  return JSON.stringify([expanded,unchanged,moved,shifts,button['aria-expanded'],foldedConcentration.id]);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[true,true,true,[-40,-40],'false','hero']);
+});
+
 test('a folded check follows the same game and check only while the compact button is available',()=>{
  const h=harness();
  h.run(`

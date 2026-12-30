@@ -1134,15 +1134,21 @@ nav i[hidden]{display:none}
   gap: 6px;
   padding: 3px 6px;
  }
- /* Leave the actor switcher reachable when both answers fit side by side. */
- body:has(.play-screen[data-has-summons]) .concentration-question:not([data-folded]) {
-  grid-template-columns: 44px minmax(0, 1fr) fit-content(208px);
- }
  .concentration-question .concentration-copy { gap: 0; align-content: center; line-height: 1.1; white-space: normal; overflow-wrap: anywhere; }
  .concentration-question > .concentration-answers { align-items: stretch; gap: 4px; }
  .concentration-question button { padding: 0 8px; flex: 1 0 auto; }
+ .concentration-question > .concentration-fold { display: inline-flex; }
+}
+@media (min-width: 520px) and (max-height: 500px) and (orientation: landscape) {
+ /* The check can cover the actor switcher even below 300px in landscape. */
+ body:has(.play-actor-tools, #catalog-return-to-summons) .concentration-question:not([data-folded]) {
+  width: min(558px, calc(100% - var(--brand-inset, 8px) - var(--touch, 44px) - 20px));
+  grid-template-columns: 44px minmax(0, 1fr) fit-content(208px);
+  gap: 6px;
+ }
+ body:has(.play-actor-tools, #catalog-return-to-summons) .concentration-question > .concentration-fold { display: inline-flex; }
  .concentration-question > .concentration-fold {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  align-items: center; justify-content: center; gap: 6px;
   align-self: start; padding: 0;
  }
  .concentration-fold[aria-expanded=true] > span { display: none; }
@@ -1158,6 +1164,8 @@ nav i[hidden]{display:none}
  }
  .concentration-question[data-folded] > .concentration-fold { padding: 0 10px; color: var(--warn); }
  .concentration-question[data-folded] > :is(.concentration-copy,.concentration-answers) { display:none; }
+}
+@media (min-width: 520px) and (max-height: 500px) and (min-height: 300px) and (orientation: landscape) {
  body[data-concentration-question="true"] #toast[data-kind="success"]:not([data-persistent="true"]) {
   top: auto;
   bottom: var(--nav-height, 0px);
