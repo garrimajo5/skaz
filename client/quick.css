@@ -268,7 +268,7 @@ body:is([data-page="quests"],[data-page="journal"],[data-page="hero"],[data-page
  --notice-top: env(safe-area-inset-top, 0px);
 }
 body[data-page]:not([data-concentration-question="true"]) > #toast.show[data-position="top"][data-kind="success"]:not([data-persistent="true"]),
-body[data-page] > #toast.show[data-position="top"]:is([data-resource-notice="problem"],[data-review-receipt="true"]):not([data-persistent="true"]) {
+body[data-page] > #toast.show[data-position="top"]:is([data-resource-notice="problem"],[data-review-receipt="true"],[data-check-receipt="true"]):not([data-persistent="true"]) {
  top: max(var(--notice-gap, 8px), env(safe-area-inset-top, 0px));
  bottom: auto;
  left: 50%;
@@ -278,7 +278,7 @@ body[data-page] > #toast.show[data-position="top"]:is([data-resource-notice="pro
 }
 /* A conflict points to the crest. Keep both the message and that menu usable. */
 @media (max-width: 459px) {
- body[data-page] > #toast.show[data-position="top"]:is([data-resource-notice="problem"],[data-review-receipt="true"]):not([data-persistent="true"]) {
+ body[data-page] > #toast.show[data-position="top"]:is([data-resource-notice="problem"],[data-review-receipt="true"],[data-check-receipt="true"]):not([data-persistent="true"]) {
   left: auto;
   right: 8px;
   max-width: calc(100vw - var(--brand-inset, 8px) - var(--touch) - 32px);

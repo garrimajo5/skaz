@@ -2891,6 +2891,38 @@ test('a continuing concentration check receives the latest snapshot and a differ
  assert.equal(h.run('newCheck'),false);
  assert.equal(h.run('continuing.answers[1].dataset.snapshot'),'after');
 });
+test('answering one of two concentration checks keeps a compact result through undo',async()=>{
+ const h=harness({hash:'#play'});
+ h.run(`
+  state.concentration='Bless';
+  state.concentrationChecks=['first','second'].map(id=>({id,spell:'Bless',damage:8,dc:10}));
+  let generation=0;
+  SkazStorage.resourceGeneration=()=>generation;
+  SkazStorage.resourceDelta=(resource,delta)=>{
+   const command={...resource,checksBefore:state.concentrationChecks};
+   const result=SkazHealth.project(15,20,0,command,delta);
+   state.concentrationChecks=result.concentrationChecks;
+   return {resource:command,before:15,maximum:20,mutationId:'check-'+(++generation)};
+  };
+  answerConcentration('pass','first',SkazStorage.snapshotKey());
+ `);
+ await new Promise(r=>setImmediate(r));
+ const notice=h.get('#toast');
+ assert.deepEqual(h.state().concentrationChecks.map(check=>check.id),['second']);
+ assert.equal(notice.dataset.checkReceipt,'true');
+ assert.equal(notice.dataset.position,'top');
+ assert.match(notice.innerHTML,/Концентрация сохранена/);
+ assert.match(notice.innerHTML,/Пройдена/);
+ await h.get('#undo').onclick();
+ await new Promise(r=>setImmediate(r));
+ assert.deepEqual(h.state().concentrationChecks.map(check=>check.id),['first','second']);
+ assert.equal(notice.dataset.checkReceipt,'true');
+ assert.match(notice.innerHTML,/undo-short/);
+ h.run("toast('Обычное сообщение')");
+ assert.equal(notice.dataset.checkReceipt,'');
+ assert.equal(notice.dataset.position,'default');
+});
+
 test('manual concentration end clears pending questions and its one undo restores them',async()=>{
  const h=harness();h.run(`state.concentration='Bless';state.concentrationChecks=[{id:'damage-question',spell:'Bless',damage:8,dc:10}];endConcentration('Bless',SkazStorage.snapshotKey());`);await new Promise(r=>setImmediate(r));
  assert.equal(h.state().concentration,null);assert.deepEqual(h.state().concentrationChecks,[]);

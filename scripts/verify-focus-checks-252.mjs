@@ -146,12 +146,60 @@ async function changedChecks(width,height,theme,mode='single'){
   const after=await workspace();
   assert.equal(after.revision,latest.revision);
   assert.deepEqual(after.state,latest.state);
+  // Answer the server's first event, then undo. Duplicate damage/DC does not identify a check.
+  const next=latest.state.concentrationChecks[0];
+  const answer=mode==='events'||(mode==='single'&&width>height)?'fail':'pass';
+  const button=l('[data-concentration-answer="'+answer+'"]');
+  assert.equal(await button.getAttribute('data-check-id'),next.id);
+  const write=async control=>{
+   const [response]=await Promise.all([p.waitForResponse(endpoint),activate(control)]);
+   assert.equal(response.status(),200);
+   await ready(p);
+   await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+   return workspace();
+  };
+  const resolved=await write(button);
+  assert.equal(resolved.revision,latest.revision+1);
+  assert.equal(resolved.state.slots[1],1);
+  assert.equal(resolved.state.concentration||'',answer==='pass'?next.spell:'');
+  assert.deepEqual(resolved.state.concentrationChecks??[],answer==='pass'?latest.state.concentrationChecks.slice(1):[]);
+  const undo=l('#toast.show #undo');
+  const reachable=el=>{
+   const r=el.getBoundingClientRect();
+   return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+  };
+  assert.ok(await undo.evaluate(reachable),'Undo covered');
+  if(mode==='second'){
+   assert.equal(await button.getAttribute('data-check-id'),latest.state.concentrationChecks[1].id);
+   await button.scrollIntoViewIfNeeded();
+   assert.ok(await button.evaluate(reachable),'second check covered');
+  }
+  await shot('resolved');
+  const reverted=await write(undo);
+  assert.equal(reverted.revision,latest.revision+2);
+  assert.equal(reverted.state.slots[1],1);
+  assert.equal(reverted.state.concentration,latest.state.concentration);
+  assert.deepEqual(reverted.state.concentrationChecks,latest.state.concentrationChecks);
+  assert.equal(await button.getAttribute('data-check-id'),next.id);
+  await shot('reverted');
+  const short=l('#toast.show .undo-short');
+  await short.waitFor();
+  assert.equal((await short.innerText()).replace('\u00ad',''),'Отменено');
+  assert.ok(await short.evaluate(el=>el.scrollHeight<=el.clientHeight+1&&el.scrollWidth<=el.clientWidth+1),'clipped Undo receipt');
+  // On wide screens the restored question lives in the scrollable resources panel.
+  for(const control of await l('[data-concentration-answer]').all()){
+   await control.scrollIntoViewIfNeeded();
+   assert.ok(await control.evaluate(reachable),'restored check covered');
+  }
   console.log(width,height,theme,mode,'different checks OK');
  }catch(e){await shot('failed');throw e}
  finally{await p.close();await game.stop()}
 }
 try{
- for(const dims of [[320,568,'coal'],[568,320,'atlas'],[390,844,'polar'],[844,390,'polar'],[820,1180,'polar'],[1180,820,'coal'],[1512,982,'polar']])await changedChecks(...dims);
+ for(const dims of [[320,568,'coal'],[568,320,'atlas'],[390,844,'polar'],[844,390,'polar'],[820,1180,'polar'],[1180,820,'coal'],[1512,982,'polar']]){
+  await changedChecks(...dims);
+  await changedChecks(...dims,'second');
+ }
  await changedChecks(320,568,'atlas','second');
  await changedChecks(390,844,'coal','events');
 }finally{await browser.close()}
