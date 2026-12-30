@@ -2892,7 +2892,8 @@ function positionWorkspaceNotice(campaign=false){
  const heroReceipt=syncResourceOwner(message);
  if(message.parentElement===$('#dialog')||(!campaign&&!workspaceNoticeVisible()))return false;
  const pending=$('.concentration-question');
- if(pending){
+ const pendingPrompt=pending&&(message.dataset.resourceNotice==='problem'||message.dataset.reviewReceipt==='true');
+ if(pending&&!pendingPrompt){
   const foldable=pending.querySelector('.concentration-fold')?.getClientRects().length;
   const wide=window.matchMedia?.('(min-width:1000px) and (min-height:600px) and (orientation:landscape)').matches;
   if(!wide&&(!foldable||page==='play'&&!pending.hasAttribute('data-folded')))return false;
@@ -3000,7 +3001,7 @@ function positionWorkspaceNotice(campaign=false){
  };
  // A menu can leave only the strip between the crest and combat controls.
  // Re-evaluate the full receipt on every resize, including when the menu closes.
- if(shift===undefined&&undoReceipt){
+ if(undoReceipt&&(shift===undefined||pendingPrompt)){
   message.classList.add('undo-receipt-tight');
   shift=offset(undefined,withTitle)??offset(0,withTitle)??offset(0,controls);
   // A passive confirmation must leave the restored cast button readable too.
@@ -3207,6 +3208,10 @@ function positionWorkspaceNotice(campaign=false){
   if(above)shift=above;
   else if(!shift)shift=offset(6,protectedArea,bounds.bottom)??offset(6,active,bounds.bottom)??offset(0,active,bounds.bottom);
   else if(!compact)message.classList.remove('workspace-notice-compact');
+ }
+ // A fixed question can take the entire upper half in landscape.
+ if(pendingPrompt&&shift===undefined){
+  shift=offset(0,controls,bounds.bottom)??offset(0,menuBounds,bounds.bottom);
  }
  // On a short screen a passive receipt can overlap a row, but not the focused menu.
  if(shift===undefined&&page==='play'&&document.activeElement?.id==='session-menu-trigger'&&

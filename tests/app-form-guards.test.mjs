@@ -3666,6 +3666,34 @@ test('tight cast undo can use the edge of an unfocused read button but preserves
  assert.deepEqual(JSON.parse(result),[true,'translate(-120px, 0px)',false]);
 });
 
+test('queue conflict clears a pending concentration check beyond the landscape midpoint',()=>{
+ const h=harness({hash:'#play'});
+ const result=h.run(`
+  const notice=$('#toast');
+  notice.matches=()=>true;
+  notice.dataset.position='top';
+  notice.dataset.resourceNotice='problem';
+  notice.querySelector=()=>null;
+  notice.getBoundingClientRect=()=>({left:110,right:458,top:8,bottom:40,width:348,height:32});
+  window.innerWidth=568;
+  window.innerHeight=320;
+  $('.bottomnav').getBoundingClientRect=()=>({height:64,top:256});
+  $('#quick-state').getBoundingClientRect=()=>({height:0});
+  const question={
+   matches:s=>s.split(', ').includes('.concentration-question'),
+   querySelector:()=>null,
+   getBoundingClientRect:()=>({left:0,right:568,top:0,bottom:170,width:568}),
+  };
+  const original=document.querySelector;
+  document.querySelector=s=>s==='.concentration-question'?question:original(s);
+  document.querySelectorAll=()=>[question];
+  globalThis.getComputedStyle=()=>({position:'static',visibility:'visible',getPropertyValue:()=>''});
+  let shift='';
+  notice.style={removeProperty(){shift='';},setProperty(name,value){shift=value;}};
+  JSON.stringify([positionWorkspaceNotice(),shift]);
+ `);
+ assert.deepEqual(JSON.parse(result),[true,'translate(0px, 162px)']);
+});
 test('when only the logo row is free, Undo can share it with the open menu',()=>{
  const h=harness({hash:'#play'});
  const result=h.run(`

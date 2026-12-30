@@ -21,16 +21,30 @@ async function reopenReview(p,l,revision,shot){
   // clip-path alone cannot detect another panel covering the prompt.
   const inspect=async (target,key)=>{
    await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
-   const overlap=await target.evaluate(node=>{
-    const rect=node.getBoundingClientRect();
-    return [...document.querySelectorAll('.concentration-question')].some(panel=>{
+   const result=await target.evaluate((node,key)=>{
+    const menu=key==='menu';
+    const layer=menu?node.closest('.session-menu-panel'):node;
+    const rect=layer.getBoundingClientRect();
+    const faults=[];
+    if(!layer.checkVisibility({opacityProperty:true,visibilityProperty:true})||
+       rect.top< -1||rect.left< -1||rect.right>innerWidth+1||rect.bottom>innerHeight+1)faults.push('outside viewport');
+    if(!menu){
+     const text=layer.firstElementChild;
+     if(text.scrollHeight>text.clientHeight+1||text.scrollWidth>text.clientWidth+1)faults.push('clipped');
+    }
+    for(const panel of document.querySelectorAll('.concentration-question')){
      const box=panel.getBoundingClientRect();
-     return Math.min(rect.right,box.right)>Math.max(rect.left,box.left)
-      &&Math.min(rect.bottom,box.bottom)>Math.max(rect.top,box.top);
-    });
-   });
+     const left=Math.max(rect.left,box.left),right=Math.min(rect.right,box.right);
+     const top=Math.max(rect.top,box.top),bottom=Math.min(rect.bottom,box.bottom);
+     if(right-left<=1||bottom-top<=1)continue;
+     // The menu can cover the question while open, but must win hit testing.
+     if(!menu)faults.push('prompt behind concentration');
+     else if(!layer.contains(document.elementFromPoint((left+right)/2,(top+bottom)/2)))faults.push('menu obscured');
+    }
+    return faults;
+   },key);
    await shot(key);
-   if(overlap)console.warn('Inspect overlap with concentration panel:',p.viewportSize(),key);
+   assert.deepEqual(result,[],key+' '+JSON.stringify(p.viewportSize())+' '+result.join(', '));
   };
   const trigger=l('#session-menu-trigger'), prompt=l('#toast.show[data-resource-notice="problem"]');
   const promptIsUnclipped=async visible=>{
@@ -117,6 +131,18 @@ async function changedChecks(width,height,theme,mode='single'){
   assert.doesNotMatch(await row.textContent(),/damage-|unchanged-check/);
   assert.ok(await row.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   await activate(l('#resource-review-accept'));await ready(p);
+  await l('#play-show-consumables').waitFor({state:'attached'});
+  await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+  const receipt=l('#toast.show[data-review-receipt=true]');
+  assert.match(await receipt.textContent(),/Очередь сохранена/);
+  const covered=await receipt.evaluate(node=>{
+   const r=node.getBoundingClientRect();
+   const overlap=b=>Math.min(r.right,b.right)-Math.max(r.left,b.left)>1&&Math.min(r.bottom,b.bottom)-Math.max(r.top,b.top)>1;
+   const targets='.concentration-question, .play-actions button, .play-actions select, #session-menu-trigger, .bottomnav button';
+   return [...document.querySelectorAll(targets)].filter(n=>n.checkVisibility()&&overlap(n.getBoundingClientRect())).map(n=>n.id||n.className);
+  });
+  await shot('accepted');
+  assert.deepEqual(covered,[],JSON.stringify(p.viewportSize()));
   const after=await workspace();
   assert.equal(after.revision,latest.revision);
   assert.deepEqual(after.state,latest.state);
