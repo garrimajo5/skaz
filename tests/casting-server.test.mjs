@@ -54,6 +54,35 @@ test('cast replay requires review when a later focus replaces the restored focus
  }
 });
 
+test('focus review explains equal counts using the first changed damage and DC without exposing IDs',t=>{
+ const {s,q,head,storage,change,plain}=queuedCast(t,true);
+ const raw=storage.raw;
+ change('Previous',[{id:'damage-later',spell:'Previous',damage:28,dc:14}]);
+ const response=s.changeResource(head);
+ assert.throws(()=>q.acknowledge(head,response),{code:'BALANCE_CHANGED'});
+ const compare=()=>plain(q.reviewBalances(response)).at(-1);
+ assert.deepEqual(compare(),{
+  kind:'concentration',local:{name:'Previous',checks:1},server:{name:'Previous',checks:1},
+  difference:{number:1,local:{damage:2,dc:10},server:{damage:28,dc:14}}
+ });
+ response.state.concentrationChecks[0].damage='<b>28</b>';
+ assert.equal(compare().difference.server,null);
+ assert.equal(storage.raw,raw);
+});
+
+test('focus review distinguishes a replacement check from an identical snapshot',t=>{
+ const {s,q,head,change,plain}=queuedCast(t,true);
+ const before=plain(q.snapshot.state.concentrationChecks[0]);
+ const original=plain(q.reviewBalances(s.read())).at(-1);
+ assert.equal(original.differentEvents,undefined);
+ assert.equal(original.difference,undefined);
+ change('Previous',[{...before,id:'damage-later'}]);
+ const replay=s.changeResource(head);
+ const row=plain(q.reviewBalances(replay)).at(-1);
+ assert.deepEqual(row,{...original,differentEvents:true});
+ assert.throws(()=>q.acknowledge(head,replay),{code:'BALANCE_CHANGED'});
+});
+
 test('cast replay accepts omitted legacy checks but rejects malformed lists',t=>{
  const {s,q,head,storage,wire}=queuedCast(t,false,true,true);
  assert.equal(Object.hasOwn(q.snapshot.state,'concentrationChecks'),false);

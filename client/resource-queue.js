@@ -8,6 +8,26 @@ const SkazResourceQueue = (() => {
  const focusChanged=(local,remote)=>local.state.concentration!==remote.state.concentration||
   JSON.stringify(local.state.concentrationChecks||[])!==JSON.stringify(remote.state.concentrationChecks||[]);
  const changedBalance=message=>Object.assign(Error(message),{code:'BALANCE_CHANGED'});
+ // A count cannot distinguish two pending saves with different damage.
+ // Compare stored facts, without recalculating DC or exposing mutation IDs.
+ function compareFocus(local,remote){
+  const summary=({state})=>{
+   if(state?.concentration!==null&&typeof state?.concentration!=='string')return null;
+   return {name:state.concentration,checks:Array.isArray(state.concentrationChecks)?state.concentrationChecks.length:null};
+  };
+  const row={kind:'concentration',local:summary(local),server:summary(remote)};
+  if(!row.local?.checks||row.local.checks!==row.server?.checks||row.local.name!==row.server.name)return row;
+  const a=local.state.concentrationChecks,b=remote.state.concentrationChecks;
+  const index=a.findIndex((check,i)=>check?.damage!==b[i]?.damage||check?.dc!==b[i]?.dc);
+  if(index>=0){
+   const facts=check=>Number.isSafeInteger(check?.damage)&&Number.isSafeInteger(check?.dc)
+    ?{damage:check.damage,dc:check.dc}:null;
+   row.difference={number:index+1,local:facts(a[index]),server:facts(b[index])};
+  }else if(a.some((check,i)=>check?.id!==b[i]?.id)){
+   row.differentEvents=true;
+  }
+  return row;
+ }
  function balance(snapshot,r){
   if(r.kind==='note')return {value:snapshot.state.notes?.length,maximum:SkazPersonalNote.maxCount};
   if(r.kind==='cast')return SkazCasting.balance(snapshot,castCost(r));
@@ -127,13 +147,7 @@ const SkazResourceQueue = (() => {
     rows.unshift({kind:'health',local:vitals(local),server:vitals(remote)});
     concentration ||= Boolean(local.state.concentration||remote.state?.concentration);
    }
-   if(concentration){
-    const focus=({state})=>{
-     if(state?.concentration!==null&&typeof state?.concentration!=='string')return null;
-     return {name:state.concentration,checks:Array.isArray(state.concentrationChecks)?state.concentrationChecks.length:null};
-    };
-    rows.push({kind:'concentration',local:focus(local),server:focus(remote)});
-   }
+   if(concentration)rows.push(compareFocus(local,remote));
    return rows;
   }
   get head(){return this.length?clone(this.data.commands[0]):null;}
