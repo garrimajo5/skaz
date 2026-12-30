@@ -11,7 +11,7 @@ const change=origin+'/api/resources/change';
 const read=async()=> (await fetch(origin+'/api/workspace')).json();
 const frame=p=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 async function check(browser,width,height,theme,mode){
- const picker=mode==='pickerSlot';
+ const picker=mode==='pickerSlot'||mode==='shared';
  const fixture=createQuickAccessFixture(picker?{extraSpells:['resistance'],lastSlot:true,emptyThirdCircle:true}:{extraSpells:mode.endsWith('Slot')?['fly']:mode==='cantrip'||mode==='adjacent'||mode==='conflict'?['resistance']:[]});
  let p;
  try{
@@ -38,6 +38,44 @@ async function check(browser,width,height,theme,mode){
    await reply.dispose();
    await route.abort('failed');
   },{times:1});
+  if(mode==='shared'){
+   await p.locator('[data-play-spell-scope=all]').tap();
+   for(let i=0;i<3;i++)await write(spend);
+   const missile=cast('magic-missile'),heal=cast('cure-wounds');
+   const layout=()=>p.locator('[data-play-cast]').evaluateAll(buttons=>{
+    const top=buttons[0].closest('.play-spell-action').getBoundingClientRect().y;
+    return buttons.map(button=>{
+     const row=button.closest('.play-spell-action').getBoundingClientRect();
+     const b=button.getBoundingClientRect();
+     if(b.left<row.left-1||b.right>row.right+1||button.scrollWidth>button.clientWidth+1)
+      throw Error('Overflow: '+button.dataset.playCast);
+     return [button.dataset.playCast,row.y-top,row.height,b.x,b.y-row.y,b.width,b.height];
+    });
+   });
+   await p.evaluate(()=>document.fonts.ready);await frame(p);
+   const start=await read(),initial=await layout();
+   assert.equal(start.state.slots[1],1);
+   for(const button of [missile,heal])assert.match(await button.getAttribute('aria-label'),/^Сотворить:/);
+   await write(missile);
+   const spent=await read();
+   assert.equal(spent.revision,start.revision+1);
+   assert.deepEqual(spent.state.slots,{...start.state.slots,1:0});
+   assert.deepEqual(await layout(),initial,'shared slot exhausted');
+   for(const button of [missile,heal])assert.match(await button.getAttribute('aria-label'),/^Записать вручную:/);
+   await heal.press('Enter');
+   const form=p.locator('#play-manual-cast-form');
+   await form.waitFor();
+   await p.keyboard.press('Escape');await frame(p);
+   assert.ok(await heal.evaluate(el=>document.activeElement===el),'manual focus return');
+   assert.equal((await read()).revision,spent.revision);
+   await write(p.locator('#undo'));
+   assert.deepEqual(await layout(),initial,'shared slot restored');
+   await p.reload();await ready();
+   const restored=await read();
+   assert.equal(restored.revision,spent.revision+1);
+   assert.deepEqual(restored.state.slots,start.state.slots);
+   return;
+  }
   if(mode.endsWith('Slot')){
    const action=cast(picker?'detect-magic':'fly'),replace=mode!=='firstSlot';
    await p.locator('[data-play-spell-scope=all]').tap();
@@ -575,9 +613,9 @@ async function check(browser,width,height,theme,mode){
 const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args:option?['--blink-settings=minimumFontSize=24']:[]});
 async function suite(){
  const slotMode=process.env.SKAZ_QA_LAST_SLOT;
- if(['1','manual','picker'].includes(slotMode)){
+ if(['1','manual','picker','shared'].includes(slotMode)){
   for(const [w,h,theme] of [[320,568,'polar'],[568,320,'atlas'],[390,844,'coal'],[744,1133,'atlas'],[1133,744,'coal'],[1512,982,'polar']]){
-   const modes=slotMode==='picker'?['pickerSlot']:slotMode==='manual'?['manualSlot']:['firstSlot','replaceSlot','retrySlot'];
+   const modes=slotMode==='1'?['firstSlot','replaceSlot','retrySlot']:[slotMode==='shared'?'shared':slotMode+'Slot'];
    for(const mode of modes)await check(browser,w,h,theme,mode);
    console.log(w,h,theme,modes.join(', ')+' OK');
   }

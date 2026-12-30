@@ -1262,6 +1262,25 @@ test('a spell with one circle keeps manual space but announces only its active c
  assert.doesNotMatch(html,/aria-label="Записать вручную: Last/);
 });
 
+test('one shared slot changes every eligible picker to manual without changing the cantrip or sheet',async()=>{
+ const h=harness(),entries=[spell('Bolt',0),spell('Missile',1),spell('Heal',1)];
+ h.setSlots({1:1,2:0,3:0});
+ await loaded(h,entries);
+ const actions=()=>h.get('play-content').innerHTML;
+ const reserved=()=>actions().match(/data-alternate="Вручную"/g)?.length??0;
+ assert.equal(reserved(),2);
+ h.setSlots({1:0,2:0,3:0});
+ await h.click('',{playSpellScope:'all'});
+ assert.equal(reserved(),0);
+ assert.equal(actions().match(/data-alternate="Согласовано с мастером"><span>0 ячеек/g)?.length,2);
+ assert.match(actions(),/Применить: Bolt · Без ячейки/);
+ h.setSheet({level:5,counters:[{current:1}]});
+ await h.click('',{playSpellScope:'combat'});
+ await h.click('',{playSpellScope:'all'});
+ assert.equal(reserved(),0);
+ assert.match(actions(),/Сотворить: Heal · Выбор счётчика/);
+});
+
 test('cast price follows the selected command, with distinct free and manual paths',async()=>{
  const h=harness(),free=spell('Free',0),paid=spell('Paid',1),exhausted=spell('Exhausted',4);
  paid.entry.spell.castingTime='1 действие';
@@ -1274,7 +1293,7 @@ test('cast price follows the selected command, with distinct free and manual pat
  html=h.get('play-content').innerHTML;
  assert.match(html,/Сотворить: Paid · 1 ячейка · 3 круг/);
  assert.match(html,/data-level="3" aria-pressed="true" aria-label="3 круг · осталось 1"/);
- assert.match(html,/<small class="play-price-caption" aria-hidden="true">Цена<\/small><small class="play-cost">1 ячейка<\/small><span class="play-command-label">Сотворить<\/span>/);
+ assert.match(html,/<small class="play-price-caption" aria-hidden="true">Цена<\/small><small class="play-cost" data-alternate="Согласовано с мастером"><span>1 ячейка<\/span><\/small><span class="play-command-label" data-alternate="Вручную"><span>Сотворить<\/span><\/span>/);
  assert.match(html,/<h3 class="play-action-heading" data-play-spell-group="action">Действие<\/h3>/);
  assert.match(html,/<small class="play-action-kind" aria-hidden="true">Действие<\/small><strong>Paid<\/strong>/);
  assert.doesNotMatch(html,/<small class="play-price-caption" aria-hidden="true">Цена<\/small><small class="play-cost">нет ячеек/);
