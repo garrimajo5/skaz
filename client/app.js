@@ -112,12 +112,47 @@ function biographySection(id,label){
    +'<button type="button" id="hero-bio-overwrite-'+id+'" data-biography-action="overwrite" data-biography-field="'+id+'"'
    +(!allowed||pending?' disabled':'')+'>Подтвердить замену</button></details></div>':'')+'</section>';
 }
+function refreshAroundBiography(root,field,markup){
+ // Disconnecting a textarea discards native undo. Validate the whole path
+ // before changing anything, then refresh only siblings along that path.
+ const template=document.createElement('template');
+ template.innerHTML=markup;
+ let next=template.content.getElementById(field.id);
+ if(!next||next.value!==field.value)return false;
+ const path=[];
+ for(let live=field;live!==root;live=live.parentNode,next=next.parentNode){
+  if(!live||!next)return false;
+  const shell=live.cloneNode(false);
+  // Ignore only client-side keyboard layout, never server attributes.
+  if(live===field)shell.style.removeProperty('--hero-editor-space');
+  if(live.matches('.hero-biography')){
+   shell.style.removeProperty('padding-block-end');
+   shell.classList.remove('compact-comparisons');
+  }
+  if(shell.getAttribute('style')==='')shell.removeAttribute('style');
+  if(!shell.isEqualNode(next.cloneNode(false)))return false;
+  path.push([live,next]);
+ }
+ // A single block comes with its own wrapper. The page supplies inner HTML.
+ if(next!==template.content){
+  if(next!==template.content.firstElementChild||!root.cloneNode(false).isEqualNode(next.cloneNode(false)))return false;
+ }
+ for(const [live,fresh] of path){
+  while(live.previousSibling)live.previousSibling.remove();
+  while(live.nextSibling)live.nextSibling.remove();
+  while(fresh.previousSibling)live.before(fresh.parentNode.firstChild);
+  while(fresh.nextSibling)live.after(fresh.parentNode.lastChild);
+ }
+ return true;
+}
 function replaceBiographySection(id){
  const current=document.getElementById('hero-block-'+id);
  if(current){
   const draft=biographyDrafts.get(id);
   if(draft)rememberBiographyPosition(draft,id);
-  current.outerHTML=biographySection(id,SkazCharacterBiography.fields[id]);
+  const markup=biographySection(id,SkazCharacterBiography.fields[id]);
+  const field=current.querySelector('textarea');
+  if(!draft||!field||!SkazStorage.can('character')||!refreshAroundBiography(current,field,markup))current.outerHTML=markup;
   if(draft)restoreBiographyPosition(draft,id);
   syncHeroKeyboardSpace();
  }
@@ -1576,7 +1611,9 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   retainedPreparation=updatePreparedResources&&updatePreparationResources(main,resourceSettled,resourceQueueChanged);
   if(!retainedPreparation){
    if(quick.parentElement!==home) home.append(quick);
-   main.innerHTML=({hero,spells:spellsPage,journal,quests,map:mapPage,library,inventory:inventoryPage}[page]||hero)();
+   const markup=({hero,spells:spellsPage,journal,quests,map:mapPage,library,inventory:inventoryPage}[page]||hero)();
+   if(!biographyField||!sameCheckScope||!sectionNav||!SkazStorage.can('character')||
+      !refreshAroundBiography(main,biographyField,markup))main.innerHTML=markup;
    if(page==='spells')syncSlotHint(main.querySelector('#magic-slot-balances'));
    if(page==='library')SkazCatalog.rememberResults?.(main.querySelector('#catalog-results'));
   }
@@ -1584,7 +1621,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  if(page==='hero'){
   if(!retainedPreparation){
    biographyDrafts.forEach(restoreBiographyPosition);
-   if(main.querySelector('.hero-comparison'))syncHeroKeyboardSpace();
+   if(biographyField||main.querySelector('.hero-comparison'))syncHeroKeyboardSpace();
    // A new server value hides the comparison. Never expand a different draft.
    for(const [id,draft] of openComparisons){
     if(draft&&biographyDrafts.get(id)===draft&&draft.conflict===(SkazStorage.biography?.()?.[id]??'')){

@@ -1,3 +1,4 @@
+import {overlayKeyboard} from './hero-keyboard-252.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
@@ -27,7 +28,7 @@ async function tapVisible(page,button){
  await page.touchscreen.tap(point.x,point.y);
 }
 
-async function saveWhileReading(page,save,other,jump){
+async function saveWhileReading(page,save,other,jump,same=false){
  const release=Promise.withResolvers();
  const committed=Promise.withResolvers();
  await page.route(origin+'/api/character-biography',async route=>{
@@ -38,7 +39,7 @@ async function saveWhileReading(page,save,other,jump){
    await route.fulfill({response});
   }catch(e){committed.reject(e);throw e}
  },{times:1});
- let timer,before;
+ let timer,before,original;
  const input=page.locator('#hero-bio-input-'+other);
  const pos=()=>input.evaluate(el=>{
   const r=el.getBoundingClientRect();
@@ -50,7 +51,16 @@ async function saveWhileReading(page,save,other,jump){
   assert.equal(await Promise.race([committed.promise,timeout]),200);
   await jump(other);
   await input.tap();
+  await overlayKeyboard(page,true);
   await input.press('Control+End');
+  await input.press('Shift+ArrowLeft');
+  await settle(page);
+  original=await input.inputValue();
+  await page.keyboard.type('X');
+  await input.press('Control+z');
+  assert.equal(await input.inputValue(),original);
+  await input.press('Control+y');
+  assert.equal(await input.inputValue(),original.slice(0,-1)+'X');
   await input.press('Shift+ArrowLeft');
   await settle(page);
   before=await pos();
@@ -59,8 +69,22 @@ async function saveWhileReading(page,save,other,jump){
   assert.deepEqual(before.slice(2,5),[end-1,end,'backward']);
   assert.ok(before[5]>0,'reading a scrolled draft');
  }finally{clearTimeout(timer);release.resolve()}
- await save.waitFor({state:'detached'});await settle(page);
- assert.deepEqual(await pos(),before);
+ if(same)await page.locator('#hero-block-'+other+' [role=status]').waitFor();
+ else await save.waitFor({state:'detached'});
+ await settle(page);
+ const after=await pos();
+ assert.deepEqual(after,before);
+ await input.press('Control+z');
+ assert.equal(await input.inputValue(),original,'undo after save');
+ await input.press('Control+y');
+ assert.equal(await input.inputValue(),before[1],'redo after save');
+ await input.press('Control+z');
+ assert.equal(await input.inputValue(),original);
+ await overlayKeyboard(page,false);
+ if(same){
+  await jump(other);
+  await tapVisible(page,page.locator('#hero-bio-cancel-'+other));
+ }
 }
 
 async function check(browser,width,height,theme){
@@ -85,7 +109,7 @@ async function check(browser,width,height,theme){
    }
   };
   const order=width===390||width===820?fields:fields.slice().reverse();
-  const draft=id=>(id===order.at(-1)?'По дороге к маяку.\n'.repeat(30):'')+'Запись '+width+' '+id;
+  const draft=id=>((id===order.at(-1)||id===order[2+Number(Boolean(mode))])?'По дороге к маяку.\n'.repeat(30):'')+'Запись '+width+' '+id;
   const displayed=id=>p.locator('#hero-block-'+id+' .hero-biography-value').textContent();
   const original=new Map();
   for(const id of fields)original.set(id,await displayed(id));
@@ -108,6 +132,7 @@ async function check(browser,width,height,theme){
    const save=index%2===Number(Boolean(mode));
    const action=p.locator('#hero-bio-'+(save?'save':'cancel')+'-'+id);
    if(save&&!saved)await saveWhileReading(p,action,order.at(-1),jump);
+   else if(save&&saved===1)await saveWhileReading(p,action,id,jump,true);
    else await tapVisible(p,action);
    await input(id).waitFor({state:'detached'});
    if(save){expected[id]=draft(id);saved++}
@@ -124,7 +149,7 @@ async function check(browser,width,height,theme){
   }
   assert.deepEqual(writes,Array(4).fill(origin+'/api/character-biography'));
   assert.deepEqual(errors,[]);
-  console.log(width,height,theme,mode||'normal','8 drafts, late reply, 4 saves, 4 cancellations OK');
+  console.log(width,height,theme,mode||'normal','8 drafts, undo/redo across 2 replies, 4 saves, 4 draft cancellations OK');
  }finally{await p.close()}
 }
 
