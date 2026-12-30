@@ -25,9 +25,9 @@ source.close();
 const origin='http://127.0.0.1:4337';
 const profiles=[
  {width:1512,height:982,theme:'polar',capture:['play','hero','hero-sticky','inventory','spells','quests','journal','people','library','campaign']},
- {width:1180,height:820,theme:'coal',capture:['play','hero-sticky']},
+ {width:1180,height:820,theme:'coal',capture:['play','spells','hero-sticky']},
  {width:820,height:1180,theme:'atlas',capture:['play','spells','hero-sticky']},
- {width:390,height:844,theme:'polar',capture:['play','health','hero-sticky']},
+ {width:390,height:844,theme:'polar',capture:['play','spells','health','hero-sticky']},
 ];
 const routes=['hero','spells','inventory','quests','journal','people','library','campaign'];
 const viewportSizes=profiles.map(({width,height})=>({width,height}));
@@ -82,7 +82,7 @@ async function checkSessionMenu(page,profile,route){
  }
  await keyboard(null);
  if(profile.capture.includes(route)&&['play','spells'].includes(route))
-  await page.screenshot({path:join(out,profile.width+'-'+route+'-menu.png'),scale:'css'});
+  await page.screenshot({path:join(out,(profile.captureKey??profile.width)+'-'+route+'-menu.png'),scale:'css'});
  await page.keyboard.press('Escape');
  await frame(page);
  assert.equal(page.url(),activeRoute);
@@ -205,6 +205,28 @@ async function selectedTab(page,route){
 
 const illustratedIds=artLibrary.index().entries.map(entry=>entry.id);
 
+async function checkSlotBelowCrest(page,profile){
+ const button=page.locator('#magic-slot-balances [data-resource-key]').nth(1).locator('button');
+ const first=button.first();
+ await button.nth(1).focus();
+ await first.evaluate(el=>window.scrollBy({top:el.getBoundingClientRect().top-18,behavior:'instant'}));
+ await frame(page);
+ const state=()=>first.evaluate(el=>{
+  const r=el.getBoundingClientRect(),c=document.querySelector('#session-menu-trigger').getBoundingClientRect();
+  const hit=el.contains(document.elementFromPoint(r.left+2,r.top+2));
+  const heading=el.closest('.resource-group').querySelector('.tracker-heading').getBoundingClientRect();
+  return {focus:document.activeElement===el,hit,top:r.top,crest:c.bottom,left:r.left,right:c.right,heading:heading.top};
+ });
+ const before=await state();
+ await page.keyboard.press('Shift+Tab');
+ await frame(page);
+ const after=await state();
+ const why=JSON.stringify({profile,before,after});
+ assert.ok(!before.hit&&before.left<before.right&&before.top<before.crest,why);
+ assert.ok(after.focus&&after.hit&&after.top>=after.crest&&after.heading>=after.crest,why);
+ await page.screenshot({path:join(out,profile.captureKey+'-slot-focus.png'),scale:'css'});
+}
+
 async function screen(page, profile, route) {
  await ready(page);
  await page.evaluate(()=>window.scrollTo(0,0));
@@ -248,7 +270,7 @@ async function screen(page, profile, route) {
  }
  if(profile.capture.includes(route)){
   info.visibleIllustrations=(await waitForVisibleArt(page,illustratedIds)).length;
-  await page.screenshot({path:join(out,profile.width+'-'+route+'.png'),scale:'css'});
+  await page.screenshot({path:join(out,(profile.captureKey??profile.width)+'-'+route+'.png'),scale:'css'});
   // The hero strip can fill a small phone. Exercise deferred rendering below
   // the fold separately, preserving the unscrolled owner screenshot.
   if(!info.visibleIllustrations&&['play','spells','inventory','library'].includes(route)){
@@ -259,7 +281,8 @@ async function screen(page, profile, route) {
    const revealed=await waitForVisibleArt(page,illustratedIds);
    assert.ok(revealed.some(icon=>icon.ready),route+' expected art after scrolling');
    info.revealedIllustrations=revealed.length;
-   await page.screenshot({path:join(out,profile.width+'-'+route+'-scroll.png'),scale:'css'});
+   await page.screenshot({path:join(out,(profile.captureKey??profile.width)+'-'+route+'-scroll.png'),scale:'css'});
+   if(route==='spells'&&largePhone)await checkSlotBelowCrest(page,profile);
    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
    await frame(page);
   }
@@ -1169,7 +1192,7 @@ try{
    {width:375,height:740,theme:'coal',capture}
   ];
  }else if(largePhone){
-  reviewProfiles=['polar','coal','atlas'].map(theme=>({...profiles.find(profile=>profile.width===390),theme,capture:[]}));
+  reviewProfiles=['polar','coal','atlas'].map(theme=>({...profiles.find(profile=>profile.width===390),theme,capture:['spells'],captureKey:'390-'+theme}));
  }
  if(largeTablet){
   const capture=['play','hero-sticky','people','spells'];
