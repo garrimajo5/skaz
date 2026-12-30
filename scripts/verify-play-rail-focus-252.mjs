@@ -264,8 +264,98 @@ async function verifyEmptyRail(browser,exhausted,loss=null){
  }
 }
 
-const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[]});
+async function verifyFilteredCircle(browser,width,height,theme){
+ const wizardCounters=[4,3,3,3,3,2,2,1,1].map((max,i)=>({
+  name:'Ячейки '+(i+1)+' круга',id:'manual-level-'+(i+1),current:i===6?0:max,max
+ }));
+ const game=createQuickAccessFixture({wizardBook:true,wizardCounters});
+ const p=await browser.newPage({viewport:{width,height},hasTouch:true});
+ const commands=[],errors=[];
+ p.setDefaultTimeout(6000);
+ try{
+  await new Promise((ok,fail)=>game.server.once('error',fail).listen(4337,'127.0.0.1',ok));
+  await p.addInitScript(([url,t])=>{if(location.origin===url)localStorage.setItem('skaz-theme',t)},[origin,theme]);
+  p.on('pageerror',err=>errors.push(err.message));
+  p.on('request',req=>{if(req.url()===origin+'/api/resources/change')commands.push(req.postDataJSON())});
+  const ready=()=>p.locator('#sync-status[data-state=ready]').waitFor();
+  const read=async()=>await (await fetch(origin+'/api/workspace')).json();
+  await p.goto(origin+'/#play');await ready();
+  const first=p.locator('.play-spell-row:visible').first().locator('.skaz-art-loaded img');
+  await first.waitFor();
+  await first.evaluate(img=>img.decode());
+  const probe=await p.evaluateHandle(()=>{
+   const img=document.querySelector('.play-spell-row .skaz-art-loaded img');
+   const items=[...document.querySelectorAll('[data-play-read=item]')];
+   const failures=new Set();
+   let done=false;
+   const source=img.currentSrc;
+   img.addEventListener('load',()=>failures.add('reload'));
+   const measure=()=>{
+    if(done)return;
+    if(!img.isConnected||!img.complete||!img.naturalWidth||source!==img.currentSrc)failures.add('image');
+    if(!items.length||items.some(item=>!item.isConnected))failures.add('items');
+    requestAnimationFrame(measure);
+   };
+   measure();
+   return ()=>{done=true;return [...failures]};
+  });
+  const dots=p.locator('#quick-resource-list button[data-counter-id]:visible');
+  await p.locator('#quick-resource-list').waitFor();
+  const list=p.locator('#quick-resource-list');
+  const empty=list.locator('button[data-counter-id="manual-level-7"]');
+  const readFocus=async index=>{
+   await frame(p);await frame(p);
+   const report=await empty.nth(index).evaluate(el=>{
+    const rect=el.getBoundingClientRect();
+    const label=el.closest('.resource-group').querySelector('.tracker-heading');
+    const box=label.getBoundingClientRect();
+    return {active:el===document.activeElement,visible:el.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2)),
+     label:label.contains(document.elementFromPoint(box.x+4,box.y+4))};
+   });
+   assert.deepEqual(report,{active:true,visible:true,label:true},JSON.stringify({width,height,index,report}));
+   assert.equal(await p.locator('#quick-filter-exhausted').getAttribute('aria-pressed'),'false');
+  };
+  await dots.first().focus();
+  for(let i=0;i<18;i++)await p.keyboard.press('Tab');
+  await readFocus(0);
+  const rotate=async(w,h,index)=>{
+   await p.setViewportSize({width:w,height:h});
+   await readFocus(index);
+   assert.equal(await p.locator('.play-layout + .play-combat-bar').count(),w>=1000?1:0);
+  };
+  await rotate(height,width,0);
+  await rotate(width,height,0);
+  await p.keyboard.press('Tab');await readFocus(1);
+  await rotate(height,width,1);
+  await p.keyboard.press('Shift+Tab');await readFocus(0);
+  await p.keyboard.press('Tab');await readFocus(1);
+  await p.keyboard.press('Tab');
+  const eighth=list.locator('button[data-counter-id="manual-level-8"]');
+  assert.ok(await eighth.evaluate(b=>b===document.activeElement));
+  await p.setViewportSize({width,height});await frame(p);
+  assert.ok(await eighth.evaluate(b=>b===document.activeElement));
+  assert.deepEqual(commands,[]);
+  const before=await read();
+  await p.keyboard.press('Shift+Tab');await readFocus(1);
+  await rotate(height,width,1);
+  await p.keyboard.press('Enter');await ready();await frame(p);
+  await frame(p);
+  assert.deepEqual(await probe.evaluate(stop=>stop()),[]);
+  const after=await read();
+  assert.equal(commands.length,1);
+  assert.equal(after.revision,before.revision+1);
+  assert.deepEqual(after.characterSheet.counters,wizardCounters.map((c,i)=>i===6?{...c,current:1}:c));
+  assert.deepEqual(after.state.slots,before.state.slots);
+  assert.deepEqual(errors,[]);
+  console.log('filtered circle',width,height,theme,'OK');
+ }finally{
+  try{await p.close()}finally{if(game.server.listening)await game.stop()}
+ }
+}
+
+const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args:mode?['--blink-settings=minimumFontSize=24']:[]});
 try{
+ for(const [w,h,t] of [[744,1133,'atlas'],[820,1180,'coal'],[982,1512,'polar']])await verifyFilteredCircle(browser,w,h,t);
  await verifyLongRail(browser);
  await verifyEmptyRail(browser,false);
  for(const loss of [null,'request','response'])await verifyEmptyRail(browser,true,loss);

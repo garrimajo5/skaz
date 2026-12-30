@@ -4526,7 +4526,12 @@ function syncPlayReadingOrder(){
   const before=actionsFirst?parent?.firstElementChild:screen.querySelector(':scope > .play-actor-strip');
   if(parent&&before&&switcher!==before&&switcher.nextElementSibling!==before)parent.insertBefore(switcher,before);
  }
- if((actions.nextElementSibling===rail)!==actionsFirst)screen.insertBefore(rail,actionsFirst?actions.nextSibling:actions);
+ if((actions.nextElementSibling===rail)!==actionsFirst){
+  // Detaching a focused rail drops :focus-within. The desktop filter would
+  // then hide the exhausted marker before we could give its focus back.
+  if(rail.contains(focus))screen.insertBefore(actions,actionsFirst?rail:rail.nextSibling);
+  else screen.insertBefore(rail,actionsFirst?actions.nextSibling:actions);
+ }
  if((rail.contains(focus)||switcher?.contains(focus))&&focus.getClientRects().length&&document.activeElement===document.body){
   focus.focus({preventScroll:true});
   // Moving the rail fires focusin again after the layout has already changed.
