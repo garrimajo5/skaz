@@ -11,7 +11,11 @@ export async function checkEditorRotation(openGame,theme){
   const maximum=form.locator('[name=maximum]');
   await hp.fill('10');await hp.press('ArrowLeft');
   for(const field of [hp,maximum]){
-   if(field===maximum){await page.keyboard.press('Tab');await maximum.press('Home');await maximum.press('ArrowRight')}
+   if(field===maximum){
+    await page.keyboard.press('Tab');
+    assert.ok(await maximum.evaluate(el=>document.activeElement===el),'Tab moves from current to maximum HP');
+    await page.keyboard.press('Home');await page.keyboard.press('ArrowRight');
+   }
    for(const [width,height,visible,pan] of [
     [390,844,270,0],[844,390,165,40],[320,568,165,20],[568,320,140,0],
     [820,1180,580,0],[1180,820,310,40],[744,1133,390,0],[1133,744,240,40]
