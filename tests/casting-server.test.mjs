@@ -9,7 +9,7 @@ function setup(file=':memory:'){const s=openStore(file);s.catalog.importEntries(
 function cast(s,id=focus.id,cost={kind:'slot',level:2}){const snapshot={...s.read(),spellbook:s.spellbook().entries},command=Casting.prepare(snapshot,id,cost);return cmd(s,{context:snapshot.context,resource:{kind:'cast',operation:'cast',command},delta:1,before:command.before,maximum:command.maximum});}
 const undo=(s,target)=>s.undoResource(cmd(s,{characterId:s.read().context.characterId,targetMutationId:target}));
 
-function queuedCast(t,changesFocus,undo=true){
+function queuedCast(t,changesFocus,undo=true,legacy=false){
  const s=setup();
  t.after(()=>s.close());
  const ctx=vm.createContext({});
@@ -21,16 +21,21 @@ function queuedCast(t,changesFocus,undo=true){
  const missile=bundle.entries.find(e=>e.id.endsWith(':magic-missile'));
  s.setSpell(cmd(s,{characterId:s.read().context.characterId,catalogId:missile.id,status:'prepared'}));
  if(!changesFocus)s.update(cmd(s,{label:'Clear',state:{...s.read().state,concentration:null,concentrationChecks:[]}}));
- q.resetBaseline(s.read());
+ // Model legacy wire snapshots without deleting a field from an upgraded sheet.
+ const wire=snapshot=>{
+  if(legacy)delete snapshot.state.concentrationChecks;
+  return snapshot;
+ };
+ q.resetBaseline(wire(s.read()));
  const first=q.enqueue({kind:'cast',catalogId:changesFocus?focus.id:missile.id,cost:{kind:'slot',level:2}},1,randomUUID());
  if(undo){
   q.enqueueUndo(first.mutationId,randomUUID());
   const castHead=plain(q.head);
-  q.acknowledge(castHead,s.changeResource(castHead));
+  q.acknowledge(castHead,wire(s.changeResource(castHead)));
  }
  const head=plain(q.head),saved=s.changeResource(head);
  const change=(name,checks=[])=>s.update(cmd(s,{label:'New focus',state:{...s.read().state,concentration:name,concentrationChecks:checks}}));
- return {s,q,head,saved,storage,change,plain};
+ return {s,q,head,saved,storage,change,plain,wire};
 }
 
 test('cast replay requires review when a later focus replaces the restored focus or its checks',t=>{
@@ -47,6 +52,21 @@ test('cast replay requires review when a later focus replaces the restored focus
    kind:'concentration',local:{name:'Previous',checks:1},server:{name,checks:0}
   });
  }
+});
+
+test('cast replay accepts omitted legacy checks but rejects malformed lists',t=>{
+ const {s,q,head,storage,wire}=queuedCast(t,false,true,true);
+ assert.equal(Object.hasOwn(q.snapshot.state,'concentrationChecks'),false);
+ s.update(cmd(s,{label:'Focus only',state:{...s.read().state,concentration:'New'}}));
+ const response=wire(s.changeResource(head)),raw=storage.raw;
+ assert.equal(Object.hasOwn(response.state,'concentrationChecks'),false);
+ for(const concentrationChecks of [null,false,{},'']){
+  assert.throws(()=>q.acknowledge(head,{...response,state:{...response.state,concentrationChecks}}),/не подтвердил концентрацию/);
+  assert.equal(storage.raw,raw);
+ }
+ q.acknowledge(head,response);
+ assert.equal(q.length,0);
+ assert.equal(q.snapshot.state.concentration,'New');
 });
 
 test('cast replay preserves a newer independent focus only for a verified later receipt',t=>{

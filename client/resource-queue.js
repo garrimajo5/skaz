@@ -192,12 +192,12 @@ const SkazResourceQueue = (() => {
     const record=r.operation==='restore'?r.receipt.record:receipt.casting?.record;
     if(record&&!SkazCasting.confirmsManualNote(actual,record,r.operation==='cast'))throw Error('Сервер не подтвердил ручную запись');
     if(focusChanged(expected,actual)){
-     const name=actual.state.concentration;
+     const {concentration:name,concentrationChecks:checks=[]}=actual.state;
      if(!laterReplay||!(name===null||typeof name==='string'&&name.trim()&&name.length<=200)||
-        !Array.isArray(actual.state.concentrationChecks))throw Error('Сервер не подтвердил концентрацию');
+        !Array.isArray(checks))throw Error('Сервер не подтвердил концентрацию');
      // A queued cast or health command also carries a snapshot of focus.
      if(changesFocus(r)||this.data.commands.slice(1).some(({resource})=>['cast','health'].includes(resource.kind))||
-        actual.state.concentrationChecks.length||expected.state.concentrationChecks?.length){
+        checks.length||expected.state.concentrationChecks?.length){
       throw changedBalance('Изменилась концентрация или её проверки. Очередь сохранена.');
      }
     }
