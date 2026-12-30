@@ -11,7 +11,8 @@ const change=origin+'/api/resources/change';
 const read=async()=> (await fetch(origin+'/api/workspace')).json();
 const frame=p=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 async function check(browser,width,height,theme,mode){
- const fixture=createQuickAccessFixture({extraSpells:mode.endsWith('Slot')?['fly']:mode==='cantrip'||mode==='adjacent'||mode==='conflict'?['resistance']:[]});
+ const picker=mode==='pickerSlot';
+ const fixture=createQuickAccessFixture(picker?{extraSpells:['resistance'],lastSlot:true,emptyThirdCircle:true}:{extraSpells:mode.endsWith('Slot')?['fly']:mode==='cantrip'||mode==='adjacent'||mode==='conflict'?['resistance']:[]});
  let p;
  try{
   await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
@@ -38,14 +39,20 @@ async function check(browser,width,height,theme,mode){
    await route.abort('failed');
   },{times:1});
   if(mode.endsWith('Slot')){
-   const fly=cast('fly'),replace=mode!=='firstSlot';
+   const action=cast(picker?'detect-magic':'fly'),replace=mode!=='firstSlot';
    await p.locator('[data-play-spell-scope=all]').tap();
-   await write(cast('fireball'));
-   if(replace)await write(cast('detect-magic'));
+   const circle=picker?1:3;
+   if(picker){
+    for(let i=0;i<3;i++)await write(spend);
+    await write(cast('resistance'));
+   }else{
+    await write(cast('fireball'));
+    if(replace)await write(cast('detect-magic'));
+   }
    const before=await read();
-   assert.equal(before.state.slots[3],1);
+   assert.equal(before.state.slots[circle],1);
    assert.equal(Boolean(before.state.concentration),replace);
-   const geometry=()=>fly.evaluate(el=>{
+   const geometry=()=>action.evaluate(el=>{
     const button=el.getBoundingClientRect(),row=el.closest('.play-spell-action').getBoundingClientRect();
     return [button.x,button.y-row.y,button.width,button.height,row.height];
    });
@@ -53,13 +60,13 @@ async function check(browser,width,height,theme,mode){
    const ids=[];
    p.on('request',req=>{if(req.url()===change)ids.push(req.postDataJSON().mutationId)});
    if(replace){
-    await fly.press('Enter');
+    await action.press('Enter');
     assert.ok((await p.locator('#cast-replacement').innerText()).includes(before.state.concentration));
     await p.keyboard.press('Escape');await frame(p);
     assert.deepEqual(ids,[]);
     assert.equal((await read()).revision,before.revision);
-    assert.ok(await fly.evaluate(el=>document.activeElement===el));
-    await fly.press('Enter');
+    assert.ok(await action.evaluate(el=>document.activeElement===el));
+    await action.press('Enter');
    }
    if(mode==='retrySlot'){
     await lose();
@@ -70,14 +77,19 @@ async function check(browser,width,height,theme,mode){
     await ready();
     assert.equal(ids.length,2);
     assert.ok(ids[0]&&ids[0]===ids[1]);
-   }else await write(replace?submit:fly);
+   }else await write(replace?submit:action);
    const after=await read();
    assert.equal(after.revision,before.revision+1);
-   assert.equal(after.state.slots[3],0);
+   assert.equal(after.state.slots[circle],0);
    assert.ok(after.state.concentration&&after.state.concentration!==before.state.concentration);
-   assert.match(await fly.getAttribute('aria-label'),/Концентрация не изменится/);
+   assert.match(await action.getAttribute('aria-label'),/Концентрация не изменится/);
    assert.deepEqual(await geometry(),baseline,'manual fallback');
+   if(picker){
+    const name='1 круг Обнаружение магии действует · На себя · Концентрация · Ритуал';
+    assert.equal(await p.getByRole('button',{name,exact:true}).count(),1);
+   }
    if(mode==='manualSlot'){
+    const fly=action;
     // A different spell must be active: setting concentration to Fly again would otherwise go unnoticed.
     await cast('detect-magic').press('Enter');
     await write(submit);
@@ -562,9 +574,10 @@ async function check(browser,width,height,theme,mode){
 }
 const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args:option?['--blink-settings=minimumFontSize=24']:[]});
 async function suite(){
- if(process.env.SKAZ_QA_LAST_SLOT==='1'||process.env.SKAZ_QA_LAST_SLOT==='manual'){
+ const slotMode=process.env.SKAZ_QA_LAST_SLOT;
+ if(['1','manual','picker'].includes(slotMode)){
   for(const [w,h,theme] of [[320,568,'polar'],[568,320,'atlas'],[390,844,'coal'],[744,1133,'atlas'],[1133,744,'coal'],[1512,982,'polar']]){
-   const modes=process.env.SKAZ_QA_LAST_SLOT==='manual'?['manualSlot']:['firstSlot','replaceSlot','retrySlot'];
+   const modes=slotMode==='picker'?['pickerSlot']:slotMode==='manual'?['manualSlot']:['firstSlot','replaceSlot','retrySlot'];
    for(const mode of modes)await check(browser,w,h,theme,mode);
    console.log(w,h,theme,modes.join(', ')+' OK');
   }

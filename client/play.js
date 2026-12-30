@@ -694,10 +694,10 @@ const SkazPlay = (()=>{
   const showCost=enabled||Boolean(reviewHint)&&canCast;
   const cost=manualCopy?.cost??SkazPlayPresentation.castCost(showCost,level,!!sheet,circle);
   const visibleCost=choices&&!manual?SkazPlayPresentation.castCost(showCost,level,!!sheet,circle,true):cost;
-  const reserveManual=!sheet&&level>0&&circles.length===1;
+  const reserveManual=!sheet&&level>0&&(circles.length===1||Boolean(choices&&spell?.concentration));
   const note=spell?.concentration?SkazPlayPresentation.concentrationNote({manual,reserveManual,current:state.concentration}):null;
   const detail=note?.description;
-  const copy=manualCopy?.html??SkazPlayPresentation.commandCopy(label,visibleCost,level===0||!sheet,reserveManual);
+  const copy=manualCopy?.html??SkazPlayPresentation.commandCopy(label,visibleCost,level===0||!sheet,reserveManual,!!choices);
   return '<div class="play-casting-controls">'+choices+'<button class="play-cast play-action-command" data-play-cast="'+escape(item.catalogId)+'" '+(enabled?'':'disabled')+' aria-label="'+escape(label+': '+name+(cost?' · '+cost:'')+(detail?' · '+detail:'')+reviewHint)+'">'+copy+(note?.html??'')+'</button></div>';
  }
  function openManualCast(item,captured,snapshot,trigger){
@@ -809,12 +809,17 @@ const SkazPlay = (()=>{
   const readLabel=name===entry.name.ru?'':' aria-label="'+escape([name,on?'действует':'',summary].filter(Boolean).join(' · '))+'"';
   const circle=spell?.level===0?'Заговор':spell?.level===undefined?'Круг не указан':spell.level+' круг';
   const art=typeof SkazArt!=='undefined'?SkazArt.markup(entry):'';
+  const text=escape(summary);
+  const active='<span data-ui-icon="focus"></span> действует · '+text;
+  const detail=spell?.concentration
+   ? '<span class="play-focus-summary"><span aria-hidden="'+Boolean(on)+'">'+text+'</span><span aria-hidden="'+!on+'">'+active+'</span></span>'
+   : text;
   const marker=on?'<span class="play-concentration-marker" data-ui-icon="focus" aria-hidden="true"></span>':'';
   return '<div class="play-spell-action" data-play-action-kind="'+group+'">'+
    '<button class="play-row play-spell-row'+(on?' is-concentrating':'')+'" data-play-read="spell" data-id="'+escape(catalogId)+'"'+readLabel+'>'+
    '<span class="play-art">'+art+marker+'<span class="play-spell-level" aria-label="'+circle+'">'+(spell?.level===0?'∅':spell?.level??'?')+'</span></span>'+
    '<span class="play-spell-copy"><small class="play-action-kind" aria-hidden="true">'+label+'</small><strong>'+escape(entry.name.ru)+'</strong>'+
-   '<small title="'+escape(summary)+'">'+(on?'<span data-ui-icon="focus"></span> действует · ':'')+escape(summary)+'</small></span></button>'+
+   '<small title="'+escape(summary)+'">'+detail+'</small></span></button>'+
    castControls(item,name)+'</div>';
  }
  const noScopeResults='В этой группе нет заклинаний.';

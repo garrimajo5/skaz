@@ -366,6 +366,11 @@ body[data-theme="polar"] .play-effects {
 /* Let visible summary words participate in min-content before controls wrap. */
 .play-layout .play-spell-copy > :is(strong, small) { line-height: 1.25; overflow-wrap: break-word; }
 .play-layout .play-spell-copy > .play-action-kind { contain: inline-size; }
+/* Reserve both line wraps so starting concentration doesn't move the controls below. */
+.play-focus-summary { display: grid; }
+.play-focus-summary > span { grid-area: 1 / 1; }
+.play-spell-row.is-concentrating .play-focus-summary > :first-child,
+.play-spell-row:not(.is-concentrating) .play-focus-summary > :last-child { visibility: hidden; }
 .play-layout .play-casting-controls {
   max-width: 100%;
   flex-wrap: wrap;
