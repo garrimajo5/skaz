@@ -76,6 +76,13 @@ async function run(width,height,theme,spell,book){
   if(spell==='detect-magic')await menu.filter({hasText:'Очередь требует сверки'}).waitFor({state:'attached'});
   else await ready(p);
 
+  if(spell==='detect-magic'&&await l('#session-menu[open]').isVisible()){
+   const prompt=l('#toast.show[data-resource-notice="problem"]');
+   await prompt.waitFor({state:'attached',timeout:1500});
+   assert.match(await prompt.textContent(),/Сверить очередь/);
+   assert.notEqual(await prompt.evaluate(node=>getComputedStyle(node).clipPath),'none');
+   assert.ok(await l('#resource-review').isVisible());
+  }
   await shot('menu');
   if(spell==='detect-magic'){
    assert.match(await menu.textContent(),/Очередь требует сверки/);
@@ -101,6 +108,33 @@ async function run(width,height,theme,spell,book){
   };
   await verifyFocus();
   await shot('ready');
+  if(spell==='detect-magic'){
+   await frame(p);
+   const receipt=l('#toast.show');
+   assert.match(await receipt.innerText({timeout:1500}).catch(()=>''),/Принята серверная версия|Сверено/);
+   assert.match(await receipt.textContent(),/Очередь сохранена в архиве браузера/);
+   const overlaps=await receipt.evaluate(el=>{
+    const box=el.getBoundingClientRect();
+    const collisions=[];
+    if(box.top< -1||box.bottom>innerHeight+1||box.left< -1||box.right>innerWidth+1)collisions.push('viewport');
+    const text=el.firstElementChild;
+    if(text.scrollHeight>text.clientHeight+1||text.scrollWidth>text.clientWidth+1)collisions.push('clip');
+    for(const node of document.querySelectorAll('.play-actions button, .play-actor-tools button, .play-combat-bar button, .magic-resources button, #workspace-health, #workspace-wallet, #session-menu-trigger, .sidebar button, .play-heading button')){
+     const r=node.getBoundingClientRect();
+     if(!node.checkVisibility({visibilityProperty:true})||!r.width||!r.height)continue;
+     if(Math.min(box.right,r.right)-Math.max(box.left,r.left)>1&&Math.min(box.bottom,r.bottom)-Math.max(box.top,r.top)>1)
+      collisions.push(node.id||node.className||node.innerText.slice(0,20));
+    }
+    if(innerWidth===320&&innerHeight===568&&document.body.dataset.page==='spells'){
+     for(const node of document.querySelectorAll('.play-heading .play-session > span, .play-hero-band')){
+      const r=node.getBoundingClientRect();
+      if(r.width>1&&box.right>r.left&&box.left<r.right&&box.bottom>r.top&&box.top<r.bottom)collisions.push('header');
+     }
+    }
+    return collisions;
+   });
+   assert.deepEqual(overlaps,[]);
+  }
   await p.reload();await ready(p);await verifyFocus();
   assert.equal(writes.length,3);
   const after=await workspace();
