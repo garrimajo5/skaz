@@ -4,10 +4,11 @@ import {mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 const [pkg,out,...flags]=process.argv.slice(2);
-if(!pkg||!out||flags.some(flag=>!['--large-type','--keyboard-contrast','--profiles','--rotate'].includes(flag)))throw Error('Usage: node scripts/verify-shield-owner-252.mjs PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type] [--keyboard-contrast] [--profiles | --rotate]');
+if(!pkg||!out||flags.some(flag=>!['--large-type','--keyboard-contrast','--profiles','--rotate','--lost-hit'].includes(flag)))throw Error('Usage: node scripts/verify-shield-owner-252.mjs PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type] [--keyboard-contrast] [--profiles | --rotate [--lost-hit]]');
 const profiles=flags.includes('--profiles');
 const rotate=flags.includes('--rotate');
-assert.ok(!(profiles&&rotate));
+const lostHit=flags.includes('--lost-hit');
+assert.ok(!(profiles&&rotate)&&(!lostHit||rotate));
 const keyboard=flags.includes('--keyboard-contrast');
 const activate=button=>keyboard?button.press('Enter'):button.tap();
 const {chromium}=createRequire(resolve(pkg))('playwright');
@@ -32,6 +33,10 @@ for(const [width,height,theme] of sizes){
  const reachable=el=>{
   const r=el.getBoundingClientRect();
   return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+ };
+ const hitPoints=el=>{
+  const r=el.getBoundingClientRect(),x=r.left+r.width/2;
+  return [r.top+2,r.top+r.height/2,r.bottom-2].map(y=>({x,y,hit:el.contains(document.elementFromPoint(x,y))}));
  };
  const frame=()=>p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
  const actor=()=>l('.play-screen').getAttribute('data-play-summon-id');
@@ -72,13 +77,16 @@ for(const [width,height,theme] of sizes){
   const before=await workspace();
   await tap('#workspace-health');
   await l('#hp-value').fill('22');
+  const writes=[];
+  p.on('request',req=>{if(req.url()===endpoint)writes.push(req.postDataJSON())});
   await p.route(endpoint,async route=>{
    try{
     const reply=await route.fetch({timeout:6000});
     assert.ok(reply.ok());
     received.resolve();
     await release.promise;
-    await route.fulfill({response:reply});
+    if(lostHit)await route.abort('failed');
+    else await route.fulfill({response:reply});
    }catch(error){errors.push(error.message);received.reject(error);await route.abort()}
   },{times:1});
   await Promise.all([p.waitForRequest(endpoint),tap('#apply-hp'),received.promise]);
@@ -115,7 +123,46 @@ for(const [width,height,theme] of sizes){
    await field.fill('0');
    await p.setViewportSize({width:height,height:width});
    await frame();
-   release.resolve();await ready(p);await frame();
+   const input=await field.elementHandle();
+   release.resolve();
+   if(lostHit){
+    await l('#sync-status[data-state=problem]').waitFor();await frame();
+    assert.ok(await input.evaluate(e=>document.activeElement===e&&e.value==='0'));
+    const committed=await workspace();
+    assert.equal(committed.revision,before.revision+1);
+    assert.equal(committed.state.tempHp,18);
+    assert.equal(committed.state.hp,before.state.hp);
+    assert.equal(committed.state.concentrationChecks.length,1);
+    const [retry]=await Promise.all([p.waitForResponse(endpoint),p.evaluate(()=>window.dispatchEvent(new Event('online')))]);
+    assert.equal(retry.status(),200);
+    assert.ok(writes[0].mutationId);
+    assert.deepEqual(writes,[writes[0],writes[0]]);
+    await ready(p);await frame();
+    assert.ok(await input.evaluate(e=>document.activeElement===e&&e.value==='0'));
+    assert.ok(await field.evaluate(reachable));
+    await tap('#play-summon-form [type=submit]');
+    await l('#dialog').waitFor({state:'hidden'});
+    assert.equal(await actor(),raven);
+    assert.equal(await l('.play-hp-current').textContent(),'0');
+    await p.reload();await ready(p);await frame();
+    assert.equal(await actor(),raven);
+    assert.equal(await l('.play-hp-current').textContent(),'0');
+    assert.match(await l('.concentration-copy').textContent(),/Концентрация героя/);
+    await p.screenshot({path:resolve(out,width+'-reload.png')});
+    if(await fold.isVisible()&&await fold.getAttribute('aria-expanded')==='true')await activate(fold);
+    await tap('#play-summons');
+    assert.deepEqual(await l('[data-play-select-summon]').evaluateAll(nodes=>nodes.map(el=>el.dataset.playSelectSummon)),['',raven]);
+    assert.equal(await l('#play-summon-hp').inputValue(),'0');
+    assert.equal(await l('#play-summon-form [name=maximum]').inputValue(),'12');
+    const after=await workspace();
+    assert.equal(after.revision,committed.revision);
+    assert.deepEqual(after.state,committed.state);
+    assert.equal(writes.length,2);
+    assert.deepEqual(errors,[]);
+    console.log(width,height,theme,'lost hit OK');
+    continue;
+   }
+   await ready(p);await frame();
    assert.equal(await field.inputValue(),'0');
    assert.ok(await field.evaluate(e=>document.activeElement===e));
    assert.ok(await field.evaluate(reachable));
@@ -134,10 +181,7 @@ for(const [width,height,theme] of sizes){
     if(await fold.isVisible()&&await fold.getAttribute('aria-expanded')==='true')await activate(fold);
     await p.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));await frame();
    }
-   const point=await remove.evaluate(el=>{
-    const r=el.getBoundingClientRect(),x=r.left+r.width/2;
-    return [r.top+2,r.top+r.height/2,r.bottom-2].map(y=>({x,y,hit:el.contains(document.elementFromPoint(x,y))}));
-   });
+   const point=await remove.evaluate(hitPoints);
    assert.ok(point.every(p=>p.hit),width+' '+JSON.stringify(point));
    await p.screenshot({path:resolve(out,width+'-remove.png')});
    if(keyboard)await p.keyboard.press('Enter');
@@ -152,7 +196,7 @@ for(const [width,height,theme] of sizes){
    if(keyboard){
     await p.setViewportSize({width,height});await frame();await frame();
     assert.ok(await remove.evaluate(el=>document.activeElement===el&&el.matches(':focus-visible')));
-    assert.ok(await remove.evaluate(reachable),'focus covered on return '+width);
+    assert.ok((await remove.evaluate(hitPoints)).every(p=>p.hit),'focus covered on return '+width);
     await p.screenshot({path:resolve(out,width+'-return.png')});
     if(width===568){
      // The reader scrolls back to the actor strip without moving keyboard focus.
