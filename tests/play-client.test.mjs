@@ -1350,6 +1350,31 @@ test('changing the spell query clears the results and resets their scroll throug
  assert.match(list.innerHTML,/Magic Missile/);
 });
 
+test('a repeated spell query keeps the latest results when the first body finishes decoding last',async()=>{
+ const h=harness();
+ await loaded(h);
+ h.api.findSpell(()=>{});
+ const field=h.get('play-search-query'),list=h.get('play-search-results'),status=h.get('play-search-status');
+ const submit=()=>h.get('play-search-form').onsubmit({preventDefault(){}});
+ const latest=()=>h.requests.filter(r=>r.kind==='search').at(-1);
+ const decoding=Promise.withResolvers(),body=Promise.withResolvers();
+ field.value='fire';
+ const first=submit();
+ latest().resolve({ok:true,json(){decoding.resolve();return body.promise}});
+ await decoding.promise;
+ const retry=submit();
+ latest().resolve({ok:true,json:async()=>({entries:[{kind:'spell',name:{ru:'Огненный шар',en:'Fireball'}}]})});
+ await retry;
+ const current=list.innerHTML;
+ assert.match(current,/Fireball/);
+ body.resolve({entries:[]});
+ await first;
+ assert.equal(list.innerHTML,current);
+ assert.equal(status.textContent,'Показано результатов: 1.');
+ assert.equal(status.className,'visually-hidden');
+ assert.equal(field.value,'fire');
+});
+
 test('the spell picker leaves the input mounted and skips results for a replaced draft',async()=>{
  const h=harness();
  await loaded(h);
