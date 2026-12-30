@@ -2054,6 +2054,7 @@ function returnFromCampaign(){
  else if(back.page!=='play')document.getElementById('main').focus({preventScroll:true});
 }
 function restDialog(trigger=null) {
+ if(trigger?.getAttribute?.('aria-disabled')==='true')return;
  const start=SkazHealth.longRestStart(state);
  const restKey=SkazStorage.snapshotKey();
  const current=()=>{
@@ -2097,7 +2098,7 @@ function restDialog(trigger=null) {
   <div class="rest-choices" role="region" aria-label="Варианты отдыха" tabindex="0">${body}</div>`,{focusReturn:trigger,revealFocusOnResize:true});
  if(zeroHpRest)$('#rest-heal').onclick=()=>{
   if(!current())return;
-  closeModal();
+  // Keep the original Rest trigger while replacing the contents of this dialog.
   hpDialog(true);
  };
  if(shortFeatRest||!profile)$('#short-rest').onclick=async()=>{
@@ -2640,6 +2641,7 @@ const inventoryAmountSelector='#inventory-page :is([data-inventory-charges],[dat
 const headerControlSelector='#workspace-hero-link, #workspace-health, #workspace-wallet, #inventory-wallet, #inventory-add-item, #inventory-catalog, #book-add-spell';
 const magicTrackerSelector='#magic-slot-balances .resource-dots :is(button, .tracker-empty)';
 function revealWorkspaceResource(target){
+ if(target?.id==='workspace-health')return revealReadingFocus(target);
  if(page==='play'&&target?.id==='play-summon-stat-block')return revealReadingFocus(target);
  if(page==='inventory'&&target?.matches?.(inventoryAmountSelector)&&document.activeElement===target){
   const {top}=workspaceVerticalBounds(window.visualViewport);
@@ -3258,7 +3260,7 @@ function confirmResourceNotice(acknowledged){
  }
  scheduleWorkspaceNotice();
 }
-function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,persistent=false,inDialog=false,dialogTop=false,workspaceTop=false,dialogAction=null,castUndoId=null,spentItemId=null,chargeControl=null,resourceUndo=false,resourceProblem=false,queuedUndo=false,slotBalance=null,bookSaved=false,biographyStatus=''}={}){
+function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,persistent=false,inDialog=false,dialogTop=false,workspaceTop=false,dialogAction=null,castUndoId=null,spentItemId=null,undoControl=null,resourceUndo=false,resourceProblem=false,queuedUndo=false,slotBalance=null,bookSaved=false,biographyStatus=''}={}){
  const notification=$('#toast'),dialog=$('#dialog');
  dismissBookNotice=null;
  dismissBiographyConflict=null;
@@ -3278,7 +3280,7 @@ function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,
    // A confirmed retry replaces its menu button and restores focus to the trigger.
    (document.activeElement?.id==='session-menu-trigger'&&$('#session-menu')?.open)||
    document.activeElement?.matches?.('#play-consumables-title, #play-prepare-inventory'));
- const quickOrigin=castOrigin||spentOrigin||chargeControl;
+ const quickOrigin=castOrigin||spentOrigin||undoControl;
  const trigger=castOrigin||document.activeElement,openedRoute=routeVersion,openedContext=SkazStorage.contextKey();
  const magicSlots=resourceUndo&&page==='spells';
  const resourceFocus=!undo?null:magicSlots
@@ -3290,7 +3292,7 @@ function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,
   if(openedContext!==SkazStorage.contextKey()||!notification.contains(document.activeElement))return;
   const sameRoute=openedRoute===routeVersion;
   if(sameRoute&&trigger&&trigger!==document.body&&!notification.contains(trigger)){
-   const target=chargeControl?chargeControl():trigger.isConnected?trigger:resourceTarget();
+   const target=undoControl?undoControl():trigger.isConnected?trigger:resourceTarget();
    target?.focus({preventScroll:true});
    if(target&&document.activeElement===target)return target;
   }
@@ -3360,7 +3362,7 @@ function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,
    undoTabFocus=event=>{
     if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||dialog.open||
       version!==toastVersion||!sameScope())return;
-    const origin=chargeControl?chargeControl():trigger.isConnected&&!trigger.disabled?trigger:quickOrigin?null:resourceTarget();
+    const origin=undoControl?undoControl():trigger.isConnected&&!trigger.disabled?trigger:quickOrigin?null:resourceTarget();
     if(!origin)return;
     const active=document.activeElement;
     if(active===origin&&!event.shiftKey){
@@ -3454,6 +3456,19 @@ function resourceNotice(kind,label,before,after,undo){
  const separator=kind==='charges'?' · заряды ':': ';
  return prefix+label+separator+before+' → '+after;
 }
+// The strip or the rail can be replaced as the write settles. Use the same
+// return path as item charges, but only for the hero who opened the dialog.
+function healthUndoControl(){
+ const origin=workspaceDialogTrigger;
+ const id=origin?.trigger?.id;
+ if((id!=='rest'&&id!=='workspace-health')||!$('#dialog').open)return null;
+ return ()=>{
+  if(origin.route!==routeVersion||origin.context!==SkazStorage.contextKey())return null;
+  if(page==='play'&&SkazPlay.summonActive())return null;
+  const control=document.getElementById(id);
+  return control&&!control.disabled&&control.getClientRects().length?control:null;
+ };
+}
 function resourceAction(resource,delta,label,undoable=true,targetMutationId,{chargeControl,oldAgreement}={}){
  const context=SkazStorage.contextKey();
  try{
@@ -3468,7 +3483,8 @@ function resourceAction(resource,delta,label,undoable=true,targetMutationId,{cha
    ?command.before+' → '+after
    :undo&&resource.kind==='charges'?'Заряды '+command.before+' → '+after
    :undo&&health?.concentrationChecks?.length&&actual<0?'Хиты '+command.before+' → '+after:null;
-  toast(notice,undo,{resourceMutationId:command.mutationId,resourceUndo:true,queuedUndo:Boolean(targetMutationId),chargeControl,slotBalance});return true;
+  const undoControl=undo&&resource.kind==='health'?healthUndoControl():chargeControl;
+  toast(notice,undo,{resourceMutationId:command.mutationId,resourceUndo:true,queuedUndo:Boolean(targetMutationId),undoControl,slotBalance});return true;
  }catch(error){toast(error.message,undefined,{error:true,persistent:true});return false;}
 }
 const healthRecent=new Map();

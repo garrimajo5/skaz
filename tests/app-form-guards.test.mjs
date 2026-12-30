@@ -2692,6 +2692,44 @@ test('temporary entry replaces rather than adds, can clear, and damage preview i
  h.run('hpDialog()');h.get('#hp-temporary').onclick();h.get('#hp-value').value='0';await h.get('#apply-hp').onclick();assert.equal(h.state().tempHp,0);
 });
 
+test('pending rest remains a focus target without opening another dialog',()=>{
+ const h=zeroRestHarness();
+ const button=h.get('#rest');
+ button.getAttribute=name=>name==='aria-disabled'?'true':null;
+ h.run("restDialog($('#rest'))");
+ assert.ok(!h.get('#dialog').open);
+ assert.equal(h.writes.length,0);
+ button.getAttribute=()=> 'false';
+ h.run("restDialog($('#rest'))");
+ assert.equal(h.get('#dialog').open,true);
+});
+
+test('health undo resolves only visible controls of the original hero, game and route',()=>{
+ for(const id of ['rest','workspace-health']){
+  const h=harness({hash:'#play'});
+  h.run(`
+   page='play';
+   let summoned=false;
+   SkazPlay.summonActive=()=>summoned;
+   const launcher={id:'${id}'};
+   const replacement=$('#${id}');
+   replacement.getClientRects=()=>[{}];
+   workspaceDialogTrigger={trigger:launcher,route:routeVersion,context:SkazStorage.contextKey()};
+   $('#dialog').open=true;
+   const resolveHealth=healthUndoControl();
+   $('#dialog').open=false;
+   workspaceDialogTrigger=null;
+  `);
+  assert.equal(h.run('resolveHealth()===replacement'),true);
+  assert.equal(h.run('summoned=true;resolveHealth()'),null);
+  assert.equal(h.run('summoned=false;replacement.disabled=true;resolveHealth()'),null);
+  assert.equal(h.run('replacement.disabled=false;replacement.getClientRects=()=>[];resolveHealth()'),null);
+  assert.equal(h.run('replacement.getClientRects=()=>[{}];resolveHealth()===replacement'),true);
+  assert.equal(h.run("SkazStorage.contextKey=()=> 'another';resolveHealth()"),null);
+  assert.equal(h.run("SkazStorage.contextKey=()=> 'same';routeVersion++;resolveHealth()"),null);
+ }
+});
+
 function zeroRestHarness(status='dying'){
  const h=harness();
  h.run('state.hp=0;state.tempHp=4;state.deathSaves='+JSON.stringify({
