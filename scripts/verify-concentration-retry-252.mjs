@@ -37,7 +37,7 @@ async function check(browser,width,height,theme,mode){
    await reply.dispose();
    await route.abort('failed');
   },{times:1});
-  if(mode==='firstSlot'||mode==='replaceSlot'||mode==='retrySlot'){
+  if(mode.endsWith('Slot')){
    const fly=cast('fly'),replace=mode!=='firstSlot';
    await p.locator('[data-play-spell-scope=all]').tap();
    await write(cast('fireball'));
@@ -77,6 +77,63 @@ async function check(browser,width,height,theme,mode){
    assert.ok(after.state.concentration&&after.state.concentration!==before.state.concentration);
    assert.match(await fly.getAttribute('aria-label'),/Концентрация не изменится/);
    assert.deepEqual(await geometry(),baseline,'manual fallback');
+   if(mode==='manualSlot'){
+    // A different spell must be active: setting concentration to Fly again would otherwise go unnoticed.
+    await cast('detect-magic').press('Enter');
+    await write(submit);
+    const active=await read();
+    assert.equal(active.state.concentration,before.state.concentration);
+    assert.equal(active.state.slots[3],0);
+    const form=p.locator('#play-manual-cast-form');
+    const reason=form.locator('textarea'),agreed=form.locator('input[type=checkbox]');
+    const open=async()=>{await fly.press('Enter');await form.waitFor();await frame(p)};
+    const close=async()=>{
+     await p.keyboard.press('Escape');
+     await form.waitFor({state:'hidden'});await frame(p);
+     assert.ok(await fly.evaluate(el=>document.activeElement===el),'manual focus return');
+    };
+    ids.length=0;
+    await open();
+    await reason.fill('Отмена');
+    await close();
+    assert.deepEqual(ids,[]);
+    assert.equal((await read()).revision,active.revision);
+    await open();
+    assert.equal(await reason.inputValue(),'');
+    assert.equal(await agreed.isChecked(),false);
+    const note='Свиток, проверка согласования';
+    await reason.fill(note);
+    await p.keyboard.press('Tab');
+    assert.ok(await agreed.evaluate(el=>document.activeElement===el),'manual agreement focus');
+    await p.keyboard.press('Space');
+    assert.equal(await agreed.isChecked(),true);
+    const save=form.locator('button[type=submit]');
+    await p.keyboard.press('Tab');await frame(p);
+    assert.ok(await save.evaluate(el=>{
+     const r=el.getBoundingClientRect();
+     return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    }),'manual submit obscured');
+    await lose();
+    assert.ok(await save.evaluate(el=>document.activeElement===el),'manual focus before Enter');
+    await p.keyboard.press('Enter');
+    await p.locator('#sync-status[data-state=problem]').waitFor();
+    await p.evaluate(()=>window.dispatchEvent(new Event('online')));
+    await ready();
+    assert.equal(ids.length,2);
+    assert.ok(ids[0]&&ids[0]===ids[1]);
+    assert.deepEqual(await geometry(),baseline,'agreed manual price');
+    await p.reload();await ready();
+    const recorded=await read();
+    assert.equal(recorded.revision,active.revision+1);
+    assert.deepEqual(recorded.state.slots,active.state.slots);
+    assert.equal(recorded.state.concentration,active.state.concentration);
+    if(!await fly.isVisible())await p.locator('[data-play-spell-scope=all]').tap();
+    await open();
+    assert.equal(await reason.inputValue(),note);
+    assert.equal(await agreed.isChecked(),true);
+    await close();
+    return;
+   }
    await write(p.locator('#undo'));
    await p.reload();await ready();
    const restored=await read();
@@ -505,10 +562,11 @@ async function check(browser,width,height,theme,mode){
 }
 const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args:option?['--blink-settings=minimumFontSize=24']:[]});
 async function suite(){
- if(process.env.SKAZ_QA_LAST_SLOT==='1'){
+ if(process.env.SKAZ_QA_LAST_SLOT==='1'||process.env.SKAZ_QA_LAST_SLOT==='manual'){
   for(const [w,h,theme] of [[320,568,'polar'],[568,320,'atlas'],[390,844,'coal'],[744,1133,'atlas'],[1133,744,'coal'],[1512,982,'polar']]){
-   for(const mode of ['firstSlot','replaceSlot','retrySlot'])await check(browser,w,h,theme,mode);
-   console.log(w,h,theme,'first, replace and retry OK');
+   const modes=process.env.SKAZ_QA_LAST_SLOT==='manual'?['manualSlot']:['firstSlot','replaceSlot','retrySlot'];
+   for(const mode of modes)await check(browser,w,h,theme,mode);
+   console.log(w,h,theme,modes.join(', ')+' OK');
   }
   return;
  }
