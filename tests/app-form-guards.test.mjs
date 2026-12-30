@@ -2692,6 +2692,16 @@ test('temporary entry replaces rather than adds, can clear, and damage preview i
  h.run('hpDialog()');h.get('#hp-temporary').onclick();h.get('#hp-value').value='0';await h.get('#apply-hp').onclick();assert.equal(h.state().tempHp,0);
 });
 
+test('rest rechecks write permission even when the opener still looks available',()=>{
+ const h=zeroRestHarness();
+ h.get('#rest').getAttribute=()=> 'false';
+ h.block();
+ h.run("restDialog($('#rest'))");
+ h.run('restDialog()');
+ assert.ok(!h.get('#dialog').open);
+ assert.equal(h.writes.length,0);
+});
+
 test('pending rest remains a focus target without opening another dialog',()=>{
  const h=zeroRestHarness();
  const button=h.get('#rest');
