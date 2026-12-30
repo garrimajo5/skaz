@@ -922,6 +922,15 @@ nav i[hidden]{display:none}
  grid-template-columns: minmax(0, 1fr) auto;
  margin-inline-end: 52px;
 }
+/* Fit a two-line search hint above the keyboard even with 24px minimum text. */
+#dialog[data-dialog-viewport="picker"] #play-search-status {
+ line-height: 1.2;
+}
+#dialog[data-catalog-picker-viewport="compact"] #play-search-form :is(input, button) {
+ min-height: var(--touch);
+ padding-block: 4px;
+ line-height: 1.2;
+}
 #dialog[data-catalog-picker-viewport="compact"] .inventory-picker-search {
  grid-template-columns: minmax(0, 1fr);
  margin: 0 52px 0 0;

@@ -8,9 +8,10 @@ import {createApp} from '../server/app.mjs';
 const [pkg,...args]=process.argv.slice(2);
 const rotate=args.includes('--rotate');
 const supersede=args.includes('--supersede');
-const [mode,...extra]=args.filter(arg=>arg!=='--rotate'&&arg!=='--supersede');
-if(!pkg||extra.length||mode&&mode!=='--large-type'){
- throw Error('Usage: node scripts/verify-spell-search-height-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type] [--rotate] [--supersede]');
+const feedback=args.includes('--feedback');
+const [mode,...extra]=args.filter(arg=>arg!=='--rotate'&&arg!=='--supersede'&&arg!=='--feedback');
+if(!pkg||feedback&&supersede||extra.length||mode&&mode!=='--large-type'){
+ throw Error('Usage: node scripts/verify-spell-search-height-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type] [--rotate] [--supersede|--feedback]');
 }
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
@@ -24,6 +25,31 @@ function readable(el){
  const r=el.getBoundingClientRect();
  return r.width>0&&r.height>0&&r.left>=0&&r.right<=innerWidth&&
   [2,r.height/2,r.height-2].every(y=>el.contains(document.elementFromPoint(r.left+r.width/2,r.top+y)));
+}
+
+async function checkFeedback(page,field,matches,query,visibleHeight,label){
+ const unavailable=query==='огн';
+ await page.route(matches,route=>route.fulfill(unavailable
+  ?{status:503,body:''}:{status:200,json:{entries:[]}}),{times:1});
+ await field.fill(query);
+ await resizeVisibleArea(page,visibleHeight,12);
+ await field.press('Enter');
+ const status=page.locator('#play-search-status');
+ await status.filter({hasText:unavailable?'Поиск недоступен':'Ничего не найдено'}).waitFor();
+ const submit=page.locator('#play-search-form button');
+ // Cover the transition between compact and full layout without closing the keyboard.
+ for(const h of new Set([visibleHeight,140,155,240,270])){
+  await resizeVisibleArea(page,h,12);
+  for(const node of [field,submit,status]){
+   const box=await node.boundingBox();
+   const why=JSON.stringify({label,h,box});
+   assert.ok(box&&box.y>=11&&box.y+box.height<=h+13,why);
+   assert.ok(await node.evaluate(readable),why);
+   if(node!==status)assert.ok(box.height>=44&&box.width>=44,why);
+  }
+  assert.equal(await field.inputValue(),query,label);
+ }
+ await field.focus();
 }
 
 async function check(browser,store,[width,height,visibleHeight,theme],query,late){
@@ -41,6 +67,7 @@ async function check(browser,store,[width,height,visibleHeight,theme],query,late
   const field=page.locator('#play-search-query');
   const results=page.locator('[data-play-search-result]');
   const matches=url=>url.pathname==='/api/catalog'&&url.searchParams.get('q')===query;
+  if(feedback)await checkFeedback(page,field,matches,query,visibleHeight,label);
   // Delay the first response until the replacement row has focus. A reopened
   // dialog can use exactly the same query, so compare row identity as well.
   const reopen=rotate&&late;
