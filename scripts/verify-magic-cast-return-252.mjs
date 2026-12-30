@@ -4,8 +4,10 @@ import {mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {frame} from './summon-viewport-252.mjs';
-const [pkg,out,mode,...extra]=process.argv.slice(2);
-if(!pkg||!out||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-magic-cast-return-252.mjs PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type]');
+const [pkg,out,...args]=process.argv.slice(2);
+const retry=args[0]==='--retry';
+const [mode,...extra]=args.slice(retry?1:0);
+if(!pkg||!out||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-magic-cast-return-252.mjs PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--retry] [--large-type]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const workspace=async()=>await (await fetch(origin+'/api/workspace')).json();
@@ -15,7 +17,20 @@ const browser=await chromium.launch({
  ...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),
  ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]
 });
-async function check(width,height,theme,back){
+async function spendInAnotherTab(){
+ const other=await browser.newPage({viewport:{width:820,height:1180},hasTouch:true});
+ try{
+  other.setDefaultTimeout(5000);
+  await other.goto(origin+'/#spells');
+  const sync=other.locator('#sync-status[data-state=ready]');
+  await sync.waitFor();
+  await other.locator('#magic-slot-balances button[data-resource=slot1][data-delta="-1"]').tap();
+  await sync.waitFor();
+  assert.equal((await workspace()).state.slots[1],0);
+ }finally{await other.close()}
+}
+async function check(width,height,theme,back,scenario='direct'){
+ const replay=scenario!=='direct',newer=scenario==='newer';
  const game=createQuickAccessFixture({campaignPeople:true,lastSlot:true});
  const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true});
  p.setDefaultTimeout(4500);
@@ -33,7 +48,7 @@ async function check(width,height,theme,back){
   }finally{clearTimeout(timer)}
  };
  p.on('pageerror',e=>errors.push(e.message));
- const shot=name=>p.screenshot({path:resolve(out,[width,height,back,name].join('-')+'.png')});
+ const shot=name=>p.screenshot({path:resolve(out,[width,height,back,...(replay?[scenario]:[]),name].join('-')+'.png')});
  const press=async key=>{await p.keyboard.press(key);await frame(p)};
  const pos=async()=>p.evaluate(()=>{
   const a=document.activeElement,r=a.getBoundingClientRect();
@@ -45,10 +60,16 @@ async function check(width,height,theme,back){
   await p.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
   await p.route(endpoint,async route=>{
    writes.push(route.request().postDataJSON());
+   const attempt=writes.length;
    const response=await route.fetch();
-   if(writes.length===1){pending.resolve();await gate.promise}
-   if(writes.length===2){restoring.resolve();await confirm.promise}
-   await route.fulfill({response});
+   if(attempt===3){
+    const data=await response.json();
+    if(response.status()!==200||!data.replayed||data.resourceReceipt?.mutationId!==writes[1].mutationId)errors.push('unexpected retry receipt');
+   }
+   if(attempt===1){pending.resolve();await gate.promise}
+   if(attempt===2){restoring.resolve();await confirm.promise}
+   if(replay&&attempt===2)await route.abort();
+   else await route.fulfill({response});
   });
   await p.goto(origin+'/#spells');await ready();
   const initial=await workspace();
@@ -107,31 +128,69 @@ async function check(width,height,theme,back){
   const saving=await pos();
   if(!back)await checkCast('saving');
   confirm.resolve();
-  await ready();await frame(p);await shot('return');
-  assert.deepEqual(await pos(),saving,'undo response moved focus or scroll');
+  if(replay){
+   await l('#sync-status[data-state=problem]').waitFor();await frame(p);
+   const accepted=await workspace();
+   assert.equal(accepted.revision,initial.revision+2);
+   assert.deepEqual(accepted.state.slots,initial.state.slots);
+   if(newer)await spendInAnotherTab();
+   if(back){
+    if(!await l('#session-menu[open]').isVisible())await l('#session-menu-trigger').tap();
+    await l('#resource-send:not([aria-disabled])').tap();
+   }else{
+    await Promise.all([p.waitForRequest(endpoint),p.evaluate(()=>window.dispatchEvent(new Event('online')))]);
+   }
+   if(newer){
+    await l('#session-menu-state').filter({hasText:'Очередь требует сверки'}).waitFor({state:'attached'});
+    if(!await l('#session-menu[open]').isVisible())await l('#session-menu-trigger').tap();
+    const reason=await l('#session-menu-state').innerText();
+    assert.match(reason,/Сверить очередь/);
+    assert.doesNotMatch(reason,/повторить отправку|Нет подтверждения/);
+    await l('#resource-review').tap();
+    await l('.queue-balances').waitFor();
+    assert.deepEqual(await l('.queue-balances dd').allTextContents(),['1','0']);
+    await l('.queue-balances').evaluate(el=>el.scrollIntoView({block:'center'}));
+    await frame(p);await shot('review');
+    await l('#resource-review-accept').tap();
+   }
+  }
+  await ready();
+  if(replay&&await l('#session-menu[open]').isVisible())await press('Escape');
+  await frame(p);await shot('return');
+  if(!replay||!back&&!newer)assert.deepEqual(await pos(),saving,'undo response moved focus or scroll');
   if(!back){
-   await checkCast('receipt');
+   if(!newer)await checkCast('receipt');
    await p.goBack();await l('body[data-page=spells]').waitFor();await frame(p);
   }
   await card.filter({hasText:'Волшебная стрела'}).waitFor();
   assert.equal(await input.inputValue(),'missile');
-  assert.equal(await l('#magic-slot-balances button[data-resource=slot1][data-delta="-1"]').count(),1);
+  assert.equal(await l('#magic-slot-balances button[data-resource=slot1][data-delta="-1"]').count(),newer?0:1);
   const health=l('#workspace-health');
   await health.tap();await l('#hp-value').waitFor();
   await press('Escape');assert.ok(await focused(health));
   assert.equal(await input.inputValue(),'missile');
-  assert.equal(writes.length,2);
+  assert.equal(writes.length,replay?3:2);
+  if(replay){
+   assert.ok(writes[1].mutationId);
+   assert.deepEqual(writes[2],writes[1]);
+  }
   const latest=await workspace();
-  assert.equal(latest.revision,initial.revision+2);
-  assert.deepEqual(latest.state.slots,initial.state.slots);
+  assert.equal(latest.revision,initial.revision+2+Number(newer));
+  assert.deepEqual(latest.state.slots,newer?{...initial.state.slots,1:0}:initial.state.slots);
   assert.equal(latest.state.hp,initial.state.hp);
   assert.deepEqual(errors,[]);
-  console.log(width,height,back?'book':'play','OK');
+  console.log(width,height,back?'book':'play',scenario,'OK');
  }catch(e){await shot('failed');console.log(width,back,await pos());throw e}
  finally{gate.resolve();confirm.resolve();await p.close();await game.stop()}
 }
 try{
  const sizes=[[700,212,'coal'],[212,700,'polar'],[212,320,'polar'],[320,212,'atlas'],[568,320,'coal'],[320,568,'atlas'],[390,844,'polar'],
   [844,390,'coal'],[820,1180,'atlas'],[1180,820,'polar'],[1280,800,'coal'],[800,1280,'atlas'],[1512,982,'polar']];
- for(const back of [false,true])for(const [w,h,t] of sizes)await check(w,h,t,back);
+ for(const back of [false,true])for(const [w,h,t] of sizes){
+  if(!retry)await check(w,h,t,back);
+  else if([320,390,820,1180].includes(w)){
+   await check(w,h,t,back,'retry');
+   await check(w,h,t,back,'newer');
+  }
+ }
 }finally{await browser.close()}
