@@ -5,10 +5,11 @@ import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
 const [pkg,...args]=process.argv.slice(2);
-const returns=args[0]==='--sheet-return';
+const draft=args[0]==='--sheet-draft';
+const returns=draft||args[0]==='--sheet-return';
 if(returns)args.shift();
 const [mode,...extra]=args;
-if(!pkg||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-magic-counters-252.mjs PLAYWRIGHT_PACKAGE_JSON [--sheet-return] [--large-type]');
+if(!pkg||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-magic-counters-252.mjs PLAYWRIGHT_PACKAGE_JSON [--sheet-return|--sheet-draft] [--large-type]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const workspace=async()=>await (await fetch(origin+'/api/workspace')).json();
@@ -18,22 +19,28 @@ function visible(e){
  return [2,r.height/2,r.height-2].every(dy=>e.contains(document.elementFromPoint(r.left+r.width/2,r.top+dy)));
 }
 // Passive notices ignore pointer events. Hit testing alone misses covered text.
-async function checkReceipt(p,control,label){
+async function checkReceipt(p,control,label,unsent=false){
  await frame(p);
  const state=await control.evaluate(n=>{
   const notice=document.querySelector('#toast.show');
   if(!notice)return null;
   const r=n.getBoundingClientRect(),b=notice.getBoundingClientRect();
-  const caption=notice.firstElementChild,crest=document.querySelector('#session-menu-trigger').getBoundingClientRect();
-  return {text:notice.textContent,focus:document.activeElement===n,
+  const short=notice.matches('.biography-compact');
+  // The short label is inline. Only its container exposes overflow dimensions.
+  const caption=notice.firstElementChild;
+  const crest=document.querySelector('#session-menu-trigger').getBoundingClientRect();
+  return {text:notice.textContent,short:short?notice.querySelector('.biography-short').innerText:null,focus:document.activeElement===n,
    overlap:b.left<r.right&&b.right>r.left&&b.top<r.bottom&&b.bottom>r.top,
-   readable:caption.scrollWidth<=caption.clientWidth+1&&caption.scrollHeight<=caption.clientHeight+1,
-   mark:notice.classList.contains('book-saved-check'),
+   readable:caption.clientWidth>0&&caption.clientHeight>0&&caption.scrollWidth<=caption.clientWidth+1&&caption.scrollHeight<=caption.clientHeight+1,
+   mark:notice.matches('.book-saved-check,.biography-draft-mark'),
+   unsent:notice.matches('.biography-draft-mark'),
    onCrest:b.left>=crest.left-1&&b.right<=crest.right+1&&b.top>=crest.top-1&&b.bottom<=crest.bottom+1};
  });
  const why=JSON.stringify([p.viewportSize(),state]);
  assert.ok(state?.focus&&!state.overlap,why);
  assert.match(state.text,label);
+ if(state.mark)assert.equal(state.unsent,unsent,why);
+ else if(state.short!==null)assert.equal(state.short,unsent?'Черновик':'Сохранено',why);
  assert.ok(state.mark?state.onCrest:state.readable,why);
  assert.ok(await control.evaluate(visible),why);
 }
@@ -56,20 +63,39 @@ async function checkSheetReturn(p,activate,fields,ready,review,short){
  await story.fill('По следам разведчика\n'.repeat(22));
  await story.press('Control+Home');
  for(let i=0;i<8;i++)await story.press('ArrowDown');
- await story.press('Shift+End');
+ if(draft)await story.press('End');
+ await story.press(draft?'Shift+Home':'Shift+End');
  const before=await snapshot();
  assert.ok(before[2]>before[1]);
+ if(draft)assert.equal(before[3],'backward');
  await activate(el('#hero-jump-allies'));
  await activate(el('#hero-bio-edit-allies'));
  await el('#hero-bio-input-allies').fill('Смотрители маяка');
- await activate(el('#hero-bio-save-allies'));
- await el('#hero-bio-edit-allies').waitFor();
+ const saveAllies=()=>activate(el('#hero-bio-save-allies'));
+ const next='Новая смена у маяка';
+ if(draft){
+  const url=origin+'/api/character-biography';
+  let release;
+  const gate=new Promise(done=>release=done);
+  await p.route(url,async route=>{await gate;await route.continue()},{times:1});
+  try{
+   const request=p.waitForRequest(url);
+   await saveAllies();
+   await request;
+   await el('#hero-bio-input-allies').fill(next);
+   await activate(el('#hero-jump-allies'));
+  }finally{release()}
+  await el('#toast.show .biography-detail').waitFor({state:'attached'});
+ }else{
+  await saveAllies();
+  await el('#hero-bio-edit-allies').waitFor();
+ }
  await go('spells');
  const rotated=short?{width:320,height:212}:{width:height,height:width};
  await p.setViewportSize(rotated);await frame(p);
  const last=fields.nth(8).locator('button').first();
  await last.focus();await frame(p);
- await checkReceipt(p,last,/Союзники и организации · сохранено/);
+ await checkReceipt(p,last,draft?/новые правки ещё не сохранены/:/Союзники и организации · сохранено/,draft);
  await activate(el('#edit-sheet-magic'));
  await el('#counter-max-8').fill('2');
  await p.setViewportSize({width,height});await frame(p);
@@ -87,7 +113,7 @@ async function checkSheetReturn(p,activate,fields,ready,review,short){
  assert.deepEqual(await snapshot(),before);
  // Moving one character inside the selected line must not reveal a hidden row.
  const scroll=await story.evaluate(n=>n.scrollTop);
- await story.press('Shift+ArrowLeft');await frame(p);
+ await story.press(draft?'Shift+ArrowRight':'Shift+ArrowLeft');await frame(p);
  assert.ok(Math.abs(await story.evaluate(n=>n.scrollTop)-scroll)<=1,'selection clipped after Tab');
  const expected=structuredClone(initial.characterSheet.counters);
  expected[8].max=2;
@@ -96,6 +122,22 @@ async function checkSheetReturn(p,activate,fields,ready,review,short){
  assert.deepEqual(saved.characterSheet.counters,expected);
  assert.equal(saved.characterBiography.allies,'Смотрители маяка');
  assert.equal(saved.characterBiography.backstory,initial.characterBiography.backstory);
+ if(draft){
+  await activate(el('#hero-jump-allies'));
+  assert.equal(await el('#hero-bio-input-allies').inputValue(),next);
+  await saveAllies();
+  await el('#hero-bio-edit-allies').waitFor();
+  assert.equal(await story.inputValue(),before[0]);
+  await p.reload();
+  await ready.waitFor();
+  await el('#hero-bio-edit-allies').waitFor();
+  await el('#main').getByText(next,{exact:true}).waitFor();
+  const final=await workspace();
+  assert.equal(final.revision,initial.revision+3);
+  assert.equal(final.characterBiography.allies,next);
+  assert.equal(final.characterBiography.backstory,initial.characterBiography.backstory);
+  assert.deepEqual(final.characterSheet.counters,expected);
+ }
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth===document.documentElement.clientWidth));
 }
 async function check(browser,width,height,theme,keyboard,short=false){
@@ -120,7 +162,7 @@ async function check(browser,width,height,theme,keyboard,short=false){
   };
   if(returns){
    await checkSheetReturn(p,activate,fields,ready,review,short);
-   console.log('sheet return',width,height,theme,keyboard?'keyboard':'touch',short?'short':'rotation','OK');
+   console.log(draft?'sheet draft':'sheet return',width,height,theme,keyboard?'keyboard':'touch',short?'short':'rotation','OK');
    return;
   }
   await p.goto(origin+'/#spells');
