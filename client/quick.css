@@ -222,6 +222,10 @@ body:is([data-page="quests"],[data-page="journal"],[data-page="hero"],[data-page
 body:is([data-page="quests"],[data-page="journal"],[data-page="hero"],[data-page="spells"],[data-page="inventory"],[data-page="map"],[data-page="library"])
  #toast.workspace-notice-compact > span:not(:only-child) { max-block-size: 44px; }
 #toast button { flex-shrink: 0; }
+@media (forced-colors: active) {
+ /* Canvas replaces both surfaces. Mark the edge without moving the controls. */
+ #toast.show[data-kind="success"] { outline: 1px solid CanvasText; outline-offset: -1px; }
+}
 #toast :is(button, span):focus-visible { outline-color: currentColor; }
 #toast:is([data-kind="success"],[data-resource-notice="problem"]):not([data-persistent="true"]) { pointer-events: none; }
 #toast[data-kind="success"] > button { pointer-events: auto; }
