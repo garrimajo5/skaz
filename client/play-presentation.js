@@ -96,6 +96,14 @@ const SkazPlayPresentation = (() => {
     </div>`;
   }
 
+  const approval='Согласовано с мастером';
+  const manualLabel='Записать вручную';
+
+  /** @param {string} text @param {string} alternate */
+  function reservedPrice(text,alternate){
+    return '<small class="play-cost" data-alternate="'+escape(alternate)+'"><span>'+escape(text)+'</span></small>';
+  }
+
   /**
    * @param {number} level
    * @param {boolean} fromSheet
@@ -105,13 +113,11 @@ const SkazPlayPresentation = (() => {
   function manualCastCopy(level,fromSheet,hasPicker,agreed){
     const shortage=fromSheet?'нет доступного счётчика':'нет ячеек '+level+'+';
     const compact=hasPicker?'0 ячеек':shortage;
-    const approval='Согласовано с мастером';
-    const label='Записать вручную';
     const cost=agreed?approval:shortage;
     const visible=agreed?approval:compact;
     const alternate=agreed?compact:approval;
-    const price='<small class="play-cost" data-alternate="'+escape(alternate)+'"><span>'+escape(visible)+'</span></small>';
-    return {label,cost,html:price+'<span class="play-command-label">'+(hasPicker?'Вручную':label)+'</span>'};
+    const price=reservedPrice(visible,alternate);
+    return {label:manualLabel,cost,html:price+'<span class="play-command-label">'+(hasPicker?'Вручную':manualLabel)+'</span>'};
   }
 
   /** Formats the label, cost and warning already chosen by the action controller.
@@ -119,11 +125,16 @@ const SkazPlayPresentation = (() => {
    * @param {string} [cost]
    * @param {string} [warning]
    * @param {boolean} [hasFixedPrice] The cost is known before opening the action.
+   * @param {boolean} [reserveManual] Keep the manual fallback in the same place after the final slot.
    */
-  function commandCopy(label, cost = '', warning = '', hasFixedPrice = false) {
+  function commandCopy(label, cost = '', warning = '', hasFixedPrice = false, reserveManual = false) {
     const caption = hasFixedPrice && cost ? '<small class="play-price-caption" aria-hidden="true">Цена</small>' : '';
     const price = cost ? `${caption}<small class="play-cost">${escape(cost)}</small>` : '';
     const caution = warning ? `<small class="play-cast-warning">${escape(warning)}</small>` : '';
+    if (reserveManual && cost) {
+      const command = '<span class="play-command-label" data-alternate="'+escape(manualLabel)+'"><span>'+escape(label)+'</span></span>';
+      return caption + reservedPrice(cost,approval) + command + caution;
+    }
     return `${price}<span class="play-command-label">${escape(label)}</span>${caution}`;
   }
 
