@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {mkdirSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {createQuickAccessFixture} from './quick-access-fixture.mjs';
+const [pkg,out,mode,...extra]=process.argv.slice(2);
+if(!pkg||!out||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-focus-checks-252.mjs PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type]');
+const {chromium}=createRequire(resolve(pkg))('playwright');
+const origin='http://127.0.0.1:4337';
+const workspace=async()=>await (await fetch(origin+'/api/workspace')).json();
+const endpoint=origin+'/api/resources/change';
+mkdirSync(out,{recursive:true});
+const browser=await chromium.launch({
+ ...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),
+ ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]
+});
+const ready=p=>p.locator('#sync-status[data-state=ready]').waitFor();
+async function changedChecks(width,height,theme,mode='single'){
+ const game=createQuickAccessFixture({campaignPeople:true,lastSlot:true});
+ const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true});
+ p.setDefaultTimeout(5000);
+ const l=x=>p.locator(x);
+ const shot=key=>p.screenshot({path:resolve(out,[width,height,mode,key].join('-')+'.png')});
+ const update=async(id,damage,dc)=>{
+  const {revision,state}=await workspace();
+  const spell='Невидимость';
+  const response=await fetch(origin+'/api/workspace',{method:'PUT',
+   headers:{'Content-Type':'application/json','X-Skaz-Client':'local-v1',Origin:origin},
+   body:JSON.stringify({mutationId:crypto.randomUUID(),expectedRevision:revision,label:'Проверка',state:{
+    ...state,concentration:spell,concentrationChecks:[
+     ...(mode==='second'?[{id:'unchanged-check',spell,damage:4,dc:10}]:[]),
+     {id,spell,damage,dc}
+    ]
+   }})
+  });
+  assert.equal(response.status,200);
+ };
+ try{
+  await new Promise((ok,fail)=>game.server.once('error',fail).listen(4337,'127.0.0.1',ok));
+  await update('damage-first',2,10);
+  await p.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
+  await p.goto(origin+'/#play');await ready(p);
+  const missile=l('[data-play-cast$=":magic-missile"]');
+  await missile.scrollIntoViewIfNeeded();
+  await p.route(endpoint,async route=>{
+   if(mode==='events')await update('damage-second',2,10);
+   else await update('damage-second',28,14);
+   await route.continue();
+  },{times:1});
+  const [conflict]=await Promise.all([p.waitForResponse(endpoint),missile.tap()]);
+  assert.equal(conflict.status(),409);
+  const latest=await workspace();
+  assert.equal(latest.state.slots[1],1);
+  await l('#sync-status[data-state=problem]').waitFor();
+  await l('#session-menu-trigger').tap();
+  await l('#resource-review').tap();
+  const row=l('.queue-focus');
+  await row.waitFor();await row.evaluate(el=>el.scrollIntoView({block:'center'}));
+  await shot('review');
+  const values=await row.locator('dd').allTextContents();
+  assert.equal(values.length,2);
+  const count=mode==='second'?2:1;
+  for(const text of values)assert.ok(text.includes('НевидимостьОжидающих проверок · '+count));
+  if(mode==='events'){
+   assert.match(await row.textContent(),/разные события урона/);
+   assert.doesNotMatch(values.join(''),/Урон/);
+  }else{
+   const prefix=count===2?'№2 · ':'';
+   assert.ok(values[0].endsWith(prefix+'Урон\u00a02 · СЛ\u00a010'));
+   assert.ok(values[1].endsWith(prefix+'Урон\u00a028 · СЛ\u00a014'));
+  }
+  assert.doesNotMatch(await row.textContent(),/damage-|unchanged-check/);
+  assert.ok(await row.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await l('#resource-review-accept').tap();await ready(p);
+  const after=await workspace();
+  assert.equal(after.revision,latest.revision);
+  assert.deepEqual(after.state,latest.state);
+  console.log(width,height,theme,mode,'different checks OK');
+ }catch(e){await shot('failed');throw e}
+ finally{await p.close();await game.stop()}
+}
+try{
+ for(const dims of [[320,568,'coal'],[568,320,'atlas'],[390,844,'polar'],[844,390,'polar'],[820,1180,'polar'],[1180,820,'coal'],[1512,982,'polar']])await changedChecks(...dims);
+ await changedChecks(320,568,'atlas','second');
+ await changedChecks(390,844,'coal','events');
+}finally{await browser.close()}

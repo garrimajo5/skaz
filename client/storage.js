@@ -255,7 +255,8 @@ const SkazStorage = (() => {
   const resourceReviewAvailable=()=>Boolean(resourceQueue?.length)&&!resourceSending&&!pending;
   function queueBalanceSummary(rows){
     if(!rows.length)return '';
-    const value=(row,current)=>{
+    const value=(row,side)=>{
+      const current=row[side];
       if(current===null)return 'Нет данных';
       if(row.kind==='health'){
         const {hp,max,temporary,death}=current;
@@ -269,21 +270,27 @@ const SkazStorage = (() => {
       }
       if(row.kind!=='concentration')return esc(String(current));
       const checks=current.checks===null?'Нет данных':current.checks;
-      return esc(current.name??'Нет концентрации')+'<small>Ожидающих проверок · '+checks+'</small>';
+      let text=esc(current.name??'Нет концентрации')+'<small>Ожидающих проверок · '+checks+'</small>';
+      if(row.difference){
+        const check=row.difference[side];
+        const prefix=current.checks>1?'№'+row.difference.number+' · ':'';
+        text+='<small>'+prefix+(check?'Урон\u00a0'+check.damage+' · СЛ\u00a0'+check.dc:'Нет данных')+'</small>';
+      }
+      return text;
     };
     return '<div class="queue-balances">'+rows.map(row=>{
       let title,style='';
       switch(row.kind){
         case 'health':title='Хиты';style=' class="queue-health"';break;
-        case 'concentration':title='Концентрация';style=' class="queue-focus"';break;
+        case 'concentration':title=row.differentEvents?'Концентрация · разные события урона':'Концентрация';style=' class="queue-focus"';break;
         case 'charges':title=(row.name||'Предмет')+' · заряды · экземпляр №'+(row.unit+1);break;
         default:title=row.level===null?row.name||'Счётчик':'Ячейки '+row.level+'-го круга';
       }
       const renamed=row.serverName!==undefined;
       const label=name=>renamed?' · '+esc(name):'';
       return '<section'+style+'><strong>'+esc(renamed?'Счётчик переименован':title)+'</strong>'+
-        '<dl><div><dt>В браузере'+label(row.name)+'</dt><dd>'+value(row,row.local)+'</dd></div>'+
-        '<div><dt>На сервере'+label(row.serverName)+'</dt><dd>'+value(row,row.server)+'</dd></div></dl></section>';
+        '<dl><div><dt>В браузере'+label(row.name)+'</dt><dd>'+value(row,'local')+'</dd></div>'+
+        '<div><dt>На сервере'+label(row.serverName)+'</dt><dd>'+value(row,'server')+'</dd></div></dl></section>';
     }).join('')+'</div>';
   }
   let reviewSerial=0;
