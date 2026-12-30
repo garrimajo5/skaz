@@ -181,6 +181,7 @@ for(const [width,height,theme] of sizes){
      assert.ok((await undo.evaluate(hitPoints)).every(pt=>pt.hit),'Undo clipped after rotation');
      const answers=l('.concentration-answers button');
      assert.equal(await answers.count(),2);
+     assert.ok(await l('.concentration-copy').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'check text scrolls sideways at '+height);
      for(const answer of await answers.all()){
       assert.ok(await answer.evaluate(el=>{
        const r=el.getBoundingClientRect();
@@ -193,7 +194,8 @@ for(const [width,height,theme] of sizes){
      assert.ok(await l('#toast [data-resource-owner]').evaluate(el=>{
       const range=document.createRange();range.selectNodeContents(el);
       const text=range.getBoundingClientRect(),box=el.parentElement.getBoundingClientRect();
-      return range.getClientRects().length===1&&text.width>0&&text.right<=box.right+1&&text.bottom<=box.bottom+1;
+      return range.getClientRects().length===1&&text.width>0&&text.left>=box.left-1&&text.top>=box.top-1&&
+       text.right<=box.right+1&&text.bottom<=box.bottom+1&&el.parentElement.scrollWidth<=el.parentElement.clientWidth+1;
      }),'hero caption clipped at '+height);
      await key('Shift+Tab');
      assert.ok(await answers.last().evaluate(focused),'reverse Tab missed last answer');
