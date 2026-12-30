@@ -217,13 +217,18 @@ async function check(browser,width,height,theme,method='touch'){
    await controls('restored',raven,tab?'':direct?'play-next-round':'play-actor-next');
   }
   await p.reload();await ready();await verify(raven,2,3);
-  assert.equal(await l('.play-hp-current').innerText(),draft?'0':'7');
+  const checkHits=async current=>{
+   const summary=l('#workspace-health');
+   assert.equal((await summary.locator('strong').innerText()).replace(/\s/g,''),current+'/12');
+   assert.deepEqual(await summary.locator('progress').evaluate(el=>[el.value,el.max]),[current,12]);
+  };
+  await checkHits(draft?0:7);
   if(draft){
    await tap('#play-summons');
    assert.deepEqual(await l('[data-play-select-summon]').evaluateAll(nodes=>nodes.map(el=>el.dataset.playSelectSummon)),['',raven,twin]);
    await p.keyboard.press('Escape');await frame(p);
    await tap('#play-actor-next');assert.equal(await id(),twin);
-   assert.equal(await l('.play-hp-current').innerText(),'9');
+   await checkHits(9);
    await tap('#play-actor-prev');await verify(raven,2,3);
   }
   await tap('#play-actor-prev');await verify(null,2,2);
