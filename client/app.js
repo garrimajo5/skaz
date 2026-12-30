@@ -3543,7 +3543,7 @@ function hpDialog(heal=false,critical=false){
   $('#hp-bar').innerHTML='<i style="width:'+100*Math.min(old,ok?next:old)/scale+'%"></i>'+(ok&&next!==old?'<i class="'+(heal?'hp-gained':'hp-lost')+'" style="width:'+100*Math.abs(next-old)/scale+'%"></i>':'')+(projection.tempHp?'<i class="hp-temporary" style="width:'+100*projection.tempHp/scale+'%"></i>':'');
   const stats=SkazStorage.stats?.(),sheet=SkazStorage.sheet?.();
   const bonus=stats?SkazCharacterSheet.abilityFacts(stats,sheet,SkazStorage.classSaveBenefits?.()).abilities.con.save:null;
-  $('#hp-concentration').textContent=!heal&&!temporary&&state.concentration&&ok&&n?(next===0?'При 0 хитов концентрация «'+state.concentration+'» завершится.':'Концентрация «'+state.concentration+'»: Телосложение Сл '+Math.max(10,Math.floor(n/2))+(bonus!==null?' · твой бонус '+(bonus>=0?'+':'')+bonus:'')+'. После урона проверь концентрацию.') :'';
+  $('#hp-concentration').textContent=!heal&&!temporary&&state.concentration&&ok&&n?(next===0?'При 0 хитов концентрация «'+state.concentration+'» завершится.':'Концентрация «'+state.concentration+'»: Телосложение Сл '+SkazHealth.concentrationDC(n)+(bonus!==null?' · твой бонус '+(bonus>=0?'+':'')+bonus:'')+'. После урона проверь концентрацию.') :'';
  };
  for(const [id,mode] of [['#hp-damage',false],['#hp-heal',true]])$(id).onclick=()=>{heal=mode;temporary=false;resistance=false;vulnerability=false;update();};
  $('#hp-temporary').onclick=()=>{temporary=true;resistance=false;vulnerability=false;update();};
@@ -3558,7 +3558,7 @@ function hpDialog(heal=false,critical=false){
   if(openedKey!==SkazStorage.snapshotKey()){toast('Игра изменилась. Открой ввод здоровья заново');return;}
   if(SkazStorage.resourceDelta&&location.protocol!=='file:'?!SkazStorage.canResource():!canChange())return;
   const n=amount(),projection=result(),next=projection.hp;
-  const concentration=!heal&&!temporary&&state.concentration?(next===0?' · Концентрация завершена':' · Проверь концентрацию: Телосложение Сл '+Math.max(10,Math.floor(n/2))):'';
+  const concentration=!heal&&!temporary&&state.concentration?(next===0?' · Концентрация завершена':' · Проверь концентрацию: Телосложение Сл '+SkazHealth.concentrationDC(n)):'';
   const remember=()=>{healthRecent.set(context,[value(),...recent.filter(x=>x!==value())].slice(0,3));if(healthRecent.size>50)healthRecent.delete(healthRecent.keys().next().value);submitted=true;apply.disabled=true;};
   if(SkazStorage.resourceDelta&&location.protocol!=='file:'){const applyHealth=()=>{if(resourceAction({kind:'health',operation:temporary?'temporary':heal?'heal':critical?'critical-damage':'damage',temporaryBefore:state.tempHp||0,concentrationBefore:state.concentration},n,(temporary?'Временные '+(state.tempHp||0)+' → '+projection.tempHp:(heal?'+':'−')+n+' хитов · '+old+' → '+next)+concentration)){remember();closeModal();}};if(projection.deathSaves?.status==='dead')confirmDeath(applyHealth,openedKey);else applyHealth();return;}
   const applyDemo=()=>{remember();closeModal();return change((heal?'+':'−')+n+' хитов · '+old+' → '+next+concentration,()=>{Object.assign(state,projection);log(temporary?'Временные хиты':heal?'Лечение':'Получен урон',old+' → '+next+' хитов');});};if(projection.deathSaves?.status==='dead')return confirmDeath(applyDemo,openedKey);return applyDemo();
