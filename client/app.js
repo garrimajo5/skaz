@@ -2079,8 +2079,7 @@ function restDialog(trigger=null) {
  const details=profile
   ?'Длительный отдых восстановит хиты до максимума, снимет временные хиты и завершит концентрацию. '+resources+inscriptions+(cartomancerRest?' После отдыха можно подготовить карту Картоманта.':'')
   :'Долгий отдых восстановит хиты, ячейки и вдохновение. Короткий восстановит вдохновение барда 5-го уровня. Кости хитов не расходуются.';
- const title=zeroHpRest||shortFeatRest?'Отдых':profile?'Длительный отдых':'Время перевести дух';
- const action=zeroHpRest?'Длительный отдых при 0 хитов':profile?'Восстановить хиты после отдыха':'Долгий';
+ const action=zeroHpRest?'Длительный отдых при 0 хитов':profile?'Длительный отдых':'Долгий';
  const short=shortFeatRest||!profile?'<button id="short-rest">'+(profile?'Завершить короткий отдых':zeroHpRest?'Короткий отдых':'Короткий')+'</button>':'';
  const actions=`<button id="long-rest" class="${zeroHpRest?'':'primary'}">${action}</button>`;
  const description=`${shortFeatRest?'<p class="rest-details">Короткий отдых восстанавливает привязанные ресурсы по их правилам.</p>':''}
@@ -2094,8 +2093,7 @@ function restDialog(trigger=null) {
   <label class="rest-agreement"><input type="checkbox" id="rest-agreed">Согласовано с мастером</label>
   ${actions}
  `:description+short+actions;
- modal(`${profile||zeroHpRest?'':'<div class="overline rest-kind">ПЕРЕДЫШКА</div>'}
-  <h2 id="rest-title">${title}</h2>
+ modal(`<h2 id="rest-title">Отдых</h2>
   <div class="rest-choices" role="region" aria-label="Варианты отдыха" tabindex="0">${body}</div>`,{focusReturn:trigger,revealFocusOnResize:true});
  if(zeroHpRest)$('#rest-heal').onclick=()=>{
   if(!current())return;

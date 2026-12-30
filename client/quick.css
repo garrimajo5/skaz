@@ -497,7 +497,7 @@ nav i[hidden]{display:none}
  .hp-entry .dialog-actions{margin-top:8px}
 }
 
-@media (max-height: 360px) and (orientation: landscape) {
+@media (max-height: 360px) {
  #dialog:has(#rest-title) {
   width: min(560px, calc(100% - 16px));
   max-width: none;
@@ -510,7 +510,6 @@ nav i[hidden]{display:none}
   height: var(--touch);
   padding: 0;
  }
- #dialog-content:has(> #rest-title) .rest-kind { display: none; }
  #rest-title {
   flex: none;
   align-content: center;
@@ -554,6 +553,9 @@ nav i[hidden]{display:none}
  padding-block:8px;
  white-space:normal;
  overflow-wrap:anywhere;
+}
+@media (max-width: 280px) {
+ #dialog-content .rest-choices > button { padding-inline: 3px; }
 }
 .rest-choices .rest-agreement {
  display:flex;

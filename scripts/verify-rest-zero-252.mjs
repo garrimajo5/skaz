@@ -109,7 +109,13 @@ async function check(width,height,theme,role,agreed=false){
   if(healthy){
    assert.equal(await l('#rest-agreed,#rest-heal').count(),0);
    const target=l('#long-rest');
-   await scrollToEnd();
+   if(width===212){
+    for(let i=0;i<8&&!await target.evaluate(el=>document.activeElement===el);i++)await p.keyboard.press('Tab');
+    await frame(p);
+    assert.ok(await target.evaluate(el=>document.activeElement===el));
+    assert.ok(await l('.dialog-close').evaluate(hit),'close visible after Tab');
+    assert.equal(await l('#dialog').evaluate(el=>el.scrollTop),0);
+   }else await scrollToEnd();
    assert.ok(await target.evaluate(hit),'ordinary long rest reachable by scrolling');
    await shot('end');
    const b=await target.boundingBox();
@@ -256,7 +262,7 @@ async function check(width,height,theme,role,agreed=false){
  assert.deepEqual(errors,[]);
 }
 try{
- for(const args of [[320,212,'polar','healthy-demo'],[320,212,'coal','healthy-manual'],[320,568,'atlas','healthy-linked'],[568,320,'coal','short'],[320,212,'atlas','short'],[744,1133,'atlas','linked',true],[390,844,'polar','conflict'],[568,320,'coal','linked',true],[820,1180,'polar','linked'],[1180,820,'atlas','manual',true],[320,568,'atlas','demo'],[390,844,'coal','heal'],[1512,982,'polar','dead'],[700,212,'polar','manual'],[320,212,'atlas','demo',true],[212,320,'coal','linked'],[1133,744,'coal','manual'],[1512,982,'polar','linked',true]]){
+ for(const args of [[212,320,'atlas','healthy-manual'],[212,320,'atlas','healthy-demo'],[320,212,'polar','healthy-demo'],[320,212,'coal','healthy-manual'],[320,568,'atlas','healthy-linked'],[568,320,'coal','short'],[320,212,'atlas','short'],[744,1133,'atlas','linked',true],[390,844,'polar','conflict'],[568,320,'coal','linked',true],[820,1180,'polar','linked'],[1180,820,'atlas','manual',true],[320,568,'atlas','demo'],[390,844,'coal','heal'],[1512,982,'polar','dead'],[700,212,'polar','manual'],[320,212,'atlas','demo',true],[212,320,'coal','linked'],[1133,744,'coal','manual'],[1512,982,'polar','linked',true]]){
   await check(...args);console.log(...args,'OK');
  }
 }finally{await browser.close()}
