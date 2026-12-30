@@ -424,7 +424,10 @@ const SkazPlayPresentation = (() => {
     const {round=0,turnCounts={},summonCount=0,summon=null}=view.battle||{};
     const actor=summon?{...view,heroName:summon.name,className:summon.number?'Призыв №'+summon.number:'Призыв',subclass:'',level:null,hp:summon.hp,maxHp:summon.maxHp,rosterPeak:summon.rosterPeak,
       armorClass:summon.armorClass??null,tempHp:undefined,healthStatus:undefined,conditions:[],concentration:null,gold:undefined,isSummon:true}:view;
-    const statBlock=summon?.hasStatBlock?'<button id="play-summon-stat-block" aria-haspopup="dialog">Статблок призыва</button>':'';
+    // Keep the same line wrapping when a manual summon has no stat block.
+    const statBlock=summon?'<button type="button" '+(summon.hasStatBlock?
+      'id="play-summon-stat-block" aria-haspopup="dialog"':
+      'aria-hidden="true" inert disabled')+'>Статблок призыва</button>':'';
     const battleButtons=`<div class="play-battle-controls" role="group" aria-label="Бой">
       <button type="button" id="play-battle-end" ${round?'':'hidden'} aria-label="Завершить бой" title="Завершить бой"><span data-ui-icon="close" aria-hidden="true"></span></button>
       <button type="button" id="play-battle-toggle" ${round?'hidden':''} aria-label="Начать бой" title="Начать бой"><span class="heading-action-icon" data-ui-icon="combat-attack" aria-hidden="true"></span><span class="heading-action-label">Начать бой</span></button>

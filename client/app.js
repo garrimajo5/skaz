@@ -3150,7 +3150,7 @@ function positionWorkspaceNotice(campaign=false){
     message.classList.add('slot-notice-tight');
     compact=compactOffset();
    }
-   if(heroReceipt&&message.dataset.castReceipt&&(compact===undefined||!fits())){
+   if(heroReceipt&&(message.dataset.castReceipt||message.dataset.checkReceipt==='true')&&(compact===undefined||!fits())){
     message.classList.add('summon-undo');
     compact=compactOffset()??besideSummon();
     if(compact===undefined||!fits()){
@@ -3189,6 +3189,8 @@ function positionWorkspaceNotice(campaign=false){
     shift=offset(undefined,preferred);
     if(shift===undefined&&(page==='play'||campaign||pending))shift=offset(0,preferred);
    }
+   // A check can leave only the empty wallet column beside the summon.
+   if(shift===undefined&&summonBand&&pendingPrompt)shift=besideSummon();
    if(shift===undefined&&(inventoryUndo||captions.length))shift=offset(0,controls);
    if(shift===undefined&&(spellDetails.size||pickers.size)){
     shift=spellUndoOffset(offset,controls,spellDetails,pickers,top,bottom);
