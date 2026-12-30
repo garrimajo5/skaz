@@ -101,9 +101,12 @@ const SkazResourceQueue = (() => {
     }
     const slot=cost.kind==='slot';
     const name=slot?null:local.characterSheet.counters.find(c=>c.id===cost.counterId).name;
-    const available=slot?!remote.characterSheet&&remote.state?.slots:Array.isArray(remote.characterSheet?.counters);
-    const server=available?balance(remote,cost)?.value:null;
-    return {level:slot?cost.level:null,name,local:balance(local,cost).value,
+    const counters=remote.characterSheet?.counters;
+    const match=!slot&&Array.isArray(counters)?counters.find(c=>c?.id===cost.counterId):null;
+    let server=match?.current;
+    if(slot&&!remote.characterSheet&&remote.state?.slots)server=balance(remote,cost)?.value;
+    const renamed=typeof match?.name==='string'&&match.name!==name;
+    return {level:slot?cost.level:null,name,...(renamed?{serverName:match.name}:{}),local:balance(local,cost).value,
      server:Number.isSafeInteger(server)&&server>=0?server:null};
    });
    if(health){
