@@ -194,13 +194,13 @@ const SkazStorage = (() => {
       try{
         if(context!==JSON.stringify(activeContext)||generation!==resourceGeneration)throw Error('После сотворения были действия. Открой историю');
         const restore=resourceDelta({kind:'cast',operation:'restore',receipt},1,snapshotKey(),command.mutationId);
-        toast('Сотворение отменено',undefined,{resourceMutationId:restore.mutationId});
+        toast('Сотворение отменено',undefined,{resourceMutationId:restore.mutationId,resourceUndo:true,queuedUndo:true});
       }catch(error){toast(error.message);}
     }:undefined;
     const slotBalance=cost?.kind==='slot'||cost?.kind==='counter'
       ?cost.level+' круг · '+receipt.before+' → '+receipt.after
       :cost?.kind==='manual'?'Без расхода':prepared.spell.concentration?'Концентрация':null;
-    toast(label,undo,{castUndoId:catalogId,resourceMutationId:command.mutationId,slotBalance});
+    toast(label,undo,{castUndoId:catalogId,resourceMutationId:command.mutationId,resourceUndo:true,slotBalance});
     return command;
   }
   function resourceDelta(resource,delta,key,targetMutationId){

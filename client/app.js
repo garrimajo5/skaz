@@ -2561,7 +2561,7 @@ function workspaceNoticeVisible(){
 }
 function resetWorkspaceNoticeLayout(message){
  message.style?.removeProperty('transform');
- message.classList.remove('undo-receipt-narrow','undo-receipt-tight','slot-notice-tight','slot-notice-short','workspace-notice-compact','workspace-notice-action-only','workspace-notice-icon-only','inventory-undo-compact','book-saved-check','biography-draft-mark','biography-compact');
+ message.classList.remove('summon-undo-stack','summon-undo','undo-receipt-narrow','undo-receipt-tight','slot-notice-tight','slot-notice-short','workspace-notice-compact','workspace-notice-action-only','workspace-notice-icon-only','inventory-undo-compact','book-saved-check','biography-draft-mark','biography-compact');
 }
 function workspaceVerticalBounds(viewport,target){
  const start=viewport?.offsetTop??0;
@@ -2975,6 +2975,14 @@ function positionWorkspaceNotice(campaign=false){
  // before shortening a receipt or obscuring the actor and their hit points.
  if(shift===undefined&&heroReceipt)shift=offset(6,withTitle,bounds.bottom);
  if(shift===undefined&&passiveInventory)shift=offset(0,withLabels)??offset();
+ const besideSummon=()=>{
+  const safe=withTitle.filter(rect=>rect!==summonBand);
+  for(const node of $$('.play-hero-band > *')){
+   const rect=node.getBoundingClientRect();
+   if(rect.width&&rect.height)safe.push(rect);
+  }
+  return offset(4,safe,bounds.bottom)??offset(0,safe,bounds.bottom);
+ };
  // A menu can leave only the strip between the crest and combat controls.
  // Re-evaluate the full receipt on every resize, including when the menu closes.
  if(shift===undefined&&undoReceipt){
@@ -2983,16 +2991,11 @@ function positionWorkspaceNotice(campaign=false){
   if(shift===undefined&&summonBand){
    // The band may fill the phone. Keep its children clear but allow the
    // passive receipt beside the stats, e.g. in the empty wallet column.
-   const safe=withTitle.filter(rect=>rect!==summonBand);
-   for(const node of $$('.play-hero-band > *')){
-    const rect=node.getBoundingClientRect();
-    if(rect.width&&rect.height)safe.push(rect);
-   }
-   shift=offset(4,safe,bounds.bottom)??offset(0,safe,bounds.bottom);
+   shift=besideSummon();
    // An enlarged confirmation may only fit in the gap beside summon HP.
    if(shift===undefined){
     message.classList.add('undo-receipt-narrow');
-    shift=offset(4,safe,bounds.bottom)??offset(0,safe,bounds.bottom);
+    shift=besideSummon();
     if(shift===undefined)message.classList.remove('undo-receipt-narrow');
    }
   }
@@ -3089,9 +3092,17 @@ function positionWorkspaceNotice(campaign=false){
     message.classList.add('slot-notice-tight');
     compact=compactOffset();
    }
+   if(summonBand&&message.dataset.castReceipt&&(compact===undefined||!fits())){
+    message.classList.add('summon-undo');
+    compact=compactOffset()??besideSummon();
+    if(compact===undefined||!fits()){
+     message.classList.add('summon-undo-stack');
+     compact=compactOffset()??besideSummon();
+    }
+   }
    if(compact!==undefined&&fits())shift=compact;
    else{
-    message.classList.remove('slot-notice-tight','slot-notice-short','workspace-notice-icon-only');
+    message.classList.remove('summon-undo-stack','summon-undo','slot-notice-tight','slot-notice-short','workspace-notice-icon-only');
     shift=undefined;
    }
   }
@@ -3315,6 +3326,7 @@ function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,
  notification.dataset.bookSaved=String(bookSaved&&!error&&!undo&&!persistent&&!dismissible);
  notification.dataset.persistent=String(persistent);
  notification.dataset.resourceMutation=resourceMutationId||'';
+ notification.dataset.castReceipt=castUndoId?'true':'';
  notification.dataset.resourceNotice=resourceMutationId?'pending':resourceProblem?'problem':'';
  notification.dataset.position=(workspaceTop||resourceProblem||inDialog&&dialogTop||undo&&!error&&!persistent&&!inDialog)?'top':'default';
  const undoMarkup='<button id="undo" title="Отменить" aria-label="Отменить"><span class="toast-undo-label">Отменить</span><span class="toast-undo-icon" data-ui-icon="undo" aria-hidden="true"></span></button>';
