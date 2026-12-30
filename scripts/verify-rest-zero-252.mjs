@@ -21,16 +21,19 @@ const browser=await chromium.launch({
 
 function prepare(store,role){
  const header=()=>({mutationId:randomUUID(),expectedRevision:store.read().revision,characterId:store.read().context.characterId});
+ const second=role==='short';
+ if(second)role='linked';
  if(role==='linked'||role==='manual'){
   store.saveCharacterStats({...header(),stats:templateStats});
-  store.saveCharacterSheet({...header(),sheet:{ruleset:'5e-2014',ancestry:'',className:'fighter',subclass:'',level:5,
+  store.saveCharacterSheet({...header(),sheet:{ruleset:'5e-2014',ancestry:second?'Полурослик':'',className:'fighter',subclass:'',level:5,
    counters:[{id:'spare-charge',name:'Личный запас',current:1,max:4}]}});
  }
  if(role==='linked'){
   store.catalog.importEntries(JSON.parse(readFileSync(new URL('../catalog/legacy-2014-phb-feats-first.json',import.meta.url),'utf8')),{apply:true,withBundledLinks:true});
+  if(second)store.catalog.importEntries(JSON.parse(readFileSync(new URL('../catalog/legacy-2014-xgte-feats.json',import.meta.url),'utf8')),{apply:true,withBundledLinks:true});
   const plan=previewClassLevel({classId:'fighter',fromLevel:5,toLevel:6,constitution:templateStats.abilities.con});
   const saved=store.advanceCharacter({...header(),classId:'fighter',fromLevel:5,hpMethod:'fixed',hpRoll:null,
-   choices:{'fighter:6:ability-score-improvement-or-feat':{feat:{catalogId:'legacy:2014:mechanic:feat-lucky'}}},
+   choices:{'fighter:6:ability-score-improvement-or-feat':{feat:{catalogId:second?'legacy:2014:mechanic:feat-second-chance':'legacy:2014:mechanic:feat-lucky'}}},
    reviewedFeatures:plan.requiresFeatureReview});
   store.changeCharacterCounter({...header(),counterId:saved.classFeats[0].chargeCounterId,delta:-1});
  }
@@ -44,7 +47,7 @@ function prepare(store,role){
 }
 
 async function check(width,height,theme,role,agreed=false){
- const store=openStore(':memory:',{classAdvancement:true,featWrites:true,featCounterWrites:true});
+ const store=openStore(':memory:',{classAdvancement:true,featWrites:true,featCounterWrites:true,secondChanceCounterWrites:true});
  const server=createApp(store);
  const context=await browser.newContext({viewport:{width,height},hasTouch:true,isMobile:width<1000});
  const p=await context.newPage();
@@ -76,8 +79,8 @@ async function check(width,height,theme,role,agreed=false){
    assert.deepEqual(errors,[]);
    return;
   }
-  assert.match(await l('.rest-zero').innerText(),/хотя бы 1 хит/);
-  const panel=l('.rest-zero');
+  assert.match(await l('.rest-choices').innerText(),/хотя бы 1 хит/);
+  const panel=l('.rest-choices');
   const checkLabels=async()=>{
    const clipped=await panel.locator('button').evaluateAll(buttons=>buttons.filter(button=>{
     const box=button.getBoundingClientRect();
@@ -94,12 +97,21 @@ async function check(width,height,theme,role,agreed=false){
   assert.ok(await l('#rest').evaluate(el=>el===document.activeElement));
   assert.equal(store.read().revision,before.revision);
   await open();
-  if(role==='heal'){
+  if(role==='short'){
+   const balance=s=>s.characterSheet.counters.find(c=>c.id===before.classFeats[0].chargeCounterId).current;
+   assert.equal(balance(before),0);
+   await tap('#short-rest');await ready();
+   assert.equal(balance(store.read()),1);
+   assert.deepEqual(store.read().state,before.state);
+   await open();
+  }
+  if(role==='heal'||role==='short'){
+   const beforeHealing=store.read().revision;
    await tap('#rest-heal');
    await l('#hp-value').waitFor();
    await p.keyboard.press('Escape');await frame(p);
    assert.ok(await l('#rest').evaluate(el=>el===document.activeElement),'return from healing');
-   assert.equal(store.read().revision,before.revision);
+   assert.equal(store.read().revision,beforeHealing);
    await open();
    await tap('#rest-heal');
    await l('#hp-value').fill('4');
@@ -110,6 +122,18 @@ async function check(width,height,theme,role,agreed=false){
    assert.deepEqual(after.state.slots,before.state.slots);
    assert.equal(after.state.deathSaves.status,'alive');
    await open();assert.equal(await l('#rest-agreed').count(),0);
+   if(role==='short'){
+    await checkLabels();
+    await shot('positive');
+    const box=await panel.boundingBox();
+    await p.mouse.move(box.x+box.width/2,box.y+box.height/2);
+    await p.mouse.wheel(0,2000);
+    await p.waitForFunction(()=>{const el=document.querySelector('.rest-choices');return el.scrollHeight-el.scrollTop<=el.clientHeight+1});
+    await frame(p);
+    assert.ok(await l('#long-rest').evaluate(hit),'long rest reachable by scrolling');
+    assert.equal(await l('#dialog-content').evaluate(el=>el.scrollTop),0);
+    await shot('scrolled');
+   }
    await tap('#long-rest');await ready();
    const rested=store.read();
    assert.equal(rested.state.hp,rested.state.maxHp);
@@ -206,7 +230,7 @@ async function check(width,height,theme,role,agreed=false){
  assert.deepEqual(errors,[]);
 }
 try{
- for(const args of [[744,1133,'atlas','linked',true],[390,844,'polar','conflict'],[568,320,'coal','linked',true],[820,1180,'polar','linked'],[1180,820,'atlas','manual',true],[320,568,'atlas','demo'],[390,844,'coal','heal'],[1512,982,'polar','dead'],[700,212,'polar','manual'],[320,212,'atlas','demo',true],[212,320,'coal','linked'],[1133,744,'coal','manual'],[1512,982,'polar','linked',true]]){
+ for(const args of [[568,320,'coal','short'],[320,212,'atlas','short'],[744,1133,'atlas','linked',true],[390,844,'polar','conflict'],[568,320,'coal','linked',true],[820,1180,'polar','linked'],[1180,820,'atlas','manual',true],[320,568,'atlas','demo'],[390,844,'coal','heal'],[1512,982,'polar','dead'],[700,212,'polar','manual'],[320,212,'atlas','demo',true],[212,320,'coal','linked'],[1133,744,'coal','manual'],[1512,982,'polar','linked',true]]){
   await check(...args);console.log(...args,'OK');
  }
 }finally{await browser.close()}

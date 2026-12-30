@@ -2085,7 +2085,8 @@ function restDialog(trigger=null) {
  const actions=`<button id="long-rest" class="${zeroHpRest?'':'primary'}">${action}</button>`;
  const description=`${shortFeatRest?'<p class="rest-details">Короткий отдых восстанавливает привязанные ресурсы по их правилам.</p>':''}
   <p class="rest-details">${details}</p>`;
- const body=zeroHpRest?`<div class="rest-zero" role="region" aria-label="Варианты отдыха" tabindex="0">
+ const choices=content=>`<div class="rest-choices" role="region" aria-label="Варианты отдыха" tabindex="0">${content}</div>`;
+ const body=zeroHpRest?choices(`
   <p><strong>Сейчас 0 хитов.</strong> Для длительного отдыха по правилам 2014 нужен хотя бы 1 хит в начале.</p>
   <button id="rest-heal" class="primary">Внести лечение</button>
   ${description}
@@ -2093,7 +2094,7 @@ function restDialog(trigger=null) {
   <p>Если играете с исключением, можно начать длительный отдых при 0 хитов. Спасброски от смерти сбросятся.</p>
   <label class="rest-agreement"><input type="checkbox" id="rest-agreed">Согласовано с мастером</label>
   ${actions}
- </div>`:`${description}<div class="dialog-actions">${short}${actions}</div>`;
+ `):shortFeatRest?choices(description+short+actions):`${description}<div class="dialog-actions">${short}${actions}</div>`;
  modal(`${profile||zeroHpRest?'':'<div class="overline rest-kind">ПЕРЕДЫШКА</div>'}
   <h2 id="rest-title">${title}</h2>${body}`,{focusReturn:trigger,revealFocusOnResize:true});
  if(zeroHpRest)$('#rest-heal').onclick=()=>{
