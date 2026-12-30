@@ -694,7 +694,7 @@ const SkazPlay = (()=>{
   const showCost=enabled||Boolean(reviewHint)&&canCast;
   const cost=manualCopy?.cost??SkazPlayPresentation.castCost(showCost,level,!!sheet,circle);
   const visibleCost=choices&&!manual?SkazPlayPresentation.castCost(showCost,level,!!sheet,circle,true):cost;
-  const reserveManual=!sheet&&level>0&&circles.length>0;
+  const reserveManual=level>0&&(sheet?sheet.counters.length>0:circles.length>0);
   const note=spell?.concentration?SkazPlayPresentation.concentrationNote({manual,reserveManual,current:state.concentration}):null;
   const detail=note?.description;
   const copy=manualCopy?.html??SkazPlayPresentation.commandCopy(label,visibleCost,level===0||!sheet,reserveManual,!!choices);

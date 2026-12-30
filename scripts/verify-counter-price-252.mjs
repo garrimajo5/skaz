@@ -168,6 +168,69 @@ async function checkReplacement(theme){
   console.log(theme,'replacement and counter across rotations OK');
  }finally{await page.close()}
 }
+async function checkLastCounter(width,height,theme){
+ const game=createQuickAccessFixture({wizardBook:true,loseCastResponse:true,
+  wizardCounters:[{...wizardCounters[0],current:1}]});
+ try{
+  await new Promise((ok,fail)=>game.server.once('error',fail).listen(4337,'127.0.0.1',ok));
+  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
+  try{
+   page.setDefaultTimeout(6000);
+   const ids=[];
+   page.on('request',req=>{
+    if(req.url()===origin+'/api/resources/change')ids.push(req.postDataJSON().mutationId);
+   });
+   await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
+   await page.goto(origin+'/#play');
+   const ready=async()=>{await page.locator('#sync-status[data-state=ready]').waitFor();await frame(page)};
+   await ready();
+   await page.locator('[data-play-spell-scope=all]').tap();
+   const action=page.locator('[data-play-cast$=":magic-missile"]');
+   const neighbour=page.locator('[data-play-cast$=":detect-magic"]');
+   const geometry=()=>page.locator('[data-play-cast]').evaluateAll(buttons=>{
+    const row=el=>el.closest('.play-spell-action').getBoundingClientRect();
+    const top=row(buttons[0]).top;
+    return buttons.map(el=>{
+     const b=el.getBoundingClientRect(),r=row(el);
+     return [el.dataset.playCast,b.left,b.width,b.height,r.height,r.top-top,b.top-r.top];
+    });
+   });
+   await frame(page);
+   const baseline=await geometry(),before=await read();
+   const focused=()=>action.evaluate(el=>document.activeElement===el);
+   await action.press('Enter');
+   await page.keyboard.press('Escape');
+   await frame(page);
+   assert.ok(await focused(),'focus after cancelling counter selection');
+   assert.equal(ids.length,0);
+   await action.press('Enter');
+   const submit=page.locator('#play-cast-form button[type=submit]');
+   await submit.press('Enter');
+   await page.locator('#sync-status[data-state=problem]').waitFor();
+   await frame(page);
+   assert.ok(await focused(),'focus after lost response');
+   assert.deepEqual(await geometry(),baseline,'lost counter reply');
+   await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+   await ready();
+   assert.ok(ids.length===2&&ids[0]&&ids[0]===ids[1]);
+   const spent=await read();
+   assert.equal(spent.revision,before.revision+1);
+   assert.equal(spent.characterSheet.counters[0].current,0);
+   assert.deepEqual(spent.state.slots,before.state.slots);
+   assert.match(await neighbour.getAttribute('aria-label'),/нет доступного счётчика · Концентрация не изменится/);
+   assert.deepEqual(await geometry(),baseline,'manual after retry');
+   assert.ok(await focused(),'focus after retry');
+   await page.locator('#toast.show #undo').press('Enter');
+   await ready();
+   const restored=await read();
+   assert.equal(restored.revision,before.revision+2);
+   assert.deepEqual(restored.characterSheet.counters,before.characterSheet.counters);
+   assert.deepEqual(await geometry(),baseline,'restored counter');
+   assert.ok(await focused(),'focus after undo');
+   console.log(width,height,theme,'last counter retry and undo OK');
+  }finally{await page.close()}
+ }finally{if(game.server.listening)await game.stop()}
+}
 const fixture=makeFixture();
 try{
  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
@@ -175,6 +238,7 @@ try{
   for(const touch of [false,true])await check(w,h,theme,touch);
  }
  await fixture.stop();
+ for(const args of [[320,568,'polar'],[390,844,'coal'],[568,320,'atlas'],[744,1133,'atlas'],[1133,744,'coal'],[1512,982,'polar']])await checkLastCounter(...args);
  // Undo leaves the first spell active. Start each theme with fresh counters.
  for(const theme of ['polar','coal','atlas']){
   const game=makeFixture();

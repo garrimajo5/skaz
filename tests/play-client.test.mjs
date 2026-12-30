@@ -1281,6 +1281,22 @@ test('one shared slot changes every eligible picker to manual without changing t
  assert.match(actions(),/Сотворить: Heal · Выбор счётчика/);
 });
 
+test('last sheet charge reserves the manual price and concentration note for neighbours only on paid spells',async()=>{
+ const h=harness(),focus=spell('Focus',2);
+ focus.entry.spell.concentration=true;
+ h.setSheet({level:5,counters:[{current:1}]});
+ await loaded(h,[spell('Free',0),spell('Paid',1),focus]);
+ const actions=()=>h.get('play-content').innerHTML;
+ assert.equal(actions().match(/data-shortage="нет доступного счётчика"/g)?.length,2);
+ assert.match(actions(),/Сотворить: Focus · Выбор счётчика · Начнёт концентрацию/);
+ assert.doesNotMatch(actions(),/aria-label="[^"]*нет доступного счётчика/);
+ h.setSheet({level:5,counters:[{current:0}]});
+ await h.click('',{playSpellScope:'all'});
+ assert.match(actions(),/Записать вручную: Focus · нет доступного счётчика · Концентрация не изменится/);
+ assert.match(actions(),/Применить: Free · Без ячейки/);
+ assert.doesNotMatch(actions(),/Выбор счётчика/);
+});
+
 test('cast price follows the selected command, with distinct free and manual paths',async()=>{
  const h=harness(),free=spell('Free',0),paid=spell('Paid',1),exhausted=spell('Exhausted',4);
  paid.entry.spell.castingTime='1 действие';
