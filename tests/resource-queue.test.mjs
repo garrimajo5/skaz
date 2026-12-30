@@ -37,7 +37,7 @@ test('queue review matches counters by id across renames and never substitutes a
  remote.characterSheet.counters=[{...counter,id:'b'}];
  assert.deepEqual(plain(q.reviewBalances(remote)),[{level:null,name:'Заряды',local:1,server:null}]);
  remote.characterSheet.counters.push({...counter,name:'Переименовано',current:0});
- assert.deepEqual(plain(q.reviewBalances(remote)),[{level:null,name:'Заряды',local:1,server:0}]);
+ assert.deepEqual(plain(q.reviewBalances(remote)),[{level:null,name:'Заряды',serverName:'Переименовано',local:1,server:0}]);
 });
 
 test('pending undo explains both rows without claiming a server confirmation',()=>{

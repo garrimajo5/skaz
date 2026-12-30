@@ -275,9 +275,11 @@ const SkazStorage = (() => {
         case 'charges':title=(row.name||'Предмет')+' · заряды · экземпляр №'+(row.unit+1);break;
         default:title=row.level===null?row.name||'Счётчик':'Ячейки '+row.level+'-го круга';
       }
-      return '<section'+style+'><strong>'+esc(title)+'</strong>'+
-        '<dl><div><dt>В браузере</dt><dd>'+value(row,row.local)+'</dd></div>'+
-        '<div><dt>На сервере</dt><dd>'+value(row,row.server)+'</dd></div></dl></section>';
+      const renamed=row.serverName!==undefined;
+      const label=name=>renamed?' · '+esc(name):'';
+      return '<section'+style+'><strong>'+esc(renamed?'Счётчик переименован':title)+'</strong>'+
+        '<dl><div><dt>В браузере'+label(row.name)+'</dt><dd>'+value(row,row.local)+'</dd></div>'+
+        '<div><dt>На сервере'+label(row.serverName)+'</dt><dd>'+value(row,row.server)+'</dd></div></dl></section>';
     }).join('')+'</div>';
   }
   let reviewSerial=0;
