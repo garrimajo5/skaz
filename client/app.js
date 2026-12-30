@@ -2653,7 +2653,7 @@ function revealConsumablesFocus(target){
 }
 function readingFocusGroup(target){
  if(target.id==='inventory-retry')return target.closest('[data-inventory-failure]');
- if(target.dataset?.playRead||target.dataset?.playCast||target.dataset?.playCastSelect||target.dataset?.playCastLevel)return target.closest?.('.play-spell-action, .play-item');
+ if(target.dataset?.playRead||target.dataset?.playCast||target.dataset?.playCastSelect||target.dataset?.playCastLevel||target.dataset?.playSpend||target.dataset?.playCharges)return target.closest?.('.play-spell-action, .play-item');
  if(target.matches?.('.play-actor-tools button'))return target.closest('.play-actor-tools');
  if(target.matches?.('[data-book-empty]'))return target.closest('.panel');
  if(target.id==='campaign-section-heading'||target.matches?.('#campaign-people-actions [data-campaign-action="create"]')){
@@ -4428,7 +4428,10 @@ $('#main')?.addEventListener('focusin',event=>{
   if(event.target.matches(':focus-visible'))revealWorkspaceResource(event.target);
   scheduleWorkspaceNotice();
  }
- if(page==='play'&&event.target.matches?.('[data-play-read="spell"]:focus-visible'))scheduleWorkspaceNotice();
+ // Tab should reveal the price with the name, even when they wrap onto separate lines.
+ if(page==='play'&&event.target.matches?.(':is(.play-spell-action, .play-item) :focus-visible:not(:active)')){
+  revealReadingFocus(event.target);
+ }
  // Older browsers scroll focused slots behind the bottom menu. Pointer presses
  // must keep the row in place until the click has landed.
  if(event.target.matches?.(':is(#edit-sheet-magic, #inventory-undo, .play-combat-bar :is(button, #quick-resource-list)):focus-visible')){
