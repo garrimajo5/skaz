@@ -557,6 +557,7 @@ body[data-theme="polar"] .play-effects {
   flex: 1 1 min-content;
   min-inline-size: min(8.5rem, 100%);
   max-inline-size: 100%;
+  padding-inline: 0 8px;
 }
 .play-layout .play-consumables .play-item > .play-action-command {
   max-inline-size: 100%;
@@ -564,13 +565,18 @@ body[data-theme="polar"] .play-effects {
   white-space: normal;
   overflow-wrap: anywhere;
 }
-@container consumables (max-width: 310px) {
+@container consumables (max-width: 410px) {
   .play-layout .play-consumables .play-item > .play-row {
-    flex-wrap: wrap;
+    /* Keep the icon beside the name. A long word can move the command below the row. */
+    min-inline-size: min(7.25rem, 100%);
+    padding-inline-end: 2px;
     padding-block: 1px;
   }
   .play-layout .play-consumables .play-item-copy { flex-basis: min-content; }
   .play-layout .play-consumables .play-item > .play-row strong { line-height: 1.15; }
+}
+/* Preserve the charge explanation unless the list is especially narrow. */
+@container consumables (max-width: 310px) {
   .play-balance-short { display: inline; }
   .play-balance-full {
     position: absolute;
@@ -2056,7 +2062,6 @@ body[data-page="play"] .play-row .skaz-art:not(.skaz-art-loaded) .skaz-art-fallb
 .play-layout .play-consumables .play-item > .play-row {
   min-height: calc(var(--play-card-min-block-size, 50px) - 2px);
   column-gap: var(--play-card-art-gap, 8px);
-  padding-inline: 0 8px;
   background: transparent;
   border-color: transparent;
   border-inline-start-width: 0;

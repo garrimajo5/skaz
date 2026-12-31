@@ -9,7 +9,8 @@ if(!pkg||!out||mode&&mode!=='--large-type')throw Error('Usage: node scripts/veri
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const frame=p=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
-const profiles=[[320,568],[390,844],[430,882],[568,320],[744,1133],[820,1180],[1000,568],[1180,820],[1512,982]];
+const extraItems=['potion-of-storm-giant-strength','potion-of-cloud-giant-strength','ring-of-elemental-command','ioun-stone-greater-absorption','tan-bag-of-tricks'].map(v=>'srd51:2014:item:'+v);
+const profiles=[[320,568],[340,640],[360,740],[390,844],[430,882],[568,320],[744,1133],[820,1180],[1000,568],[1180,820],[1512,982]];
 mkdirSync(out,{recursive:true});
 
 function geometry(){
@@ -26,7 +27,7 @@ function geometry(){
  });
 }
 async function run(browser,width,height,theme){
- const game=createQuickAccessFixture({lastSlot:true,chargedItem:true,campaignPeople:true});
+ const game=createQuickAccessFixture({lastSlot:true,chargedItem:true,campaignPeople:true,extraItems});
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  page.setDefaultTimeout(6000);
  const l=s=>page.locator(s);
@@ -36,11 +37,33 @@ async function run(browser,width,height,theme){
   await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
   await page.goto(origin+'/#play');
   await l('#sync-status[data-state=ready]').waitFor();
-  const spend=l('.play-item [data-play-spend]').first();
+  const healing=l('.play-item').filter({has:l('[data-id$=":potion-of-healing"]')});
+  const spend=healing.locator('[data-play-spend]');
   await spend.waitFor();await page.evaluate(()=>document.fonts.ready);await frame(page);
   const rows=await page.evaluate(geometry);
   const items=rows.filter(r=>r.item);
-  assert.ok(items.length>=2&&!rows[0].item);
+  assert.ok(!rows[0].item);
+  assert.equal(items.length,extraItems.length+2);
+  const names=await l('.play-item [data-play-read=item]').evaluateAll(nodes=>nodes.map(el=>{
+   const name=el.querySelector('strong'),balance=el.querySelector('.play-item-balance');
+   const rect=name.getBoundingClientRect();
+   const icon=el.querySelector('[data-skaz-art]').getBoundingClientRect();
+   return {id:el.dataset.id,clear:rect.bottom<=balance.getBoundingClientRect().top+1,
+    beside:icon.right<=rect.left+1,fits:name.scrollWidth<=name.clientWidth+1&&name.scrollHeight<=name.clientHeight+1};
+  }));
+  names.forEach(({id,clear,beside,fits},i)=>{
+   const context=JSON.stringify({id,width,theme,clear,beside,fits,row:items[i].row});
+   assert.ok(clear&&beside&&fits,context);
+   if(!mode&&width===320&&/:(potion-of-healing|wand-of-secrets)$/.test(id)){
+    assert.ok(items[i].row[3]<=60&&items[i].read[1]<=items[i].button[0],context);
+   }
+  });
+  if(width===360){
+   const wand=l('.play-item').filter({has:l('[data-id$=":wand-of-secrets"]')});
+   const full=wand.locator('.play-balance-full');
+   assert.match(await full.innerText(),/заряды не указаны/);
+   assert.ok((await full.boundingBox()).height>1&&await wand.locator('.play-balance-short').isHidden());
+  }
   for(const entry of rows){
    const context=JSON.stringify({width,theme,entry});
    assert.deepEqual(entry.row.slice(0,2),rows[0].row.slice(0,2),context);
@@ -71,8 +94,8 @@ async function run(browser,width,height,theme){
   assert.equal((await workspace()).state.slots[1],1);
   assert.deepEqual((await page.evaluate(geometry)).filter(r=>r.item),items);
   await spend.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));await frame(page);
-  if([390,820,1000,1512].includes(width))await page.screenshot({path:join(out,width+'.png')});
-  const potion=l('.play-item [data-play-read=item]').first();
+  if([320,360,390,820,1000,1512].includes(width))await page.screenshot({path:join(out,width+'.png')});
+  const potion=healing.locator('[data-play-read=item]');
   assert.match(await potion.innerText(),/×\s*2/);
   await spend.tap();await ready();
   assert.match(await potion.innerText(),/×\s*1/);
