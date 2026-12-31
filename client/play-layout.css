@@ -366,6 +366,11 @@ body[data-theme="polar"] .play-effects {
   max-inline-size: 100%;
   text-align: left;
 }
+/* Highlight the existing card edge rather than drawing a second stripe over the art. */
+@supports selector(:has(*)) {
+  .play-layout .play-spell-action:has(> .is-concentrating) { border-color: var(--accent); }
+  .play-layout .play-spell-row.is-concentrating { box-shadow: none; }
+}
 /* Let visible summary words participate in min-content before controls wrap. */
 .play-layout .play-spell-copy > :is(strong, small) { line-height: 1.25; overflow-wrap: break-word; }
 .play-layout .play-spell-copy > .play-action-kind { contain: inline-size; }
@@ -480,7 +485,7 @@ body[data-theme="polar"] .play-effects {
   outline-offset: 2px;
 }
 @container (max-width: 410px) {
-  .play-layout .play-spell-action { padding: 0 2px 0 3px; gap: 4px; }
+  .play-layout .play-spell-action { padding: 0 2px 0 3px; gap: 4px; --focus-school-align: flex-start; --focus-school-size: 18px; }
   .play-layout .play-spell-action > .play-spell-row {
     gap: 4px;
     padding-block: 0;
@@ -502,7 +507,7 @@ body[data-theme="polar"] .play-effects {
   }
 }
 /* Older webviews get the same thresholds from the measured action column. */
-.play-layout .cast-compact .play-spell-action { padding: 0 2px 0 3px; gap: 4px; }
+.play-layout .cast-compact .play-spell-action { padding: 0 2px 0 3px; gap: 4px; --focus-school-align: flex-start; --focus-school-size: 18px; }
 .play-layout .cast-compact .play-spell-action > .play-spell-row {
   gap: 4px;
   padding-block: 0;
