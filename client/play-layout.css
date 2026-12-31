@@ -916,7 +916,8 @@ body[data-theme="polar"] .play-effects {
  .hero-toolbar { padding-block:1px; }
  .hero-toolbar .profile-sections { padding-block:1px; }
  .hero-toolbar .profile-sections button { padding-block:1px; line-height:1.12; }
- .hero-biography-block textarea { padding-block:2px; line-height:1.2; }
+ .hero-biography-block textarea,
+ .sheet-numbers input { padding-block:2px; line-height:1.2; }
  /* Older Chromium reserves 17px even when the row asks for a thin scrollbar. */
  @supports not (scrollbar-width:thin) {
   .hero-toolbar .profile-sections::-webkit-scrollbar { height:8px; }
