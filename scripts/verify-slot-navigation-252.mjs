@@ -116,7 +116,43 @@ async function retryViaHero(page,{gate,problem,retry}){
  assert.equal(await story.inputValue(),'Северный порт');
 }
 
-async function check(browser,width,height,theme,from,manual=false,viaCatalog=false){
+async function retryViaPeople(page,{width,height,gate,problem,retry}){
+ const nav=page.locator('.sidebar nav:visible,.bottomnav:visible');
+ const shortcut=nav.locator('[data-campaign-people-shortcut]');
+ const nested=page.locator('.campaign-sections button[data-target=people]');
+ const campaign=nav.locator('[data-page=campaign]');
+ const direct=width>=1320&&height>=900;
+ assert.equal(await shortcut.isVisible(),direct);
+ if(!direct)await campaign.tap();
+ await (direct?shortcut:nested).locator('[data-ui-icon=people] svg').tap();
+ const checkSelection=async wide=>{
+  await frame(page);
+  assert.equal(await shortcut.isVisible(),wide);
+  const target=wide?shortcut:nested;
+  assert.equal(await target.getAttribute('aria-current'),'page');
+  assert.notEqual(await nav.locator('[data-page=spells]').getAttribute('aria-current'),'page');
+  if(!wide)assert.equal(await campaign.getAttribute('aria-current'),'page');
+  assert.ok(await target.locator('[data-ui-icon=people] svg').isVisible());
+  assert.ok(await page.getByRole('button',{name:'Добавить персонажа',exact:true}).isVisible());
+ };
+ await checkSelection(direct);
+ await page.setViewportSize(direct?{width:820,height:1180}:{width:1512,height:982});
+ await checkSelection(!direct);
+ gate.resolve();
+ await problem();
+ await checkSelection(!direct);
+ await retry();
+ await checkSelection(!direct);
+ await page.setViewportSize({width,height});
+ await checkSelection(direct);
+ const magic=nav.locator('[data-page=spells]');
+ await magic.locator('[data-ui-icon=magic] svg').tap();
+ await frame(page);
+ assert.equal(await magic.getAttribute('aria-current'),'page');
+}
+
+async function check(browser,width,height,theme,from,via='direct'){
+ const manual=via==='menu',viaPeople=via==='people',viaCatalog=via==='catalog';
  const to=from==='play'?'spells':'play';
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  page.setDefaultTimeout(6000);
@@ -171,6 +207,8 @@ async function check(browser,width,height,theme,from,manual=false,viaCatalog=fal
   if(hero){
    await retryViaHero(page,{gate,problem,retry});
    await navigate(to);
+  }else if(viaPeople){
+   await retryViaPeople(page,{width,height,gate,problem,retry});
   }else if(viaCatalog){
    await page.locator('nav:visible [data-page=library]:visible').tap();
    await page.locator('[data-catalog-kind=spell]').press('Enter');
@@ -183,7 +221,7 @@ async function check(browser,width,height,theme,from,manual=false,viaCatalog=fal
     return el===document.activeElement&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
    }),JSON.stringify({width,height,theme,viaCatalog}));
   }else await navigate(to);
-  if(!hero){
+  if(!hero&&!viaPeople){
    assert.ok(await group(to).evaluate(el=>el.hasAttribute('data-resource-pending')));
    if(manual){
     gate.resolve();await problem();await retry();
@@ -226,7 +264,7 @@ async function check(browser,width,height,theme,from,manual=false,viaCatalog=fal
   assert.deepEqual(after.state,before.state);
   if(sheet)assert.deepEqual(after.characterSheet,before.characterSheet);
   assert.deepEqual(after.context,before.context);
-  console.log(theme,width,height,viaCatalog?'catalog':from,hero?'hero':manual?'menu':'online','OK');
+  console.log(theme,width,height,viaPeople||viaCatalog?via:from,hero?'hero':manual?'menu':'online','OK');
  }finally{gate.resolve();await page.close()}
 }
 
@@ -236,15 +274,18 @@ try{
  const browser=await chromium.launch({...engine,args:large?['--blink-settings=minimumFontSize=24']:[],ignoreDefaultArgs:['--hide-scrollbars']});
  try{
   if(!hero){
+   for(const [w,h,theme] of [[390,844,'polar'],[820,1180,'coal'],[1512,982,'atlas']]){
+    await check(browser,w,h,theme,'spells','people');
+   }
    for(const [w,h,theme] of [[320,212,'polar'],[568,320,'atlas'],[390,270,'coal'],[700,212,'polar']]){
-    for(const from of ['play','spells'])await check(browser,w,h,theme,from,true);
+    for(const from of ['play','spells'])await check(browser,w,h,theme,from,'menu');
    }
   }
   const sizes=[[320,568,'polar'],[568,320,'atlas'],[820,1180,'coal'],[1180,820,'polar']];
   if(hero)sizes.push([390,844,'coal']);
   for(const [w,h,theme] of sizes){
    for(const from of ['play','spells'])await check(browser,w,h,theme,from);
-   if(!hero)await check(browser,w,h,theme,'play',false,true);
+   if(!hero)await check(browser,w,h,theme,'play','catalog');
   }
  }finally{await browser.close()}
 }finally{await fixture.stop()}
