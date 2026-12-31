@@ -165,6 +165,64 @@ async function checkCampaignReturn(page,read,ready){
  console.log('Campaign and People return with Undo OK');
 }
 
+async function checkBattleLayout(page,read,ready,width){
+ const first=await read();
+ const start=page.locator('#play-battle-toggle');
+ const next=page.locator('#play-next-round');
+ const end=page.locator('#play-battle-end');
+ const measure=async round=>{
+  await ready();
+  const control=round?next:start;
+  assert.equal(await end.isVisible(),Boolean(round));
+  assert.equal(await (round?start:next).isVisible(),false);
+  assert.equal(await control.isVisible(),true);
+  if(round){
+   assert.equal(await page.locator('#play-round-label').innerText(),String(round));
+   assert.equal(await next.getAttribute('aria-label'),'Следующий раунд. Текущий раунд '+round);
+  }
+  assert.equal(await page.locator('#play-turn-attack').isEnabled(),Boolean(round));
+  const result=await control.evaluate(async button=>{
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   const rect=node=>node.getBoundingClientRect();
+   const center=node=>{
+    const r=rect(node);
+    return node.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+   };
+   const end=document.querySelector('#play-battle-end');
+   const targets=['#workspace-health','#play-summons','[data-play-cast]','#play-turn-attack','#quick-resource-list'];
+   const coords=[button,...targets.map(s=>document.querySelector(s))].map(node=>{
+    const r=rect(node);
+    return [r.left,r.top,r.width,r.height];
+   });
+   return {coords,hit:center(button)&&(!end.offsetWidth||center(end)),
+    columns:rect(document.querySelector('#play-summons')).right<=rect(document.querySelector('#quick-resource-list')).left};
+  });
+  assert.ok(result.hit,'Battle control is covered at '+width+' round '+round);
+  assert.ok(result.coords.every(([,,w,h])=>w>0&&h>0));
+  if(width===1512)assert.ok(result.columns,'Summons and resources should be in separate columns');
+  return result.coords;
+ };
+ const before=await measure(0);
+ await start.tap();
+ assert.deepEqual(await measure(1),before);
+ // Keep keyboard focus on the same button through the change of digit count.
+ for(let round=2;round<=10;round++){
+  await page.keyboard.press('Enter');
+  if(round===2||round>=9)assert.deepEqual(await measure(round),before);
+ }
+ assert.equal(await next.evaluate(el=>document.activeElement===el),true);
+ await page.reload();
+ await ready();
+ await page.evaluate(()=>document.fonts.ready);
+ assert.deepEqual(await measure(10),before);
+ await end.tap();
+ assert.deepEqual(await measure(0),before);
+ assert.equal(await start.evaluate(el=>document.activeElement===el),true);
+ const after=await read();
+ assert.equal(after.revision,first.revision);
+ assert.deepEqual(after.state,first.state);
+}
+
 async function run(browser,width,height,theme,check=checkPhoneUndo){
  const fixture=createQuickAccessFixture({campaignPeople:true});
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
@@ -190,6 +248,16 @@ for(const native of [false,true])for(const size of [0,24]){
  const browser=await chromium.launch({...engine,ignoreDefaultArgs:native?['--hide-scrollbars']:[],
   args:size?['--blink-settings=minimumFontSize=24']:[]});
  try{
+  if(process.env.SKAZ_QA_BATTLE_LAYOUT==='1'){
+   for(const [w,h,theme] of [
+    [1512,982,'polar'],[1180,820,'atlas'],[1133,744,'coal'],[744,1133,'atlas'],
+    [820,1180,'coal'],[1024,768,'polar'],[568,320,'polar'],[390,844,'coal'],[320,568,'polar']
+   ]){
+    await run(browser,w,h,theme,checkBattleLayout);
+    console.log(w,h,theme,native,size,'battle layout OK');
+   }
+   continue;
+  }
   if(native&&size===24){
    await run(browser,521,320,'polar',checkCutoutUndo);
    await run(browser,521,320,'coal',checkCampaignReturn);
