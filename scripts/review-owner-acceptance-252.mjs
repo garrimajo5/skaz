@@ -214,16 +214,22 @@ async function checkSlotBelowCrest(page,profile){
  const state=()=>first.evaluate(el=>{
   const r=el.getBoundingClientRect(),c=document.querySelector('#session-menu-trigger').getBoundingClientRect();
   const hit=el.contains(document.elementFromPoint(r.left+2,r.top+2));
-  const heading=el.closest('.resource-group').querySelector('.tracker-heading').getBoundingClientRect();
-  return {focus:document.activeElement===el,hit,top:r.top,crest:c.bottom,left:r.left,right:c.right,heading:heading.top};
+  const title=el.closest('.resource-group').querySelector('.tracker-heading');
+  const heading=title.getBoundingClientRect();
+  const titleHit=title.contains(document.elementFromPoint(heading.left+2,heading.top+2));
+  return {focus:document.activeElement===el,hit,top:r.top,crest:c.bottom,gap:r.left-c.right,
+   heading:heading.top,titleGap:heading.left-c.right,titleHit};
  });
  const before=await state();
  await page.keyboard.press('Shift+Tab');
  await frame(page);
  const after=await state();
  const why=JSON.stringify({profile,before,after});
- assert.ok(!before.hit&&before.left<before.right&&before.top<before.crest,why);
- assert.ok(after.focus&&after.hit&&after.top>=after.crest&&after.heading>=after.crest,why);
+ // Scrolling puts the slot alongside the crest. Shift+Tab must reveal
+ // its clipped heading, even when the button itself was already visible.
+ assert.ok(!before.focus&&before.hit&&before.gap>=4&&before.top<before.crest&&before.heading<0,why);
+ assert.ok(after.focus&&after.hit&&after.gap>=4&&after.top>=after.crest,why);
+ assert.ok(after.heading>=0&&after.titleGap>=4&&after.titleHit,why);
  await page.screenshot({path:join(out,profile.captureKey+'-slot-focus.png'),scale:'css'});
 }
 
