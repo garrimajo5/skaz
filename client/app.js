@@ -2961,7 +2961,7 @@ function positionWorkspaceNotice(campaign=false){
  const heroReceipt=syncResourceOwner(message);
  if(message.parentElement===$('#dialog')||(!campaign&&!workspaceNoticeVisible()))return false;
  const pending=$('.concentration-question');
- const pendingPrompt=pending&&(message.dataset.resourceNotice==='problem'||message.dataset.reviewReceipt==='true'||message.dataset.checkReceipt==='true');
+ const pendingPrompt=pending&&(message.dataset.resourceNotice==='problem'||message.dataset.reviewReceipt==='true'||message.dataset.checkReceipt==='true'||message.dataset.itemReceipt==='true');
  if(pending&&!pendingPrompt){
   const foldable=pending.querySelector('.concentration-fold')?.getClientRects().length;
   const wide=window.matchMedia?.('(min-width:1000px) and (min-height:600px) and (orientation:landscape)').matches;
@@ -3072,6 +3072,13 @@ function positionWorkspaceNotice(campaign=false){
  const besideSummon=()=>{
   const safe=withTitle.filter(rect=>rect!==summonBand);
   for(const node of $$('.play-hero-band > *')){
+   // The summon name reserves two lines. Only use blank space beside passive text.
+   if(message.dataset.itemReceipt==='true'&&node.matches('.play-hero-name')&&!node.querySelector('button,a,[tabindex]')){
+    const range=document.createRange();
+    range.selectNodeContents(node);
+    safe.push(...range.getClientRects());
+    continue;
+   }
    const rect=node.getBoundingClientRect();
    if(rect.width&&rect.height)safe.push(rect);
   }
@@ -3467,6 +3474,7 @@ function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,
  notification.dataset.resourceMutation=resourceMutationId||'';
  notification.dataset.castReceipt=castUndoId?'true':'';
  notification.dataset.reviewReceipt=receiptLabel?'true':'';
+ notification.dataset.itemReceipt=itemReceipt?'true':'';
  notification.dataset.checkReceipt=checkReceipt?'true':'';
  notification.dataset.resourceNotice=resourceMutationId?'pending':resourceProblem?'problem':'';
  notification.dataset.position=(workspaceTop||checkReceipt||resourceProblem||inDialog&&dialogTop||undo&&!error&&!persistent&&!inDialog)?'top':'default';
