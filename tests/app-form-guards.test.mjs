@@ -4007,6 +4007,34 @@ test('Magic slot undo resumes only a live book edit in the same route and charac
  assert.deepEqual(JSON.parse(result),['edit','slot','slot','outside','outside']);
 });
 
+test('Campaign keeps only the focused row clear of the crest when it fits',()=>{
+ const result=harness({hash:'#campaign'}).run(`(()=>{
+  const calls=[];
+  workspaceVerticalBounds=()=>({top:0,bottom:250});
+  workspaceFocusMargin=()=>4;
+  fixedCrestBounds=()=>({left:8,right:52,top:8,bottom:52,clearTop:60});
+  window.scrollBy=options=>calls.push(options.top);
+  scheduleWorkspaceNotice=()=>{};
+  readingFocusGroup=()=>null;
+  const button=(left,top,bottom)=>({getBoundingClientRect:()=>({left,right:left+140,top,bottom,height:bottom-top})});
+  const first=button(16,12,70);
+  const reveal=(row,focus)=>{
+   focus.closest=selector=>selector==='.campaign-sections'?{querySelectorAll:()=>row}:null;
+   document.activeElement=focus;
+   revealReadingFocus(focus);
+   calls.push('end');
+  };
+  const people=button(180,12,70);
+  reveal([first,people],people);
+  const history=button(180,80,138);
+  reveal([first,people,button(16,80,138),history],history);
+  const tall=button(180,12,225);
+  reveal([button(16,12,225),tall],tall);
+  return JSON.stringify(calls);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[-48,'end','end','end']);
+});
+
 test('Magic keeps the first caption of the focused row clear without chasing another row',()=>{
  const result=harness({hash:'#spells'}).run(`(()=>{
   const calls=[];

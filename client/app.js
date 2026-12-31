@@ -2829,13 +2829,16 @@ function revealReadingFocus(target){
   if(shift)window.scrollBy({top:shift,behavior:'instant'});
  }
  if(fits)revealBelowFixedCrest(group,target);
- // The book grid wraps from three columns to one. Protect the caption at
- // the start of the active row, without pulling a different row into view.
- if(fits&&target.form?.id==='personal-spell-search'&&fixedCrestBounds()){
-  const edge=group.getBoundingClientRect().bottom;
-  const first=[...target.form.querySelectorAll('label')].find(label=>
-   Math.abs(label.getBoundingClientRect().bottom-edge)<1);
-  if(first&&first!==group)revealBelowFixedCrest(first,target);
+ // Protect the start of the focused row when an adaptive grid wraps.
+ // Book labels align at the bottom, campaign buttons stretch to the row.
+ const bookField=fits&&target.form?.id==='personal-spell-search';
+ const sections=target.closest?.('.campaign-sections');
+ if((bookField||sections)&&fixedCrestBounds()){
+  const current=bookField?group:target;
+  const edge=current.getBoundingClientRect().bottom;
+  const peers=bookField?target.form.querySelectorAll('label'):sections.querySelectorAll('button');
+  const first=[...peers].find(peer=>Math.abs(peer.getBoundingClientRect().bottom-edge)<1);
+  if(first&&first!==current)revealBelowFixedCrest(first,target);
  }
  revealBelowFixedCrest(target);
  // A touch return from the bestiary also restores focus, without :focus-visible.

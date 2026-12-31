@@ -378,12 +378,13 @@ details.campaign-record > summary {
   }
 }
 
-/* In the narrow two-column menu the history label wraps. Centre its
-   longest word and the icon together instead of stretching the text box. */
-@media (max-width: 390px) {
-  .campaign-sections button[data-campaign-action="section"] {
+/* Compact menus align the icon to the longest word on the two-line label. */
+@media (max-width: 640px), (max-height: 400px) {
+  .campaign-sections button[data-campaign-action="section"][data-target="actions"] {
     display: inline-grid;
     grid-template-columns: max-content min-content;
+    line-height: 1.2;
+    padding-block: 4px;
   }
 }
 
