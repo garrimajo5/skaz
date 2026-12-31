@@ -1,3 +1,4 @@
+import {validateStatsCommand} from './character-stats.mjs';
 import Biography from '../client/character-biography.js';
 import {AppError} from './state.mjs';
 
@@ -21,10 +22,27 @@ export function validateBiography(data){
 }
 
 export function validateBiographyCommand(data){
-  const keys=['mutationId','expectedRevision','characterId','field','value'];
+  const batch=Object.hasOwn(data??{},'changes');
+  const keys=['mutationId','expectedRevision','characterId',...(batch?['changes']:['field','value'])];
+  if(batch&&Object.hasOwn(data,'stats'))keys.push('stats');
   if(!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).length!==keys.length||
      !keys.every(key=>Object.hasOwn(data,key))||typeof data.characterId!=='string'||!/^[A-Za-z0-9-]{1,80}$/.test(data.characterId)){
     throw new AppError(422,'Неверная команда редактирования листа');
+  }
+  if(batch){
+    const {characterId,changes,mutationId,expectedRevision}=data;
+    // Unlike import, an explicit empty string clears that field. Omitted fields survive.
+    if(!changes||typeof changes!=='object'||Array.isArray(changes)||(!Object.keys(changes).length&&!data.stats))
+      throw new AppError(422,'Нет изменений листа');
+    const payload={characterId,changes:{}};
+    if(Object.hasOwn(data,'stats')){
+      if(!data.stats)throw new AppError(422,'Нужны характеристики');
+      payload.stats=validateStatsCommand({mutationId,expectedRevision,characterId,stats:data.stats}).stats;
+    }
+    try{
+      for(const field of Object.keys(changes).sort())payload.changes[field]=Biography.validate(field,changes[field]);
+    }catch(error){throw new AppError(422,error.message);}
+    return payload;
   }
   try {
     return {characterId:data.characterId,field:data.field,value:Biography.validate(data.field,data.value)};

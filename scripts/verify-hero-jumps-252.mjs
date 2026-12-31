@@ -32,7 +32,7 @@ async function check(browser,width,height,theme){
    for(const step of ['jump','landscape','return']){
     if(step!=='jump')await rotate(step==='landscape');
     const result=await p.locator('#hero-'+id+'-heading').evaluate(head=>{
-     const edit=head.parentElement.querySelector('button');
+     const edit=document.getElementById('sheet-edit');
      const hit=el=>{
       const r=el.getBoundingClientRect();
       return [r.top+1,r.y+r.height/2,r.bottom-1].every(y=>
@@ -45,23 +45,26 @@ async function check(browser,width,height,theme){
   }
   await p.locator('#hero-jump-allies').press('Enter');await settle(p);
   await rotate(true);await rotate(false);
+  await p.locator('#sheet-edit').press('Enter');
+  assert.equal(await p.locator('.hero-biography textarea').count(),8);
+  await p.locator('#hero-jump-allies').press('Enter');
   await p.keyboard.press('Tab');
-  const edit=p.locator('#hero-bio-edit-allies');
-  assert.ok(await edit.evaluate(b=>b===document.activeElement));
-  await p.keyboard.press('Enter');
   const input=p.locator('#hero-bio-input-allies');
+  assert.ok(await input.evaluate(b=>b===document.activeElement));
   const draft='Орден Серого моста';
   await input.fill(draft);
   await input.evaluate(el=>el.setSelectionRange(6,12));
   await rotate(true);await rotate(false);
   assert.deepEqual(await input.evaluate(el=>[document.activeElement===el,el.value,el.selectionStart,el.selectionEnd]),[true,draft,6,12]);
-  await p.locator('#hero-bio-cancel-allies').tap();
+  await p.locator('#sheet-cancel').tap();
   await input.waitFor({state:'detached'});
   // A reader who scrolled away should not be pulled back on resize.
   const stats=p.locator('#hero-stats-heading');
   await p.locator('#hero-jump-stats').press('Enter');await settle(p);
   await p.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));await settle(p);
-  const away=()=>stats.evaluate(h=>[h===document.activeElement,h.getBoundingClientRect().bottom<0]);
+  // The wide header moves down on rotation. Content starts below the sticky toolbar.
+  const away=()=>stats.evaluate(h=>[h===document.activeElement,
+   scrollY>0&&h.getBoundingClientRect().bottom<=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom]);
   assert.deepEqual(await away(),[true,true]);
   await rotate(true);
   assert.deepEqual(await away(),[true,true]);

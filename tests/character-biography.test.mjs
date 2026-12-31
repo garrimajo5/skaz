@@ -9,6 +9,28 @@ const command=(view,fields)=>({
   mutationId:randomUUID(),expectedRevision:view.read().revision,characterId:view.read().context.characterId,...fields,
 });
 
+test('sheet blocks save once together, reject invalid siblings and preserve unrelated fields',()=>{
+ const store=openStore(':memory:');
+ try{
+  store.saveCharacterBiography(command(store,{changes:{appearance:'Плащ',goals:'Башня'}}));
+  const stats={abilities:{str:9,dex:15,con:12,int:31,wis:14,cha:12},armorClass:15,initiative:2,speed:30};
+  const write=command(store,{changes:{goals:' ',backstory:' Мост '},stats});
+  for(const invalid of [{changes:{}},{changes:{backstory:'a',bogus:'x'}},{changes:{goals:'',ideals:'а'.repeat(4001)}},
+    {changes:{goals:''},stats:{...stats,speed:-1}},{changes:[],stats},{changes:{},stats:null}]){
+   assert.throws(()=>store.saveCharacterBiography(command(store,invalid)),{status:422});
+  }
+  assert.equal(store.read().revision,write.expectedRevision);
+  assert.equal(store.read().characterBiography.goals,'Башня');
+  const result=store.saveCharacterBiography(write);
+  assert.equal(result.revision,write.expectedRevision+1);
+  assert.deepEqual(result.characterBiography,{appearance:'Плащ',backstory:'Мост'});
+  assert.equal(result.characterStats.abilities.int,31);
+  assert.equal(store.saveCharacterBiography(write).replayed,true);
+  assert.throws(()=>store.saveCharacterBiography({...write,mutationId:randomUUID()}),{status:409});
+  assert.throws(()=>store.saveCharacterBiography({...write,changes:{goals:'Башня'}}),{status:409});
+ }finally{store.close();}
+});
+
 test('character biography survives resource writes and preserves an exact replay',()=>{
   const store=openStore(':memory:');
   try{

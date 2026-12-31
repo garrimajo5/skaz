@@ -76,10 +76,155 @@ function biographyForScope(){
  const scope=workspaceMemoryScope();
  if(scope!==biographyScope){
   biographyDrafts.clear();
+  sheetEdit=null;
   magicDraftReturn=null;
   biographyScope=scope;
  }
  return scope;
+}
+let sheetEdit=null;
+function canEditBlocks(){
+ return location.protocol!=='file:'&&SkazStorage.can('character')&&SkazStorage.profileEditorsAvailable?.()!==false;
+}
+function sheetEditButtons(){
+ const edit=sheetEdit;
+ function control(action,icon,label,disabled){
+  return '<button type="button" class="sheet-action" id="sheet-'+action+'" data-sheet-action="'+action+'" aria-label="'+label+'" title="'+label+'"'+(disabled?' disabled':'')+'><span data-ui-icon="'+icon+'"></span><span>'+label+'</span></button>';
+ }
+ return edit?control('save','saved','Сохранить',edit.pending||!canEditBlocks())+control('cancel','close','Отменить',edit.pending)
+  :control('edit','edit','Редактировать',!canEditBlocks());
+}
+function sheetFields(edit){
+ return '<div class="sheet-numbers">'+SkazStorage.statsFields.map(([key,title,min,max])=>
+  '<label>'+title+'<input type="number" min="'+min+'" max="'+max+'" required data-sheet-number="'+key+'" value="'+esc(edit.values[key])+'"></label>'
+ ).join('')+'</div><p class="small">Введи итоговые значения. Хиты, класс и данные героя сохраняются отдельно.</p>';
+}
+function readSheetNumbers(edit){
+ const stats=structuredClone(edit.base);
+ for(const [key,title,min,max] of SkazStorage.statsFields){
+  const raw=edit.values[key].trim(),value=Number(raw);
+  if(!/^-?\d+$/.test(raw)||!Number.isSafeInteger(value)||value<min||value>max){
+   document.querySelector('[data-sheet-number="'+key+'"]')?.focus();
+   throw Error(title+': целое число от '+min+' до '+max);
+  }
+  if(Object.hasOwn(stats.abilities,key))stats.abilities[key]=value;
+  else stats[key]=value;
+ }
+ if(JSON.stringify(stats)===JSON.stringify(edit.base))return;
+ return SkazProfileRules.reconcile({stats}).stats;
+}
+function beginSheetEdit(){
+ const base=SkazStorage.stats(),bio=SkazStorage.biography();
+ const values={};
+ for(const [key] of SkazStorage.statsFields)values[key]=String(base.abilities[key]??base[key]);
+ sheetEdit={base,values,pending:false};
+ for(const id of Object.keys(SkazCharacterBiography.fields)){
+  const value=bio[id]??'';
+  biographyDrafts.set(id,{base:value,value,saving:false});
+ }
+}
+function redrawSheetEdit(){
+ if(page!=='hero')return;
+ const anchor=visibleBiographyAnchor($('#main'),document.activeElement);
+ render();
+ const block=anchor&&document.getElementById(anchor.id);
+ if(block)restoreBiographyAnchor(block,anchor);
+ document.getElementById(sheetEdit?'sheet-save':'sheet-edit')?.focus({preventScroll:true});
+}
+async function sheetAction(action,approved){
+ const scope=biographyForScope(),edit=sheetEdit;
+ if(page!=='hero'||edit?.pending||(!canEditBlocks()&&action!=='cancel'))return;
+ if(action==='edit'&&!edit){beginSheetEdit();redrawSheetEdit();return;}
+ if(!edit)return;
+ if(action==='cancel'){sheetEdit=null;biographyDrafts.clear();redrawSheetEdit();return;}
+ const current=SkazStorage.biography(),changes={};
+ try{
+  for(const [id,draft] of biographyDrafts){
+   const value=current[id]??'';
+   reconcileBiographyDraft(id,draft,value);
+   const next=SkazCharacterBiography.validate(id,draft.value);
+   if(next===draft.base||next===value)continue;
+   if(draft.base!==value){
+    draft.conflict=value;
+    replaceBiographySection(id);
+    document.getElementById('hero-compare-'+id)?.focus();
+    return;
+   }
+   changes[id]=next;
+  }
+  let stats=readSheetNumbers(edit);
+  if(stats){
+   const latest=SkazStorage.stats();
+   if(JSON.stringify(edit.base)!==JSON.stringify(latest)){
+    if(JSON.stringify(stats)!==JSON.stringify(latest)){
+     const differences=SkazStorage.statsFields.flatMap(([key,title])=>{
+      const value=latest.abilities[key]??latest[key];
+      return value===(edit.base.abilities[key]??edit.base[key])?[]:[esc(title)+': '+value];
+     });
+     modal('<h2>Характеристики изменились</h2><p>В игре обновились значения или согласования. '+differences.join(' · ')+'</p><p>Можно принять характеристики из игры, сохранив черновики текстовых блоков.</p><button id="sheet-refresh-stats">Принять характеристики из игры</button>');
+     $('#sheet-refresh-stats').onclick=()=>{
+      closeModal();
+      if(sheetEdit!==edit||scope!==biographyForScope())return;
+      edit.base=latest;
+      for(const [key] of SkazStorage.statsFields)edit.values[key]=String(latest.abilities[key]??latest[key]);
+      redrawSheetEdit();
+     };
+     return;
+    }
+    stats=undefined;
+   }else if(approved&&approved.source===JSON.stringify(stats))stats=approved.stats;
+   else{
+    const warnings=SkazProfileRules.warnings({stats});
+    if(warnings.some(item=>!item.acknowledged)){
+     modal('<h2>Проверить характеристики</h2><div class="stats-review" data-close-on-route-change>'+SkazProfileRules.render(warnings,true,{stats})+'<div class="dialog-actions"><button id="sheet-confirm" class="primary">Сохранить всё</button><button id="sheet-correct">Исправить</button></div></div>');
+     SkazProfileRules.bindAgreementNotes(document,warnings);
+     $('#sheet-correct').onclick=()=>closeModal();
+     $('#sheet-confirm').onclick=()=>{
+      const reviewed={...stats,ruleAcknowledgements:SkazProfileRules.readAcknowledgements(document,warnings)};
+      closeModal();
+      if(sheetEdit===edit)void sheetAction('save',{source:JSON.stringify(stats),stats:reviewed});
+     };
+     return;
+    }
+   }
+  }
+  edit.pending=true;
+  for(const control of document.querySelectorAll('[data-sheet-action]'))control.setAttribute('aria-disabled','true');
+  for(const draft of biographyDrafts.values())draft.saving=true;
+  const before=JSON.stringify(edit.values);
+  const sent=new Map([...biographyDrafts].map(([key,draft])=>[key,draft.value]));
+  await SkazStorage.saveBiography(changes,stats);
+  if(scope!==biographyForScope()||sheetEdit!==edit)return;
+  if(before!==JSON.stringify(edit.values)||[...sent].some(([key,value])=>biographyDrafts.get(key)?.value!==value)){
+   if(stats)edit.base=SkazStorage.stats();
+   for(const [id,value] of Object.entries(changes))biographyDrafts.get(id).base=value;
+   edit.pending=false;
+   for(const draft of biographyDrafts.values())draft.saving=false;
+   if(page==='hero'){
+    render();
+    toast('Есть новые правки. Сохрани их отдельно.',undefined,{biographyStatus:'unsent'});
+   }
+   return;
+  }
+  sheetEdit=null;
+  biographyDrafts.clear();
+  if(page==='hero'){
+   redrawSheetEdit();
+   toast('Изменения сохранены',undefined,{biographyStatus:'saved'});
+  }
+ }catch(error){
+  if(scope!==biographyForScope()||sheetEdit!==edit)return;
+  edit.pending=false;
+  for(const [id,draft] of biographyDrafts){
+   draft.saving=false;
+   if(error.unconfirmedBiography&&Object.hasOwn(changes,id))draft.unconfirmed=changes[id];
+  }
+  if(page==='hero'){
+   render();
+   const dismiss=toast(error.message,undefined,{error:true,dismissible:true});
+   if(error.status===409)dismissBiographyConflict=dismiss;
+  }
+ }
 }
 function heroSectionNavigation(){
  const sections=[['stats','Характеристики'],...Object.entries(SkazCharacterBiography.fields)];
@@ -105,7 +250,7 @@ function biographySection(id,label){
  biographyForScope();
  const draft=biographyDrafts.get(id);
  const value=SkazStorage.biography?.()?.[id]??'';
- const allowed=location.protocol!=='file:'&&SkazStorage.can('character')&&SkazStorage.profileEditorsAvailable?.()!==false;
+ const allowed=canEditBlocks();
  if(allowed&&dismissBiographyConflict){
   dismissBiographyConflict();
   dismissBiographyConflict=null;
@@ -114,9 +259,10 @@ function biographySection(id,label){
  const pending=draft?.saving===true;
  const changed=draft&&draft.base!==value;
  const overwrite=changed&&draft.conflict===value;
- const buttons=draft?biographyButton(id,'save',changed?'compare':'saved',(changed?'Сравнить версии: ':'Сохранить: ')+label,!allowed||pending)
+ const buttons=sheetEdit?(overwrite?biographyButton(id,'keep','close','Оставить сохранённую версию: '+label,pending):''):
+  draft?biographyButton(id,'save',changed?'compare':'saved',(changed?'Сравнить версии: ':'Сохранить: ')+label,!allowed||pending)
   +biographyButton(id,'cancel','close','Отменить изменения: '+label,pending)
-  :biographyButton(id,'edit','edit','Редактировать: '+label,!allowed);
+  :'';
  // HTML drops the first LF after <textarea>. Supply our own so a blank first line survives.
  const body=draft?'<textarea id="hero-bio-input-'+id+'" aria-labelledby="hero-'+id+'-heading" rows="4" maxlength="'
   +SkazCharacterBiography.limit+'">\n'+esc(draft.value)+'</textarea>'
@@ -406,6 +552,18 @@ async function biographyAction(button){
  const {biographyField:id,biographyAction:action}=button.dataset;
  if(page!=='hero'||!Object.hasOwn(SkazCharacterBiography.fields,id)||button.disabled)return;
  const scope=biographyForScope(),draft=biographyDrafts.get(id);
+ if(sheetEdit){
+  if(!draft||sheetEdit.pending)return;
+  const value=SkazStorage.biography()[id]??'';
+  if((action==='keep'||action==='overwrite')&&value===draft.conflict){
+   if(action==='keep')draft.value=value;
+   draft.base=value;
+   delete draft.conflict;
+   replaceBiographySection(id);
+   document.getElementById('hero-bio-input-'+id)?.focus();
+  }
+  return;
+ }
  if(action==='edit'){
   const value=SkazStorage.biography?.()?.[id]??'';
   biographyDrafts.set(id,{base:value,value,saving:false});
@@ -458,6 +616,7 @@ async function biographyAction(button){
 }
 function hero(){return renderPreparation(heroView());}
 function heroView(){
+ biographyForScope();
  const sheet=SkazStorage.sheet?.(),stats=SkazStorage.stats();
  const canAdvance=Boolean(SkazStorage.advancementScope?.());
  const atCap=sheet?.level>=20;
@@ -481,14 +640,14 @@ function heroView(){
 
  const statsBlock=`<section id="hero-block-stats" class="panel hero-biography-block hero-stats-block" aria-labelledby="hero-stats-heading">
   <div class="panel-title hero-block-header"><h2 id="hero-stats-heading" tabindex="-1">Характеристики</h2>
-   <div class="hero-block-actions"><button type="button" id="edit-stats" aria-label="Редактировать характеристики" title="Редактировать характеристики"><span data-ui-icon="edit"></span></button>
+   <div class="hero-block-actions">${sheetEdit?'':'<button type="button" id="edit-stats" title="Шаблон и согласования характеристик">Шаблон и согласования</button>'}
     <button type="button" id="edit-hero-health">Хиты <span id="hero-hp-value"></span></button>
     <button type="button" id="edit-sheet">Класс</button><button type="button" id="edit-profile">Данные героя</button></div>
   </div>
-  ${lineage?`<p class="small">${lineage}</p>`:''}${overview}${featRows?`<section class="hero-feats"><h3>Черты</h3><ul>${featRows}</ul></section>`:''}
+  ${lineage?`<p class="small">${lineage}</p>`:''}${sheetEdit?sheetFields(sheetEdit):overview}${featRows?`<section class="hero-feats"><h3>Черты</h3><ul>${featRows}</ul></section>`:''}
  </section>`;
  const content=`${recoveryNotice}${warnings}<div class="hero-biography">${statsBlock}${Object.entries(SkazCharacterBiography.fields).map(([id,label])=>biographySection(id,label)).join('')}</div>`;
- return {actor:SkazPlay.actorView(sheet,stats),title:'Персонаж',actions,sectionNavigation:heroSectionNavigation(),content,canAdvance,advanceLabel};
+ return {actor:SkazPlay.actorView(sheet,stats),title:'Персонаж',actions:sheetEditButtons()+actions,sectionNavigation:heroSectionNavigation(),content,canAdvance,advanceLabel};
 }
 function updateHeroResources(screen){
  if(!SkazStorage.canResource?.())return false;
@@ -496,6 +655,9 @@ function updateHeroResources(screen){
  const view=heroView();
  if(view.advanceLabel!==(advance?.textContent??null)||view.content!==mountedPreparation.content)return false;
  if(advance)advance.disabled=!view.canAdvance;
+ for(const action of screen.querySelectorAll('[data-sheet-action]')){
+  action.disabled=Boolean(sheetEdit?.pending)||(action.dataset.sheetAction!=='cancel'&&!canEditBlocks());
+ }
  if(SkazStorage.can('character')){
   for(const button of screen.querySelectorAll('#edit-sheet,#edit-profile,#edit-stats,#edit-resources,#edit-sheet-resources')){
    button.disabled=false;
@@ -3839,6 +4001,7 @@ document.addEventListener('click',e=>{
   }
   return;
  }
+ if(b.dataset.sheetAction){void sheetAction(b.dataset.sheetAction);return;}
  if(b.dataset.biographyAction){
   void biographyAction(b);
   return;
@@ -3962,6 +4125,13 @@ if(b.dataset.runeSpell&&page==='spells'){
  return;
 }
 if(b.dataset?.editConditions!==undefined){editConditions(b);return;}switch(b.id){case'quick-conditions':editConditions(b);break;case'hero-checks':SkazCharacterSheet.checks();break;case'play-note':case'quick-note':quickNote();break;case'quick-end-concentration':endConcentration(b.dataset.concentration,b.dataset.snapshot);break;case'edit-profile':editProfile();break;case'add-note':addNote();break;case'map-note':addNote(true);break;case'pause':paused=!paused;render();break;case'restore-events':change('Пропущенные события возвращены',()=>{state.dismissed=[]});break;case'inspire':if(SkazStorage.sheet?.()){toast('Счётчики своего класса изменяются вручную');break;}if(state.inspiration>0)change('Вдохновение передано союзнику',()=>{state.inspiration--;log('Бардовское вдохновение','Союзник получает к8; осталось '+state.inspiration+'/4','Способность')});break;case'rest':restDialog(b);break;case'export-journal':{const text=['СКАЗ · '+SkazStorage.sessionTitle(),SkazStorage.sessionDate(),state.profile.campaign,'',...state.journal.map(e=>`${e.time} · ${e.title}\n${e.text}`),'Личные заметки персонажа (между сессиями)',...state.notes.map(e=>`${e.time} · ${e.title}\n${e.text}`)].join('\n\n');const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='skaz-journal.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Журнал подготовлен для скачивания');break}case'about-library':case'about':SkazStorage.settings();break;}});
+document.addEventListener('input',e=>{
+ const key=e.target.dataset?.sheetNumber;
+ if(key&&page==='hero'){
+  biographyForScope();
+  if(sheetEdit&&Object.hasOwn(sheetEdit.values,key))sheetEdit.values[key]=e.target.value;
+ }
+});
 document.addEventListener('input',e=>{if(e.target.id?.startsWith('hero-bio-input-')){biographyForScope();const draft=biographyDrafts.get(e.target.id.slice('hero-bio-input-'.length));if(draft)draft.value=e.target.value;}if(e.target.id==='spell-search'){spellQuery=e.target.value;$('#spell-results').innerHTML=spellCards()}});
 document.addEventListener('change',e=>{if(e.target.id==='spell-scope'){spellFilter=e.target.value;$('#spell-results').innerHTML=spellCards()}if(e.target.id==='spell-level'){spellLevel=e.target.value;$('#spell-results').innerHTML=spellCards()}if(e.target.dataset.check){const id=e.target.dataset.check,checked=e.target.checked;change('Обновлён этап задания',()=>{state.checks[id]=checked})}});
 $('#dialog').addEventListener('click',e=>{if(e.target===$('#dialog')){const r=$('#dialog').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal()}});
@@ -4981,7 +5151,7 @@ let enterFromTransition=false;
 document.addEventListener('keydown',event=>{
  if(event.key==='Enter'&&!event.repeat){
   enterFromTransition=Boolean(event.target.closest?.(
-   '#dialog .dialog-close, button[data-biography-action], '+
+   '#dialog .dialog-close, button[data-biography-action], button[data-sheet-action], '+
    '.catalog-picker form, button[data-pick-add], #inventory-add-form, '+
    '#catalog-known, #catalog-prepared, #spellbook-form button, #spellbook-search-back, #spellbook-reader-back'
   ));

@@ -24,11 +24,11 @@ try{
    await p.addInitScript(t=>localStorage.setItem('skaz-theme',t),t);
    await p.goto(origin+'/#hero');
    const l=s=>p.locator(s);
-   await l('#hero-bio-edit-backstory').click();
+   await l('#sheet-edit').click();
    const input=l('#hero-bio-input-backstory');
    const base='Найти порт';
    await input.fill(base);
-   await l('#hero-bio-edit-goals').click();
+   await l('#hero-jump-goals').press('Enter');
    const value='Исследовать бухту '+w;
    await l('#hero-bio-input-goals').fill(value);
    await p.route(origin+'/api/character-biography',async route=>{
@@ -39,12 +39,12 @@ try{
      await route.fulfill({response:r});
     }catch(error){answer.reject(error);throw error}
    },{times:1});
-   await l('#hero-bio-save-goals').click();
+   await l('#sheet-save').click();
    const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('missing save')),6000)});
    assert.equal(await Promise.race([answer.promise,timeout]),200);
    await input.focus();await input.press('End');
    await p.keyboard.type('!');
-   hold.resolve();await l('#hero-bio-edit-goals').waitFor();
+   hold.resolve();await l('#sheet-save:enabled').waitFor();
    assert.equal(await input.inputValue(),base+'!');
    const hp=l('#workspace-health');
    assert.equal(await hp.count(),1);
@@ -74,12 +74,12 @@ try{
     await input.press('Control+y');
     assert.equal(await input.inputValue(),base+'!');
    }
-   await l('#hero-bio-cancel-backstory').click();
+   await l('#sheet-cancel').click();
    assert.deepEqual(post,[origin+'/api/character-biography']);
    const end=await read();
    assert.deepEqual(end.context,start.context);
    assert.deepEqual(end.state,start.state);
-   assert.deepEqual(end.characterBiography,{...start.characterBiography,goals:value});
+   assert.deepEqual(end.characterBiography,{...start.characterBiography,goals:value,backstory:base});
    assert.equal(end.revision,start.revision+1);
    assert.deepEqual(errors,[]);
    console.log(w,h,t,typed?'health amount + rotation + cancel OK':'health cancel + undo/redo OK');
