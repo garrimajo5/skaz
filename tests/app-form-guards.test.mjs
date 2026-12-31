@@ -3461,6 +3461,22 @@ test('draft follows the end only when the caret and the reader were there before
  assert.deepEqual(JSON.parse(offsets),[388,0,188,100]);
 });
 
+test('a second conflict keeps the final backward selection stable across scroll rounding',()=>{
+ const h=harness();
+ const offsets=h.run(`
+  globalThis.getComputedStyle=()=>({lineHeight:'36px'});
+  const input={value:'Маяк',selectionStart:3,selectionEnd:4,selectionDirection:'backward',
+   scrollHeight:812,clientHeight:165,scrollTop:635};
+  const cursor=biographyCursor(input);
+  JSON.stringify([164,166,129].map(clientHeight=>{
+   const field={scrollHeight:812,clientHeight};
+   restoreBiographyScroll(field,cursor);
+   return field.scrollTop;
+  }))
+ `);
+ assert.deepEqual(JSON.parse(offsets),[635,635,671]);
+});
+
 test('biography replacement captures the scroll offset before detaching the editor',()=>{
  const h=harness();
  const restored=h.run(`
