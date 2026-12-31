@@ -155,6 +155,8 @@ export async function checkItemReceipt({page,l,id,tap,add},dir,theme,width,heigh
  const name='Зелье силы облачного великана';
  try{
   await page.setViewportSize({width,height});await frame(page);
+  const fold=l('.concentration-fold');
+  if(await fold.isVisible())await tap(fold);
   await tap(l('#play-battle-toggle'));
   const summon=await add(1,'Ворон');
   assert.ok(summon);
@@ -175,14 +177,21 @@ export async function checkItemReceipt({page,l,id,tap,add},dir,theme,width,heigh
     const b=el.getBoundingClientRect();
     // Passive text deliberately ignores pointer events. Hit-test only the button.
     const action=el.querySelector('#undo'),a=action.getBoundingClientRect();
+    const clear=x=>!x.width||!x.height||b.right<=x.left+1||b.left>=x.right-1||b.bottom<=x.top+1||b.top>=x.bottom-1;
     // Inline glyphs can extend beyond line-height. The enclosing toast must contain them.
-    return owner.textContent==='Герой'&&r.width>0&&owner.parentElement.clientWidth>1&&
+    return a.width>=44&&a.height>=44&&owner.textContent==='Герой'&&r.width>0&&owner.parentElement.clientWidth>1&&
      r.left>=b.left-1&&r.right<=b.right+1&&r.top>=b.top-1&&r.bottom<=b.bottom+1&&
      r.top>=0&&r.bottom<=innerHeight&&
      action.contains(document.elementFromPoint(a.left+a.width/2,a.top+a.height/2))&&
-     [...document.querySelectorAll('.play-hero-band > *, .play-actor-tools button, #play-remove-active-summon')].every(node=>{
-      const x=node.getBoundingClientRect();
-      return !x.width||!x.height||b.right<=x.left+1||b.left>=x.right-1||b.bottom<=x.top+1||b.top>=x.bottom-1;
+     [...document.querySelectorAll('.play-hero-band > *, .play-actor-tools button, .concentration-question button, #play-remove-active-summon')].every(node=>{
+      if(!node.matches('.play-hero-name'))return clear(node.getBoundingClientRect());
+      const text=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);
+      const range=document.createRange();
+      while(text.nextNode()){
+       range.selectNodeContents(text.currentNode);
+       if(![...range.getClientRects()].every(clear))return false;
+      }
+      return clear(node.querySelector('.play-hero-initial').getBoundingClientRect());
      });
    }),theme+' '+width+' visible hero label and unobstructed summon');
   };
@@ -201,6 +210,8 @@ export async function checkItemReceipt({page,l,id,tap,add},dir,theme,width,heigh
   assert.equal(end.revision,before.revision+2);
   assert.deepEqual(end.inventory,before.inventory);
   assert.deepEqual(end.state,before.state);
+  // Rotation can expose the expanded concentration prompt above the actor controls.
+  if(await l('.concentration-fold[aria-expanded=true]').isVisible())await tap(fold);
   // A delayed reply may land on the character sheet. Its passive label must not need scrolling.
   await tap(hero);
   const gate=Promise.withResolvers(),remove=origin+'/api/inventory/remove';

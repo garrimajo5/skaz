@@ -11,13 +11,14 @@ import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
 const retry=process.argv[4]==='--hero-retry';
 const keyboard=process.argv[4]==='--undo-navigation';
-const itemReceipt=process.argv[4]==='--item-receipt';
+const itemCheck=process.argv[4]==='--item-check';
+const itemReceipt=itemCheck||process.argv[4]==='--item-receipt';
 const onlyReceipt=itemReceipt||keyboard||retry||process.argv[4]==='--hero-receipt';
 const [pkg,dir]=process.argv.slice(2);
 const rotation=process.argv[4]==='--editor-rotation';
 const onlyTurn=process.argv[4]==='--turn-identity';
 const mode=process.argv[onlyReceipt||onlyTurn||rotation?5:4];
-if(!pkg||!dir||mode&&mode!=='--large-type')throw new Error('Usage: node scripts/verify-summon-list-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--item-receipt|--hero-receipt|--hero-retry|--undo-navigation|--turn-identity|--editor-rotation] [--large-type]');
+if(!pkg||!dir||mode&&mode!=='--large-type')throw new Error('Usage: node scripts/verify-summon-list-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--item-check|--item-receipt|--hero-receipt|--hero-retry|--undo-navigation|--turn-identity|--editor-rotation] [--large-type]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const themeAudit=readFileSync(new URL('./browser-theme-audit.js',import.meta.url),'utf8');
 const origin='http://127.0.0.1:4337';
@@ -37,6 +38,14 @@ async function run(size){
  try{
   await new Promise((ok,fail)=>{fixture.server.once('error',fail);fixture.server.listen(4337,'127.0.0.1',ok)});
   mkdirSync(dir,{recursive:true});
+  if(itemCheck){
+   const {revision,state}=await (await fetch(origin+'/api/workspace')).json();
+   const response=await fetch(origin+'/api/workspace',{method:'PUT',
+   headers:{'Content-Type':'application/json','X-Skaz-Client':'local-v1',Origin:origin},
+   body:JSON.stringify({mutationId:crypto.randomUUID(),expectedRevision:revision,label:'Проверка',state:{
+    ...state,tempHp:18,concentration:'Невидимость',concentrationChecks:[{id:'hero-only',spell:'Невидимость',damage:22,dc:11}]}})});
+   assert.ok(response.ok);
+  }
   if(rotation)return await checkEditorRotation(openGame,size[0]);
   if(keyboard)return await checkUndoNavigation(await openGame(size[0]),dir,...size);
   if(itemReceipt)return await checkItemReceipt(await openGame(size[0]),dir,...size);
