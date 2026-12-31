@@ -5,12 +5,105 @@ import {createFieldFixture} from './field-fixture.mjs';
 import {createApp} from '../server/app.mjs';
 
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
+async function checkNumberErrors(browser,width,height,theme){
+ const p=await browser.newPage({viewport:{width,height},hasTouch:true});
+ p.setDefaultTimeout(5000);
+ const start=store.read().revision,writes=[];
+ p.on('request',req=>{if(req.method()==='POST')writes.push(req.url())});
+ try{
+  await p.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
+  await p.goto('http://127.0.0.1:4337/#hero');
+  await p.locator('#sheet-edit').tap();
+  await p.evaluate(()=>document.fonts.ready);
+  const draft=p.locator('#hero-bio-input-backstory');
+  await draft.fill('Северный мост');
+  const fields=p.locator('[data-sheet-number]');
+  assert.equal(await fields.count(),9);
+  let covered=false;
+  for(const field of await fields.all()){
+   const key=await field.getAttribute('data-sheet-number'),old=await field.inputValue();
+   await field.fill('');
+   await p.locator('#hero-jump-backstory').press('Enter');
+   await p.locator('#sheet-save').tap();
+   const toast=p.locator('#toast.show[data-number-error="'+key+'"]');
+   await toast.waitFor();
+   const hit=await field.evaluate(async el=>{
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    const box=el.getBoundingClientRect();
+    const notice=document.querySelector('#toast'),n=notice.getBoundingClientRect();
+    const cancel=document.querySelector('#sheet-cancel').getBoundingClientRect();
+    const x=(Math.max(n.left,cancel.left)+Math.min(n.right,cancel.right))/2;
+    const y=(Math.max(n.top,cancel.top)+Math.min(n.bottom,cancel.bottom))/2;
+    const overlap=x>cancel.left&&x<cancel.right&&y>cancel.top&&y<cancel.bottom;
+    return {focus:el===document.activeElement,
+     input:el===document.elementFromPoint(box.x+box.width/2,box.y+box.height/2),
+     message:n.bottom<=box.top+1&&notice.contains(document.elementFromPoint(n.left+8,n.y+n.height/2)),
+     point:overlap?[x,y]:null};
+   });
+   if(width===320&&height===212&&key==='str'&&process.env.SKAZ_QA_CAPTURE){
+    await p.screenshot({path:resolve(process.env.SKAZ_QA_CAPTURE,'short-strength-error.png')});
+   }
+   assert.ok(hit.focus&&hit.input&&hit.message,JSON.stringify({width,height,key,hit}));
+   if(hit.point){
+    // A tap on an error must not activate Cancel underneath it.
+    if(!covered&&width===320&&height===212){
+     const cdp=await p.context().newCDPSession(p);
+     const [x,y]=hit.point;
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+     try{
+      await toast.waitFor({state:'hidden',timeout:1500});
+      // Lift only after the original five-second notice lifetime.
+      await p.waitForTimeout(5100);
+     }finally{
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      await cdp.detach();
+     }
+    }else await p.touchscreen.tap(...hit.point);
+    await toast.waitFor({state:'hidden'});
+    assert.equal(await draft.inputValue(),'Северный мост');
+    await field.tap();
+    covered=true;
+   }
+   assert.ok(await field.evaluate(el=>document.activeElement===el));
+   await p.keyboard.type(old);
+   await toast.waitFor({state:'hidden'});
+   assert.equal(await field.inputValue(),old);
+  }
+  if(width===320&&height===212)assert.ok(covered,'Exercise overlapping cancel');
+  // A second invalid save must still work after many dismissals.
+  const strength=p.locator('[data-sheet-number=str]');
+  const original=await strength.inputValue();
+  const error=p.locator('#toast.show[data-number-error]');
+  await strength.fill('0');
+  await p.locator('#sheet-save').press('Enter');
+  await error.waitFor();
+  await p.keyboard.press('Tab');
+  await error.waitFor({state:'hidden'});
+  await p.locator('#sheet-save').press('Enter');
+  await error.waitFor();
+  await error.click();
+  await error.waitFor({state:'hidden'});
+  assert.equal(await draft.inputValue(),'Северный мост');
+  await strength.fill(original);
+  await p.locator('#sheet-cancel').tap();
+  await p.locator('#sheet-edit').waitFor();
+  assert.deepEqual(writes,[]);
+  assert.equal(store.read().revision,start);
+  console.log(width,height,theme,'9 local errors, correction and cancel OK');
+ }finally{await p.close()}
+}
+
+const large=process.argv[3]==='--large-type';
 const store=createFieldFixture();
 const server=createApp(store);
-const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),ignoreDefaultArgs:['--hide-scrollbars']});
+const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),ignoreDefaultArgs:['--hide-scrollbars'],args:large?['--blink-settings=minimumFontSize=24']:[]});
 try{
  await new Promise((ok,fail)=>server.once('error',fail).listen(4337,'127.0.0.1',ok));
- for(const [width,height,theme] of [[320,568,'polar'],[820,1180,'coal'],[1180,820,'atlas'],[1512,982,'polar']]){
+ if(large){
+  for(const [width,height,theme] of [[320,212,'polar'],[375,260,'atlas'],[568,320,'coal'],[420,420,'atlas'],[320,568,'polar']]){
+   await checkNumberErrors(browser,width,height,theme);
+  }
+ }else for(const [width,height,theme] of [[320,568,'polar'],[820,1180,'coal'],[1180,820,'atlas'],[1512,982,'polar']]){
   const page=await browser.newPage({viewport:{width,height},hasTouch:true});
   page.setDefaultTimeout(5000);
   const errors=[],writes=[];

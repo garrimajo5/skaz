@@ -936,6 +936,36 @@ body[data-theme="polar"] .play-effects {
  }
 }
 
+/* Keep the name and value together when the keyboard leaves one row. */
+@media (max-height:420px) {
+ .sheet-numbers { grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); }
+ .sheet-numbers label {
+  grid-template-columns:minmax(0,1fr) clamp(98px,40%,132px);
+  align-items:center;
+  line-height:1.05;
+  overflow-wrap:anywhere;
+  text-wrap:balance;
+ }
+ .sheet-numbers input { padding-inline:5px; }
+}
+
+/* Number validation is local. Keep the active input available for correction. */
+body[data-page="hero"] > #toast.show[data-number-error] {
+ --number-start:calc(var(--brand-inset, 8px) + var(--touch, 44px) + 6px);
+ --number-end:max(6px, env(safe-area-inset-right, 0px));
+ inset:max(2px, env(safe-area-inset-top, 0px)) var(--number-end) auto var(--number-start);
+ margin-inline:auto;
+ transform:none;
+ width:fit-content;
+ max-width:calc(100% - var(--number-start) - var(--number-end));
+ padding:2px 6px;
+ line-height:1.04;
+ text-align:center;
+ text-wrap:balance;
+ pointer-events:auto;
+}
+body[data-page="hero"] > #toast.show[data-number-error] > span { max-block-size:none; overflow:visible; }
+
 /* Leave room for the full section name beside the crest and level control. */
 @media (max-width:359px) and (max-height:349px) {
  .hero-toolbar {
