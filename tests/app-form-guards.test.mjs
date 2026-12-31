@@ -3475,11 +3475,11 @@ test('conflict focus restores the draft selection only when retaining the same t
     focus(){this.scrollTop=636},setSelectionRange(...range){this.range=range}};
    document.getElementById=id=>id==='hero-bio-input-goals'?field:null;
    await biographyAction({dataset:{biographyAction:action,biographyField:'goals'}});
-   return [draft.value,field.scrollTop,field.range];
+   return [draft.value,field.scrollTop,field.range,!!draft.cursor];
   }
   return JSON.stringify([await choose('overwrite'),await choose('keep')]);
  })()`);
- assert.deepEqual(JSON.parse(result),[['Остров',635,[5,6,'backward']],['Море',636,null]]);
+ assert.deepEqual(JSON.parse(result),[['Остров',635,[5,6,'backward'],true],['Море',636,null,false]]);
 });
 
 test('biography replacement captures the scroll offset before detaching the editor',()=>{

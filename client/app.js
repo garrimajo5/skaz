@@ -600,7 +600,10 @@ async function biographyAction(button){
    return;
   }
   if((action==='keep'||action==='overwrite')&&value===draft.conflict){
-   if(action==='keep')draft.value=value;
+   if(action==='keep'){
+    draft.value=value;
+    delete draft.cursor;
+   }
    draft.base=value;
    delete draft.conflict;
    replaceBiographySection(id);

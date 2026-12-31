@@ -90,6 +90,7 @@ async function check(browser,width,height,theme){
    assert.equal(await focused(heading),null);
   }
   await p.locator('#hero-bio-keep-allies').press('Enter');
+  assert.ok(await draft.evaluate(e=>e.selectionStart===e.selectionEnd),'Do not select server text with the old draft range');
   assert.equal(await draft.inputValue(),saved);
   await settle(p);
   assert.equal(await focused(draft),null);
