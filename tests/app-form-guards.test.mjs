@@ -3468,18 +3468,18 @@ test('conflict focus restores the draft selection only when retaining the same t
   sheetEdit={};
   SkazStorage.biography=()=>({goals:'Море'});
   async function choose(action){
-   const draft={value:'Остров',conflict:'Море',cursor:{
+   const draft={value:'Остров',conflict:'Море',unsent:true,cursor:{
     selectionStart:5,selectionEnd:6,selectionDirection:'backward',scrollTop:635,endGap:13}};
    biographyDrafts.set('goals',draft);
    const field={scrollHeight:812,clientHeight:164,
     focus(){this.scrollTop=636},setSelectionRange(...range){this.range=range}};
    document.getElementById=id=>id==='hero-bio-input-goals'?field:null;
    await biographyAction({dataset:{biographyAction:action,biographyField:'goals'}});
-   return [draft.value,field.scrollTop,field.range,!!draft.cursor];
+   return [draft.value,field.scrollTop,field.range,!!draft.cursor,draft.unsent];
   }
   return JSON.stringify([await choose('overwrite'),await choose('keep')]);
  })()`);
- assert.deepEqual(JSON.parse(result),[['Остров',635,[5,6,'backward'],true],['Море',636,null,false]]);
+ assert.deepEqual(JSON.parse(result),[['Остров',635,[5,6,'backward'],true,true],['Море',636,null,false,false]]);
 });
 
 test('biography replacement captures the scroll offset before detaching the editor',()=>{

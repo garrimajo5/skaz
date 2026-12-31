@@ -828,7 +828,12 @@ body[data-theme="polar"] .play-effects {
 }
 .hero-toolbar .workspace-actions { margin:0; padding:0; }
 .hero-toolbar .sheet-action { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; }
-.hero-toolbar #sheet-save { background:var(--accent); color:var(--bg); }
+.hero-toolbar #sheet-save { position:relative; background:var(--accent); color:var(--bg); }
+.hero-toolbar #sheet-save[aria-description]::after {
+ content:""; position:absolute; inset-block-start:4px; inset-inline-end:4px;
+ width:7px; height:7px; border-radius:50%; background:currentColor; border:1px solid currentColor;
+ pointer-events:none;
+}
 .sheet-numbers { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)); gap:12px; }
 @media (min-width:1200px) {
  .sheet-numbers { grid-template-columns:repeat(6,minmax(0,1fr)); }
