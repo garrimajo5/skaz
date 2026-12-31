@@ -2815,6 +2815,11 @@ body[data-page="play"] .play-row .skaz-art:not(.skaz-art-loaded) .skaz-art-fallb
     /* The action column already includes the device inset. */
     --play-crest-offset: max(0px, var(--play-crest-edge) - var(--play-safe-start));
   }
+  /* Subtract the existing 12px panel and 8px group padding. The two
+     borders leave room for the first slot's focus ring beside the crest. */
+  .magic-resources .resource-controls {
+    margin-inline-start: max(0px, var(--play-crest-offset) - 20px);
+  }
   /* Keep spell and item targets clear of the fixed menu throughout a scroll. */
   body[data-page="play"] .play-actions .play-list { padding-inline-start: var(--play-crest-offset); }
   /* Match the first card without narrowing the list or shifting the resource rail. */

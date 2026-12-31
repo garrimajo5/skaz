@@ -320,6 +320,58 @@ async function checkChangingTarget(){
  }finally{await page.close()}
 }
 
+async function checkCrestClearance(){
+ const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
+ try{
+  page.setDefaultTimeout(5000);
+  const cdp=await page.context().newCDPSession(page);
+  await page.goto(origin+'/#spells');
+  const ready=()=>page.locator('#sync-status[data-state=ready]').waitFor();
+  await ready();
+  const start=await workspace();
+  const panel=page.locator('#magic-slot-balances');
+  const group=panel.locator('[data-resource-key=slot1]');
+  const first=group.locator('button').first();
+  const settle=()=>page.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))));
+  for(const [width,height,left] of [[390,844,0],[320,568,0],[320,568,26],[568,320,36],[820,1180,0],[1180,820,0],[390,844,0]]){
+   await page.setViewportSize({width,height});
+   await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{left,right:0,top:0,bottom:0}});
+   await settle();
+   const layout=await panel.evaluate(el=>{
+    const rect=node=>node.getBoundingClientRect();
+    const logo=rect(document.querySelector('#session-menu-trigger'));
+    const controls=[...el.querySelectorAll('.tracker-name,.resource-dots button')].map(rect);
+    const dots=[...el.querySelectorAll('[data-resource-key=slot1] button')].map(rect);
+    return {gap:Math.min(...controls.map(r=>r.left))-logo.right,
+     rows:new Set(dots.map(r=>r.top)).size,targets:dots.length,min:Math.min(...dots.map(r=>Math.min(r.width,r.height))),
+     overflow:el.scrollWidth-el.clientWidth};
+   });
+   assert.ok(layout.gap>=4&&layout.targets===4&&layout.min>=44&&layout.overflow<=1,JSON.stringify({width,height,left,layout}));
+   if(!left)assert.equal(layout.rows,1);
+  }
+  // Manual scroll puts the button level with the fixed logo. Locator.tap()
+  // can scroll the target into view and conceal the original obstruction.
+  await first.evaluate(el=>window.scrollBy(0,el.getBoundingClientRect().top-8));
+  await settle();
+  const point=await first.evaluate(el=>{
+   const r=el.getBoundingClientRect(),logo=document.querySelector('#session-menu-trigger').getBoundingClientRect();
+   const x=r.left+3,y=logo.top+logo.height/2;
+   return {x,y,hit:y>r.top&&y<r.bottom&&el.contains(document.elementFromPoint(x,y))};
+  });
+  assert.ok(point.hit,JSON.stringify(point));
+  await Promise.all([page.waitForResponse(url),page.touchscreen.tap(point.x,point.y)]);
+  await ready();
+  assert.equal((await workspace()).state.slots[1],start.state.slots[1]-1);
+  await Promise.all([page.waitForResponse(url),group.locator('button').last().tap()]);
+  await ready();
+  const end=await workspace();
+  assert.deepEqual(end.state.slots,start.state.slots);
+  assert.equal(end.revision,start.revision+2);
+  assert.equal(await page.locator('#session-menu[open]').count(),0);
+  console.log('crest clearance, left-edge tap and restore OK');
+ }finally{await page.close()}
+}
+
 const fixture=createQuickAccessFixture();
 const engine=process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'};
 const browser=await chromium.launch({...engine,args:mode?['--blink-settings=minimumFontSize=24']:[]});
@@ -328,6 +380,7 @@ try{
  const read=async()=> (await workspace()).state.slots;
  const baseline=await read();
  assert.equal(baseline[1],3);
+ await checkCrestClearance();
  const slots='button[data-tracker][data-resource=slot1]:visible';
  if(mode){
   await checkReleaseAfterBack(1180,820,'spells',slots,[.5],'play','[data-play-read="spell"]',true);
