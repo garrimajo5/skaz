@@ -222,6 +222,12 @@ function resumeSheetStats(){
  focusSheetNumberAfterDialog(sheetEdit,'str',{initial:true});
  return true;
 }
+function sameSheetStats(left,right){
+ // A server snapshot can include an empty acknowledgement list and reorder object keys.
+ return SkazStorage.statsFields.every(([key])=>
+  (left.abilities[key]??left[key])===(right.abilities[key]??right[key]))&&
+  JSON.stringify(left.ruleAcknowledgements??[])===JSON.stringify(right.ruleAcknowledgements??[]);
+}
 function reviewSheetNumbers(edit,warnings,stats,scope){
  const choices=warnings.map(item=>{
   const prior=edit.reviewChoices?.get(item.key);
@@ -230,7 +236,7 @@ function reviewSheetNumbers(edit,warnings,stats,scope){
  modal('<h2>Проверить характеристики</h2><div class="stats-review" data-close-on-route-change>'+SkazProfileRules.render(choices,true,{stats})+'<div class="dialog-actions"><button id="sheet-confirm" class="primary">Сохранить всё</button><button id="sheet-correct">Исправить</button></div></div>');
  const root=$('#dialog .stats-review');
  SkazProfileRules.bindAgreementNotes(root,warnings);
- $('#sheet-correct').onclick=()=>{
+ const captureChoices=()=>{
   // Save only the dialog draft. The explicit confirmation below still owns the write.
   edit.reviewChoices=new Map();
   let first;
@@ -240,10 +246,14 @@ function reviewSheetNumbers(edit,warnings,stats,scope){
    if(!checked)first??=item;
    if(checked!==item.acknowledged||note!==item.note)edit.reviewChoices.set(item.key,{facts:item.facts,checked,note});
   });
-  const target=first||warnings.find(item=>!item.acknowledged)||warnings[0];
+  return first||warnings.find(item=>!item.acknowledged)||warnings[0];
+ };
+ $('#sheet-correct').onclick=()=>{
+  const target=captureChoices();
   focusSheetNumberAfterDialog(edit,target.key.slice('ability:'.length));
  };
  $('#sheet-confirm').onclick=()=>{
+  captureChoices();
   const reviewed={...stats,ruleAcknowledgements:SkazProfileRules.readAcknowledgements(root,warnings)};
   closeModal();
   if(sheetEdit===edit&&scope===biographyForScope())void sheetAction('save',{source:JSON.stringify(stats),stats:reviewed});
@@ -283,8 +293,8 @@ async function sheetAction(action,approved){
   stats=readSheetNumbers(edit);
   if(stats){
    const latest=SkazStorage.stats();
-   if(JSON.stringify(edit.base)!==JSON.stringify(latest)){
-    if(JSON.stringify(stats)!==JSON.stringify(latest)){
+   if(!sameSheetStats(edit.base,latest)){
+    if(!sameSheetStats(stats,latest)){
      const updatedFields=SkazStorage.statsFields.filter(([key])=>
       (latest.abilities[key]??latest[key])!==(edit.base.abilities[key]??edit.base[key]));
      const differences=updatedFields.map(([key,title])=>{
@@ -304,16 +314,25 @@ async function sheetAction(action,approved){
        toast('Характеристики снова изменились. Нажми «Сохранить», чтобы сверить их.',undefined,{error:true});
        return;
       }
-      delete edit.reviewChoices;
+      // Accept changed numbers and saved agreements, retaining independent drafts.
+      for(const key of edit.reviewChoices?.keys()??[]){
+       const ability=key.slice('ability:'.length);
+       const previous=edit.base.ruleAcknowledgements?.find(row=>row.key===key);
+       const incoming=latest.ruleAcknowledgements?.find(row=>row.key===key);
+       if((updatedFields.some(([id])=>id===ability)&&sheetInteger(edit.values[ability].trim())!==latest.abilities[ability])||
+          JSON.stringify(previous)!==JSON.stringify(incoming))edit.reviewChoices.delete(key);
+      }
       edit.base=latest;
       for(const [key] of updatedFields)edit.values[key]=String(latest.abilities[key]??latest[key]);
       redrawSheetEdit();
      };
      return;
     }
-    stats=undefined;
-   }else if(approved&&approved.source===JSON.stringify(stats))stats=approved.stats;
-   else{
+    edit.base=latest;
+    stats=edit.reviewChoices?.size?latest:undefined;
+   }
+   if(stats&&approved&&approved.source===JSON.stringify(stats))stats=approved.stats;
+   else if(stats){
     const warnings=SkazProfileRules.warnings({stats});
     if(warnings.length&&(edit.reviewChoices?.size||warnings.some(item=>!item.acknowledged))){
      reviewSheetNumbers(edit,warnings,stats,scope);

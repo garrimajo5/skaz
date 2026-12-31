@@ -61,6 +61,45 @@ async function check(width,height,theme,changeValue){
   assert.equal(await note.inputValue(),'Благословение');
   assert.equal(store.read().revision,start);
   assert.deepEqual(writes,[]);
+  if(process.argv.includes('--concurrent')){
+   const other=await browser.newPage();
+   try{
+    await other.goto('http://127.0.0.1:4337/#hero');
+    await other.locator('#sheet-edit').click();
+    await other.locator('#hero-number-str').fill(await str.inputValue());
+    await other.locator('#hero-number-cha').fill(await cha.inputValue());
+    if(changeValue)await other.locator('#hero-number-speed').fill('40');
+    await other.locator('#sheet-save').click();
+    await other.locator('#sheet-confirm').click();
+    await other.locator('#sheet-edit').waitFor();
+   }finally{await other.close()}
+   await review.locator('#sheet-confirm').tap();
+   await page.locator('#sync-status[data-state=problem]').waitFor();
+   await page.locator('#session-menu-trigger').tap();
+   await page.locator('#sync-current').tap();
+   await page.locator('#discard-draft').tap();
+   await page.locator('#sync-status[data-state=ready]').waitFor();
+   await page.keyboard.press('Escape');
+   assert.equal(store.read().revision,start+1);
+   await save.tap();
+   await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+   if(changeValue){
+    await page.locator('#sheet-refresh-stats').tap();
+    await save.tap();
+   }
+   await review.waitFor();
+   assert.equal(store.read().revision,start+1);
+   assert.ok(await agree.isChecked());
+   assert.equal(await note.inputValue(),'Благословение');
+   await review.locator('#sheet-confirm').tap();
+   await edit.waitFor();
+   assert.equal(store.read().revision,start+2);
+   assert.equal(store.read().characterStats.ruleAcknowledgements[0].note,'Благословение');
+   if(changeValue)assert.equal(store.read().characterStats.speed,40);
+   assert.deepEqual(errors,[]);
+   console.log(width,height,theme,'rival, confirm note and preserve speed OK');
+   return;
+  }
   if(changeValue){
    await correct('cha');
    await kept.fill('33');
