@@ -5,7 +5,9 @@ import {mkdirSync} from 'node:fs';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {frame,resizeVisibleArea} from './summon-viewport-252.mjs';
 const [pkg,out,...flags]=process.argv.slice(2);
-if(flags.some(flag=>!['--wizard','--resume'].includes(flag)))throw Error('Usage: PLAYWRIGHT_PACKAGE OUT [--wizard] [--resume]');
+const edgesOnly=flags.includes('--edges');
+if(flags.some(flag=>!['--wizard','--resume','--edges'].includes(flag))||(edgesOnly&&flags.includes('--resume')))
+ throw Error('Usage: PLAYWRIGHT_PACKAGE OUT [--wizard] [--resume|--edges]');
 const wizard=flags.includes('--wizard');
 const resume=flags.includes('--resume');
 const alternate=wizard?(resume?'prepared':'known'):'all';
@@ -185,6 +187,34 @@ async function checkBookEdges(browser){
    await summary.press('Enter');
    await field.waitFor({state:'hidden'});
   }
+  // Keep the original node: replacing it with an identical field still loses
+  // the user's live selection when the toolbar reflows around a cutout.
+  await page.setViewportSize({width:390,height:844});
+  await frame(page);
+  await summary.tap();
+  await field.tap();
+  await page.keyboard.insertText('Ледяное копьё');
+  await page.keyboard.press('End');
+  for(let i=0;i<5;i++)await page.keyboard.press('Shift+ArrowLeft');
+  const input=await field.elementHandle();
+  for(const [width,height,left,right] of [[320,568,0,0],[568,320,36,0],[568,320,0,36],[390,844,0,0],[820,1180,0,0],[1180,820,0,0],[390,844,0,0]]){
+   await page.setViewportSize({width,height});
+   await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{left,right,top:0,bottom:0}});
+   await frame(page);await frame(page);
+   const state=await input.evaluate(el=>{
+    const r=el.getBoundingClientRect(),dock=document.querySelector('.bottomnav').getBoundingClientRect();
+    const hit=[r.left+3,r.right-3].every(x=>el===document.elementFromPoint(x,r.top+r.height/2));
+    return {start:r.left,end:document.documentElement.clientWidth-r.right,top:r.top,
+     bottom:(dock.height?dock.top:innerHeight)-r.bottom,hit,focused:document.activeElement===el,
+     selected:el.value.slice(el.selectionStart,el.selectionEnd),direction:el.selectionDirection};
+   });
+   const why=JSON.stringify({width,height,left,right,state});
+   assert.ok(state.focused&&state.hit&&state.top>=0&&state.bottom>=0&&state.start>=left&&state.end>=right,why);
+   assert.equal(state.selected,'копьё',why);
+   assert.equal(state.direction,'backward',why);
+  }
+  await page.keyboard.insertText('лезвие');
+  assert.equal(await field.inputValue(),'Ледяное лезвие');
  }finally{await page.close()}
 }
 
@@ -243,11 +273,14 @@ try{
  const revision=async()=>(await (await fetch(origin+'/api/workspace')).json()).revision;
  const before=await revision();
  for(const large of [false,true]){
-  const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],
+  const engine=process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'};
+  const browser=await chromium.launch({...engine,ignoreDefaultArgs:['--hide-scrollbars'],
    args:large?['--blink-settings=minimumFontSize=24']:[]});
   try{
    if(!resume){
     await checkBookEdges(browser);
+    console.log(wizard?'wizard':'bard',large?'large':'normal','edges and selection OK');
+    if(edgesOnly)continue;
     await delayedBook(browser,false,true);
     for(const fail of [false,true])await delayedBook(browser,fail);
    }
