@@ -48,6 +48,46 @@ async function check(browser,width,height,theme,mode,buffer=15){
    await reply.dispose();
    await route.abort('failed');
   },{times:1});
+  if(mode==='summary'){
+   const button=cast('detect-magic');
+   const row=p.locator('.play-spell-row[data-id$=":detect-magic"]');
+   const measure=async active=>{
+    await p.evaluate(()=>document.fonts.ready);
+    await frame(p);
+    const label=row.locator('.play-focus-summary > [aria-hidden=false]');
+    assert.match(await label.textContent(),/На себя · Концентрация · Ритуал/);
+    assert.equal((await label.textContent()).includes('действует'),active);
+    const layout=await label.evaluate(el=>{
+     const copy=el.closest('small');
+     const action=el.closest('.play-spell-action');
+     const controls=action.querySelector('[data-play-cast]');
+     const box=action.getBoundingClientRect(),button=controls.getBoundingClientRect();
+     return {
+      visible:copy.clientWidth>1,room:copy.clientWidth,width:el.clientWidth,
+      overflow:[el,el.parentElement,copy,copy.parentElement,action].some(n=>
+       n.scrollWidth>n.clientWidth+1||n.scrollHeight>n.clientHeight+1),
+      geometry:[box.height,button.x-box.x,button.y-box.y,button.width,button.height]
+     };
+    });
+    if(width===1512)assert.ok(layout.visible);
+    if(layout.visible){
+     assert.ok(layout.width>=layout.room-1,JSON.stringify(layout));
+     assert.equal(layout.overflow,false,JSON.stringify(layout));
+    }
+    return layout.geometry;
+   };
+   const baseline=await measure(false);
+   const before=await read();
+   await write(button);
+   assert.deepEqual(await measure(true),baseline);
+   assert.equal((await read()).state.slots[1],before.state.slots[1]-1);
+   await write(p.locator('#toast #undo'));
+   assert.deepEqual(await measure(false),baseline);
+   const after=await read();
+   assert.deepEqual(after.state.slots,before.state.slots);
+   assert.equal(after.state.concentration,before.state.concentration);
+   return;
+  }
   if(mode==='sharedHealth'){
    const hp=p.locator('#workspace-health');
    let first;
@@ -736,6 +776,17 @@ async function check(browser,width,height,theme,mode,buffer=15){
 }
 const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args:option?['--blink-settings=minimumFontSize=24']:[]});
 async function suite(){
+ if(process.env.SKAZ_QA_FOCUS_SUMMARY==='1'){
+  for(const [w,h,theme] of [
+   [1512,982,'polar'],[1180,820,'atlas'],[1133,744,'coal'],[744,1133,'atlas'],
+   [820,1180,'coal'],[1024,768,'polar'],[568,320,'polar'],[440,800,'atlas'],
+   [390,844,'coal'],[320,568,'polar']
+  ]){
+   await check(browser,w,h,theme,'summary');
+   console.log(w,h,theme,'summary and Undo OK');
+  }
+  return;
+ }
  if(process.env.SKAZ_QA_SHARED_HEALTH==='1'){
   for(const [w,h,theme] of [
    [320,300,'polar'],[360,300,'atlas'],[568,320,'coal'],[640,360,'atlas'],

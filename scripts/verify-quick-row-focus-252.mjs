@@ -184,13 +184,19 @@ async function checkSpellWords(theme){
     const text=el.querySelector('.play-spell-copy strong + small');
     const words=[];
     if(rect(text).width>1){
-     const walker=document.createTreeWalker(text,NodeFilter.SHOW_TEXT);
+     // The other concentration label reserves height but isn't painted.
+     const visible=text.querySelector('.play-focus-summary > [aria-hidden=false]');
+     if(!visible||getComputedStyle(visible).visibility!=='visible')throw Error('Missing visible concentration label');
+     const bounds=rect(visible);
+     const walker=document.createTreeWalker(visible,NodeFilter.SHOW_TEXT);
      for(let node;node=walker.nextNode();){
       for(const match of node.data.matchAll(/Касание|Концентрация/gu)){
        const range=document.createRange();
        range.setStart(node,match.index);
        range.setEnd(node,match.index+match[0].length);
-       words.push(range.getClientRects().length);
+       const parts=Array.from(range.getClientRects());
+       const fits=parts.every(r=>r.left>=bounds.left-1&&r.right<=bounds.right+1);
+       words.push(fits?parts.length:0);
       }
      }
     }

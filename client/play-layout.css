@@ -371,6 +371,13 @@ body[data-theme="polar"] .play-effects {
 .play-layout .play-spell-copy > .play-action-kind { contain: inline-size; }
 /* Reserve both line wraps so starting concentration doesn't move the controls below. */
 .play-focus-summary { display: grid; }
+/* These are alternate labels in the same column, not two side-by-side row values. */
+.play-spell-copy .play-focus-summary,
+.play-spell-copy .play-focus-summary > span {
+  max-width: none;
+  overflow: visible;
+  white-space: inherit;
+}
 .play-focus-summary > span { grid-area: 1 / 1; }
 .play-spell-row.is-concentrating .play-focus-summary > :first-child,
 .play-spell-row:not(.is-concentrating) .play-focus-summary > :last-child { visibility: hidden; }
