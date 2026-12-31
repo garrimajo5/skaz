@@ -710,7 +710,9 @@ const SkazStorage = (() => {
   const sameWorkspaceContext=context=>Boolean(activeContext&&['campaignId','characterId','sessionId'].every(key=>activeContext[key]===context?.[key]));
   const advancementPages=['library','play','spells','inventory'];
   const advancementCampaignPages=['map','quests','journal'];
-  function apply(payload,{retainPages=[]}={}) {
+  // Only an acknowledged POST confirms the old draft, never a refresh or discard.
+  const sheetReceipts=new WeakMap();
+  function apply(payload,{retainPages=[],submitted}={}) {
     requireWorkspaceSnapshot(payload);
     ++remoteCheckSerial;checkingRemote=false;if(resourceQueue)resourceGeneration++;
     if((pending?.operation==='character-stats'||pending?.operation==='import-active'&&pending.file?.schemaVersion>=8)&&!Object.hasOwn(payload,'characterStats'))throw new Error('Сервер не подтвердил характеристики');
@@ -741,6 +743,10 @@ const SkazStorage = (() => {
     const refreshResources=sameContext&&(refreshAfterWrite||inventoryPageWrite||bookSpellWrite||questWrite||retainPages.includes(destination));
     const nextSheet=normalizedSheet(payload.characterSheet);
     const nextStats=normalizedStats(payload.characterStats);
+    const receipt=sheetReceipts.get(submitted);
+    if(receipt&&sameContext&&submitted===pending&&payload.revision>submitted.expectedRevision&&(!submitted.stats||nextStats)){
+      receipt.confirmed=true;
+    }
     adoptPermissions(payload);characterStats=nextStats;characterSheet=nextSheet;loaded=true;
     sessionInfo = payload.session ? {...payload.session,number:payload.sessionNumber} : null;
     adoptContext(payload.context);
@@ -883,6 +889,7 @@ const SkazStorage = (() => {
     restoredCommands.delete(pending);
     if(pending.operation==='spell-set'&&typeof dismissBookNotice==='function')dismissBookNotice();
     status = 'saving'; message = ''; paint();
+    const command=pending;
     try {
       const { operation, formDraftKey, permissionDenied, personConflict, sheetRefusal, catalogRefusal, campaignFileHash, walletOnly, ...body } = pending;
       if(operation==='campaign-person'){body.operation=body.personOperation;delete body.personOperation;}
@@ -891,7 +898,7 @@ const SkazStorage = (() => {
       if (operation === 'quest-create' || operation === 'quest-update') body.operation = operation === 'quest-create' ? 'create' : 'update';
       const url = profileRecoveryOperations.has(operation) ? '/api/resources/'+operation : operation === 'campaign-person' ? '/api/campaign-people' : operation === 'campaign-import' ? '/api/import/campaign-memory' : operation === 'resource-undo' ? '/api/resources/undo' : operation === 'character-sheet-cartomancer' ? '/api/character-sheet/cartomancer' : operation === 'character-sheet-counter' ? '/api/character-sheet/counter' : operation === 'character-sheet-rune-shaper' ? '/api/character-sheet/rune-shaper' : operation === 'character-sheet-initiate-spell' ? '/api/character-sheet/initiate-spell' : operation === 'character-sheet-touched-spell' ? '/api/character-sheet/touched-spell' : operation === 'character-sheet-adept-spell' ? '/api/character-sheet/adept-spell' : operation === 'character-sheet-high-sorcery' ? '/api/character-sheet/high-sorcery' : operation === 'character-sheet' ? '/api/character-sheet' : operation === 'character-biography' ? '/api/character-biography' : operation === 'character-stats' ? '/api/character-stats' : operation === 'character-create' ? '/api/characters' : operation === 'proposal-create' ? '/api/proposals' : operation === 'proposal-decide' ? '/api/proposals/decide' : operation?.startsWith('place-') ? '/api/places' : operation?.startsWith('quest-') ? '/api/quests' : operation === 'spell-set' ? '/api/spellbook' : operation === 'import-active' ? (isMulticlassTransfer(body.file)?'/api/import/game-multiclass':'/api/import/active') : operation === 'inventory-charges' ? '/api/inventory/charges' : operation === 'inventory-remove' ? '/api/inventory/remove' : operation === 'inventory-undo' ? '/api/inventory/undo' : operation === 'inventory-add' ? '/api/inventory' : operation === 'session' ? '/api/sessions' : operation === 'create' ? '/api/campaigns' : operation === 'select' ? '/api/context/select' : '/api/workspace';
       const payload = await request(url, { method: operation ? 'POST' : 'PUT', headers: { 'Content-Type': 'application/json', 'X-Skaz-Client': 'local-v1' }, body: JSON.stringify(body) }, operation==='campaign-import'||isMulticlassTransfer(body.file)?60000:10000);
-      apply(payload,profileRecoveryOperations.has(operation)||operation==='character-sheet-cartomancer'?{retainPages:['play']}:{});
+      apply(payload,{submitted:command,retainPages:profileRecoveryOperations.has(operation)||operation==='character-sheet-cartomancer'?['play']:[]});
       if (typeof formDraftKey === 'string' && [draftPrefix('proposal-form'),draftPrefix('entity-form')].some(prefix=>formDraftKey.startsWith(prefix))) { try { localStorage.removeItem(formDraftKey); } catch {} }
       return payload;
     } catch (error) {
@@ -979,7 +986,13 @@ const SkazStorage = (() => {
     rememberDraft();
     try{return await sendPending();}
     catch(error){
-      if(pending===command&&status==='pending'&&!error.status)error.unconfirmedBiography=true;
+      if(pending===command&&status==='pending'&&!error.status){
+        error.unconfirmedBiography=true;
+        if(batch){
+          error.sheetReceipt={confirmed:false};
+          sheetReceipts.set(command,error.sheetReceipt);
+        }
+      }
       throw error;
     }
   }
