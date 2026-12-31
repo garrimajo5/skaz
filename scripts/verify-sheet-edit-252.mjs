@@ -94,6 +94,81 @@ async function checkNumberErrors(browser,width,height,theme){
 }
 
 // Hold a real response until the next draft is already under the caret.
+async function checkAwayReceipt(page,store,width,writes){
+ const endpoint='http://127.0.0.1:4337/api/character-biography';
+ const edit=page.locator('#sheet-edit'),save=page.locator('#sheet-save');
+ const number=page.locator('[data-sheet-number=initiative]');
+ const story=page.locator('#hero-bio-input-backstory');
+ const nav=id=>page.locator('.sidebar nav [data-page="'+id+'"]:visible,.bottomnav [data-page="'+id+'"]:visible').first().tap();
+ const notice=page.locator('#toast.show[data-biography-status=unsent]');
+ const initial=store.read().revision,offset=writes.length;
+ await edit.tap();
+ const old=await number.inputValue(),next=old==='13'?'12':'13';
+ const mark=()=>save.getAttribute('aria-description');
+ assert.equal(await mark(),null);
+ await story.focus();
+ await story.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+ const box=await save.boundingBox();
+ await story.fill('Башня '+width);
+ assert.ok(await mark());
+ assert.deepEqual(await save.boundingBox(),box);
+ let release;
+ const gate=new Promise(done=>{release=done});
+ await page.route(endpoint,async route=>{
+  const response=await route.fetch();
+  await gate;
+  await route.fulfill({response});
+ },{times:1});
+ try{
+  const done=page.waitForResponse(endpoint);
+  await Promise.all([page.waitForRequest(endpoint),save.tap()]);
+  await number.fill(next);
+  await nav('spells');
+  await page.waitForURL('**/#spells');
+  release();
+  await done;
+  await page.waitForFunction(()=>sheetEdit?.pending===false);
+  // Only an older passive success can be superseded. Preserve active actions.
+  if(width===820)await page.evaluate(()=>toast('Изменения сохранены',undefined,{biographyStatus:'saved'}));
+  if(width===1180)await page.evaluate(()=>toast('Предыдущее действие',()=>{}));
+  assert.equal(await notice.count(),0);
+  await nav('hero');
+  if(width===1180){
+   await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+   assert.equal(await page.locator('#toast.show #undo').count(),1);
+   assert.equal(await notice.count(),0);
+  }else await notice.waitFor();
+  assert.ok(await mark());
+  assert.equal(await number.inputValue(),next);
+  assert.equal(store.read().revision,initial+1);
+  const hits=width===1180?[]:await notice.evaluate(async el=>{
+   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+   if(el.classList.contains('biography-draft-mark'))return [];
+   const a=el.getBoundingClientRect();
+   return [...document.querySelectorAll('.play-heading,.play-hero-band,.hero-toolbar button,.sheet-numbers label')].filter(e=>{
+    const b=e.getBoundingClientRect();
+    return b.width&&b.height&&a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+   }).map(e=>e.id||e.className);
+  });
+  assert.deepEqual(hits,[]);
+  await number.fill(old);
+  assert.equal(await mark(),null);
+  assert.equal(await notice.count(),0);
+  await number.fill(next);
+  assert.ok(await mark());
+  await save.tap();
+  await edit.waitFor();
+  await page.reload();
+  await edit.tap();
+  assert.equal(await number.inputValue(),next);
+  assert.equal(await mark(),null);
+  await page.locator('#sheet-cancel').tap();
+  assert.deepEqual(writes.slice(offset),[endpoint,endpoint]);
+  assert.equal(store.read().revision,initial+2);
+  console.log(width,'Magic return, draft indicator, explicit save and reload OK');
+ }finally{release()}
+}
+
 async function checkSiblingUndo(page,store,width,writes){
  const endpoint='http://127.0.0.1:4337/api/character-biography';
  const edit=page.locator('#sheet-edit'),save=page.locator('#sheet-save');
@@ -237,7 +312,8 @@ async function checkDelayedSave(page,store,width,writes){
  console.log(width,'delayed save, selection, partial negative number and cancel OK');
 }
 
-const delayed=process.argv[3]==='--delayed';
+const away=process.argv[3]==='--away';
+const delayed=away||process.argv[3]==='--delayed';
 const large=process.argv[delayed?4:3]==='--large-type';
 const store=createFieldFixture();
 const server=createApp(store);
@@ -261,8 +337,11 @@ try{
   await edit.waitFor();
   await page.evaluate(()=>document.fonts.ready);
   if(delayed){
-   await checkDelayedSave(page,store,width,writes);
-   await checkSiblingUndo(page,store,width,writes);
+   if(away)await checkAwayReceipt(page,store,width,writes);
+   else{
+    await checkDelayedSave(page,store,width,writes);
+    await checkSiblingUndo(page,store,width,writes);
+   }
    assert.deepEqual(errors,[]);
    await page.close();
    continue;

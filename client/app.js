@@ -86,6 +86,28 @@ let sheetEdit=null;
 function canEditBlocks(){
  return location.protocol!=='file:'&&SkazStorage.can('character')&&SkazStorage.profileEditorsAvailable?.()!==false;
 }
+const sheetDraftNotice='Есть новые правки. Сохрани их отдельно.';
+function syncSheetDraftMark(){
+ const edit=sheetEdit,button=document.getElementById('sheet-save');
+ if(!edit||!button)return;
+ const changed=SkazStorage.statsFields.some(([key])=>edit.values[key]!==String(edit.base.abilities[key]??edit.base[key]))
+  ||Array.from(biographyDrafts.values()).some(draft=>draft.value!==draft.base);
+ if(changed){
+  if(button.hasAttribute('aria-description'))return;
+  button.setAttribute('aria-description','Есть несохранённые изменения');
+  button.title='Сохранить · есть несохранённые изменения';
+ }else{
+  button.removeAttribute('aria-description');
+  button.title='Сохранить';
+  edit.dismissNotice?.();
+  delete edit.dismissNotice;
+ }
+}
+function showSheetDraftNotice(edit){
+ edit.noticeOnReturn=false;
+ if(document.querySelector('#toast.show:not([data-biography-status=saved])')||$('#dialog')?.open)return;
+ edit.dismissNotice=toast(sheetDraftNotice,undefined,{biographyStatus:'unsent',dismissible:true});
+}
 function sheetEditButtons(){
  const edit=sheetEdit;
  function control(action,icon,label,disabled){
@@ -160,7 +182,7 @@ async function sheetAction(action,approved){
  if(page!=='hero'||edit?.pending||(!canEditBlocks()&&action!=='cancel'))return;
  if(action==='edit'&&!edit){beginSheetEdit();redrawSheetEdit();return;}
  if(!edit)return;
- if(action==='cancel'){sheetEdit=null;biographyDrafts.clear();redrawSheetEdit();return;}
+ if(action==='cancel'){edit.dismissNotice?.();sheetEdit=null;biographyDrafts.clear();redrawSheetEdit();return;}
  const current=SkazStorage.biography(),changes={};
  try{
   for(const [id,draft] of biographyDrafts){
@@ -229,8 +251,8 @@ async function sheetAction(action,approved){
    for(const draft of biographyDrafts.values())draft.saving=false;
    if(page==='hero'){
     render();
-    toast('Есть новые правки. Сохрани их отдельно.',undefined,{biographyStatus:'unsent'});
-   }
+    showSheetDraftNotice(edit);
+   }else edit.noticeOnReturn=true;
    return;
   }
   sheetEdit=null;
@@ -628,6 +650,7 @@ async function biographyAction(button){
    // Restore only the retained draft, never apply its cursor to the server text.
    const field=document.getElementById('hero-bio-input-'+id);
    focusBiographyField(field,action==='overwrite'?draft.cursor:null);
+   syncSheetDraftMark();
   }
   return;
  }
@@ -1910,6 +1933,15 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  if(page==='hero'){
   if(!retainedPreparation){
    biographyDrafts.forEach(restoreBiographyPosition);
+   if(sheetEdit){
+    syncSheetDraftMark();
+    if(sheetEdit.noticeOnReturn&&canEditBlocks()){
+     const edit=sheetEdit;
+     requestAnimationFrame(()=>{
+      if(page==='hero'&&sheetEdit===edit&&edit.noticeOnReturn&&canEditBlocks())showSheetDraftNotice(edit);
+     });
+    }
+   }
    if(biographyField||main.querySelector('.hero-comparison'))syncHeroKeyboardSpace();
    // A new server value hides the comparison. Never expand a different draft.
    for(const [id,draft] of openComparisons){
@@ -3240,7 +3272,7 @@ function positionWorkspaceNotice(campaign=false){
  const chargeFocused=page==='play'&&document.activeElement?.dataset?.playCharges;
  let combatBar,summonBand,focusedBookCard;
  const itemDetails=[],spellDetails=new Map(),pickers=new Set(),sheetHeadings=[],menuBounds=[];
- const controls=$$(headingControls+'.concentration-question, .sidebar, #session-menu-trigger, #session-menu[open] .session-menu-panel, #workspace-health, #workspace-wallet, .play-hero-link, '+pageControls).flatMap(control=>{
+ const controls=$$((biography==='unsent'?'.play-heading, .play-hero-band, ':'')+headingControls+'.concentration-question, .sidebar, #session-menu-trigger, #session-menu[open] .session-menu-panel, #workspace-health, #workspace-wallet, .play-hero-link, '+pageControls).flatMap(control=>{
   if(control.matches?.('details:not([open]) > :not(summary), details:not([open]) > :not(summary) *'))return [];
   const rect=control.getBoundingClientRect();
   const intersectsViewport=rect.width&&rect.bottom>top&&rect.top<bounds.bottom;
@@ -4215,10 +4247,13 @@ document.addEventListener('input',e=>{
  const key=e.target.dataset?.sheetNumber;
  if(key&&page==='hero'){
   biographyForScope();
-  if(sheetEdit&&Object.hasOwn(sheetEdit.values,key))sheetEdit.values[key]=e.target.value;
+  if(sheetEdit&&Object.hasOwn(sheetEdit.values,key)){
+   sheetEdit.values[key]=e.target.value;
+   syncSheetDraftMark();
+  }
  }
 });
-document.addEventListener('input',e=>{if(e.target.id?.startsWith('hero-bio-input-')){biographyForScope();const draft=biographyDrafts.get(e.target.id.slice('hero-bio-input-'.length));if(draft)draft.value=e.target.value;}if(e.target.id==='spell-search'){spellQuery=e.target.value;$('#spell-results').innerHTML=spellCards()}});
+document.addEventListener('input',e=>{if(e.target.id?.startsWith('hero-bio-input-')){biographyForScope();const draft=biographyDrafts.get(e.target.id.slice('hero-bio-input-'.length));if(draft){draft.value=e.target.value;if(sheetEdit)syncSheetDraftMark();}}if(e.target.id==='spell-search'){spellQuery=e.target.value;$('#spell-results').innerHTML=spellCards()}});
 document.addEventListener('change',e=>{if(e.target.id==='spell-scope'){spellFilter=e.target.value;$('#spell-results').innerHTML=spellCards()}if(e.target.id==='spell-level'){spellLevel=e.target.value;$('#spell-results').innerHTML=spellCards()}if(e.target.dataset.check){const id=e.target.dataset.check,checked=e.target.checked;change('Обновлён этап задания',()=>{state.checks[id]=checked})}});
 $('#dialog').addEventListener('click',e=>{if(e.target===$('#dialog')){const r=$('#dialog').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal()}});
 window.visualViewport?.addEventListener('resize',syncDialogViewport);
