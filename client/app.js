@@ -3015,13 +3015,22 @@ function positionWorkspaceNotice(campaign=false){
  // leaving the title visible, without taking space from interactive controls.
  const undoReceipt=(page==='play'||page==='spells')&&message.querySelector('.undo-status');
  const title=undoReceipt&&$('.play-heading h1')?.getBoundingClientRect();
- const withTitle=title?.width?[...withLabels,title]:(filter||captions.length?upper:withLabels);
+ let withTitle=title?.width?[...withLabels,title]:(filter||captions.length?upper:withLabels);
  // A passive review receipt should also spare the session caption and hero
  // when possible. Keep interactive controls first if space runs out.
  if(message.dataset.reviewReceipt==='true'&&title?.width){
   for(const node of $$('.play-heading .play-session > span, .play-hero-band')){
    const rect=node.getBoundingClientRect();
    if(rect.width&&rect.height)withTitle.push(rect);
+  }
+ }
+ // A passive slot receipt can fit above the fields but still cover their
+ // captions. Prefer a gap outside the labels; keep controls first if tight.
+ if(undoReceipt&&page==='spells'){
+  withTitle=[...withTitle];
+  for(const label of $$('.book-filters[open] #personal-spell-search label')){
+   const rect=label.getBoundingClientRect();
+   if(rect.width&&rect.bottom>top&&rect.top<bottom)withTitle.push(rect);
   }
  }
  let shift=offset(undefined,withTitle);
