@@ -6,7 +6,8 @@ import {frame,resizeVisibleArea} from './summon-viewport-252.mjs';
 
 const [pkg,...flags]=process.argv.slice(2);
 const large=flags.includes('--large-type'),sheet=flags.includes('--last-counter');
-if(!pkg||flags.length!==Number(large)+Number(sheet))throw Error('Usage: node scripts/verify-slot-navigation-252.mjs PLAYWRIGHT_PACKAGE [--large-type] [--last-counter]');
+const hero=flags.includes('--hero-link');
+if(!pkg||flags.length!==Number(large)+Number(sheet)+Number(hero))throw Error('Usage: node scripts/verify-slot-navigation-252.mjs PLAYWRIGHT_PACKAGE [--large-type] [--last-counter] [--hero-link]');
 const key=sheet?'slot-first-111':'slot1';
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
@@ -82,6 +83,39 @@ async function retryDuringEdit(page,{to,width,height,from,theme,gate,problem,ret
  }
 }
 
+async function retryViaHero(page,{gate,problem,retry}){
+ const owner=page.locator('#workspace-hero-link');
+ await owner.focus();
+ await frame(page);
+ const link=await owner.boundingBox();
+ assert.ok(link&&link.width>=44);
+ await page.touchscreen.tap(link.x+link.width/2,link.y+42);
+ await page.locator('body[data-page=hero]').waitFor();
+ await page.locator('#hero-jump-backstory').press('Enter');
+
+ const story=page.locator('#hero-bio-input-backstory');
+ assert.equal(await story.inputValue(),'Северный маяк');
+ await story.focus();
+ const field=await story.elementHandle();
+ async function draft(){
+  await frame(page);
+  const state=await field.evaluate(el=>{
+   const r=el.getBoundingClientRect();
+   return [el===document.activeElement,el.value,el.selectionStart,el.selectionEnd,el.selectionDirection,
+    document.elementFromPoint(r.left+r.width/2,r.top+10)===el];
+  });
+  assert.deepEqual(state,[true,'Северный маяк',9,13,'backward',true]);
+ }
+ await draft();
+ gate.resolve();
+ await problem();
+ await draft();
+ await retry();
+ await draft();
+ await page.keyboard.insertText('порт');
+ assert.equal(await story.inputValue(),'Северный порт');
+}
+
 async function check(browser,width,height,theme,from,manual=false,viaCatalog=false){
  const to=from==='play'?'spells':'play';
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
@@ -91,7 +125,15 @@ async function check(browser,width,height,theme,from,manual=false,viaCatalog=fal
  const ready=()=>page.locator('#sync-status[data-state=ready]').waitFor();
  const problem=()=>page.locator('#sync-status[data-state=problem]').waitFor();
  const group=k=>page.locator((k==='play'?'#quick-resource-list':'#magic-slot-balances')+' [data-resource-key='+key+']');
- const navigate=async k=>{await page.locator('nav:visible [data-page='+k+']:visible').tap();await group(k).waitFor()};
+ const navigate=async k=>{
+  await page.locator('nav:visible [data-page='+k+']:visible').tap();
+  if(hero&&k==='play'&&k===to){
+   // Desktop hides empty groups after the spend has been confirmed.
+   await group(k).waitFor({state:'attached'});
+   if(!await group(k).isVisible())await page.locator('#quick-filter-exhausted[aria-pressed=false]').tap();
+  }
+  await group(k).waitFor();
+ };
  const retry=async()=>{
   if(manual){
    if(!await page.locator('#session-menu[open]').isVisible())await page.locator('#session-menu-trigger').tap();
@@ -101,7 +143,19 @@ async function check(browser,width,height,theme,from,manual=false,viaCatalog=fal
  };
  try{
   await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
-  await page.goto(origin+'/#'+from);await ready();
+  if(hero){
+   // Open a draft before sending the command. New edits are disabled while sending.
+   await page.goto(origin+'/#hero');await ready();
+   await page.locator('#hero-jump-backstory').press('Enter');
+   await page.locator('#hero-bio-edit-backstory').press('Enter');
+   const story=page.locator('#hero-bio-input-backstory');
+   await story.fill('Северный маяк');
+   await story.press('End');
+   for(const letter of 'маяк')await story.press('Shift+ArrowLeft');
+   await navigate(from);
+  }else{
+   await page.goto(origin+'/#'+from);await ready();
+  }
   const before=await workspace();
   assert.equal(sheet?before.characterSheet.counters[0].current:before.state.slots[1],1);
   // Keep the writes. Lose the original replies to both the spend and its undo.
@@ -114,7 +168,10 @@ async function check(browser,width,height,theme,from,manual=false,viaCatalog=fal
   });
   const first=group(from).locator(sheet?'button[data-counter-id='+key+']':'button[data-resource=slot1]').first();
   await Promise.all([page.waitForRequest(endpoint),first.tap()]);
-  if(viaCatalog){
+  if(hero){
+   await retryViaHero(page,{gate,problem,retry});
+   await navigate(to);
+  }else if(viaCatalog){
    await page.locator('nav:visible [data-page=library]:visible').tap();
    await page.locator('[data-catalog-kind=spell]').press('Enter');
    await page.locator('#catalog-next-bottom').waitFor();
@@ -126,10 +183,12 @@ async function check(browser,width,height,theme,from,manual=false,viaCatalog=fal
     return el===document.activeElement&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
    }),JSON.stringify({width,height,theme,viaCatalog}));
   }else await navigate(to);
-  assert.ok(await group(to).evaluate(el=>el.hasAttribute('data-resource-pending')));
-  if(manual){
-   gate.resolve();await problem();await retry();
-  }else await retryDuringEdit(page,{to,width,height,from,theme,gate,problem,retry});
+  if(!hero){
+   assert.ok(await group(to).evaluate(el=>el.hasAttribute('data-resource-pending')));
+   if(manual){
+    gate.resolve();await problem();await retry();
+   }else await retryDuringEdit(page,{to,width,height,from,theme,gate,problem,retry});
+  }
   const spent=await workspace();
   assert.equal(spent.revision,before.revision+1);
   assert.deepEqual(spent.state.slots,sheet?before.state.slots:{...before.state.slots,1:0});
@@ -152,6 +211,11 @@ async function check(browser,width,height,theme,from,manual=false,viaCatalog=fal
     await checkUndoReceipt(page,true);
    }
   }
+  assert.equal(await group(manual?to:from).evaluate(el=>el.hasAttribute('data-resource-pending')),false);
+  if(hero){
+   await page.locator('#workspace-hero-link').press('Enter');
+   assert.equal(await page.locator('#hero-bio-input-backstory').inputValue(),'Северный порт');
+  }
   const after=await workspace();
   assert.equal(commands.length,4);
   assert.deepEqual(commands[2],commands[3]);
@@ -162,8 +226,7 @@ async function check(browser,width,height,theme,from,manual=false,viaCatalog=fal
   assert.deepEqual(after.state,before.state);
   if(sheet)assert.deepEqual(after.characterSheet,before.characterSheet);
   assert.deepEqual(after.context,before.context);
-  assert.equal(await group(manual?to:from).evaluate(el=>el.hasAttribute('data-resource-pending')),false);
-  console.log(theme,width,height,viaCatalog?'catalog':from,manual?'menu':'online','OK');
+  console.log(theme,width,height,viaCatalog?'catalog':from,hero?'hero':manual?'menu':'online','OK');
  }finally{gate.resolve();await page.close()}
 }
 
@@ -172,12 +235,16 @@ try{
  const engine=process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'};
  const browser=await chromium.launch({...engine,args:large?['--blink-settings=minimumFontSize=24']:[],ignoreDefaultArgs:['--hide-scrollbars']});
  try{
-  for(const [w,h,theme] of [[320,212,'polar'],[568,320,'atlas'],[390,270,'coal'],[700,212,'polar']]){
-   for(const from of ['play','spells'])await check(browser,w,h,theme,from,true);
+  if(!hero){
+   for(const [w,h,theme] of [[320,212,'polar'],[568,320,'atlas'],[390,270,'coal'],[700,212,'polar']]){
+    for(const from of ['play','spells'])await check(browser,w,h,theme,from,true);
+   }
   }
-  for(const [w,h,theme] of [[320,568,'polar'],[568,320,'atlas'],[820,1180,'coal'],[1180,820,'polar']]){
+  const sizes=[[320,568,'polar'],[568,320,'atlas'],[820,1180,'coal'],[1180,820,'polar']];
+  if(hero)sizes.push([390,844,'coal']);
+  for(const [w,h,theme] of sizes){
    for(const from of ['play','spells'])await check(browser,w,h,theme,from);
-   await check(browser,w,h,theme,'play',false,true);
+   if(!hero)await check(browser,w,h,theme,'play',false,true);
   }
  }finally{await browser.close()}
 }finally{await fixture.stop()}
