@@ -12,19 +12,20 @@ const read=async()=> (await fetch(origin+'/api/workspace')).json();
 const frame=p=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 async function check(browser,width,height,theme,mode,buffer=15){
  const picker=mode==='pickerSlot'||mode==='shared';
- const fixture=createQuickAccessFixture(picker?{extraSpells:['resistance'],lastSlot:true,emptyThirdCircle:true}:{extraSpells:mode.endsWith('Slot')?['fly']:mode==='cantrip'||mode==='adjacent'||mode==='conflict'?['resistance']:[]});
+ const sharedHealth=mode==='sharedHealth';
+ const fixture=createQuickAccessFixture(picker?{extraSpells:['resistance'],lastSlot:true,emptyThirdCircle:true}:{campaignPeople:sharedHealth,extraSpells:mode.endsWith('Slot')?['fly']:mode==='cantrip'||mode==='adjacent'||mode==='conflict'?['resistance']:[]});
  let p;
  try{
   await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
   p=await browser.newPage({viewport:{width,height},hasTouch:true});
   p.setDefaultTimeout(5000);
   await p.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
-  if(mode==='temporaryHit'){
+  if(mode==='temporaryHit'||sharedHealth){
    const {revision,state}=await read();
    const updated=await fetch(origin+'/api/workspace',{
     method:'PUT',headers:{'Content-Type':'application/json','X-Skaz-Client':'local-v1',Origin:origin},
     body:JSON.stringify({mutationId:crypto.randomUUID(),expectedRevision:revision,label:'Проверка хитов',
-     state:{...state,hp:102,maxHp:125,tempHp:buffer,profile:{...state.profile,name:'Мирен Длинное Имя '.repeat(4).trim()}}})
+     state:{...state,hp:102,maxHp:125,tempHp:buffer,profile:{...state.profile,name:sharedHealth?'Мирен Таль':'Мирен Длинное Имя '.repeat(4).trim()}}})
    });
    assert.equal(updated.status,200);
   }
@@ -47,6 +48,36 @@ async function check(browser,width,height,theme,mode,buffer=15){
    await reply.dispose();
    await route.abort('failed');
   },{times:1});
+  if(mode==='sharedHealth'){
+   const hp=p.locator('#workspace-health');
+   let first;
+   const compact=width<=650&&height>=300&&height<=360&&width>height;
+   for(const page of ['play','hero','spells','inventory','map','library']){
+    await p.goto(origin+'/#'+page);
+    await p.waitForFunction(name=>document.body.dataset.page===name,page);
+    await ready();
+    await p.evaluate(async()=>{
+     await document.fonts.ready;
+     window.scrollTo({top:0,behavior:'instant'});
+    });
+    await frame(p);
+    const pos=await hp.evaluate(el=>{
+     const r=el.getBoundingClientRect();
+     const x=r.left+r.width/2,y=r.top+r.height/2;
+     const target=document.elementFromPoint(x,y);
+     return {hit:el.contains(target),target:target?.className,scroll:window.scrollY,rect:[r.x,r.y,r.width,r.height]};
+    });
+    const label=width+'×'+height+' '+page;
+    assert.ok(pos.hit,'HP inaccessible on '+label+' '+JSON.stringify(pos));
+    assert.equal(await hp.locator('.play-temp-shield svg').isVisible(),compact,label);
+    assert.equal(await hp.locator('.play-temp-label').isVisible(),!compact,label);
+    assert.match(await hp.getAttribute('aria-label'),/временные хиты: 15/);
+    first??=pos.rect;
+    assert.ok(pos.rect.every((v,i)=>Math.abs(v-first[i])<=1),'HP shifted on '+label);
+   }
+   assert.equal((await read()).state.tempHp,15);
+   return;
+  }
   if(mode==='shared'){
    await p.locator('[data-play-spell-scope=all]').tap();
    for(let i=0;i<3;i++)await write(spend);
@@ -705,6 +736,17 @@ async function check(browser,width,height,theme,mode,buffer=15){
 }
 const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args:option?['--blink-settings=minimumFontSize=24']:[]});
 async function suite(){
+ if(process.env.SKAZ_QA_SHARED_HEALTH==='1'){
+  for(const [w,h,theme] of [
+   [320,300,'polar'],[360,300,'atlas'],[568,320,'coal'],[640,360,'atlas'],
+   [650,360,'coal'],[651,360,'polar'],[650,361,'polar'],[744,1133,'coal'],
+   [1133,744,'polar'],[1512,982,'polar']
+  ]){
+   await check(browser,w,h,theme,'sharedHealth');
+   console.log(w,h,theme,'six pages OK');
+  }
+  return;
+ }
  const slotMode=process.env.SKAZ_QA_LAST_SLOT;
  if(['1','manual','picker','shared'].includes(slotMode)){
   for(const [w,h,theme] of [[320,568,'polar'],[568,320,'atlas'],[390,844,'coal'],[744,1133,'atlas'],[1133,744,'coal'],[1512,982,'polar']]){
