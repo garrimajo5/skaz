@@ -136,6 +136,58 @@ async function check(browser,theme,large,width,height){
  }finally{await page.close()}
 }
 
+async function checkBookEdges(browser){
+ const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
+ try{
+  page.setDefaultTimeout(5000);
+  const cdp=await page.context().newCDPSession(page);
+  await page.goto(origin+'/#spells');
+  await page.locator('#personal-spell-results [data-personal-spell]').first().waitFor();
+  const add=page.locator('#book-add-spell');
+  const first=page.locator('[data-book-scope]').first();
+  const summary=page.locator('.book-filters summary');
+  const field=page.locator('#personal-spell-search input[name=q]');
+  for(const [width,height,left,right] of [[390,844,0,0],[320,568,26,0],[568,320,0,36],[820,1180,0,0]]){
+   await page.setViewportSize({width,height});
+   await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{left,right,top:0,bottom:0}});
+   await frame(page);
+   for(const control of [add,first,summary]){
+    if(control===first)await page.locator('[data-book-scope=all]').tap();
+    // Align the target manually. Locator.tap() could reveal a covered button.
+    await control.evaluate(el=>scrollBy(0,el.getBoundingClientRect().top-9));
+    await frame(page);
+    const point=await control.evaluate(el=>{
+     const box=el.getBoundingClientRect(),logo=document.querySelector('#session-menu-trigger').getBoundingClientRect();
+     const x=box.left+3,y=logo.top+logo.height/2;
+     return {x,y,gap:box.left-logo.right,hit:el.contains(document.elementFromPoint(x,y))};
+    });
+    assert.ok(point.gap>=4&&point.hit,JSON.stringify({width,height,left,right,point}));
+    await page.touchscreen.tap(point.x,point.y);
+    await frame(page);
+    assert.equal(await page.locator('#session-menu[open]').count(),0);
+    if(control===add){
+     await page.locator('#play-search-query').waitFor();
+     await page.keyboard.press('Escape');
+     await page.locator('#dialog').waitFor({state:'hidden'});
+     assert.ok(await add.evaluate(el=>document.activeElement===el));
+    }
+   }
+   assert.equal(await first.getAttribute('aria-pressed'),'true');
+   await field.waitFor();
+   const layout=await page.locator('.book-toolbar').evaluate(el=>{
+    const logo=document.querySelector('#session-menu-trigger').getBoundingClientRect();
+    const boxes=[...el.querySelectorAll('button,input,select,summary,a')].map(e=>e.getBoundingClientRect());
+    return {start:Math.min(...boxes.map(b=>b.left))-logo.right,
+     end:document.documentElement.clientWidth-Math.max(...boxes.map(b=>b.right)),
+     height:Math.min(...boxes.map(b=>b.height)),overflow:el.scrollWidth-el.clientWidth};
+   });
+   assert.ok(layout.start>=4&&layout.end>=right&&layout.height>=44&&layout.overflow<=1,JSON.stringify({width,left,right,layout}));
+   await summary.press('Enter');
+   await field.waitFor({state:'hidden'});
+  }
+ }finally{await page.close()}
+}
+
 async function delayedBook(browser,fail,measure=false){
  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
  page.setDefaultTimeout(5000);
@@ -195,6 +247,7 @@ try{
    args:large?['--blink-settings=minimumFontSize=24']:[]});
   try{
    if(!resume){
+    await checkBookEdges(browser);
     await delayedBook(browser,false,true);
     for(const fail of [false,true])await delayedBook(browser,fail);
    }

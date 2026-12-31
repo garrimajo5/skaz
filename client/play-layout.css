@@ -2820,6 +2820,12 @@ body[data-page="play"] .play-row .skaz-art:not(.skaz-art-loaded) .skaz-art-fallb
   .magic-resources .resource-controls {
     margin-inline-start: max(0px, var(--play-crest-offset) - 20px);
   }
+  /* Align with the slot labels above, including both 1px borders. */
+  body[data-page="spells"] .workspace-actions,
+  .personal-book .book-toolbar {
+    padding-inline-start: calc(var(--play-crest-offset) + 2px);
+    padding-inline-end: max(0px, var(--play-safe-end) - var(--play-gutter));
+  }
   /* Keep spell and item targets clear of the fixed menu throughout a scroll. */
   body[data-page="play"] .play-actions .play-list { padding-inline-start: var(--play-crest-offset); }
   /* Match the first card without narrowing the list or shifting the resource rail. */
