@@ -3461,20 +3461,25 @@ test('draft follows the end only when the caret and the reader were there before
  assert.deepEqual(JSON.parse(offsets),[388,0,188,100]);
 });
 
-test('a second conflict keeps the final backward selection stable across scroll rounding',()=>{
- const h=harness();
- const offsets=h.run(`
-  globalThis.getComputedStyle=()=>({lineHeight:'36px'});
-  const input={value:'Маяк',selectionStart:3,selectionEnd:4,selectionDirection:'backward',
-   scrollHeight:812,clientHeight:165,scrollTop:635};
-  const cursor=biographyCursor(input);
-  JSON.stringify([164,166,129].map(clientHeight=>{
-   const field={scrollHeight:812,clientHeight};
-   restoreBiographyScroll(field,cursor);
-   return field.scrollTop;
-  }))
- `);
- assert.deepEqual(JSON.parse(offsets),[635,635,671]);
+test('conflict focus restores the draft selection only when retaining the same text',async()=>{
+ const h=harness({hash:'#hero'});
+ const result=await h.run(`(async()=>{
+  biographyForScope();
+  sheetEdit={};
+  SkazStorage.biography=()=>({goals:'Море'});
+  async function choose(action){
+   const draft={value:'Остров',conflict:'Море',cursor:{
+    selectionStart:5,selectionEnd:6,selectionDirection:'backward',scrollTop:635,endGap:13}};
+   biographyDrafts.set('goals',draft);
+   const field={scrollHeight:812,clientHeight:164,
+    focus(){this.scrollTop=636},setSelectionRange(...range){this.range=range}};
+   document.getElementById=id=>id==='hero-bio-input-goals'?field:null;
+   await biographyAction({dataset:{biographyAction:action,biographyField:'goals'}});
+   return [draft.value,field.scrollTop,field.range];
+  }
+  return JSON.stringify([await choose('overwrite'),await choose('keep')]);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[['Остров',635,[5,6,'backward']],['Море',636,null]]);
 });
 
 test('biography replacement captures the scroll offset before detaching the editor',()=>{

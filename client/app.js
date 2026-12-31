@@ -554,10 +554,7 @@ function applyBiographyCursor(field,cursor){
 }
 function restoreBiographyScroll(field,cursor){
  // Refocusing a restored draft must not scroll through its bottom padding.
- // At half-pixel offsets the browser can round the scroll range differently
- // after a remount. Only follow the bottom edge when the range really changes.
- const anchored=cursor.endGap==null?cursor.scrollTop:field.scrollHeight-field.clientHeight-cursor.endGap;
- field.scrollTop=Math.abs(anchored-cursor.scrollTop)<=1?cursor.scrollTop:anchored;
+ field.scrollTop=cursor.endGap==null?cursor.scrollTop:field.scrollHeight-field.clientHeight-cursor.endGap;
  restoreTextareaLine(field,cursor.layout);
 }
 function focusBiographyField(field,cursor){
@@ -607,7 +604,10 @@ async function biographyAction(button){
    draft.base=value;
    delete draft.conflict;
    replaceBiographySection(id);
-   document.getElementById('hero-bio-input-'+id)?.focus();
+   // Native focus can scroll the selected line before focusin runs.
+   // Restore only the retained draft, never apply its cursor to the server text.
+   const field=document.getElementById('hero-bio-input-'+id);
+   focusBiographyField(field,action==='overwrite'?draft.cursor:null);
   }
   return;
  }
