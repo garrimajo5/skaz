@@ -92,27 +92,36 @@ async function shortNumbers(browser,width,theme){
    await settle(p);
    const field=inputs.nth(i);
    assert.ok(await field.evaluate(el=>document.activeElement===el),'Tab must reach number '+i);
-   const value=String(10+i);
+   const key=await field.getAttribute('data-sheet-number');
+   const value=key==='speed'?'1000':key==='initiative'?'-20':String(10+i);
    await p.keyboard.press('Control+A');
    await p.keyboard.type(value);
-   for(const height of [568,212,568]){
+   for(const height of [568,212,349,350,420,421,568]){
     await p.setViewportSize({width,height});await settle(p);
+    if(height===212){
+     await p.keyboard.press('Control+A');
+     await p.keyboard.type(value);
+     await settle(p);
+    }
     const state=await field.evaluate(el=>{
      const r=el.getBoundingClientRect();
      const top=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom;
      const bottom=document.querySelector('.bottomnav').getBoundingClientRect().top;
-     return {focus:el===document.activeElement,visible:r.height>=44&&r.top>=top-1&&r.bottom<=bottom+1,
+     const label=el.closest('label').getBoundingClientRect();
+     return {label:label.top>=top-1&&label.bottom<=bottom+1,
+      fits:document.documentElement.scrollWidth===document.documentElement.clientWidth&&el.scrollWidth<=el.clientWidth+1,
+      focus:el===document.activeElement,visible:r.height>=44&&r.top>=top-1&&r.bottom<=bottom+1,
       hit:el===document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)};
     });
-    if(i===0&&height===212&&process.env.SKAZ_QA_CAPTURE){
-     await p.screenshot({path:resolve(process.env.SKAZ_QA_CAPTURE,width+'-numbers.png'),scale:'css'});
+    if(height===212&&process.env.SKAZ_QA_CAPTURE&&(i===0||key==='armorClass'||key==='speed')){
+     await p.screenshot({path:resolve(process.env.SKAZ_QA_CAPTURE,width+'-'+(i===0?'numbers':key)+'.png'),scale:'css'});
     }
-    assert.deepEqual(state,{focus:true,visible:true,hit:true},JSON.stringify({width,height,i,state}));
+    assert.deepEqual(state,{label:true,fits:true,focus:true,visible:true,hit:true},JSON.stringify({width,height,i,state}));
     assert.equal(await field.inputValue(),value);
     if(height===568&&process.env.SKAZ_QA_KEYBOARD){
      await overlayKeyboard(p,true);
      assert.ok(await field.evaluate(el=>{
-      const r=el.getBoundingClientRect();
+      const r=el.closest('label').getBoundingClientRect();
       return el===document.activeElement&&r.top>=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom-1
        &&r.bottom<=visualViewport.height+1;
      }),'Overlay keyboard hides number '+i+' at '+width);
@@ -185,7 +194,7 @@ async function shortEditor(browser,width,theme){
  }finally{await p.close()}
 }
 
-const fixture=createQuickAccessFixture();
+const fixture=createQuickAccessFixture({classAdvancement:process.env.SKAZ_QA_LEVEL==='1'});
 const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),
  ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]});
 try{

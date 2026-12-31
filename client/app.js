@@ -99,13 +99,34 @@ function sheetFields(edit){
   '<label>'+title+'<input type="number" min="'+min+'" max="'+max+'" required data-sheet-number="'+key+'" value="'+esc(edit.values[key])+'"></label>'
  ).join('')+'</div><p class="small">Введи итоговые значения. Хиты, класс и данные героя сохраняются отдельно.</p>';
 }
+let releaseNumberNotice=null;
+function showNumberError(field,text){
+ const dismiss=toast(text,undefined,{error:true,dismissible:true});
+ const notice=$('#toast');
+ notice.dataset.numberError=field.dataset.sheetNumber;
+ // Browsers can retarget a tap at the edge to Cancel behind the notice.
+ const consumeTap=event=>{
+  event.preventDefault();
+  dismiss();
+ };
+ notice.addEventListener('touchend',consumeTap,{passive:false});
+ field.addEventListener('input',dismiss);
+ field.addEventListener('blur',dismiss);
+ releaseNumberNotice=()=>{
+  field.removeEventListener('input',dismiss);
+  field.removeEventListener('blur',dismiss);
+  notice.removeEventListener('touchend',consumeTap);
+  delete notice.dataset.numberError;
+  releaseNumberNotice=null;
+ };
+}
 function readSheetNumbers(edit){
  const stats=structuredClone(edit.base);
  for(const [key,title,min,max] of SkazStorage.statsFields){
   const raw=edit.values[key].trim(),value=Number(raw);
   if(!/^-?\d+$/.test(raw)||!Number.isSafeInteger(value)||value<min||value>max){
-   const range=max===Number.MAX_SAFE_INTEGER?'не меньше '+min:'от '+min+' до '+max;
-   const hint=Number(raw)>max&&max===Number.MAX_SAFE_INTEGER?'слишком большое число':'введи целое число '+range;
+   const range=max===Number.MAX_SAFE_INTEGER?'от '+min:min+'…'+max;
+   const hint=Number(raw)>max&&max===Number.MAX_SAFE_INTEGER?'число слишком велико':'целое '+range;
    const field=document.querySelector('[data-sheet-number="'+key+'"]');
    field?.focus();
    throw Object.assign(new Error(title+': '+hint),{sheetField:field});
@@ -228,7 +249,11 @@ async function sheetAction(action,approved){
   if(page==='hero'){
    // Local number validation already focused the original input. Replacing
    // the sheet here would dismiss the keyboard before the player can type.
-   if(!error.sheetField?.isConnected)render();
+   if(error.sheetField?.isConnected){
+    showNumberError(error.sheetField,error.message);
+    return;
+   }
+   render();
    const dismiss=toast(error.message,undefined,{error:true,dismissible:true});
    if(error.status===409)dismissBiographyConflict=dismiss;
   }
@@ -2592,10 +2617,14 @@ function revealWorkspaceDialogTrigger(target,workspaceAction){
 function revealBelowHeroToolbar(target,checkDock=target.matches?.('button')){
  const toolbar=$('#main .hero-toolbar');
  if(!toolbar)return;
- const {top,height}=target.getBoundingClientRect();
  const toolbarBottom=toolbar.getBoundingClientRect().bottom;
+ const available=workspaceVerticalBounds(window.visualViewport).bottom-toolbarBottom;
+ // Keep the label with a focused number whenever the row fits.
+ const label=target.matches?.('[data-sheet-number]')&&target.closest('label');
+ if(label&&label.getBoundingClientRect().height<=available)target=label;
+ const {top,height}=target.getBoundingClientRect();
  // A wrapped heading can fill the entire gap between two native scrollbars.
- const spare=workspaceVerticalBounds(window.visualViewport).bottom-toolbarBottom-height;
+ const spare=available-height;
  if(spare<12){
   const shift=Math.round(top-toolbarBottom-Math.max(0,spare/2));
   if(shift)window.scrollBy({top:shift,behavior:'instant'});
@@ -2734,7 +2763,17 @@ function restoreHeroFocusAfterResize(){
 }
 function revealHeroEditorOnInput(event){
  const field=event.target;
- if(page!=='hero'||!field.matches?.('.hero-biography-block textarea'))return;
+ if(page!=='hero')return;
+ if(event.type==='input'&&field.matches?.('[data-sheet-number]')){
+  // The browser may scroll the caret after replacing a selection.
+  requestAnimationFrame(()=>{
+   if(document.activeElement!==field)return;
+   revealBelowHeroToolbar(field,true);
+   rememberHeroFocusView();
+  });
+  return;
+ }
+ if(!field.matches?.('.hero-biography-block textarea'))return;
  requestAnimationFrame(()=>{
   const view=heroFocusViewport();
   if(view?.field!==field)return;
@@ -3580,6 +3619,7 @@ function confirmResourceNotice(acknowledged){
 }
 function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,persistent=false,inDialog=false,dialogTop=false,workspaceTop=false,dialogAction=null,castUndoId=null,spentItemId=null,itemReceipt=null,undoControl=null,resourceUndo=false,resourceProblem=false,queuedUndo=false,checkReceipt=false,receiptLabel=null,slotBalance=null,bookSaved=false,biographyStatus=''}={}){
  const notification=$('#toast'),dialog=$('#dialog');
+ releaseNumberNotice?.();
  dismissBookNotice=null;
  dismissBiographyConflict=null;
  clearTimeout(toastTimer);
@@ -3640,6 +3680,7 @@ function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,
   return main;
  };
  const hide=()=>{
+  releaseNumberNotice?.();
   dismissBookNotice=null;
   dismissBiographyConflict=null;
   const target=returnToastFocus();
