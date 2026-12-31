@@ -1,5 +1,11 @@
 # Текущие экраны для приёмки #252
 
+## Магия · 31 декабря · [af532adc](https://github.com/garrimajo5/skaz/commit/af532adc)
+
+[Телефон 390×844](af532adc-390-spells.png) · [После прокрутки](af532adc-390-spells-scroll.png) · [Планшет 820×1180](af532adc-820-spells.png) · [До и после](magic-press-252.md#кнопки-книги-рядом-с-логотипом)
+
+На телефоне прокрути книгу до логотипа. Нажми слева на «Добавить заклинание», закрой окно, переключись с «Все» на первую отметку и открой «Поиск и фильтры». Меню должно оставаться закрытым. На 1180×820 и 1512×982 кадры книги совпали с таблицей ниже.
+
 ## Экраны для приёмки · 31 декабря · [bc158919](https://github.com/garrimajo5/skaz/commit/bc158919)
 
 [Эталон Figma 288:3](https://www.figma.com/design/hskYV8FnfqELPW99dVMHXw/Skaz?node-id=288-3) · [Протокол выпуска](https://github.com/garrimajo5/skaz/issues/252#issuecomment-8254496836) · [Измерения Edge](owner-bc158919/edge.json)
