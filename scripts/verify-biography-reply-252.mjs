@@ -254,8 +254,10 @@ async function checkConcurrentDraft(page,store,accept){
    await save.scrollIntoViewIfNeeded();
    const cramped=rotate&&i===1;
    if(cramped){
+    // Opening the keyboard collapses the pinned two-row toolbar first.
+    await setKeyboardHeight(page,215);
     const limit=await page.locator('.hero-toolbar').evaluate(bar=>
-     bar.getBoundingClientRect().bottom+2*parseFloat(getComputedStyle(bar).lineHeight)+8);
+     bar.getBoundingClientRect().height+2*parseFloat(getComputedStyle(bar).lineHeight)+8);
     await setKeyboardHeight(page,limit);
    }
    const originalButton=await save.boundingBox();
@@ -823,5 +825,7 @@ const engine=executable?{executablePath:resolve(executable)}:{channel:'msedge'};
 const browser=await chromium.launch({...engine,args:large?['--blink-settings=minimumFontSize=24']:[]});
 try{
  console.log(browser.version());
- for(const profile of profiles)await check(browser,profile);
+ const selected=process.env.SKAZ_QA_WIDTH?profiles.filter(([width])=>String(width)===process.env.SKAZ_QA_WIDTH):profiles;
+ assert.ok(selected.length);
+ for(const profile of selected)await check(browser,profile);
 }finally{await browser.close();}
