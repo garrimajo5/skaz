@@ -1630,7 +1630,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   campaignEntry=null;
   const focused=document.activeElement;
   const returnLabel=campaignReturnTarget().page==='play'?'Вернуться в игру':'Назад';
-  SkazCampaign.mount(main,entry&&{section:entry.section,focus:focused===entry.trigger||focused===document.body},returnLabel,change==='refresh');
+  SkazCampaign.mount(main,entry&&{section:entry.section,fromHistory:entry.fromHistory,focus:focused===entry.trigger||focused===document.body},returnLabel,change==='refresh');
  }else if(page==='play'){
   if(!updatePlayResources||!SkazPlay.updateResources(main,resourceSettled,removedItemId)){
    if(quick.parentElement!==home) home.append(quick);
@@ -1644,7 +1644,10 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
    const markup=({hero,spells:spellsPage,journal,quests,map:mapPage,library,inventory:inventoryPage}[page]||hero)();
    if(!biographyField||!sameCheckScope||!sectionNav||!SkazStorage.can('character')||
       !refreshAroundBiography(main,biographyField,markup))main.innerHTML=markup;
-   if(page==='spells')syncSlotHint(main.querySelector('#magic-slot-balances'));
+   if(page==='spells'){
+    SkazSpellbook.restoreFilters(main);
+    syncSlotHint(main.querySelector('#magic-slot-balances'));
+   }
    if(page==='library')SkazCatalog.rememberResults?.(main.querySelector('#catalog-results'));
   }
  }
@@ -1917,7 +1920,7 @@ function go(p, campaignSection=null, {scrollTop=0,returnToSummons=null,focusDest
   if(page==='play')SkazPlay.captureFocus();
   campaignReturn={page,context:SkazStorage.contextKey(),scroll:window.scrollY,resourceScroll,target,focusId:focus?.id,
    sheet:page==='hero'?captureSheetReturn():null};
- }else if(page==='campaign' && p!=='campaign') SkazCampaign.unmount();
+ }else if(page==='campaign' && p!=='campaign') SkazCampaign.unmount({keepSearch:!restoreHistory});
  if(p!=='library')summonCatalogReturn=null;
  else if(returnToSummons)summonCatalogReturn={context:SkazStorage.contextKey(),resume:returnToSummons};
  if(page!==p){
@@ -1927,7 +1930,7 @@ function go(p, campaignSection=null, {scrollTop=0,returnToSummons=null,focusDest
   if(closesDialog)closeModal();
  }
  page=p;
- campaignEntry=p==='campaign'&&campaignSection?{section:campaignSection,trigger:document.activeElement}:null;
+ campaignEntry=p==='campaign'&&campaignSection?{section:campaignSection,trigger:document.activeElement,fromHistory:Boolean(restoreHistory)}:null;
  if(p!=='campaign')SkazPlay.remember(p);
  displayedWorkspaceEntry=seenWorkspaceEntry=observeWorkspaceHistory();
  history.replaceState(history.state,'','#'+p);
