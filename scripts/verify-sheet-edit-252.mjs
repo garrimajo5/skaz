@@ -150,7 +150,52 @@ async function assertSheetFocus(field,context){
  assert.deepEqual(hidden,[],context);
 }
 
-async function checkAllBlocks(page,store,writes){
+const sheetEndpoint='http://127.0.0.1:4337/api/character-biography';
+
+// Repeat the original mutation even if the player has already started another edit.
+async function retrySheet(page,store,revision,{delivered,reload}){
+ const attempts=[];
+ let receipt;
+ const status=value=>page.locator('#sync-status[data-status="'+value+'"]').waitFor();
+ const interrupt=async route=>{
+  attempts.push(route.request().postData());
+  if(attempts.length>1)return route.continue();
+  if(delivered)receipt=(await route.fetch()).status();
+  await route.abort('failed');
+ };
+ const goals=page.locator('#hero-bio-input-goals');
+ const number=page.locator('[data-sheet-number=initiative]');
+ const later='Найти второй маяк';
+ await page.route(sheetEndpoint,interrupt);
+ try{
+  await Promise.all([page.waitForEvent('requestfailed',r=>r.url()===sheetEndpoint),page.locator('#sheet-save').tap()]);
+  await status('pending');
+  assert.equal(receipt,delivered?200:undefined);
+  assert.equal(store.read().revision,revision+Number(delivered));
+  if(reload){
+   await page.reload();
+   await status('pending');
+  }else{
+   await goals.fill(later);
+   await number.fill('-1');
+  }
+  assert.equal(attempts.length,1);
+  await page.locator('#session-menu-trigger').tap();
+  const [response]=await Promise.all([page.waitForResponse(sheetEndpoint),page.locator('#sync-retry').tap()]);
+  assert.equal(response.status(),200);
+  await status('ready');
+  assert.ok(JSON.parse(attempts[0]).mutationId);
+  assert.deepEqual(attempts,[attempts[0],attempts[0]]);
+  await page.keyboard.press('Escape');
+  if(!reload){
+   assert.equal(await goals.inputValue(),later);
+   assert.equal(await number.inputValue(),'-1');
+   await page.locator('#sheet-cancel').tap();
+  }
+ }finally{await page.unroute(sheetEndpoint,interrupt)}
+}
+
+async function checkAllBlocks(page,store,writes,retry){
  const {width,height}=page.viewportSize();
  const edit=page.locator('#sheet-edit'),save=page.locator('#sheet-save');
  const field=id=>page.locator('#hero-bio-input-'+id);
@@ -193,7 +238,8 @@ async function checkAllBlocks(page,store,writes){
   assert.equal(writes.length,offset);
  }
  await resizeVisibleArea(page,null,null);
- await save.tap();
+ if(retry)await retrySheet(page,store,revision,retry);
+ else await save.tap();
  await edit.waitFor();
  assert.equal(store.read().revision,revision+1);
  await page.reload();
@@ -213,8 +259,8 @@ async function checkAllBlocks(page,store,writes){
  await page.locator('#sheet-cancel').tap();
  await edit.waitFor();
  assert.equal(store.read().revision,revision+1);
- assert.deepEqual(writes.slice(offset),['http://127.0.0.1:4337/api/character-biography']);
- console.log(width,height,'eight blocks and initiative, two rotations, one save OK');
+ assert.deepEqual(writes.slice(offset),retry?[sheetEndpoint,sheetEndpoint]:[sheetEndpoint]);
+ console.log(width,height,'eight blocks and initiative, two rotations, one save OK',retry??'');
 }
 
 async function checkPannedKeyboard(page,field){
@@ -458,7 +504,8 @@ async function checkDelayedSave(page,store,width,writes){
 
 const away=process.argv[3]==='--away';
 const delayed=away||process.argv[3]==='--delayed';
-const allBlocks=process.argv[3]==='--all-blocks';
+const retryBlocks=process.argv[3]==='--retry-blocks';
+const allBlocks=retryBlocks||process.argv[3]==='--all-blocks';
 const large=process.argv[(delayed||allBlocks)?4:3]==='--large-type';
 const store=createFieldFixture();
 const server=createApp(store);
@@ -482,7 +529,11 @@ try{
   await edit.waitFor();
   await page.evaluate(()=>document.fonts.ready);
   if(delayed||allBlocks){
-   if(allBlocks)await checkAllBlocks(page,store,writes);
+   if(allBlocks){
+    // Exercise both delivery outcomes with and without a reload.
+    const retry=retryBlocks?{delivered:width===320||width===1512,reload:width===820||width===1512}:null;
+    await checkAllBlocks(page,store,writes,retry);
+   }
    else if(away){
     await checkTrimmedReply(page,store,width,writes);
     await checkAwayReceipt(page,store,width,writes);
