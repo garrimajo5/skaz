@@ -600,11 +600,17 @@ async function biographyAction(button){
    return;
   }
   if((action==='keep'||action==='overwrite')&&value===draft.conflict){
-   if(action==='keep')draft.value=value;
+   if(action==='keep'){
+    draft.value=value;
+    delete draft.cursor;
+   }
    draft.base=value;
    delete draft.conflict;
    replaceBiographySection(id);
-   document.getElementById('hero-bio-input-'+id)?.focus();
+   // Native focus can scroll the selected line before focusin runs.
+   // Restore only the retained draft, never apply its cursor to the server text.
+   const field=document.getElementById('hero-bio-input-'+id);
+   focusBiographyField(field,action==='overwrite'?draft.cursor:null);
   }
   return;
  }
