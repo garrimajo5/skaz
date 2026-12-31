@@ -467,7 +467,11 @@ async function checkPannedKeyboard(page,field,profile){
   await field.evaluate((el,[,start,end,direction])=>el.setSelectionRange(start,end,direction),saved);
   await frame(page);
  }
- assert.ok(await level.locator('.heading-action-icon').isVisible());
+ assert.equal(await level.getAttribute('aria-label'),'Повысить уровень');
+ const levelLabel=level.locator('.heading-action-label');
+ assert.notEqual(await level.locator('.heading-action-icon').isVisible(),await levelLabel.isVisible(),
+  'Exactly one level affordance must be visible after closing the keyboard');
+ if(await levelLabel.isVisible())assert.equal(await levelLabel.innerText(),'Повысить уровень');
  for(const button of [level,page.locator('#sheet-save'),page.locator('#sheet-cancel')]){
   assert.ok(await button.evaluate(el=>{
    const b=el.getBoundingClientRect();
