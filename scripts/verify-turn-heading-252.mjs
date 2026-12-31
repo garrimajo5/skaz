@@ -14,6 +14,28 @@ const store=createFieldFixture(),server=createApp(store),before=store.read();
 const origin='http://127.0.0.1:4337';
 mkdirSync(out,{recursive:true});
 
+async function checkRoundAlignment(page){
+ const layout=await page.locator('#play-next-round').evaluate(button=>{
+  const mid=rect=>(rect.top+rect.bottom)/2;
+  const textMid=selector=>{
+   const range=document.createRange();
+   range.selectNodeContents(button.querySelector(selector));
+   return mid(range.getBoundingClientRect());
+  };
+  return {
+   stacked:matchMedia('(max-width: 440px)').matches,
+   center:mid(button.getBoundingClientRect()),
+   plus:mid(button.querySelector('svg').getBoundingClientRect()),
+   title:textMid('.heading-action-label'), number:textMid('#play-round-label')
+  };
+ });
+ const {stacked,center,plus,title,number}=layout;
+ const info=JSON.stringify(layout);
+ assert.ok(Math.abs(plus-center)<=1,info);
+ assert.ok(Math.abs((title+number)/2-center)<=1,info);
+ assert.ok(stacked?title<center&&number>center:Math.abs(title-number)<=1,info);
+}
+
 async function checkRoundTouch(browser,width,height,colorScheme,large){
  const page=await browser.newPage({viewport:{width,height},hasTouch:true,forcedColors:'active',colorScheme});
  try{
@@ -39,6 +61,28 @@ async function checkRoundTouch(browser,width,height,colorScheme,large){
   await page.waitForTimeout(500);
   const last=await ink('settled');
   assert.ok(last>0&&first>=last*.8,`round label ${width} ${colorScheme}: ${first}/${last}`);
+  await checkRoundAlignment(page);
+  // Restore a synthetic battle immediately before the fourth digit appears.
+  await page.evaluate(()=>{
+   const key=Object.keys(sessionStorage).find(name=>name.startsWith('skaz-play-battle-v1:'));
+   const state=JSON.parse(sessionStorage.getItem(key));
+   sessionStorage.setItem(key,JSON.stringify({...state,round:999}));
+  });
+  await page.reload();
+  await next.waitFor();
+  assert.equal(await page.locator('#play-round-label').textContent(),'999');
+  const before=await next.boundingBox();
+  await next.tap();
+  assert.equal(await page.locator('#play-round-label').textContent(),'1000');
+  assert.deepEqual(await next.boundingBox(),before);
+  await checkRoundAlignment(page);
+  if(width===320){
+   for(const edge of [440,441,width]){
+    await page.setViewportSize({width:edge,height});
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+    await checkRoundAlignment(page);
+   }
+  }
   await page.locator('#play-battle-end').tap();
   await page.locator('#play-battle-toggle').waitFor();
  }finally{await page.close()}
@@ -275,6 +319,7 @@ async function checkCommands(browser,width,height,theme,large,longList=false){
    await visible(control);
    await page.setViewportSize({width:height,height:width});
    await visible(control);
+   if(id==='play-next-round')await checkRoundAlignment(page);
    if(id==='play-summons'){
     if(width===320&&large)await page.screenshot({path:join(out,'summons-rotation.png')});
     await page.keyboard.press('Enter');
@@ -317,6 +362,7 @@ async function check(browser,width,height,theme,large){
   await page.locator('#play-battle-toggle').press('Enter');
   await page.locator('#play-next-round').waitFor();
   await shot('active');
+  await checkRoundAlignment(page);
   assert.deepEqual(await measure(page,true),positions,'Start');
   await page.locator('#play-next-round').press('Enter');
   assert.equal(await page.locator('#play-round-label').textContent(),'2');
