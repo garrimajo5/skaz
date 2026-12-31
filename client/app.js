@@ -3278,6 +3278,7 @@ function scheduleWorkspaceNotice(){
   if(page!=='campaign')positionWorkspaceNotice();
  });
 }
+const bookQuerySelector='#personal-spell-search input[name=q]';
 let toastTimer,toastVersion=0,dismissBookNotice,returnToastFocus,toastFocusEntry,undoTabFocus;
 function resetUndoTabFocus(){
  undoTabFocus=null;
@@ -3357,13 +3358,20 @@ function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,
  returnToastFocus=()=>{
   if(openedContext!==SkazStorage.contextKey()||!notification.contains(document.activeElement))return;
   const sameRoute=openedRoute===routeVersion;
+  // A player can start editing the book query before undoing a slot change.
+  // Resume that edit instead of scrolling back to the original slot.
+  const entry=toastFocusEntry;
+  if(magicSlots&&sameRoute&&entry?.routeVersion===routeVersion&&entry.context===openedContext&&
+    entry.target===$(bookQuerySelector)){
+   entry.target.focus({preventScroll:true});
+   if(document.activeElement===entry.target)return entry.target;
+  }
   if(sameRoute&&trigger&&trigger!==document.body&&!notification.contains(trigger)){
    const target=undoControl?undoControl():trigger.isConnected?trigger:resourceTarget();
    target?.focus({preventScroll:true});
    if(target&&document.activeElement===target)return target;
   }
   // The submit button can remain connected inside a closed dialog.
-  const entry=toastFocusEntry;
   if(entry?.routeVersion===routeVersion&&entry.context===openedContext&&entry.target.isConnected){
    // Rotation can hide the original navigation rail while Undo has focus.
    let target=entry.target;
@@ -3463,7 +3471,7 @@ function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,
    const result=undo();
    // Undo can bring back a numeric control that disappeared when the action settled.
    if((quickOrigin||resourceFocus)&&target&&sameScope()){
-    if(resourceFocus&&!trigger.isConnected){
+    if(resourceFocus&&!trigger.isConnected&&!(magicSlots&&target===$(bookQuerySelector))){
      const active=document.activeElement;
      const restored=resourceTarget();
      if(active===target||active===document.body)restored?.focus({preventScroll:true});
@@ -4702,7 +4710,7 @@ function syncSessionMenuViewport(){
  SkazUI.updateSessionMenuViewport($('#session-menu'),window.visualViewport,window.innerHeight);
  if((window.visualViewport?.scale??1)===1)SkazStorage.revealMenuFocus();
 }
-const workspaceSearchFields='#inventory-page #inventory-query, #personal-spell-search input[name=q], #campaign-query, #catalog-search input[name=q], #personal-quest-search input[name=q]';
+const workspaceSearchFields=`#inventory-page #inventory-query, ${bookQuerySelector}, #campaign-query, #catalog-search input[name=q], #personal-quest-search input[name=q]`;
 function syncSearchKeyboardSpace(){
  const viewport=window.visualViewport;
  // Campaign keeps the same section when navigating from People to Overview.
