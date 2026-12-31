@@ -111,7 +111,7 @@ async function checkDraft(browser,width,height,theme,{lost,filter,queued=false,m
   const ready=()=>p.locator('#sync-status[data-state=ready]').waitFor();
   const read=async()=>await (await fetch(origin+'/api/workspace')).json();
   // Lose only the selected reply, after the server has committed the write.
-  let sent=0,firstWrite;
+  let sent=0,firstWrite,lostStatus;
   await p.route(change,async route=>{
    const attempt=++sent;
    const write=route.fetch();
@@ -119,7 +119,10 @@ async function checkDraft(browser,width,height,theme,{lost,filter,queued=false,m
    const response=await write;
    if(attempt===1)await gate;
    if(p.isClosed())return;
-   if(attempt===lost)await route.abort('failed');
+   if(attempt===lost){
+    lostStatus=response.status();
+    await route.abort('failed');
+   }
    else await route.fulfill({response});
   },{times:lost||1});
   await p.goto(origin+'/#spells');await ready();
@@ -181,6 +184,7 @@ async function checkDraft(browser,width,height,theme,{lost,filter,queued=false,m
   release();
   if(lost){
    await p.locator('#sync-status[data-state=problem]').waitFor();
+   assert.equal(lostStatus,200,'only drop a successful response');
    assert.deepEqual(await inspect('lost'),position);
    await p.evaluate(()=>window.dispatchEvent(new Event('online')));
   }
@@ -197,6 +201,16 @@ async function checkDraft(browser,width,height,theme,{lost,filter,queued=false,m
   assert.notEqual(commands.at(-1).mutationId,commands[0].mutationId);
   assert.equal(commands.at(-1).targetMutationId,commands[0].mutationId);
   assert.deepEqual(await inspect('undo'),position);
+  if(queued&&width===390&&mode==='--queued'){
+   const covered=await p.locator('#toast.show').evaluate(toast=>{
+    const r=toast.getBoundingClientRect();
+    return [...document.querySelectorAll('#personal-spell-search label')].some(label=>{
+     const b=label.getBoundingClientRect();
+     return b.left<r.right&&b.right>r.left&&b.top<r.bottom&&b.bottom>r.top;
+    });
+   });
+   assert.equal(covered,false,'slot receipt hides a filter caption');
+  }
   if(filter){
    await p.keyboard.press('ArrowUp');
    assert.notEqual(await control.inputValue(),value);
