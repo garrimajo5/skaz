@@ -3281,6 +3281,7 @@ test('comparison switches at the available text height without treating zoom as 
   blocks.querySelector=selector=>selector==='.hero-comparison p'?{}:null;
   blocks.style={removeProperty(){}};
   blocks.classList.toggle=(name,value)=>{if(name==='compact-comparisons')compact=value};
+  toolbar.style={removeProperty(){}};
   toolbar.getBoundingClientRect=()=>({height:80});
   getComputedStyle=el=>el===toolbar?{top:'12px'}:{lineHeight:'24px'};
   window.innerHeight=640;
@@ -3300,14 +3301,18 @@ test('only an open biography editor reserves the lost keyboard height, never zoo
  const result=h.run(`
   page='hero';
   const blocks=$('#main .hero-biography');
+  const toolbar=$('#main .hero-toolbar');
+  toolbar.style={setProperty(k,v){this[k]=v},removeProperty(k){delete this[k]}};
   let editing=true;
   blocks.querySelector=s=>s==='textarea'&&editing;
   blocks.style={removeProperty(name){if(name==='padding-block-end')delete this.paddingBlockEnd;}};
   window.innerHeight=568;
-  window.visualViewport={scale:1,height:312};
+  window.visualViewport={scale:1,height:312,offsetTop:43.5};
   const probe=()=>{syncHeroKeyboardSpace();return blocks.style.paddingBlockEnd??null;};
   const values=[probe()];
+  if(toolbar.style['--hero-viewport-top']!=='44px')throw Error('missing sticky offset');
   window.visualViewport.scale=1.5;values.push(probe());
+  if(toolbar.style['--hero-viewport-top'])throw Error('offset during zoom');
   window.visualViewport.scale=1;values.push(probe());
   editing=false;values.push(probe());
   editing=true;page='library';values.push(probe());

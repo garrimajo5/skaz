@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
+import {frame,resizeVisibleArea} from './summon-viewport-252.mjs';
 import {createFieldFixture} from './field-fixture.mjs';
 import {createApp} from '../server/app.mjs';
 
@@ -133,6 +134,37 @@ async function checkTrimmedReply(page,store,width,writes){
  }finally{release()}
 }
 
+async function checkPannedKeyboard(page,field){
+ const initial=page.viewportSize();
+ const draft=await field.inputValue();
+ async function check(offset,event){
+  const height=offset===null?null:Math.floor(page.viewportSize().height*.56);
+  await resizeVisibleArea(page,height,offset,event);
+  await frame(page);
+  const hidden=await field.evaluate(input=>{
+   const viewport=window.visualViewport;
+   const missed=document.activeElement===input?[]:['focus'];
+   for(const node of [input,document.querySelector('#sheet-save'),document.querySelector('#sheet-cancel')]){
+    const rect=node.getBoundingClientRect();
+    const hit=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
+    if(rect.top<viewport.offsetTop-1||rect.bottom>viewport.offsetTop+viewport.height+1||!node.contains(hit))
+     missed.push(node.id||node.dataset.sheetNumber);
+   }
+   return missed;
+  });
+  assert.deepEqual(hidden,[],JSON.stringify({size:page.viewportSize(),offset,event}));
+  assert.equal(await field.inputValue(),draft,'numeric draft after '+event+' '+offset);
+ }
+ await field.tap();
+ await check(0,'resize');
+ await check(44,'scroll');
+ await page.setViewportSize({width:initial.height,height:initial.width});
+ await check(44,'resize');
+ await check(0,'scroll');
+ await page.setViewportSize(initial);
+ await check(null,'resize');
+}
+
 async function checkAwayReceipt(page,store,width,writes){
  const endpoint='http://127.0.0.1:4337/api/character-biography';
  const edit=page.locator('#sheet-edit'),save=page.locator('#sheet-save');
@@ -190,6 +222,7 @@ async function checkAwayReceipt(page,store,width,writes){
    }).map(e=>e.id||e.className);
   });
   assert.deepEqual(hits,[]);
+  await checkPannedKeyboard(page,number);
   await number.fill(old);
   assert.equal(await mark(),null);
   assert.equal(await notice.count(),0);

@@ -1958,7 +1958,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
      });
     }
    }
-   if(biographyField||main.querySelector('.hero-comparison'))syncHeroKeyboardSpace();
+   if(sheetEdit||biographyField||main.querySelector('.hero-comparison'))syncHeroKeyboardSpace();
    // A new server value hides the comparison. Never expand a different draft.
    for(const [id,draft] of openComparisons){
     if(draft&&biographyDrafts.get(id)===draft&&draft.conflict===(SkazStorage.biography?.()?.[id]??'')){
@@ -2717,14 +2717,18 @@ function syncHeroKeyboardSpace(){
  if(page!=='hero'||!viewport)return;
  const blocks=$('#main .hero-biography');
  if(!blocks)return;
+ // A keyboard can pan the visual viewport without moving the CSS sticky edge.
+ const toolbar=$('#main .hero-toolbar');
+ const pan=sheetKeyboardHeight()!=null?Math.ceil(viewport.offsetTop):0;
+ if(pan>0)toolbar?.style.setProperty('--hero-viewport-top',pan+'px');
+ else toolbar?.style.removeProperty('--hero-viewport-top');
  // A software keyboard may leave the CSS layout viewport at its full height.
  if(viewport.scale===1){
-  $('#main .hero-toolbar')?.classList.toggle('short-keyboard',
+  toolbar?.classList.toggle('short-keyboard',
    viewport.height<=260&&sheetKeyboardHeight()!=null&&!!blocks.querySelector('textarea'));
  }
  const comparison=blocks.querySelector('.hero-comparison p');
  if(comparison&&viewport.scale===1){
-  const toolbar=$('#main .hero-toolbar');
   const bounds=workspaceVerticalBounds(viewport);
   const start=Math.max(bounds.top,(parseFloat(getComputedStyle(toolbar).top)||0)+toolbar.getBoundingClientRect().height);
   // Two heading lines, one quotation line, focus gap, row gap and quote padding.
@@ -5166,7 +5170,9 @@ window.addEventListener('resize',revealWorkspaceAfterResize);
 window.visualViewport?.addEventListener('resize',revealWorkspaceAfterResize);
 window.visualViewport?.addEventListener('scroll',revealCatalogSearch);
 window.visualViewport?.addEventListener('scroll',()=>{
- if(heroFocusView?.field.matches('textarea')&&sheetKeyboardHeight()!=null)restoreHeroFocusAfterResize();
+ if(page!=='hero'||sheetKeyboardHeight()==null)return;
+ syncHeroKeyboardSpace();
+ restoreHeroFocusAfterResize();
 });
 window.visualViewport?.addEventListener('scroll',syncSessionMenuViewport);
 window.addEventListener('scroll',rememberHeroFocusView,{passive:true});

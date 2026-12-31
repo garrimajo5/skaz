@@ -802,7 +802,8 @@ body[data-theme="polar"] .play-effects {
 }
 .hero-toolbar {
  position:sticky;
- inset-block-start:env(safe-area-inset-top, 0px);
+ --hero-sticky-edge:max(var(--hero-viewport-top, 0px), env(safe-area-inset-top, 0px));
+ inset-block-start:var(--hero-sticky-edge);
  --hero-end:max(var(--play-gutter), env(safe-area-inset-right, 0px));
  z-index:18;
  margin-inline:calc(-1 * var(--play-gutter));
@@ -852,13 +853,13 @@ body[data-theme="polar"] .play-effects {
 }
 @media (min-width:520px) and (min-height:300px) and (max-height:500px) and (orientation:landscape) {
  /* Keep the sticky row below the compact difficulty badge while scrolling. */
- body[data-concentration-question="true"] .hero-toolbar { inset-block-start:max(var(--check-clearance, 52px), env(safe-area-inset-top, 0px)); }
+ body[data-concentration-question="true"] .hero-toolbar { inset-block-start:max(var(--check-clearance, 52px), var(--hero-sticky-edge)); }
 }
 /* The focused control is already pinned beside the crest or below the heading. */
 .hero-toolbar button { scroll-margin-block-start:calc(-1 * var(--workspace-scroll-padding-start, 0px)); }
 .hero-toolbar button:focus-visible { outline-offset:-2px; }
 @media (min-width:1320px) and (min-height:600px) and (orientation:landscape) {
- body[data-workspace-shell="shared"] .hero-toolbar { inset-block-start:max(var(--workspace-header-height, var(--workspace-heading-height, 78px)), env(safe-area-inset-top, 0px)); }
+ body[data-workspace-shell="shared"] .hero-toolbar { inset-block-start:max(var(--workspace-header-height, var(--workspace-heading-height, 78px)), var(--hero-sticky-edge)); }
 }
 @media (max-width:999px), (max-height:599px), (orientation:portrait) {
  .hero-toolbar {
