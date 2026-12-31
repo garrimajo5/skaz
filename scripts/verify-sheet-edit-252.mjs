@@ -190,7 +190,11 @@ async function retrySheet(page,store,revision,{delivered,reload}){
   if(!reload){
    assert.equal(await goals.inputValue(),later);
    assert.equal(await number.inputValue(),'-1');
-   await page.locator('#sheet-cancel').tap();
+   assert.equal(store.read().revision,revision+1);
+   const [second]=await Promise.all([page.waitForResponse(sheetEndpoint),page.locator('#sheet-save').tap()]);
+   assert.equal(second.status(),200);
+   assert.notEqual(JSON.parse(attempts[2]).mutationId,JSON.parse(attempts[0]).mutationId);
+   return later;
   }
  }finally{await page.unroute(sheetEndpoint,interrupt)}
 }
@@ -238,15 +242,18 @@ async function checkAllBlocks(page,store,writes,retry){
   assert.equal(writes.length,offset);
  }
  await resizeVisibleArea(page,null,null);
- if(retry)await retrySheet(page,store,revision,retry);
+ let later;
+ if(retry)later=await retrySheet(page,store,revision,retry);
  else await save.tap();
  await edit.waitFor();
- assert.equal(store.read().revision,revision+1);
+ const savedText=id=>later&&id==='goals'?later:text(id);
+ const savedRevision=revision+(later?2:1);
+ assert.equal(store.read().revision,savedRevision);
  await page.reload();
  await edit.tap();
- assert.equal(await number.inputValue(),next);
+ assert.equal(await number.inputValue(),later?'-1':next);
  for(const id of ids){
-  assert.equal(await field(id).inputValue(),text(id));
+  assert.equal(await field(id).inputValue(),savedText(id));
   await field(id).fill('Не сохранять '+id);
  }
  await number.fill('0');
@@ -254,13 +261,13 @@ async function checkAllBlocks(page,store,writes,retry){
  await edit.waitFor();
  assert.deepEqual(await controls(),['Редактировать']);
  await edit.tap();
- assert.equal(await number.inputValue(),next);
- for(const id of ids)assert.equal(await field(id).inputValue(),text(id));
+ assert.equal(await number.inputValue(),later?'-1':next);
+ for(const id of ids)assert.equal(await field(id).inputValue(),savedText(id));
  await page.locator('#sheet-cancel').tap();
  await edit.waitFor();
- assert.equal(store.read().revision,revision+1);
- assert.deepEqual(writes.slice(offset),retry?[sheetEndpoint,sheetEndpoint]:[sheetEndpoint]);
- console.log(width,height,'eight blocks and initiative, two rotations, one save OK',retry??'');
+ assert.equal(store.read().revision,savedRevision);
+ assert.deepEqual(writes.slice(offset),Array(later?3:retry?2:1).fill(sheetEndpoint));
+ console.log(width,height,'eight blocks and initiative, two rotations, revisions OK',retry??'');
 }
 
 async function checkPannedKeyboard(page,field){

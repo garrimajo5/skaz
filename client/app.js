@@ -157,6 +157,13 @@ function showNumberError(field,text){
   releaseNumberNotice=null;
  };
 }
+function reconcileSheetStats(edit,current){
+ // Only the first authoritative snapshot can confirm the exact submitted stats.
+ if(!edit?.unconfirmedStats||!canEditBlocks())return;
+ const submitted=edit.unconfirmedStats;
+ delete edit.unconfirmedStats;
+ if(JSON.stringify(current)===JSON.stringify(submitted))edit.base=current;
+}
 function readSheetNumbers(edit){
  const stats=structuredClone(edit.base);
  for(const [key,title,min,max] of SkazStorage.statsFields){
@@ -199,6 +206,7 @@ async function sheetAction(action,approved){
  if(!edit)return;
  if(action==='cancel'){edit.dismissNotice?.();sheetEdit=null;biographyDrafts.clear();redrawSheetEdit();return;}
  const current=SkazStorage.biography(),changes={};
+ let stats;
  try{
   for(const [id,draft] of biographyDrafts){
    const value=current[id]??'';
@@ -213,7 +221,8 @@ async function sheetAction(action,approved){
    }
    changes[id]=next;
   }
-  let stats=readSheetNumbers(edit);
+  reconcileSheetStats(edit,SkazStorage.stats());
+  stats=readSheetNumbers(edit);
   if(stats){
    const latest=SkazStorage.stats();
    if(JSON.stringify(edit.base)!==JSON.stringify(latest)){
@@ -279,6 +288,7 @@ async function sheetAction(action,approved){
  }catch(error){
   if(scope!==biographyForScope()||sheetEdit!==edit)return;
   edit.pending=false;
+  if(error.unconfirmedBiography&&stats)edit.unconfirmedStats=stats;
   for(const [id,draft] of biographyDrafts){
    draft.saving=false;
    if(error.unconfirmedBiography&&Object.hasOwn(changes,id))draft.unconfirmed=changes[id];
@@ -724,6 +734,7 @@ function hero(){return renderPreparation(heroView());}
 function heroView(){
  biographyForScope();
  const sheet=SkazStorage.sheet?.(),stats=SkazStorage.stats();
+ reconcileSheetStats(sheetEdit,stats);
  const canAdvance=Boolean(SkazStorage.advancementScope?.());
  const atCap=sheet?.level>=20;
  const advanceLabel=(canAdvance||SkazStorage.advancementAvailable?.())?(SkazStorage.requiresLevelReview?.()?'Сверить уровни':atCap?'Развитие и умения':'Повысить уровень'):null;
