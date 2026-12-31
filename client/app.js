@@ -96,7 +96,7 @@ function sheetEditButtons(){
 }
 function sheetFields(edit){
  return '<div class="sheet-numbers">'+SkazStorage.statsFields.map(([key,title,min,max])=>
-  '<label>'+title+'<input type="number" min="'+min+'" max="'+max+'" required data-sheet-number="'+key+'" value="'+esc(edit.values[key])+'"></label>'
+  '<label>'+title+'<input type="number" min="'+min+'" max="'+max+'" required id="hero-number-'+key+'" data-sheet-number="'+key+'" value="'+esc(edit.values[key])+'"></label>'
  ).join('')+'</div><p class="small">Введи итоговые значения. Хиты, класс и данные героя сохраняются отдельно.</p>';
 }
 let releaseNumberNotice=null;
@@ -313,8 +313,8 @@ function biographySection(id,label){
    +(!allowed||pending?' disabled':'')+'>Подтвердить замену</button></details></div>':'')+'</section>';
 }
 function refreshAroundBiography(root,field,markup){
- // Disconnecting a textarea discards native undo. Validate the whole path
- // before changing anything, then refresh only siblings along that path.
+ // Disconnecting an editor discards native undo and partial number input.
+ // Validate the entire path before refreshing only its siblings.
  const template=document.createElement('template');
  template.innerHTML=markup;
  let next=template.content.getElementById(field.id);
@@ -323,8 +323,12 @@ function refreshAroundBiography(root,field,markup){
  for(let live=field;live!==root;live=live.parentNode,next=next.parentNode){
   if(!live||!next)return false;
   const shell=live.cloneNode(false);
-  // Ignore only client-side keyboard layout, never server attributes.
-  if(live===field)shell.style.removeProperty('--hero-editor-space');
+  // Ignore transient keyboard layout. Keep the checks on constraints and permissions.
+  if(live===field){
+   shell.style.removeProperty('--hero-editor-space');
+   // The live value already matched above. Only the original HTML default may differ.
+   if(field.matches('input[data-sheet-number]'))shell.defaultValue=next.defaultValue;
+  }
   if(live.matches('.hero-biography')){
    shell.style.removeProperty('padding-block-end');
    shell.classList.remove('compact-comparisons');
@@ -1762,6 +1766,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   }
  }
  const biographyField=page==='hero'&&document.activeElement?.matches?.('textarea[id^=hero-bio-input-]')?document.activeElement:null;
+ const activeEditor=biographyField||(sectionNav&&document.activeElement?.matches?.('input[data-sheet-number]')?document.activeElement:null);
  // A pending save can also remount a different editor while the player types.
  const readingAnchor=(change==='refresh'||biographyField)&&sectionNav&&!sectionTarget&&page==='hero'
   ?visibleBiographyAnchor(main,biographyField):null;
@@ -1867,8 +1872,8 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   if(!retainedPreparation){
    if(quick.parentElement!==home) home.append(quick);
    const markup=({hero,spells:spellsPage,journal,quests,map:mapPage,library,inventory:inventoryPage}[page]||hero)();
-   if(!biographyField||!sameCheckScope||!sectionNav||!SkazStorage.can('character')||
-      !refreshAroundBiography(main,biographyField,markup))main.innerHTML=markup;
+   if(!activeEditor||!sameCheckScope||!sectionNav||!SkazStorage.can('character')||
+      !refreshAroundBiography(main,activeEditor,markup))main.innerHTML=markup;
    if(page==='spells'){
     SkazSpellbook.restoreFilters(main);
     syncSlotHint(main.querySelector('#magic-slot-balances'));
@@ -2819,7 +2824,7 @@ const workspaceNoticeControls={
  journal:'.workspace-actions button, .events-filter select, #proposal-results :is(button,summary)',
  inventory:'#inventory-page :is(input, select, button, summary, .inventory-group, .inventory-grid [role="status"], .inventory-search + p, #inventory-results > p), .workspace-actions button',
  map:'.workspace-actions button, #campaign-map :is(input, select, button), .demo-map-details :is(summary, button)',
- hero:characterNoticeControls+', .hero-biography :is(button,textarea,h2), .rule-warnings summary',
+ hero:characterNoticeControls+', .hero-biography :is(button,textarea,h2), .sheet-numbers label, .rule-warnings summary',
  spells:characterNoticeControls+
   ', .play-hero-band :is(.play-hero-name strong, .play-armor-summary strong, .play-effects > div > span, .play-gold strong)'+
   ', .magic-resources .panel-title, #magic-slot-balances :is(button, .tracker-empty, .spell-stat), '+bookToolbarControls+
