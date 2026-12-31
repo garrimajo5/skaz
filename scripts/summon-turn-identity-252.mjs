@@ -49,7 +49,7 @@ async function checkActorNavigation(page,manager,tap,frame,verify){
     await tap(page.locator('#hero-jump-backstory'));
     assert.equal(await page.evaluate(()=>document.activeElement.id),'hero-backstory-heading');
     if(!draft){
-     await page.locator('#hero-bio-edit-backstory').press('Enter');
+     await page.locator('#sheet-edit').press('Enter');
      await story.fill('Встретили двух сов у маяка.\n'.repeat(12));
      await story.press('Control+Home');
      for(let i=0;i<5;i++)await story.press('ArrowDown');

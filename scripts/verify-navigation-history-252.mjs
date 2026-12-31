@@ -240,7 +240,7 @@ async function route(browser,width,height,theme,keyboard){
   }
   await activate(p.locator('.campaign-sections [data-target=people]'));
   await activate(menu('[data-page=hero]'));
-  await activate(p.locator('#hero-bio-edit-goals'));
+  await activate(p.locator('#sheet-edit'));
   const field=p.locator('#hero-bio-input-goals');
   await field.fill('Найти маяк');
   await p.goBack();await check(p,'spells');

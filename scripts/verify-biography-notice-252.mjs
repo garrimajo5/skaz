@@ -30,7 +30,7 @@ async function verify(page,id,unsent){
  assert.equal(info.focus,id,why);
  if(id.endsWith('-heading'))assert.equal(info.outline,'2px',why);
  assert.ok(info.visible&&!info.overlaps,why);
- assert.match(info.text,unsent?/новые правки ещё не сохранены/:/Союзники и организации · сохранено/);
+ assert.match(info.text,unsent?/Есть новые правки/:/Изменения сохранены/);
  if(info.mark){
   assert.ok(info.onCrest,why);
   assert.equal(info.mark,unsent?'draft':'saved',why);
@@ -57,7 +57,7 @@ async function scenario(browser,theme,unsent,width,height){
   const story=page.locator('#hero-bio-input-backstory');
   const snapshot=()=>story.evaluate(n=>[n.value,n.selectionStart,n.selectionEnd,n.selectionDirection]);
   await jump('backstory');
-  await page.locator('#hero-bio-edit-backstory').press('Enter');
+  await page.locator('#sheet-edit').press('Enter');
   await story.fill('Путешествие к маяку\n'.repeat(24));
   await story.press('Control+Home');
   for(let i=0;i<12;i++)await story.press('ArrowDown');
@@ -65,7 +65,7 @@ async function scenario(browser,theme,unsent,width,height){
   const before=await snapshot();
   assert.ok(before[2]>before[1]);
   await jump('allies');
-  await page.locator('#hero-bio-edit-allies').press('Enter');
+
   const field=page.locator('#hero-bio-input-allies');
   await field.fill('Дозорные у маяка');
   await page.setViewportSize({width,height});await frame(page);
@@ -73,17 +73,23 @@ async function scenario(browser,theme,unsent,width,height){
   const pending=new Promise(done=>release=done);
   await page.route(endpoint,async route=>{await pending;await route.continue()});
   const request=page.waitForRequest(endpoint);
-  await page.locator('#hero-bio-save-allies').press('Enter');
+  await page.locator('#sheet-save').press('Enter');
   await request;
   if(unsent)await field.fill('Другие дозорные');
   await jump('allies');
   release();
   await page.locator('#toast.show').waitFor();
-  await verify(page,'hero-allies-heading',unsent);
+  await verify(page,unsent?'hero-allies-heading':'sheet-edit',unsent);
+  if(!unsent){
+   await page.locator('#sheet-edit').press('Enter');
+   assert.equal(await story.inputValue(),before[0].trim());
+   await story.evaluate((el,args)=>el.setSelectionRange(...args),before.slice(1));
+   before[0]=before[0].trim();
+  }
   assert.equal(store.read().characterBiography.allies,'Дозорные у маяка');
   if(unsent)assert.equal(await field.inputValue(),'Другие дозорные');
   await jump('backstory');
-  for(let i=0;i<3;i++)await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
   const result=await verify(page,'hero-bio-input-backstory',unsent);
   assert.deepEqual(await snapshot(),before);
   if(result.mark){
@@ -96,7 +102,7 @@ async function scenario(browser,theme,unsent,width,height){
    await page.locator('#session-menu[open]').waitFor({state:'hidden'});
    assert.equal(await page.evaluate(()=>document.activeElement.id),'session-menu-trigger');
    await jump('backstory');
-   for(let i=0;i<3;i++)await page.keyboard.press('Tab');
+   await page.keyboard.press('Tab');
    assert.deepEqual(await snapshot(),before);
   }
   await page.setViewportSize({width:1180,height:820});

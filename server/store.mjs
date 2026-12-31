@@ -625,6 +625,14 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     },operation);
   }
   const withInventory=snapshot=>({...snapshot,inventory:readInventory(db,snapshot.context.characterId)});
+  function applyCharacterStats(payload,mutationId){
+    if(payload.stats&&read().characterStats?.ruleAcknowledgements&&!Object.hasOwn(payload.stats,'ruleAcknowledgements'))throw new AppError(409,'Обнови страницу: отсутствуют сохранённые согласования');
+    saveCharacterStats(db,payload,mutationId,read().context.characterId);
+    const current=read();
+    if([13,14,15,16,17].includes(current.advancement?.version)||current.multiclassProfile?.entryTraining.length)verifyStoredClass(current);
+    return current.state;
+  }
+
   function mutate(request, hash, label, apply, operation, allowStale, afterAuthorization) {
     const { mutationId, expectedRevision } = request;
     // Receipts belong to the originating window; another window cannot replay them.
@@ -1264,23 +1272,19 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       if(profileWriteFormat===14)throw profileUpgradePending();
       const payload=validateBiographyCommand(request);
       const hash=createHash('sha256').update(JSON.stringify({operation:'character-biography',expectedRevision:request.expectedRevision,payload})).digest('hex');
-      return mutate(request,hash,'Текстовый блок персонажа',()=>{
+      return mutate(request,hash,payload.changes?'Редактирование блоков персонажа':'Текстовый блок персонажа',()=>{
         const current=read();
         if(current.context.characterId!==payload.characterId)throw new AppError(409,'Выбран другой персонаж');
-        writeBiographyField(db,payload.characterId,payload.field,payload.value);
+        for(const [field,value] of Object.entries(payload.changes??{[payload.field]:payload.value}))
+          writeBiographyField(db,payload.characterId,field,value);
+        if(payload.stats)return applyCharacterStats(payload,request.mutationId);
         return current.state;
       },'character-biography');
     },
     saveCharacterStats: request => {
       const payload=validateStatsCommand(request);
       const hash=createHash('sha256').update(JSON.stringify({operation:'character-stats',expectedRevision:request.expectedRevision,payload})).digest('hex');
-      return mutate(request,hash,'Ручные характеристики персонажа',()=>{
-        if(payload.stats&&read().characterStats?.ruleAcknowledgements&&!Object.hasOwn(payload.stats,'ruleAcknowledgements'))throw new AppError(409,'Обнови страницу: отсутствуют сохранённые согласования');
-        saveCharacterStats(db,payload,request.mutationId,read().context.characterId);
-        const current=read();
-        if([13,14,15,16,17].includes(current.advancement?.version)||current.multiclassProfile?.entryTraining.length)verifyStoredClass(current);
-        return current.state;
-      },'character-stats');
+      return mutate(request,hash,'Ручные характеристики персонажа',()=>applyCharacterStats(payload,request.mutationId),'character-stats');
     },
     spellbook: () => { const current = read(); return { revision: current.revision, context: current.context, spellLearning:current.spellLearning, entries: readSpellbook(db,current.context.characterId).map(row=>alwaysPreparedOrigins(current.advancement).some(o=>o.catalogId===row.catalogId)?{...row,alwaysPrepared:true}:row) }; },
     setSpell: request => {

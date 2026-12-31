@@ -55,7 +55,7 @@ async function checkLateInset(theme,width,height){
   const settle=async()=>{await frame(page);await frame(page)};
   const text='Бакен за каменной грядой. Дозорный ждёт возвращения корабля. '.repeat(11);
   await page.locator('#hero-jump-backstory').press('Enter');
-  await page.locator('#hero-bio-edit-backstory').tap();
+  await page.locator('#sheet-edit').tap();
   await field.fill(text);await field.press('Shift+ArrowLeft');await settle();
   const before=await cursor();
   assert.deepEqual(before,[text,text.length-1,text.length,'backward',true]);
@@ -80,7 +80,7 @@ async function checkLateInset(theme,width,height){
    }
   }
   await resizeVisibleArea(page,null,null);await page.setViewportSize({width,height});await settle();
-  await page.locator('#hero-bio-cancel-backstory').tap();await settle();
+  await page.locator('#sheet-cancel').tap();await settle();
   assert.equal(await field.count(),0);
   assert.equal(await saved.textContent(),original);
   assert.equal(store.read().revision,start);
@@ -189,7 +189,7 @@ async function check(theme,wrapped,manual){
   await openSheet(page,theme);
   const jump=page.locator('#hero-jump-backstory'),field=page.locator('#hero-bio-input-backstory');
   await jump.press('Enter');
-  await page.locator('#hero-bio-edit-backstory').press('Enter');
+  await page.locator('#sheet-edit').press('Enter');
   const text=wrapped
    ?'Оставив дозорного на холме, путники прошли мимо большой башни, а потом поднялись к воротам. '.repeat(20)
    :Array.from({length:24},(_,i)=>i===9?'Синий маяк':('Строка '+(i+1))).join('\n');

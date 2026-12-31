@@ -36,8 +36,8 @@ async function check(browser,width,height,theme,current){
   const base='Найти маяк';
   const sent=current==='goals'?base:'Посетить башню';
   const input=page.locator('#hero-bio-input-'+current);
+  await page.locator('#sheet-edit').click();
   for(const key of new Set(['goals',current])){
-   await page.locator('#hero-bio-edit-'+key).click();
    await page.locator('#hero-bio-input-'+key).fill(key===current?base:sent);
   }
   await page.route(endpoint,async route=>{
@@ -48,7 +48,7 @@ async function check(browser,width,height,theme,current){
     await route.fulfill({response});
    }catch(error){committed.reject(error);throw error}
   },{times:1});
-  await page.locator('#hero-bio-save-goals').click();
+  await page.locator('#sheet-save').click();
   const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('missing save')),6000)});
   assert.equal(await Promise.race([committed.promise,timeout]),200);
   await input.focus();
@@ -60,17 +60,17 @@ async function check(browser,width,height,theme,current){
   await compose(' на ост');
   assert.equal(await input.inputValue(),base+' на ост');
   release.resolve();
-  await page.locator(current==='goals'?'#hero-block-goals [role=status]':'#hero-bio-edit-goals').waitFor();
+  await page.locator('#toast.show .biography-detail').waitFor();
   await compose(' на острове');
   await session.send('Input.insertText',{text:' на острове'});
   const expected=base+' на острове';
   assert.equal(await input.inputValue(),expected);
   assert.ok(await field.evaluate(el=>el===document.activeElement));
   await overlayKeyboard(page,false);
-  assert.deepEqual((await read()).characterBiography,{...start.characterBiography,goals:sent});
+  assert.deepEqual((await read()).characterBiography,{...start.characterBiography,goals:sent,[current]:base});
   assert.deepEqual(writes,[endpoint]);
-  await page.locator('#hero-bio-save-'+current).click();
-  await page.locator('#hero-bio-edit-'+current).waitFor();
+  await page.locator('#sheet-save').click();
+  await page.locator('#sheet-edit').waitFor();
   await page.reload();
   assert.equal(await page.locator('#hero-block-'+current+' .hero-biography-value').textContent(),expected);
   const end=await read();

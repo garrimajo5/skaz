@@ -50,16 +50,16 @@ async function check(browser,width,height,theme){
   await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
   await p.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
   await p.goto(origin+'/#hero');
-  await p.locator('#hero-bio-edit-goals').waitFor();
+  await p.locator('#sheet-edit').waitFor();
   assert.equal(await p.locator('body').getAttribute('data-theme'),theme);
-  const fields=await p.locator('[data-biography-action="edit"]').evaluateAll(list=>list.map(b=>b.dataset.biographyField));
+  const fields=await p.locator('[data-hero-section]').evaluateAll(list=>list.map(b=>b.dataset.heroSection).filter(id=>id!=='stats'));
   assert.equal(new Set(fields).size,8);
   const initial=await read();
   await checkJumps(p,width,height,fields);
   assert.equal((await read()).revision,initial.revision);
   for(const id of fields){
-   const edit=p.locator('#hero-bio-edit-'+id),input=p.locator('#hero-bio-input-'+id);
-   const save=p.locator('#hero-bio-save-'+id),cancel=p.locator('#hero-bio-cancel-'+id);
+   const edit=p.locator('#sheet-edit'),input=p.locator('#hero-bio-input-'+id);
+   const save=p.locator('#sheet-save'),cancel=p.locator('#sheet-cancel');
    const closed=async()=>{
     await edit.waitFor();
     await frame(p);
@@ -77,6 +77,10 @@ async function check(browser,width,height,theme){
    let selected=false;
    await holdEnter(p,edit,async()=>{
     await input.waitFor();
+    if(!selected){
+     assert.ok(await save.evaluate(e=>e===document.activeElement),id);
+     await input.focus();
+    }
     assert.ok(await input.evaluate(e=>e===document.activeElement),id);
     assert.equal(await input.inputValue(),value,id);
     if(!selected){
