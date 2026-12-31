@@ -403,7 +403,10 @@ async function checkReadingPosition(page,store){
   assert.equal(store.read().revision,initial+2);
   // Read midway through a section taller than the available space, with no
   // visible heading or editor to anchor the player during another refresh.
-  const allies=page.locator('#hero-block-allies');
+  // All sections have drafts. Read the other editor's text in the comparison.
+  await page.locator('#hero-bio-compare-allies').press('Enter');
+  const allies=page.locator('#hero-block-allies blockquote');
+  assert.equal(await allies.textContent(),store.read().characterBiography.allies);
   await page.locator('#hero-jump-allies').press('Enter');
   await allies.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
   const top=()=>allies.evaluate(el=>el.getBoundingClientRect().top);
@@ -417,9 +420,14 @@ async function checkReadingPosition(page,store){
   await other.locator('#sheet-edit').waitFor();
   await page.locator('#sync-check').press('Enter');
   await refresh();
-  assert.equal(await page.locator('#hero-block-appearance .hero-biography-value').textContent(),appearance);
+  await page.locator('#hero-bio-compare-appearance').waitFor({state:'attached'});
   assert.ok(Math.abs(await top()-reading)<=1,'The same paragraph stays visible');
   assert.equal(await input.inputValue(),'Мост через реку');
+  await page.locator('#hero-bio-compare-appearance').press('Enter');
+  assert.equal(await page.locator('#hero-block-appearance blockquote').textContent(),appearance);
+  await page.locator('#sheet-cancel').press('Enter');
+  await page.locator('#sheet-edit').waitFor();
+  assert.equal(await page.locator('#hero-block-appearance .hero-biography-value').textContent(),appearance);
   assert.equal(store.read().revision,initial+3);
  }finally{await other.close();}
 }
