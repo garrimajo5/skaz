@@ -3973,6 +3973,68 @@ test('Magic undo follows the same counter through a replaced numeric control and
  assert.deepEqual(JSON.parse(result),[[[false,'empty'],[true,'undo'],[true,'empty'],[true,'undo']],true]);
 });
 
+test('Magic slot undo resumes only a live book edit in the same route and character',()=>{
+ const result=harness({hash:'#spells'}).run(`(()=>{
+  const undo=$('#undo'),calls=[];
+  let context='first';
+  SkazStorage.contextKey=()=>context;
+  $('#toast').contains=el=>el===undo;
+  const slot={isConnected:true,closest:()=>null,focus(){calls.push('slot');document.activeElement=this;}};
+  document.activeElement=slot;
+  toast('Расход',()=>{},{resourceUndo:true});
+  const field={isConnected:true,form:{id:'personal-spell-search'},matches:s=>s==='input,select',
+   focus(options){calls.push(options.preventScroll?'edit':'scrolled');document.activeElement=this;}};
+  const restore=()=>{
+   document.activeElement=undo;
+   const focused=returnToastFocus();
+   if(focused!==slot&&focused!==field)calls.push('outside');
+  };
+  rememberToastFocus({relatedTarget:field});
+  restore();
+  field.isConnected=false;
+  restore();
+  field.isConnected=true;
+  field.form.id='other';
+  restore();
+  field.form.id='personal-spell-search';
+  routeVersion++;
+  restore();
+  routeVersion--;
+  context='second';
+  restore();
+  return JSON.stringify(calls);
+ })()`);
+ assert.deepEqual(JSON.parse(result),['edit','slot','slot','outside','outside']);
+});
+
+test('Magic keeps the first caption of the focused row clear without chasing another row',()=>{
+ const result=harness({hash:'#spells'}).run(`(()=>{
+  const calls=[];
+  workspaceVerticalBounds=()=>({top:0,bottom:250});
+  workspaceFocusMargin=()=>4;
+  fixedCrestBounds=()=>({left:8,right:52,top:8,bottom:52,clearTop:60});
+  window.scrollBy=options=>calls.push(options.top);
+  scheduleWorkspaceNotice=()=>{};
+  const box=(left,top,bottom)=>({left,right:left+140,top,bottom,height:bottom-top});
+  let end=133,peerEnd=end;
+  const previous={getBoundingClientRect:()=>box(16,-30,18)};
+  const peer={getBoundingClientRect:()=>box(16,12,peerEnd)};
+  const label={getBoundingClientRect:()=>box(180,12,end)};
+  const field={form:{id:'personal-spell-search',querySelectorAll:()=>[previous,peer,label]},
+   getBoundingClientRect:()=>box(180,end-46,end)};
+  readingFocusGroup=()=>label;
+  document.activeElement=field;
+  const reveal=()=>{revealReadingFocus(field);calls.push('end');};
+  reveal();
+  peerEnd=100;
+  reveal();
+  end=peerEnd=225;
+  reveal();
+  return JSON.stringify(calls);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[-48,'end','end','end']);
+});
+
 test('the Magic heading can clear the crest only if the focused slot stays above the dock',()=>{
  const result=harness({hash:'#spells'}).run(`(()=>{
   const calls=[],heading=$('#magic-slots-title'),brand=$('#sync-status');
