@@ -1,0 +1,131 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {resolve} from 'node:path';
+import {openStore} from '../server/store.mjs';
+import {createApp} from '../server/app.mjs';
+
+const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
+const large=process.argv.includes('--large-type');
+const browser=await chromium.launch({
+ ...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),
+ ignoreDefaultArgs:['--hide-scrollbars'],args:large?['--blink-settings=minimumFontSize=24']:[]
+});
+async function check(width,height,theme,changeValue){
+ const classAdvancement=true;
+ const store=openStore(':memory:',{campaignPeople:true,classAdvancement,coinWalletWrites:true});
+ const server=createApp(store,{classAdvancement});
+ const page=await browser.newPage({hasTouch:true,viewport:{width,height}});
+ page.setDefaultTimeout(5000);
+ try{
+  await new Promise((ok,fail)=>server.once('error',fail).listen(4337,'127.0.0.1',ok));
+  const writes=[],errors=[];
+  page.on('request',req=>{if(req.method()==='POST')writes.push(new URL(req.url()).pathname)});
+  page.on('pageerror',err=>errors.push(err.message));
+  await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
+  await page.goto('http://127.0.0.1:4337/#hero');
+  const edit=page.locator('#sheet-edit'),save=page.locator('#sheet-save');
+  await edit.waitFor();
+  await page.evaluate(()=>document.fonts.ready);
+  const start=store.read().revision;
+  const str=page.locator('#hero-number-str'),cha=page.locator('#hero-number-cha');
+  const review=page.locator('#dialog .stats-review');
+  const agree=review.locator('[data-rule-agree]');
+  const note=review.locator('[data-rule-note]');
+  const correct=async key=>{
+   await review.locator('#sheet-correct').tap();
+   await page.locator('#hero-number-'+key+':focus').waitFor();
+   await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+   assert.ok(await page.evaluate(()=>{
+    const el=document.activeElement,b=el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+   }),'Corrected number is reachable');
+  };
+  const goals=page.locator('#hero-bio-input-goals');
+  await edit.tap();
+  await goals.fill('Найти маяк');
+  await str.fill('31');
+  await cha.fill('32');
+  await save.tap();
+  await review.waitFor();
+  // Change which warning comes first and keep only the matching choice.
+  const index=changeValue?1:0;
+  await agree.nth(index).check();
+  await note.nth(index).fill('Благословение');
+  await correct(changeValue?'str':'cha');
+  const fixed=changeValue?str:cha,kept=changeValue?cha:str;
+  await fixed.fill('16');
+  await save.tap();
+  await review.waitFor();
+  assert.equal(await agree.count(),1);
+  assert.ok(await agree.isChecked());
+  assert.equal(await note.inputValue(),'Благословение');
+  assert.equal(store.read().revision,start);
+  assert.deepEqual(writes,[]);
+  if(changeValue){
+   await correct('cha');
+   await kept.fill('33');
+   await save.tap();
+   await review.waitFor();
+   assert.equal(await agree.isChecked(),false);
+   assert.equal(await note.inputValue(),'');
+  }
+  await review.locator('#sheet-confirm').tap();
+  await edit.waitFor();
+  assert.equal(store.read().revision,start+1);
+  assert.deepEqual(writes,['/api/character-biography']);
+  const rows=store.read().characterStats.ruleAcknowledgements??[];
+  assert.deepEqual(rows.map(row=>[row.key,row.note]),changeValue?[]:[['ability:str','Благословение']]);
+  assert.equal(store.read().characterBiography.goals,'Найти маяк');
+  await page.reload();
+  await edit.tap();
+  assert.equal(await kept.inputValue(),changeValue?'33':'31');
+  assert.equal(await fixed.inputValue(),'16');
+  assert.equal(await goals.inputValue(),'Найти маяк');
+  if(!changeValue){
+   // Correct the second number back to its saved value. A changed note is still a draft.
+   await cha.fill('32');
+   await save.tap();
+   await review.waitFor();
+   assert.ok(await agree.first().isChecked());
+   await note.first().fill('Условие изменилось');
+   await correct('cha');
+   await cha.fill('16');
+   await save.tap();
+   await review.waitFor();
+   assert.equal(await note.inputValue(),'Условие изменилось');
+   await review.locator('#sheet-confirm').tap();
+   await edit.waitFor();
+   assert.equal(store.read().characterStats.ruleAcknowledgements[0].note,'Условие изменилось');
+   assert.equal(store.read().revision,start+2);
+   await edit.tap();
+  }
+  await cha.fill('34');
+  await save.tap();
+  await review.waitFor();
+  await agree.last().check();
+  await note.last().fill('Только черновик');
+  await correct('cha');
+  const revision=store.read().revision;
+  await page.locator('#sheet-cancel').tap();
+  await edit.tap();
+  await cha.fill('34');
+  await save.tap();
+  await review.waitFor();
+  assert.equal(await agree.last().isChecked(),false);
+  assert.equal(await note.last().inputValue(),'');
+  assert.equal(store.read().revision,revision);
+  assert.deepEqual(errors,[]);
+  console.log(width,height,theme,'correction, note, reload OK');
+ }finally{
+  await page.close();
+  server.closeAllConnections();server.close();store.close();
+ }
+}
+try{
+ await check(390,844,'polar',false);
+ await check(320,568,'coal',true);
+ await check(568,320,'atlas',false);
+ await check(820,1180,'coal',false);
+ await check(1180,820,'atlas',true);
+ await check(1512,982,'polar',false);
+}finally{await browser.close()}
