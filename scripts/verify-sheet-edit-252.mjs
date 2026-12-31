@@ -93,13 +93,83 @@ async function checkNumberErrors(browser,width,height,theme){
  }finally{await p.close()}
 }
 
-const large=process.argv[3]==='--large-type';
+// Hold a real response until the next draft is already under the caret.
+async function checkDelayedSave(page,store,width,writes){
+ const endpoint='http://127.0.0.1:4337/api/character-biography';
+ const edit=page.locator('#sheet-edit'),save=page.locator('#sheet-save');
+ const initiative=page.locator('[data-sheet-number=initiative]');
+ const story=page.locator('#hero-bio-input-backstory');
+ const start=store.read().revision;
+ const snapshot=field=>field.evaluate(async el=>{
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  const b=el.getBoundingClientRect();
+  return {focus:document.activeElement===el,top:b.top,value:el.value,
+   hit:el===document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)};
+ });
+ for(const partial of [false,true]){
+  await edit.tap();
+  const original=await initiative.inputValue();
+  const sent='Маяк '+width+' '+partial;
+  await story.fill(sent);
+  if(partial)await initiative.fill('1');
+  let release;
+  const gate=new Promise(done=>{release=done});
+  await page.route(endpoint,async route=>{
+   const response=await route.fetch();
+   await gate;
+   await route.fulfill({response});
+  },{times:1});
+  try{
+   const done=page.waitForResponse(endpoint);
+   await Promise.all([page.waitForRequest(endpoint),save.tap()]);
+   await initiative.focus();
+   await page.keyboard.press('Control+A');
+   await page.keyboard.type(partial?'-':'13');
+   if(!partial)await page.keyboard.press('Shift+ArrowLeft');
+   const viewport=page.viewportSize();
+   if(width===320)await page.setViewportSize({width,height:212});
+   const before=await snapshot(initiative);
+   assert.ok(before.focus&&before.hit);
+   release();
+   await done;
+   await page.locator('#sheet-save:not([aria-disabled=true])').waitFor();
+   const after=await snapshot(initiative);
+   assert.ok(after.focus&&after.hit&&Math.abs(after.top-before.top)<=1,JSON.stringify({width,before,after}));
+   assert.equal(store.read().characterBiography.backstory,sent);
+   const clear=await initiative.evaluate(el=>{
+    const notice=document.querySelector('#toast.show[data-biography-status=unsent]');
+    if(!notice)return false;
+    const a=el.closest('label').getBoundingClientRect(),b=notice.getBoundingClientRect();
+    return a.top>=b.bottom||a.bottom<=b.top||a.left>=b.right||a.right<=b.left;
+   });
+   assert.ok(clear,'Draft receipt covers the number or its label');
+   // A number input has no selectionStart. Verify the actual next keystroke.
+   await page.keyboard.type('2');
+   assert.equal(await initiative.inputValue(),partial?'-2':'12');
+   await page.setViewportSize(viewport);
+   if(partial)await save.tap();
+   else await page.locator('#sheet-cancel').tap();
+   await edit.waitFor();
+   await page.reload();
+   await edit.tap();
+   assert.equal(await initiative.inputValue(),partial?'-2':original);
+   assert.equal(await story.inputValue(),sent);
+   await page.locator('#sheet-cancel').tap();
+  }finally{release()}
+ }
+ assert.deepEqual(writes,[endpoint,endpoint,endpoint]);
+ assert.equal(store.read().revision,start+3);
+ console.log(width,'delayed save, selection, partial negative number and cancel OK');
+}
+
+const delayed=process.argv[3]==='--delayed';
+const large=process.argv[delayed?4:3]==='--large-type';
 const store=createFieldFixture();
 const server=createApp(store);
 const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),ignoreDefaultArgs:['--hide-scrollbars'],args:large?['--blink-settings=minimumFontSize=24']:[]});
 try{
  await new Promise((ok,fail)=>server.once('error',fail).listen(4337,'127.0.0.1',ok));
- if(large){
+ if(large&&!delayed){
   for(const [width,height,theme] of [[320,212,'polar'],[375,260,'atlas'],[568,320,'coal'],[420,420,'atlas'],[320,568,'polar']]){
    await checkNumberErrors(browser,width,height,theme);
   }
@@ -115,6 +185,12 @@ try{
   const field=id=>page.locator('#hero-bio-input-'+id);
   await edit.waitFor();
   await page.evaluate(()=>document.fonts.ready);
+  if(delayed){
+   await checkDelayedSave(page,store,width,writes);
+   assert.deepEqual(errors,[]);
+   await page.close();
+   continue;
+  }
   const start=store.read();
   await edit.tap();
   assert.equal(await page.locator('.hero-biography textarea').count(),8);
