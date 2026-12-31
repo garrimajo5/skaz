@@ -91,8 +91,10 @@ async function shortNumbers(browser,width,theme){
    if(i)await p.keyboard.press('Tab');
    await settle(p);
    const field=inputs.nth(i);
+   assert.ok(await field.evaluate(el=>document.activeElement===el),'Tab must reach number '+i);
    const value=String(10+i);
-   await field.fill(value);
+   await p.keyboard.press('Control+A');
+   await p.keyboard.type(value);
    for(const height of [568,212,568]){
     await p.setViewportSize({width,height});await settle(p);
     const state=await field.evaluate(el=>{
