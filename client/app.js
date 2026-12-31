@@ -101,7 +101,7 @@ function needsInitialStats(edit){
  return edit.confirmInitialStats&&!SkazStorage.manualStats();
 }
 function hasSheetChanges(edit){
- if(needsInitialStats(edit))return true;
+ if(needsInitialStats(edit)||edit.reviewChoices?.size)return true;
  for(const [key] of SkazStorage.statsFields){
   const raw=edit.values[key].trim();
   if(sheetInteger(raw)!==(edit.base.abilities[key]??edit.base[key]))return true;
@@ -173,7 +173,7 @@ function reconcileSheetStats(edit,current){
  if(!edit?.unconfirmedStats||!canEditBlocks())return;
  const submitted=edit.unconfirmedStats;
  delete edit.unconfirmedStats;
- if(edit.sheetReceipt?.confirmed)edit.base=submitted;
+ if(edit.sheetReceipt?.confirmed){edit.base=submitted;delete edit.reviewChoices;}
  else if(JSON.stringify(current)===JSON.stringify(submitted))edit.base=current;
  delete edit.sheetReceipt;
 }
@@ -191,7 +191,7 @@ function readSheetNumbers(edit){
   if(Object.hasOwn(stats.abilities,key))stats.abilities[key]=value;
   else stats[key]=value;
  }
- if(!needsInitialStats(edit)&&JSON.stringify(stats)===JSON.stringify(edit.base))return;
+ if(!needsInitialStats(edit)&&!edit.reviewChoices?.size&&JSON.stringify(stats)===JSON.stringify(edit.base))return;
  return SkazProfileRules.reconcile({stats}).stats;
 }
 function beginSheetEdit(){
@@ -204,20 +204,60 @@ function beginSheetEdit(){
   biographyDrafts.set(id,{base:value,value,saving:false});
  }
 }
-function resumeSheetStats(){
- if(page!=='hero'||!sheetEdit)return false;
- const edit=sheetEdit,scope=biographyForScope(),dialog=$('#dialog');
- if(sheetEdit!==edit||edit.pending||!canEditBlocks()||!dialog.open)return true;
+function focusSheetNumberAfterDialog(edit,key,{initial=false}={}){
+ const scope=biographyForScope(),dialog=$('#dialog');
+ if(sheetEdit!==edit||edit.pending||!canEditBlocks()||!dialog.open)return;
  closeModal();
- if(dialog.open)return true;
- // The standard dialog close handler first restores the level button.
+ if(dialog.open)return;
+ // The standard dialog close handler first restores the trigger.
  dialog.addEventListener('close',()=>{
   if(dialog.open||page!=='hero'||scope!==biographyForScope()||sheetEdit!==edit||edit.pending||!canEditBlocks())return;
-  edit.confirmInitialStats=true;
+  if(initial)edit.confirmInitialStats=true;
   syncSheetDraftMark();
-  document.getElementById('hero-number-str')?.focus();
+  document.getElementById('hero-number-'+key)?.focus();
  },{once:true});
+}
+function resumeSheetStats(){
+ if(page!=='hero'||!sheetEdit)return false;
+ focusSheetNumberAfterDialog(sheetEdit,'str',{initial:true});
  return true;
+}
+function sameSheetStats(left,right){
+ // A server snapshot can include an empty acknowledgement list and reorder object keys.
+ return SkazStorage.statsFields.every(([key])=>
+  (left.abilities[key]??left[key])===(right.abilities[key]??right[key]))&&
+  JSON.stringify(left.ruleAcknowledgements??[])===JSON.stringify(right.ruleAcknowledgements??[]);
+}
+function reviewSheetNumbers(edit,warnings,stats,scope){
+ const choices=warnings.map(item=>{
+  const prior=edit.reviewChoices?.get(item.key);
+  return prior?.facts===item.facts?{...item,acknowledged:prior.checked,note:prior.note}:item;
+ });
+ modal('<h2>Проверить характеристики</h2><div class="stats-review" data-close-on-route-change>'+SkazProfileRules.render(choices,true,{stats})+'<div class="dialog-actions"><button id="sheet-confirm" class="primary">Сохранить всё</button><button id="sheet-correct">Исправить</button></div></div>');
+ const root=$('#dialog .stats-review');
+ SkazProfileRules.bindAgreementNotes(root,warnings);
+ const captureChoices=()=>{
+  // Save only the dialog draft. The explicit confirmation below still owns the write.
+  edit.reviewChoices=new Map();
+  let first;
+  warnings.forEach((item,index)=>{
+   const checked=root.querySelector('[data-rule-agree="'+index+'"]').checked;
+   const note=root.querySelector('[data-rule-note="'+index+'"]').value;
+   if(!checked)first??=item;
+   if(checked!==item.acknowledged||note!==item.note)edit.reviewChoices.set(item.key,{facts:item.facts,checked,note});
+  });
+  return first||warnings.find(item=>!item.acknowledged)||warnings[0];
+ };
+ $('#sheet-correct').onclick=()=>{
+  const target=captureChoices();
+  focusSheetNumberAfterDialog(edit,target.key.slice('ability:'.length));
+ };
+ $('#sheet-confirm').onclick=()=>{
+  captureChoices();
+  const reviewed={...stats,ruleAcknowledgements:SkazProfileRules.readAcknowledgements(root,warnings)};
+  closeModal();
+  if(sheetEdit===edit&&scope===biographyForScope())void sheetAction('save',{source:JSON.stringify(stats),stats:reviewed});
+ };
 }
 function redrawSheetEdit(){
  if(page!=='hero')return;
@@ -253,8 +293,8 @@ async function sheetAction(action,approved){
   stats=readSheetNumbers(edit);
   if(stats){
    const latest=SkazStorage.stats();
-   if(JSON.stringify(edit.base)!==JSON.stringify(latest)){
-    if(JSON.stringify(stats)!==JSON.stringify(latest)){
+   if(!sameSheetStats(edit.base,latest)){
+    if(!sameSheetStats(stats,latest)){
      const updatedFields=SkazStorage.statsFields.filter(([key])=>
       (latest.abilities[key]??latest[key])!==(edit.base.abilities[key]??edit.base[key]));
      const differences=updatedFields.map(([key,title])=>{
@@ -274,25 +314,28 @@ async function sheetAction(action,approved){
        toast('Характеристики снова изменились. Нажми «Сохранить», чтобы сверить их.',undefined,{error:true});
        return;
       }
+      // Accept changed numbers and saved agreements, retaining independent drafts.
+      for(const key of edit.reviewChoices?.keys()??[]){
+       const ability=key.slice('ability:'.length);
+       const previous=edit.base.ruleAcknowledgements?.find(row=>row.key===key);
+       const incoming=latest.ruleAcknowledgements?.find(row=>row.key===key);
+       if((updatedFields.some(([id])=>id===ability)&&sheetInteger(edit.values[ability].trim())!==latest.abilities[ability])||
+          JSON.stringify(previous)!==JSON.stringify(incoming))edit.reviewChoices.delete(key);
+      }
       edit.base=latest;
       for(const [key] of updatedFields)edit.values[key]=String(latest.abilities[key]??latest[key]);
       redrawSheetEdit();
      };
      return;
     }
-    stats=undefined;
-   }else if(approved&&approved.source===JSON.stringify(stats))stats=approved.stats;
-   else{
+    edit.base=latest;
+    stats=edit.reviewChoices?.size?latest:undefined;
+   }
+   if(stats&&approved&&approved.source===JSON.stringify(stats))stats=approved.stats;
+   else if(stats){
     const warnings=SkazProfileRules.warnings({stats});
-    if(warnings.some(item=>!item.acknowledged)){
-     modal('<h2>Проверить характеристики</h2><div class="stats-review" data-close-on-route-change>'+SkazProfileRules.render(warnings,true,{stats})+'<div class="dialog-actions"><button id="sheet-confirm" class="primary">Сохранить всё</button><button id="sheet-correct">Исправить</button></div></div>');
-     SkazProfileRules.bindAgreementNotes(document,warnings);
-     $('#sheet-correct').onclick=()=>closeModal();
-     $('#sheet-confirm').onclick=()=>{
-      const reviewed={...stats,ruleAcknowledgements:SkazProfileRules.readAcknowledgements(document,warnings)};
-      closeModal();
-      if(sheetEdit===edit)void sheetAction('save',{source:JSON.stringify(stats),stats:reviewed});
-     };
+    if(warnings.length&&(edit.reviewChoices?.size||warnings.some(item=>!item.acknowledged))){
+     reviewSheetNumbers(edit,warnings,stats,scope);
      return;
     }
    }
@@ -304,6 +347,7 @@ async function sheetAction(action,approved){
   const sent=new Map([...biographyDrafts].map(([key,draft])=>[key,draft.value]));
   await SkazStorage.saveBiography(changes,stats);
   if(scope!==biographyForScope()||sheetEdit!==edit)return;
+  delete edit.reviewChoices;
   if(before!==JSON.stringify(edit.values)||[...sent].some(([key,value])=>biographyDrafts.get(key)?.value!==value)){
    if(stats)edit.base=SkazStorage.stats();
    for(const [id,draft] of biographyDrafts){
@@ -4330,6 +4374,7 @@ document.addEventListener('input',e=>{
  if(key&&page==='hero'){
   biographyForScope();
   if(sheetEdit&&Object.hasOwn(sheetEdit.values,key)){
+   sheetEdit.reviewChoices?.delete('ability:'+key);
    sheetEdit.values[key]=e.target.value;
    syncSheetDraftMark();
   }
