@@ -359,6 +359,39 @@ async function checkCrestClearance(){
    return {x,y,hit:y>r.top&&y<r.bottom&&el.contains(document.elementFromPoint(x,y))};
   });
   assert.ok(point.hit,JSON.stringify(point));
+  // Tap the other side of the same boundary. A rotation with the menu
+  // open must not spend a slot or move the target on returning.
+  const writes=[];
+  page.on('request',req=>{if(req.url()===url)writes.push(req.method())});
+  const trigger=page.locator('#session-menu-trigger');
+  const menuOpen=()=>page.locator('#session-menu[open]').count();
+  const edge=()=>trigger.evaluate(el=>{
+   const r=el.getBoundingClientRect();
+   const x=r.right-3,y=r.top+r.height/2;
+   return {x,y,hit:el.contains(document.elementFromPoint(x,y)),focused:document.activeElement===el};
+  });
+  const slotBox=await first.boundingBox();
+  const crest=await edge();
+  assert.ok(crest.hit);
+  await page.touchscreen.tap(crest.x,crest.y);
+  await settle();
+  assert.equal(await menuOpen(),1);
+  for(const [width,height,left] of [[844,390,36],[390,844,0]]){
+   await page.setViewportSize({width,height});
+   await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{left,right:0,top:0,bottom:0}});
+   await settle();
+   assert.equal(await menuOpen(),1);
+   const logo=await trigger.boundingBox();
+   assert.ok(logo.x>=left&&logo.width>=44&&logo.height>=44);
+  }
+  await page.keyboard.press('Escape');
+  await settle();
+  assert.equal(await menuOpen(),0);
+  assert.deepEqual(await edge(),{...crest,focused:true});
+  assert.ok(await first.evaluate((el,{x,y})=>el.contains(document.elementFromPoint(x,y)),point));
+  assert.deepEqual(await first.boundingBox(),slotBox);
+  assert.deepEqual(writes,[]);
+  assert.equal((await workspace()).revision,start.revision);
   await Promise.all([page.waitForResponse(url),page.touchscreen.tap(point.x,point.y)]);
   await ready();
   assert.equal((await workspace()).state.slots[1],start.state.slots[1]-1);
@@ -368,7 +401,7 @@ async function checkCrestClearance(){
   assert.deepEqual(end.state.slots,start.state.slots);
   assert.equal(end.revision,start.revision+2);
   assert.equal(await page.locator('#session-menu[open]').count(),0);
-  console.log('crest clearance, left-edge tap and restore OK');
+  console.log('crest clearance, menu rotation, left-edge tap and restore OK');
  }finally{await page.close()}
 }
 
