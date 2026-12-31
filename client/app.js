@@ -2281,7 +2281,7 @@ function modal(html,{retainView=false,onCancel=null,focusReturn=null,revealFocus
   deferredCrestReveal=null;
   const active = document.activeElement;
   const action = focusReturn || active?.closest('#main .workspace-actions button[id], #play-checks') || active?.closest(catalogResultSelector);
-  const trigger = action || active?.closest('#create-personal-quest-empty, [data-personal-edit]') || active?.closest(inventoryReadSelector) || active?.closest('#edit-stats, #workspace-health, #workspace-wallet, #quick-note, #play-note, [data-review-proposal], #advance-class, #play-summons, #play-summon-stat-block, [data-play-turn-counter]');
+  const trigger = action || active?.closest('#create-personal-quest-empty, [data-personal-edit]') || active?.closest(inventoryReadSelector) || active?.closest('#edit-stats, #workspace-health, #workspace-wallet, #quick-note, #play-note, [data-review-proposal], #advance-class, #play-summons, #play-summon-stat-block, #play-remove-active-summon, [data-play-turn-counter]');
   const returnEntry=trigger?.dataset?.catalogEntry!==undefined && typeof SkazCatalog!=='undefined'
     ? SkazCatalog.captureResultFocus?.(trigger,{fromDialog:true}) : null;
   workspaceDialogTrigger = trigger ? {trigger, returnEntry, workspaceAction:Boolean(action), route:routeVersion, context:SkazStorage.contextKey()} : null;
@@ -2401,7 +2401,8 @@ function revealWorkspaceDialogTrigger(target,workspaceAction){
   revealBelowHeroToolbar(target);
   return;
  }
- if(target.matches?.(headerControlSelector)||target.dataset?.catalogBookId||target.dataset?.playCharges||target.id==='play-note'||target.id==='play-summon-stat-block'){
+ if(target.matches?.(headerControlSelector)||target.dataset?.catalogBookId||target.dataset?.playCharges||target.id==='play-note'||
+    target.id==='play-summon-stat-block'||target.id==='play-remove-active-summon'){
   revealReadingFocus(target);
   return;
  }
@@ -4523,7 +4524,7 @@ function rememberWorkspaceResizeFocus(event,castingEntry=false){
  const resourceControl=event.target.closest?.(inventoryAmountSelector)||event.target.closest?.(magicTrackerSelector)||
   event.target.closest?.('#play-summon-stat-block, #skip-to-resources, #play-resource-toggle, #quick-filter-exhausted, #rest, #quick-tools-toggle, #quick-resource-list:focus, #quick-resource-list :is(button, .tracker-empty), [data-play-turn-counter]');
  const castChoice=event.target.closest?.('[data-play-cast-select], [data-play-cast-level]');
- const reading=(castingEntry&&event.target)||event.target.closest?.('#play-remove-active-summon:focus-visible')||
+ const reading=(castingEntry&&event.target)||event.target.closest?.('#play-remove-active-summon')||
   event.target.closest?.(headerControlSelector)||event.target.closest?.(inventoryReadSelector)||
   event.target.closest?.('#inventory-page :is(#inventory-query, #inventory-attunement, #inventory-search button, [data-inventory-group])')||
   event.target.closest?.('#play-actions-title, .play-spell-scopes button')||
