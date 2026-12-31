@@ -4846,7 +4846,11 @@ document.addEventListener('mouseup',clearWorkspacePress,true);
 document.addEventListener('keydown',clearWorkspacePress,true);
 window.addEventListener('blur',clearWorkspacePress);
 $('#main')?.addEventListener('focusin',event=>{
- rememberSheetEditor(page==='hero'&&event.target.matches?.('.hero-biography-block textarea')?event.target:null);
+ // A section jump focuses the heading. With all eight editors open,
+ // remember its field instead of falling back to the first visible one.
+ const section=page==='hero'&&event.target.matches('textarea,.hero-block-header h2')
+  ?event.target.closest('.hero-biography-block'):null;
+ rememberSheetEditor(section?.querySelector('textarea'));
  if(document.body.dataset.concentrationQuestion==='true'&&event.target.matches?.(':is(button,a,summary):focus-visible')){
   requestAnimationFrame(()=>revealBelowCheck(event.target));
  }
