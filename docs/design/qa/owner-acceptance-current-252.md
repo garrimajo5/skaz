@@ -8,6 +8,8 @@
 
 Запусти `node scripts/verify-sheet-edit-252.mjs PLAYWRIGHT_PACKAGE_JSON --delayed` и повтори с флагом `--large-type` в конце. Проверка задерживает ответ на локальную запись, вводит следующую правку и проверяет результат после перезагрузки. В отдельном случае между минусом и цифрой приходит ответ сервера.
 
+При переходе с 320×212 на 1180×820 с крупным шрифтом уведомление должно снова показывать полную фразу. [Промежуточный вариант](owner-sheet-252/notice-tablet-before.png) · [После](owner-sheet-252/notice-tablet-after.png). Проверка — `node scripts/verify-biography-notice-252.mjs PLAYWRIGHT_PACKAGE_JSON --large-type`.
+
 ## Сравнение версий на телефоне · 31 декабря
 
 [До правки на 4a8ec280](owner-sheet-252/compare-wrapped.png) · [После](owner-sheet-252/compare-fixed.png). Edge, «Атлас», 390×844, минимальный шрифт 24 px.
