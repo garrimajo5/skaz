@@ -160,7 +160,7 @@ async function shortEditor(browser,width,theme){
    await field.fill(value);
    await p.keyboard.press('Control+End');
    for(let i=0;i<5;i++)await p.keyboard.press('Shift+ArrowLeft');
-   for(const height of [212,261,260,568,212]){
+   for(const height of [212,261,260,349,350,568,212]){
     await resize(height);
     const state=await field.evaluate(el=>{
      const box=el.getBoundingClientRect();
