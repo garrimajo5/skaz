@@ -104,18 +104,18 @@ function showNumberError(field,text){
  const dismiss=toast(text,undefined,{error:true,dismissible:true});
  const notice=$('#toast');
  notice.dataset.numberError=field.dataset.sheetNumber;
- // Browsers can retarget a tap at the edge to Cancel behind the notice.
+ // Suppress the synthetic click at touchstart, even if the notice expires before lift.
  const consumeTap=event=>{
   event.preventDefault();
   dismiss();
  };
- notice.addEventListener('touchend',consumeTap,{passive:false});
+ notice.addEventListener('touchstart',consumeTap,{passive:false});
  field.addEventListener('input',dismiss);
  field.addEventListener('blur',dismiss);
  releaseNumberNotice=()=>{
   field.removeEventListener('input',dismiss);
   field.removeEventListener('blur',dismiss);
-  notice.removeEventListener('touchend',consumeTap);
+  notice.removeEventListener('touchstart',consumeTap);
   delete notice.dataset.numberError;
   releaseNumberNotice=null;
  };

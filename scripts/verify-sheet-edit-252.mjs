@@ -46,7 +46,19 @@ async function checkNumberErrors(browser,width,height,theme){
    assert.ok(hit.focus&&hit.input&&hit.message,JSON.stringify({width,height,key,hit}));
    if(hit.point){
     // A tap on an error must not activate Cancel underneath it.
-    await p.touchscreen.tap(...hit.point);
+    if(!covered&&width===320&&height===212){
+     const cdp=await p.context().newCDPSession(p);
+     const [x,y]=hit.point;
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+     try{
+      await toast.waitFor({state:'hidden',timeout:1500});
+      // Lift only after the original five-second notice lifetime.
+      await p.waitForTimeout(5100);
+     }finally{
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      await cdp.detach();
+     }
+    }else await p.touchscreen.tap(...hit.point);
     await toast.waitFor({state:'hidden'});
     assert.equal(await draft.inputValue(),'Северный мост');
     await field.tap();
