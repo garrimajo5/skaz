@@ -832,7 +832,7 @@ const SkazStorage = (() => {
   const quickInventoryOrigins=new WeakMap();
   function matchesQuickInventoryWrite(command,payload){
     const origin=quickInventoryOrigins.get(command);
-    return origin!==undefined&&origin===contextKey()&&command.characterId===activeContext?.characterId&&
+    return origin!==undefined&&origin.context===contextKey()&&command.characterId===activeContext?.characterId&&
       payload.revision===command.expectedRevision+1&&sameWorkspaceContext(payload.context)&&
       (!payload.affectedContext||sameWorkspaceContext(payload.affectedContext));
   }
@@ -842,18 +842,20 @@ const SkazStorage = (() => {
     const payload=await submitPending();
     if(quickInventoryOrigins.has(command)){
       const current=matchesQuickInventoryWrite(command,payload);
+      const {itemName}=quickInventoryOrigins.get(command);
       quickInventoryOrigins.delete(command);
       if(command.operation==='inventory-undo'){
         // A successful retry removes its button. Leave a newly focused menu action alone.
         if(retryUndo&&document.activeElement?.id==='session-menu-trigger')closeSessionMenuForAction();
-        toast(current?inventoryUndoneMessage:'Сервер подтвердил отмену. Данные игры обновлены.',undefined,{workspaceTop:true});
+        if(current)toast(itemName?'Возвращено: '+itemName:inventoryUndoneMessage,undefined,{workspaceTop:true,itemReceipt:itemName});
+        else toast('Сервер подтвердил отмену. Данные игры обновлены.',undefined,{workspaceTop:true});
       }
-      else if(current&&can('character'))offerSpendUndo(command);
+      else if(current&&can('character'))offerSpendUndo(command,itemName);
     }
     return payload;
   }
 
-  function offerSpendUndo(command){
+  function offerSpendUndo(command,itemName){
     const key=snapshotKey();
     const undo=async()=>{
       if(key!==snapshotKey()||command.characterId!==activeContext?.characterId){
@@ -861,10 +863,10 @@ const SkazStorage = (() => {
         return;
       }
       try{
-        await campaignCommand('inventory-undo',{characterId:command.characterId,targetMutationId:command.mutationId},undefined,{quickInventory:true});
+        await campaignCommand('inventory-undo',{characterId:command.characterId,targetMutationId:command.mutationId},undefined,{quickInventory:{itemName}});
       }catch(error){toast(error.message,undefined,{error:true,persistent:true});}
     };
-    toast('Списан 1 предмет',undo,{spentItemId:command.catalogId});
+    toast(itemName?'−1 · '+itemName:'Списан 1 предмет',undo,{spentItemId:command.catalogId,itemReceipt:itemName});
   }
 
   async function submitPending() {
@@ -1394,7 +1396,7 @@ const SkazStorage = (() => {
     const limit=largePackage?8*1024*1024+4096:512*1024;
     if(new Blob([JSON.stringify(command)]).size>limit)throw new Error(largePackage?'Пакет больше 8 МиБ. Для переноса используй резервную копию SQLite.':'Команда больше 512 КиБ. Для переноса используй резервную копию SQLite.');
     pending = { ...command, operation, ...(formDraftKey ? { formDraftKey } : {}) };
-    if(quickInventory)quickInventoryOrigins.set(pending,contextKey());
+    if(quickInventory)quickInventoryOrigins.set(pending,{context:contextKey(),itemName:quickInventory.itemName});
     rememberDraft();
     if(closeDialog)closeModal();
     const payload = await sendPending();
@@ -2333,7 +2335,7 @@ const SkazStorage = (() => {
   async function spendInventoryOne(item,key){
     if(key!==snapshotKey()||!can('character')||!item?.catalogId||item.quantity<1)throw new Error('Игра или права изменились');
     const info=item.entry?.item||item.entry?.artifact;if(info?.charges||!['potion','scroll'].includes(info?.type))throw new Error('Это не расходник');
-    return campaignCommand('inventory-remove',{characterId:activeContext.characterId,catalogId:item.catalogId,quantity:1},undefined,{quickInventory:true});
+    return campaignCommand('inventory-remove',{characterId:activeContext.characterId,catalogId:item.catalogId,quantity:1},undefined,{quickInventory:{itemName:item.entry.name?.ru}});
   }
   function spellbookWithPreparation(entries){
     return entries.map(({alwaysPrepared,...entry})=>alwaysPreparedIds.has(entry.catalogId)?{...entry,alwaysPrepared:true}:entry);

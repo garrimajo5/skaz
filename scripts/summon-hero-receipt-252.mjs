@@ -144,3 +144,85 @@ export async function checkHeroReceipt({page,l,id,tap,add},dir,theme,width,heigh
   console.log(theme,width,height,'OK');
  }finally{gate.resolve();await page.close()}
 }
+
+export async function checkItemReceipt({page,l,id,tap,add},dir,theme,width,height){
+ const origin=new URL(page.url()).origin;
+ const read=async()=>await (await fetch(origin+'/api/workspace?include=inventory')).json();
+ const ready=async()=>{await l('#sync-status[data-state=ready]').waitFor();await frame(page)};
+ const actor=l('#play-actor-next'),hero=l('#play-actor-prev');
+ const toast=l('#toast.show'),undo=toast.locator('#undo');
+ const item='srd51:2014:item:potion-of-cloud-giant-strength';
+ const name='Зелье силы облачного великана';
+ try{
+  await page.setViewportSize({width,height});await frame(page);
+  await tap(l('#play-battle-toggle'));
+  const summon=await add(1,'Ворон');
+  assert.ok(summon);
+  await tap(hero);
+  const before=await read();
+  await tap(l('[data-play-spend="'+item+'"]'));
+  await undo.waitFor();await ready();
+  assert.equal(await undo.getAttribute('aria-label'),'Отменить списание: '+name);
+  assert.deepEqual((await read()).inventory,before.inventory.filter(row=>row.catalogId!==item));
+  const button=await undo.elementHandle();
+  const checkOwner=async()=>{
+   assert.equal(await id(),summon);
+   assert.ok(await button.evaluate(el=>el===document.querySelector('#undo')));
+   assert.equal(await undo.getAttribute('aria-label'),'Отменить списание у героя: '+name);
+   assert.ok(await toast.evaluate(el=>{
+    const owner=el.querySelector('[data-resource-owner]');
+    const r=owner.getBoundingClientRect();
+    const b=el.getBoundingClientRect();
+    // Passive text deliberately ignores pointer events. Hit-test only the button.
+    const action=el.querySelector('#undo'),a=action.getBoundingClientRect();
+    // Inline glyphs can extend beyond line-height. The enclosing toast must contain them.
+    return owner.textContent==='Герой'&&r.width>0&&owner.parentElement.clientWidth>1&&
+     r.left>=b.left-1&&r.right<=b.right+1&&r.top>=b.top-1&&r.bottom<=b.bottom+1&&
+     r.top>=0&&r.bottom<=innerHeight&&
+     action.contains(document.elementFromPoint(a.left+a.width/2,a.top+a.height/2))&&
+     [...document.querySelectorAll('.play-hero-band > *, .play-actor-tools button, #play-remove-active-summon')].every(node=>{
+      const x=node.getBoundingClientRect();
+      return !x.width||!x.height||b.right<=x.left+1||b.left>=x.right-1||b.bottom<=x.top+1||b.top>=x.bottom-1;
+     });
+   }),theme+' '+width+' visible hero label and unobstructed summon');
+  };
+  await tap(actor);await checkOwner();
+  await page.screenshot({path:join(dir,theme+'-'+width+'-item.png')});
+  await tap(hero);
+  assert.equal(await undo.getAttribute('aria-label'),'Отменить списание: '+name);
+  await tap(actor);
+  await page.setViewportSize({width:height,height:width});await frame(page);await frame(page);
+  await checkOwner();
+  await tap(undo);await ready();
+  assert.equal(await id(),summon);
+  assert.equal(await toast.locator('[data-resource-owner]').textContent(),'Герой');
+  assert.equal(await toast.locator('.undo-detail').textContent(),'Возвращено: '+name);
+  const end=await read();
+  assert.equal(end.revision,before.revision+2);
+  assert.deepEqual(end.inventory,before.inventory);
+  assert.deepEqual(end.state,before.state);
+  // A delayed reply may land on the character sheet. Its passive label must not need scrolling.
+  await tap(hero);
+  const gate=Promise.withResolvers(),remove=origin+'/api/inventory/remove';
+  await page.route(remove,async route=>{
+   const response=await route.fetch();
+   await gate.promise;
+   await route.fulfill({response});
+   await response.dispose();
+  },{times:1});
+  try{
+   await Promise.all([page.waitForRequest(remove),tap(l('[data-play-spend$=":potion-of-storm-giant-strength"]'))]);
+   await tap(l('nav:visible [data-page=hero]:visible').first());
+  }finally{gate.resolve()}
+  await undo.waitFor();await ready();
+  assert.equal(await undo.getAttribute('aria-label'),'Отменить списание: Зелье силы штормового великана');
+  assert.ok(await toast.evaluate(el=>{
+   const label=el.firstElementChild;
+   return label.clientWidth<=1||label.scrollHeight<=label.clientHeight+1&&label.scrollWidth<=label.clientWidth+1;
+  }),'passive item label clipped on sheet');
+  await tap(undo);await ready();
+  assert.equal(await l('body').getAttribute('data-page'),'hero');
+  assert.deepEqual((await read()).inventory,before.inventory);
+  console.log(theme,width,height,'item receipt OK');
+ }finally{await page.close()}
+}

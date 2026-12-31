@@ -2942,11 +2942,13 @@ function syncResourceOwner(message){
  if(!owner)return false;
  const summon=page==='play'&&Boolean($('.play-screen[data-play-summon-id]'));
  const label=summon?'Герой':'';
- if(owner.textContent!==label){
-  owner.textContent=label;
-  const undo=message.querySelector('#undo');
-  if(undo){
-   const action=summon?'Отменить изменение героя':'Отменить';
+ if(owner.textContent!==label)owner.textContent=label;
+ const undo=message.querySelector('#undo');
+ if(undo){
+  const item=undo.dataset?.itemReceipt;
+  const action=item?(summon?'Отменить списание у героя: ':'Отменить списание: ')+item:
+   summon?'Отменить изменение героя':'Отменить';
+  if(undo.getAttribute('aria-label')!==action){
    undo.setAttribute('aria-label',action);
    undo.title=action;
   }
@@ -3115,6 +3117,8 @@ function positionWorkspaceNotice(campaign=false){
  if(sheetReceipt&&clipped())shift=undefined;
  if(shift===undefined&&!undoReceipt){
   message.classList.add('workspace-notice-compact');
+  // A delayed spend can arrive on another page. Its passive label cannot scroll.
+  if(message.querySelector('#undo[data-item-receipt]')&&clipped())message.classList.add('undo-receipt-tight');
   shift=offset();
   if(shift===undefined&&(page==='hero'||page==='spells'))shift=offset(0);
   // On very short screens, protect editing controls first.
@@ -3209,6 +3213,16 @@ function positionWorkspaceNotice(campaign=false){
     shift=undefined;
    }
   }
+ }
+ // Keep the hero visible beside Undo when the item and its action cannot fit together.
+ if(shift===undefined&&heroReceipt&&message.querySelector('#undo[data-item-receipt]')){
+  message.classList.add('workspace-notice-icon-only','summon-undo');
+  shift=besideSummon();
+  if(shift===undefined){
+   message.classList.add('summon-undo-stack');
+   shift=besideSummon();
+  }
+  if(shift===undefined)message.classList.remove('workspace-notice-icon-only','summon-undo','summon-undo-stack');
  }
  if(shift===undefined&&message.querySelector('#undo')){
   message.classList.add('workspace-notice-action-only');
@@ -3371,7 +3385,7 @@ function confirmResourceNotice(acknowledged){
  }
  scheduleWorkspaceNotice();
 }
-function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,persistent=false,inDialog=false,dialogTop=false,workspaceTop=false,dialogAction=null,castUndoId=null,spentItemId=null,undoControl=null,resourceUndo=false,resourceProblem=false,queuedUndo=false,checkReceipt=false,receiptLabel=null,slotBalance=null,bookSaved=false,biographyStatus=''}={}){
+function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,persistent=false,inDialog=false,dialogTop=false,workspaceTop=false,dialogAction=null,castUndoId=null,spentItemId=null,itemReceipt=null,undoControl=null,resourceUndo=false,resourceProblem=false,queuedUndo=false,checkReceipt=false,receiptLabel=null,slotBalance=null,bookSaved=false,biographyStatus=''}={}){
  const notification=$('#toast'),dialog=$('#dialog');
  dismissBookNotice=null;
  dismissBiographyConflict=null;
@@ -3458,17 +3472,18 @@ function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,
  notification.dataset.position=(workspaceTop||checkReceipt||resourceProblem||inDialog&&dialogTop||undo&&!error&&!persistent&&!inDialog)?'top':'default';
  const undoMarkup='<button id="undo" title="Отменить" aria-label="Отменить"><span class="toast-undo-label">Отменить</span><span class="toast-undo-icon" data-ui-icon="undo" aria-hidden="true"></span></button>';
  const detail=esc(text)+(resourceMutationId?' · <span class="resource-receipt" data-alternate="сохранено"><span data-resource-status>в очереди</span></span>':'');
- const shortReceipt=queuedUndo?'<span data-ui-icon="pending"></span>Отмена':esc(receiptLabel||'');
+ const shortReceipt=itemReceipt?(undo?'−1 шт.':'+1 шт.'):queuedUndo?'<span data-ui-icon="pending"></span>Отмена':esc(receiptLabel||'');
  const body=slotBalance?`<span class="slot-notice-detail">${detail}</span><span class="slot-notice-balance" aria-hidden="true"><span data-ui-icon="pending"></span>${esc(slotBalance)}</span>`:shortReceipt?`<span class="undo-detail">${detail}</span><span class="undo-short" aria-hidden="true">${shortReceipt}</span>`:detail;
  const receipt=biographyStatus
   ?`<span class="biography-detail">${body}</span><span class="biography-short" aria-hidden="true">${biographyStatus==='saved'?'Сохранено':'Черновик'}</span>`
   :body;
- const owner=resourceUndo?'<span data-resource-owner></span>':'';
+ const owner=resourceUndo||itemReceipt?'<span data-resource-owner></span>':'';
  notification.innerHTML=`<span${shortReceipt?' class="undo-status"':''}${persistent||dialogTop?' tabindex="0"':''}>${owner}${receipt}</span>${undo?undoMarkup:''}`;
+ if(itemReceipt&&undo)notification.querySelector('#undo').dataset.itemReceipt=itemReceipt;
  notification.classList.add('show');
  positionDialogNotice();
  if(workspaceNoticeVisible())positionWorkspaceNotice();
- else {if(resourceUndo)syncResourceOwner(notification);resetWorkspaceNoticeLayout(notification);}
+ else {if(resourceUndo||itemReceipt)syncResourceOwner(notification);resetWorkspaceNoticeLayout(notification);}
  if(page==='campaign')SkazCampaign.scheduleNotice();
  if(undo){
   const action=$('#undo');

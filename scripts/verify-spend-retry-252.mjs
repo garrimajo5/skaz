@@ -176,7 +176,7 @@ async function check(browser,width,height,theme,mode){
     assert.ok(menu.clear&&menu.fits,JSON.stringify({width,mode,menu}));
    }
    assert.equal(await page.locator('#toast.show[data-kind=error]').count(),0);
-   assert.match(await page.locator('#toast.show').innerText(),/Операция инвентаря отменена/);
+   assert.equal(await page.locator('#toast.show .undo-detail').textContent(),'Возвращено: Зелье лечения');
   }
   assert.equal(commands[2].targetMutationId,commands[0].mutationId);
   assert.equal(end.revision,saved.revision+1);
