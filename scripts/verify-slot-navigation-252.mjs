@@ -183,7 +183,7 @@ async function check(browser,width,height,theme,from,via='direct'){
    // Open a draft before sending the command. New edits are disabled while sending.
    await page.goto(origin+'/#hero');await ready();
    await page.locator('#hero-jump-backstory').press('Enter');
-   await page.locator('#hero-bio-edit-backstory').press('Enter');
+   await page.locator('#sheet-edit').press('Enter');
    const story=page.locator('#hero-bio-input-backstory');
    await story.fill('Северный маяк');
    await story.press('End');

@@ -382,7 +382,7 @@ try{
   };
   await rotate(320,568);
   await page.locator('#hero-jump-backstory').press('Enter');
-  await page.locator('#hero-bio-edit-backstory').press('Enter');
+  await page.locator('#sheet-edit').press('Enter');
   const field=page.locator('#hero-bio-input-backstory');
   const story='Встретить рассвет у маяка.';
   await field.fill(story);await frame();
@@ -477,7 +477,7 @@ try{
  for(const [width,height] of [[1180,820],[390,844]]){
   await page.setViewportSize({width,height});await frame();
   await page.locator('#hero-jump-backstory').press('Enter');await frame();
-  await page.locator('#hero-bio-edit-backstory').press('Enter');
+  await page.locator('#sheet-edit').press('Enter');
   const story=page.locator('#hero-bio-input-backstory');
   const text='Встретить рассвет у маяка.';
   await story.fill(text);
@@ -497,7 +497,7 @@ try{
   assert.ok(await skip.evaluate(n=>document.activeElement===n));
   assert.ok(await skip.evaluate(hit));
   assert.equal(await story.inputValue(),text);
-  await page.locator('#hero-bio-cancel-backstory').press('Enter');
+  await page.locator('#sheet-cancel').press('Enter');
   await story.waitFor({state:'detached'});
  }
  await page.setViewportSize(original);await frame();
@@ -603,7 +603,7 @@ try{
  // The taller identity strip on a narrow phone can push a focused control below the dock.
  const draft=page.locator('#hero-bio-input-goals');
  await page.locator('#hero-jump-goals').press('Enter');
- await page.locator('#hero-bio-edit-goals').press('Enter');
+ await page.locator('#sheet-edit').press('Enter');
  await draft.fill('Вернуться к маяку');
  const resize=async(width,height)=>{await page.setViewportSize({width,height});await frame();};
  await resize(390,844);
@@ -747,7 +747,7 @@ try{
   await resize(601,351);
   assert.equal(await page.evaluate(()=>scrollY),0,'respect scrolling away from the toolbar');
  }
- await page.locator('#hero-bio-cancel-goals').press('Enter');
+ await page.locator('#sheet-cancel').press('Enter');
  await resize(1512,982);
  for(const [width,height,theme] of [[390,630,'polar'],[390,631,'polar'],[390,844,'polar'],[320,212,'polar'],[320,300,'coal'],[481,300,'atlas'],[480,510,'polar'],[545,510,'coal'],[600,212,'atlas'],[700,212,'coal'],[820,1180,'atlas'],[1180,820,'coal'],[1512,982,'polar']]){
   const profile=width+'x'+height;
@@ -889,7 +889,7 @@ try{
   // Keep an active line in one draft and the end in another. The modal
   // takes focus, so the normal resize handler cannot see either editor.
   await page.locator('#hero-jump-goals').press('Enter');
-  await page.locator('#hero-bio-edit-goals').press('Enter');
+  await page.locator('#sheet-edit').press('Enter');
   const middleField=page.locator('#hero-bio-input-goals');
   const backward=width>height;
   const readStart=theme==='coal';
@@ -903,7 +903,7 @@ try{
   assert.equal(range[2],backward?'backward':'forward');
   assert.ok(await middleField.evaluate(el=>el.scrollTop>0));
   if(readStart)await middleField.evaluate(el=>el.scrollTop=0);
-  await page.locator('#hero-jump-backstory').press('Enter');await page.locator('#hero-bio-edit-backstory').press('Enter');
+  await page.locator('#hero-jump-backstory').press('Enter');
   const box=page.locator('#hero-bio-input-backstory');
   const value='Вымышленная история героя. '.repeat(55);
   await box.fill(value);await box.press('Control+End');await frame();
@@ -999,7 +999,7 @@ try{
  const beforeWrite=view.read();
  await resize(390,844);
  await page.locator('#hero-jump-backstory').press('Enter');
- await page.locator('#hero-bio-edit-backstory').press('Enter');
+ await page.locator('#sheet-edit').press('Enter');
  const storyField=page.locator('#hero-bio-input-backstory');
  const storyDraft='Запись перед повышением. '.repeat(45).trim();
  await storyField.fill(storyDraft);
@@ -1033,9 +1033,9 @@ try{
   other.setDefaultTimeout(6000);
   try{
    await other.goto('http://127.0.0.1:4337/#hero');
-   await other.locator('#hero-bio-edit-backstory').click();
+   await other.locator('#sheet-edit').click();
    await other.locator('#hero-bio-input-backstory').fill(remoteStory);
-   await other.locator('#hero-bio-save-backstory').click();
+   await other.locator('#sheet-save').click();
    await other.locator('#hero-bio-input-backstory').waitFor({state:'detached'});
    assert.equal(view.read().characterBiography.backstory,remoteStory);
   }finally{await other.close();}
@@ -1058,25 +1058,17 @@ try{
  assert.equal(raised.revision,expected.revision);
  assert.equal(raised.characterSheet.level,10);
  assert.deepEqual(raised.characterBiography,expected.characterBiography);
- const save=page.locator('#hero-bio-save-backstory');
+ const save=page.locator('#sheet-save');
  if(concurrent){
   const storyAfter=await storyPosition();
   assert.deepEqual(storyAfter.selection,storyBefore.selection);
   await storyField.press('ArrowRight');await frame();
   assert.ok(Math.abs((await storyPosition()).top-storyAfter.top)<4,'first key after replay');
-  // With large type a manual scroll can put the centre just below the pinned bar.
-  // Normal type reaches the end of the page earlier.
-  await save.evaluate(el=>{
-   const box=el.getBoundingClientRect();
-   const edge=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom;
-   window.scrollBy({top:Math.floor(box.y+box.height/2-edge-5),behavior:'instant'});
-  });
   await frame();
   assert.ok(await save.evaluate(hit));
   const box=await save.boundingBox();
   const bar=await page.locator('.hero-toolbar').boundingBox();
-  const gap=box.y+box.height/2-bar.y-bar.height;
-  assert.ok(gap>=5&&(!mode||gap<=6),`save centre is ${gap}px below the pinned bar`);
+  assert.ok(box.y>=bar.y-1&&box.y+box.height<=bar.y+bar.height+1,'save inside pinned toolbar');
   const tapSamePoint=()=>page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
   await tapSamePoint();
   const comparison=page.locator('#hero-compare-backstory');
@@ -1091,7 +1083,8 @@ try{
   assert.equal(await storyField.inputValue(),storyDraft);
   if(!await overwrite.isVisible())await page.locator('#hero-block-backstory summary').tap();
   await overwrite.tap();
- }else await save.tap();
+ }
+ await save.tap();
  await storyField.waitFor({state:'detached'});await frame();
  const written=view.read();
  assert.equal(written.revision,raised.revision+1);
@@ -1099,7 +1092,7 @@ try{
  assert.equal(written.characterBiography.backstory,storyDraft);
  await page.reload();await level.waitFor();
  await page.locator('#hero-jump-backstory').press('Enter');
- await page.locator('#hero-bio-edit-backstory').press('Enter');
+ await page.locator('#sheet-edit').press('Enter');
  assert.equal(await storyField.inputValue(),storyDraft);
  console.log('Lost level receipt, exact retry and separate draft save OK',{concurrent});
 }finally{

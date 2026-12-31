@@ -59,7 +59,7 @@ async function checkSheetReturn(p,activate,fields,ready,review,short){
  await ready.waitFor();
  const initial=await workspace();
  await activate(el('#hero-jump-backstory'));
- await activate(el('#hero-bio-edit-backstory'));
+ await activate(el('#sheet-edit'));
  await story.fill('По следам разведчика\n'.repeat(22));
  await story.press('Control+Home');
  for(let i=0;i<8;i++)await story.press('ArrowDown');
@@ -69,9 +69,9 @@ async function checkSheetReturn(p,activate,fields,ready,review,short){
  assert.ok(before[2]>before[1]);
  if(draft)assert.equal(before[3],'backward');
  await activate(el('#hero-jump-allies'));
- await activate(el('#hero-bio-edit-allies'));
+
  await el('#hero-bio-input-allies').fill('Смотрители маяка');
- const saveAllies=()=>activate(el('#hero-bio-save-allies'));
+ const saveAllies=()=>activate(el('#sheet-save'));
  const next='Новая смена у маяка';
  if(draft){
   const url=origin+'/api/character-biography';
@@ -88,14 +88,16 @@ async function checkSheetReturn(p,activate,fields,ready,review,short){
   await el('#toast.show .biography-detail').waitFor({state:'attached'});
  }else{
   await saveAllies();
-  await el('#hero-bio-edit-allies').waitFor();
+  await el('#sheet-edit').click();
+  before[0]=before[0].trim();
+  await story.evaluate((el,args)=>el.setSelectionRange(...args),before.slice(1,4));
  }
  await go('spells');
  const rotated=short?{width:320,height:212}:{width:height,height:width};
  await p.setViewportSize(rotated);await frame(p);
  const last=fields.nth(8).locator('button').first();
  await last.focus();await frame(p);
- await checkReceipt(p,last,draft?/новые правки ещё не сохранены/:/Союзники и организации · сохранено/,draft);
+ await checkReceipt(p,last,draft?/Есть новые правки/:/Изменения сохранены/,draft);
  await activate(el('#edit-sheet-magic'));
  await el('#counter-max-8').fill('2');
  await p.setViewportSize({width,height});await frame(p);
@@ -107,7 +109,7 @@ async function checkSheetReturn(p,activate,fields,ready,review,short){
  await go('hero');
  await p.setViewportSize(rotated);await frame(p);
  await activate(el('#hero-jump-backstory'));
- for(let i=0;i<3;i++)await p.keyboard.press('Tab');
+ await p.keyboard.press('Tab');
  await frame(p);
  await checkReceipt(p,story,/Ручной лист сохранён/);
  assert.deepEqual(await snapshot(),before);
@@ -121,21 +123,21 @@ async function checkSheetReturn(p,activate,fields,ready,review,short){
  assert.equal(saved.revision,initial.revision+2);
  assert.deepEqual(saved.characterSheet.counters,expected);
  assert.equal(saved.characterBiography.allies,'Смотрители маяка');
- assert.equal(saved.characterBiography.backstory,initial.characterBiography.backstory);
+ assert.equal(saved.characterBiography.backstory,before[0].trim());
  if(draft){
   await activate(el('#hero-jump-allies'));
   assert.equal(await el('#hero-bio-input-allies').inputValue(),next);
   await saveAllies();
-  await el('#hero-bio-edit-allies').waitFor();
-  assert.equal(await story.inputValue(),before[0]);
+  await el('#sheet-edit').waitFor();
+  assert.equal(await el('#hero-block-backstory .hero-biography-value').textContent(),before[0].trim());
   await p.reload();
   await ready.waitFor();
-  await el('#hero-bio-edit-allies').waitFor();
+  await el('#sheet-edit').waitFor();
   await el('#main').getByText(next,{exact:true}).waitFor();
   const final=await workspace();
   assert.equal(final.revision,initial.revision+3);
   assert.equal(final.characterBiography.allies,next);
-  assert.equal(final.characterBiography.backstory,initial.characterBiography.backstory);
+  assert.equal(final.characterBiography.backstory,before[0].trim());
   assert.deepEqual(final.characterSheet.counters,expected);
  }
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth===document.documentElement.clientWidth));

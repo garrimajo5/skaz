@@ -197,7 +197,10 @@ async function sheetAction(action,approved){
   if(scope!==biographyForScope()||sheetEdit!==edit)return;
   if(before!==JSON.stringify(edit.values)||[...sent].some(([key,value])=>biographyDrafts.get(key)?.value!==value)){
    if(stats)edit.base=SkazStorage.stats();
-   for(const [id,value] of Object.entries(changes))biographyDrafts.get(id).base=value;
+   for(const [id,draft] of biographyDrafts){
+    if(Object.hasOwn(changes,id))draft.base=changes[id];
+    draft.unsent=sent.get(id)!==draft.value;
+   }
    edit.pending=false;
    for(const draft of biographyDrafts.values())draft.saving=false;
    if(page==='hero'){
@@ -259,7 +262,8 @@ function biographySection(id,label){
  const pending=draft?.saving===true;
  const changed=draft&&draft.base!==value;
  const overwrite=changed&&draft.conflict===value;
- const buttons=sheetEdit?(overwrite?biographyButton(id,'keep','close','Оставить сохранённую версию: '+label,pending):''):
+ const buttons=sheetEdit?(overwrite?biographyButton(id,'keep','close','Оставить сохранённую версию: '+label,pending)
+  :changed?biographyButton(id,'compare','compare','Сравнить версии: '+label,!allowed||pending):''):
   draft?biographyButton(id,'save',changed?'compare':'saved',(changed?'Сравнить версии: ':'Сохранить: ')+label,!allowed||pending)
   +biographyButton(id,'cancel','close','Отменить изменения: '+label,pending)
   :'';
@@ -555,6 +559,12 @@ async function biographyAction(button){
  if(sheetEdit){
   if(!draft||sheetEdit.pending)return;
   const value=SkazStorage.biography()[id]??'';
+  if(action==='compare'){
+   draft.conflict=value;
+   replaceBiographySection(id);
+   document.getElementById('hero-compare-'+id)?.focus();
+   return;
+  }
   if((action==='keep'||action==='overwrite')&&value===draft.conflict){
    if(action==='keep')draft.value=value;
    draft.base=value;
@@ -647,7 +657,7 @@ function heroView(){
   ${lineage?`<p class="small">${lineage}</p>`:''}${sheetEdit?sheetFields(sheetEdit):overview}${featRows?`<section class="hero-feats"><h3>Черты</h3><ul>${featRows}</ul></section>`:''}
  </section>`;
  const content=`${recoveryNotice}${warnings}<div class="hero-biography">${statsBlock}${Object.entries(SkazCharacterBiography.fields).map(([id,label])=>biographySection(id,label)).join('')}</div>`;
- return {actor:SkazPlay.actorView(sheet,stats),title:'Персонаж',actions:sheetEditButtons()+actions,sectionNavigation:heroSectionNavigation(),content,canAdvance,advanceLabel};
+ return {actor:SkazPlay.actorView(sheet,stats),title:'Персонаж',actions:actions+sheetEditButtons(),sectionNavigation:heroSectionNavigation(),content,canAdvance,advanceLabel};
 }
 function updateHeroResources(screen){
  if(!SkazStorage.canResource?.())return false;
@@ -4563,7 +4573,7 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false,saveF
  if(offset)region.scrollTop+=offset;
 }
 const workspaceNavButtons=':is(.sidebar nav, .bottomnav) button';
-const workspacePressTargets='.hero-biography button, .hero-comparison summary, '+workspaceNavButtons;
+const workspacePressTargets='.hero-biography button, .hero-comparison summary, button[data-sheet-action], '+workspaceNavButtons;
 // A layout change may put a different action under a finger before the browser
 // synthesizes a click. In particular, Save and Cancel can trade places.
 function touchTargetChanged(target,point){

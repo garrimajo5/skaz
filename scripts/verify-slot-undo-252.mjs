@@ -405,7 +405,7 @@ async function checkSheetUndo([width,height,theme],route){
   await page.goto(origin+'/#hero');
   await ready(page);
   await page.locator('#hero-jump-backstory').press('Enter');
-  await page.locator('#hero-bio-edit-backstory').press('Enter');
+  await page.locator('#sheet-edit').press('Enter');
   const input=page.locator('#hero-bio-input-backstory');
   await input.fill(draft);
   await navigate(route);
@@ -445,7 +445,7 @@ async function checkSheetUndo([width,height,theme],route){
   assert.deepEqual(await position(),original);
   assert.equal(ids.length,3);
   assert.ok(ids[0]&&ids[2]&&ids[0]===ids[1]&&ids[0]!==ids[2]);
-  await page.locator('#hero-bio-cancel-backstory').press('Enter');
+  await page.locator('#sheet-cancel').press('Enter');
   await page.reload();await ready(page);
   const end=store.read();
   assert.equal(end.revision,before.revision+2);

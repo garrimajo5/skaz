@@ -83,7 +83,7 @@ async function saveWhileReading(page,save,other,jump,same=false){
  await overlayKeyboard(page,false);
  if(same){
   await jump(other);
-  await tapVisible(page,page.locator('#hero-bio-cancel-'+other));
+  await tapVisible(page,page.locator('#sheet-cancel'));
  }
 }
 
@@ -98,7 +98,7 @@ async function check(browser,width,height,theme){
   await p.goto(origin+'/#hero');
   await p.locator('#hero-jump-stats').waitFor();
   await p.evaluate(()=>document.fonts.ready);
-  const fields=await p.locator('[data-biography-action="edit"]').evaluateAll(els=>els.map(e=>e.dataset.biographyField));
+  const fields=await p.locator('[data-hero-section]').evaluateAll(els=>els.map(e=>e.dataset.heroSection).filter(id=>id!=='stats'));
   assert.equal(fields.length,8);
   assert.equal(new Set(fields).size,8);
   const jump=async id=>{
@@ -115,28 +115,30 @@ async function check(browser,width,height,theme){
   for(const id of fields)original.set(id,await displayed(id));
   const input=id=>p.locator('#hero-bio-input-'+id);
   const before=await read();
+  await tapVisible(p,p.locator('#sheet-edit'));
   for(const id of fields){
    await jump(id);
-   await tapVisible(p,p.locator('#hero-bio-edit-'+id));
    await input(id).fill(draft(id));
   }
   assert.deepEqual(writes,[]);
   assert.equal((await read()).revision,before.revision);
   const expected={...before.characterBiography};
   let saved=0;
-  // Alternate which side of the active editor collapses on a late response.
+  await tapVisible(p,p.locator('#sheet-cancel'));
+  for(const id of fields)assert.equal(await displayed(id),original.get(id));
   for(const [index,id] of order.entries()){
-   await jump(id);
-   assert.equal(await input(id).inputValue(),draft(id));
-   // Switch sides in the large-text run to cover both actions for every field.
+   await tapVisible(p,p.locator('#sheet-edit'));
+   await jump(id);await input(id).fill(draft(id));
    const save=index%2===Number(Boolean(mode));
-   const action=p.locator('#hero-bio-'+(save?'save':'cancel')+'-'+id);
-   if(save&&!saved)await saveWhileReading(p,action,order.at(-1),jump);
-   else if(save&&saved===1)await saveWhileReading(p,action,id,jump,true);
-   else await tapVisible(p,action);
+   const action=p.locator(save?'#sheet-save':'#sheet-cancel');
+   if(save&&saved<2){
+    const other=saved? id:order.at(-1);
+    if(other!==id)await input(other).fill(draft(other));
+    await saveWhileReading(p,action,other,jump,true);
+    expected[other]=draft(other).trim();
+   }else await tapVisible(p,action);
    await input(id).waitFor({state:'detached'});
-   if(save){expected[id]=draft(id);saved++}
-   else assert.equal(await displayed(id),original.get(id));
+   if(save){expected[id]=draft(id).trim();saved++}
    const state=await read();
    assert.equal(state.revision,before.revision+saved);
    assert.deepEqual(state.characterBiography,expected);

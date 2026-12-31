@@ -23,8 +23,8 @@ async function check(size,theme){
   const resize=async width=>{await p.setViewportSize({width,height:950});await settle(p)};
   await p.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
   await p.goto(origin+'/#hero');
-  const edit=p.locator('#hero-bio-edit-goals'),input=p.locator('#hero-bio-input-goals');
-  const save=p.locator('#hero-bio-save-goals'),cancel=p.locator('#hero-bio-cancel-goals');
+  const edit=p.locator('#sheet-edit'),input=p.locator('#hero-bio-input-goals');
+  const save=p.locator('#sheet-save'),cancel=p.locator('#sheet-cancel');
   await edit.waitFor();
   await p.evaluate(()=>document.fonts.ready);
   const initial=await read();

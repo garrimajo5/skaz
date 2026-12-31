@@ -11,7 +11,7 @@ const {chromium}=createRequire(resolve(playwright))('playwright');
 const origin='http://127.0.0.1:4337';
 const endpoint=origin+'/api/character-biography';
 const profiles=[
- [1512,982,'polar','edit-stats','stats-form'],
+ [1512,982,'polar','edit-profile','profile-name'],
  [1180,820,'coal','edit-sheet','sheet-form'],
  [820,1180,'atlas','edit-hero-health','resource-hp'],
  [320,568,'coal','edit-profile','profile-name'],
@@ -23,7 +23,8 @@ async function downloadPending(page,control,command){
   assert.equal(download.suggestedFilename(),'skaz-pending-command.json');
   const copy=JSON.parse(await (await import('node:fs/promises')).readFile(await download.path(),'utf8'));
   assert.equal(copy.app,'skaz-command');
-  assert.equal(copy.command.value,command.value);
+  assert.ok(command.changes?.goals);
+  assert.deepEqual(copy.command.changes,command.changes);
   assert.equal(copy.command.mutationId,command.mutationId);
  }finally{await download.delete();}
 }
@@ -101,7 +102,7 @@ async function checkReload(page,other,store,send){
  await page.route(endpoint,interrupt);
  try{
   await Promise.all([page.waitForEvent('requestfailed',r=>r.url()===endpoint),
-   page.locator('#hero-bio-overwrite-goals').click()]);
+   page.locator('#hero-bio-overwrite-goals').click().then(()=>page.locator('#sheet-save').click())]);
   await status('pending');
   assert.equal(receipt,delivered?200:undefined);
   await page.reload();await status('pending');
@@ -111,12 +112,12 @@ async function checkReload(page,other,store,send){
   const later='Найти порт после шторма';
   if(concurrent){
    await other.reload();await other.locator('#sync-status[data-state=ready]').waitFor();
-   await other.locator('#hero-bio-edit-goals').click();
+   await other.locator('#sheet-edit').click();
    await other.locator('#hero-bio-input-goals').fill(later);
    await send(other,'save',200);
   }
   await menu();
-  assert.match(await page.locator('#session-menu-state').innerText(),/«Цели»/);
+  assert.match(await page.locator('#session-menu-state').innerText(),/Блоки персонажа/);
   const [retry]=await Promise.all([page.waitForResponse(endpoint),page.locator('#sync-retry').click()]);
   const conflict=concurrent&&!delivered;
   assert.equal(retry.status(),conflict?409:200);
@@ -150,7 +151,7 @@ async function checkReload(page,other,store,send){
    }
   }
   assert.equal(store.read().revision,revision+Number(concurrent)+Number(!conflict));
-  const expected=concurrent?later:JSON.parse(attempts[0]).value;
+  const expected=concurrent?later:JSON.parse(attempts[0]).changes.goals;
   assert.equal(store.read().characterBiography.goals,expected);
   assert.equal(await page.locator('#hero-block-goals .hero-biography-value').textContent(),expected);
   console.log(width,'reload',{delivered,concurrent,conflict},'OK');
@@ -167,7 +168,7 @@ async function checkSiblingDraft(page,store){
   await ready(other);
   const draft='Первая строка.\n'+'Рассказ.\n'.repeat(48);
   const field=page.locator('#hero-bio-input-backstory');
-  await page.locator('#hero-bio-edit-backstory').click();
+  await page.locator('#sheet-edit').click();
   await field.fill(draft);
   await field.press('Control+End');
   await field.press('Shift+ArrowLeft');
@@ -176,9 +177,9 @@ async function checkSiblingDraft(page,store){
   const start=await snapshot();
   assert.deepEqual(start.slice(0,4),[draft,draft.length-1,draft.length,'backward']);
   const writeGoals=async(tab,value)=>{
-   await tab.locator('#hero-bio-edit-goals').click();
+   if(tab===other)await tab.locator('#sheet-edit').click();
    await tab.locator('#hero-bio-input-goals').fill(value);
-   await tab.locator('#hero-bio-save-goals').click();
+   await tab.locator('#sheet-save').click();
   };
   const revision=store.read().revision;
   await page.route(endpoint,route=>route.abort('failed'),{times:1});
@@ -199,7 +200,9 @@ async function checkSiblingDraft(page,store){
    assert.deepEqual(await snapshot(),start);
    assert.equal(store.read().revision,revision+1);
   }
-  await page.locator('#hero-bio-save-backstory').click();
+  await page.locator('#sheet-save').click();
+  await page.locator('#hero-bio-keep-goals').click();
+  await Promise.all([page.waitForResponse(endpoint),page.locator('#sheet-save').click()]);
   await ready(page);
   assert.equal(store.read().revision,revision+2);
   assert.equal(store.read().characterBiography.backstory,draft.trim());
@@ -216,14 +219,15 @@ async function checkConcurrentDraft(page,store,accept){
   const draft='\n'+'Таинственный остров.\n'.repeat(20)+'Маяк';
   const input=tab=>tab.locator('#hero-bio-input-goals');
   const send=async(tab,action,status)=>{
+   if(action==='overwrite')await tab.locator('#hero-bio-overwrite-goals').click();
    const [response]=await Promise.all([tab.waitForResponse(endpoint),
-    tab.locator('#hero-bio-'+action+'-goals').click()]);
+    tab.locator('#sheet-save').click()]);
    assert.equal(response.status(),status);
   };
   const position=()=>input(page).evaluate(el=>[el.value,el.selectionStart,el.selectionEnd,el.selectionDirection,el.scrollTop]);
   await other.goto(origin+'/#hero');
   await other.locator('#sync-status[data-state=ready]').waitFor();
-  await page.locator('#hero-bio-edit-goals').click();
+  await page.locator('#sheet-edit').click();
   await input(page).fill(draft);
   await input(page).press('Control+End');
   await input(page).press('Shift+ArrowLeft');
@@ -233,7 +237,7 @@ async function checkConcurrentDraft(page,store,accept){
   const rotate=page.viewportSize().width===320;
   const versions=[rotate?'Новая цель. '.repeat(240).trim():'Новая цель','Третья версия'];
   for(const [i,value] of versions.entries()){
-   await other.locator('#hero-bio-edit-goals').click();
+   await other.locator('#sheet-edit').click();
    await input(other).fill(value);
    await send(other,'save',200);
    await send(page,i?'overwrite':'save',409);
@@ -246,7 +250,7 @@ async function checkConcurrentDraft(page,store,accept){
    assert.deepEqual(await position(),original);
    // The earlier confirmation must not be reused for the new text.
    assert.equal(await page.locator('#hero-bio-overwrite-goals').count(),0);
-   const save=page.locator('#hero-bio-save-goals');
+   const save=page.locator('#sheet-save');
    await save.scrollIntoViewIfNeeded();
    const cramped=rotate&&i===1;
    if(cramped){
@@ -319,7 +323,7 @@ async function checkConcurrentDraft(page,store,accept){
    try{
     await Promise.all([
      page.waitForEvent('requestfailed',request=>request.url()===endpoint),
-     page.locator('#hero-bio-overwrite-goals').click()
+     page.locator('#hero-bio-overwrite-goals').click().then(()=>page.locator('#sheet-save').click())
     ]);
     assert.equal(committed,200);
     await page.locator('#session-menu-trigger').click();
@@ -333,8 +337,8 @@ async function checkConcurrentDraft(page,store,accept){
    }finally{await page.unroute(endpoint,loseReceipt);}
   }else{
    if(accept)await send(page,'overwrite',200);
-   else await page.locator('#hero-bio-cancel-goals').click();
-   await page.locator('#hero-bio-edit-goals').waitFor();
+   else await page.locator('#sheet-cancel').click();
+   await page.locator('#sheet-edit').waitFor();
   }
   await page.reload();
   const expected=accept?draft.trim():versions.at(-1);
@@ -354,7 +358,7 @@ async function checkReadingPosition(page,store){
   const initial=store.read().revision;
   const jump=()=>page.locator('#hero-jump-backstory').press('Enter');
   await jump();
-  await page.locator('#hero-bio-edit-backstory').press('Enter');
+  await page.locator('#sheet-edit').press('Enter');
   const input=page.locator('#hero-bio-input-backstory');
   await input.fill('Мост через реку');
   await input.press('Shift+ArrowLeft');
@@ -376,13 +380,13 @@ async function checkReadingPosition(page,store){
   const before=await position();
   await page.locator('#session-menu-trigger').press('Enter');
   for(const id of ['allies','backstory']){
-   await other.locator('#hero-bio-edit-'+id).press('Enter');
+   await other.locator('#sheet-edit').press('Enter');
    const allies=page.viewportSize().width===320
     ?Array.from({length:46},(_,n)=>'Метка '+(n+1)+' · Проводник из приморского города нашёл следы.'+' Мы пошли дальше.'.repeat(n%3)).join(' ')
     :'Новый союзник.\n'.repeat(60);
    await other.locator('#hero-bio-input-'+id).fill(id==='allies'?allies:'Другая версия');
-   await other.locator('#hero-bio-save-'+id).press('Enter');
-   await other.locator('#hero-bio-edit-'+id).waitFor();
+   await other.locator('#sheet-save').press('Enter');
+   await other.locator('#sheet-edit').waitFor();
   }
   await page.locator('#sync-check').press('Enter');
   await refresh();
@@ -404,11 +408,11 @@ async function checkReadingPosition(page,store){
   const reading=await top();
   assert.ok(reading<0);
   await page.locator('#session-menu-trigger').press('Enter');
-  await other.locator('#hero-bio-edit-appearance').press('Enter');
+  await other.locator('#sheet-edit').press('Enter');
   const appearance='Длинное описание.\n'.repeat(42).trim();
   await other.locator('#hero-bio-input-appearance').fill(appearance);
-  await other.locator('#hero-bio-save-appearance').press('Enter');
-  await other.locator('#hero-bio-edit-appearance').waitFor();
+  await other.locator('#sheet-save').press('Enter');
+  await other.locator('#sheet-edit').waitFor();
   await page.locator('#sync-check').press('Enter');
   await refresh();
   assert.equal(await page.locator('#hero-block-appearance .hero-biography-value').textContent(),appearance);
@@ -655,9 +659,9 @@ async function checkDenied(page){
   command=route.request().postDataJSON();writes++;
   return route.fulfill({status:403,json:{error:'Доступ изменился'}});
  });
- await page.locator('#hero-bio-edit-goals').click();
+ await page.locator('#sheet-edit').click();
  await page.locator('#hero-bio-input-goals').fill('Отправиться в путь');
- await page.locator('#hero-bio-save-goals').click();
+ await page.locator('#sheet-save').click();
  const denied=page.locator('#sync-status[data-status=denied]');
  await denied.waitFor();
  await page.reload();await denied.waitFor();
@@ -713,8 +717,8 @@ async function check(browser,[width,height,theme,control,dialogTarget]){
    return;
   }
   const field=page.locator('#hero-bio-input-goals');
-  const edit=page.locator('#hero-bio-edit-goals');
-  const save=page.locator('#hero-bio-save-goals');
+  const edit=page.locator('#sheet-edit');
+  const save=page.locator('#sheet-save');
   const jump=section=>page.locator('#hero-jump-'+section).press('Enter');
   const start=store.read();
   // A long, inactive draft must survive both a delayed reply and leaving the sheet.
@@ -725,7 +729,6 @@ async function check(browser,[width,height,theme,control,dialogTarget]){
   const story=page.locator('#hero-bio-input-backstory');
   const snapshot=input=>[input.value,input.selectionStart,input.selectionEnd,input.selectionDirection,input.scrollTop];
   await jump('backstory');
-  await page.locator('#hero-bio-edit-backstory').click();
   const text='\n'+'Дорога к маяку.\n'.repeat(24);
   await story.fill(text);
   await story.press('Control+End');
@@ -787,11 +790,12 @@ async function check(browser,[width,height,theme,control,dialogTarget]){
   await story.focus();
   await checkKeyboardReturn(page,story,snapshot);
   await jump('backstory');
-  await page.locator('#hero-bio-cancel-backstory').click();
-  await page.locator('#hero-bio-edit-backstory').click();
-  assert.equal(await story.inputValue(),start.characterBiography?.backstory??'');
+  await page.locator('#sheet-cancel').click();
+  await page.locator('#sheet-edit').click();
+  assert.equal(await story.inputValue(),text.trim());
   await jump('goals');
-  assert.equal(await field.inputValue(),'Найти маяк на острове');
+  assert.equal(await field.inputValue(),'Найти маяк');
+  await field.fill('Найти маяк на острове');
   await save.press('Enter');
   await edit.waitFor();
   await page.reload();

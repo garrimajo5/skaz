@@ -580,7 +580,7 @@ async function checkSheetReturn(page,profile){
  const read=()=>field.evaluate(el=>[el.value,el.selectionStart,el.selectionEnd,el.selectionDirection]);
  const position=()=>rail.evaluate(row=>[scrollY,row.scrollLeft]);
  await jump.press('Enter');
- await page.locator('#hero-bio-edit-backstory').press('Enter');
+ await page.locator('#sheet-edit').press('Enter');
  await field.fill('Встреча на мосту.\n'.repeat(25));
  await field.press('Control+End');
  await field.press('Shift+ArrowLeft');
@@ -611,7 +611,7 @@ async function checkSheetReturn(page,profile){
  }
  await page.setViewportSize(size);
  await frame(page);
- await page.locator('#hero-bio-cancel-backstory').press('Enter');
+ await page.locator('#sheet-cancel').press('Enter');
 }
 
 async function checkCharacterToolbar(page,profile) {
@@ -686,18 +686,17 @@ async function checkCharacterToolbar(page,profile) {
     await jump.press('Enter');
     await frame(page);
    }
-   await page.keyboard.press('Tab');
-   const pencil=page.getByRole('button',{name:label==='Характеристики'?'Редактировать характеристики':'Редактировать: '+label,exact:true});
+   const pencil=page.locator('#sheet-edit');
+   await pencil.focus();
    await rotateWithAction(pencil,rotated);
    if(label==='Внешность'){
     await pencil.press('Enter');
     const field=page.getByRole('textbox',{name:label,exact:true});
     await field.fill('Пробный черновик');
-    await page.keyboard.press('Shift+Tab');
-    await page.keyboard.press('Shift+Tab');
-    await rotateWithAction(page.getByRole('button',{name:'Сохранить: '+label,exact:true}),rotated);
+    await page.locator('#sheet-save').focus();
+    await rotateWithAction(page.locator('#sheet-save'),rotated);
     await page.keyboard.press('Tab');
-    await rotateWithAction(page.getByRole('button',{name:'Отменить изменения: '+label,exact:true}),rotated);
+    await rotateWithAction(page.locator('#sheet-cancel'),rotated);
     assert.equal(await field.inputValue(),'Пробный черновик');
     await page.keyboard.press('Enter');
     await field.waitFor({state:'hidden'});
@@ -724,7 +723,7 @@ async function checkCharacterToolbar(page,profile) {
     const r=el.getBoundingClientRect();
     const bar=document.querySelector('.hero-toolbar').getBoundingClientRect();
     const dock=document.querySelector('.bottomnav').getBoundingClientRect();
-    return document.activeElement===el&&r.top>=bar.bottom-1&&r.bottom<=(dock.height?dock.top:innerHeight)+1
+    return document.activeElement===el&&r.top>=bar.top-1&&r.bottom<=bar.bottom+1&&r.bottom<=(dock.height?dock.top:innerHeight)+1
      &&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
    });
    assert.ok(visible,await button.getAttribute('aria-label')+' at '+size.width);
@@ -796,9 +795,11 @@ async function checkCharacterToolbar(page,profile) {
   await page.setViewportSize(portrait?viewportSizes[1]:viewportSizes[2]);
   await frame(page);
  }
- const edit=page.getByRole('button',{name:'Редактировать: Предыстория',exact:true});
+ const edit=page.locator('#sheet-edit');
  await edit.press('Enter');
  const textarea=page.getByRole('textbox',{name:'Предыстория',exact:true});
+ await page.locator('#hero-jump-backstory').press('Enter');
+ await page.keyboard.press('Tab');await frame(page);
  const editorPosition=await textarea.evaluate(input=>({
   focused:input===document.activeElement,
   belowToolbar:input.getBoundingClientRect().top>=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom,
@@ -832,12 +833,11 @@ async function checkCharacterToolbar(page,profile) {
    await assertLevelVisible(level,'typing at '+width);
   }
   for(const action of ['cancel','save']){
-   await page.keyboard.press('Shift+Tab');
-   await frame(page);
-   const button=page.locator('#hero-bio-'+action+'-backstory');
+   const button=page.locator('#sheet-'+action);
+   await button.focus();await frame(page);
    assert.ok(await button.evaluate(el=>{
     const box=el.getBoundingClientRect();
-    return el===document.activeElement&&box.top>=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom
+    return el===document.activeElement&&box.top>=0&&el.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2))
      &&box.bottom<=document.querySelector('.bottomnav').getBoundingClientRect().top;
    }),action+' must fit between the pinned controls');
   }
@@ -849,7 +849,7 @@ async function checkCharacterToolbar(page,profile) {
   await frame(page);
   assert.ok(await page.evaluate(()=>window.scrollY<2),'Resizing must keep a manually scrolled position at the top');
  }
- await page.getByRole('button',{name:'Отменить изменения: Предыстория',exact:true}).press('Enter');
+ await page.locator('#sheet-cancel').press('Enter');
  assert.equal(await edit.evaluate(button=>button===document.activeElement),true);
  if(profile.width===390){
   const originalSize=page.viewportSize();
@@ -860,14 +860,13 @@ async function checkCharacterToolbar(page,profile) {
    await toolbar.getByRole('button',{name:'Союзники и организации',exact:true}).tap();
    await frame(page);
    await checkTarget('Союзники и организации');
-   await page.keyboard.press('Tab');
-   await frame(page);
-   const editAllies=page.locator('#hero-bio-edit-allies');
+   const editAllies=page.locator('#sheet-edit');
+   await editAllies.focus();await frame(page);
    assert.ok(await editAllies.evaluate(button=>{
     const box=button.getBoundingClientRect();
     const bar=document.querySelector('.hero-toolbar').getBoundingClientRect();
     const dock=document.querySelector('.bottomnav').getBoundingClientRect();
-    return document.activeElement===button&&box.top>=bar.bottom-1&&box.bottom<=dock.top+1
+    return document.activeElement===button&&box.top>=bar.top-1&&box.bottom<=dock.top+1
      &&button.contains(document.elementFromPoint(box.left+box.width/2,box.top+box.height/2));
    }),profile.theme+' pencil at '+width+'×'+height);
    if(width===700||height===844)assert.ok(await level.locator('.heading-action-label').isVisible());
