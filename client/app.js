@@ -656,6 +656,7 @@ async function biographyAction(button){
   if((action==='keep'||action==='overwrite')&&value===draft.conflict){
    if(action==='keep'){
     draft.value=value;
+    draft.unsent=false;
     delete draft.cursor;
    }
    draft.base=value;
