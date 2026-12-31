@@ -65,6 +65,7 @@ async function run(browser,width,height,theme){
   await page.waitForFunction(()=>document.querySelector('#sync-status').dataset.state==='ready');
   await frame(page);
   assert.equal((await workspace()).state.slots[1],1);
+  assert.deepEqual((await page.evaluate(geometry)).filter(r=>r.item),items);
   await spend.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));await frame(page);
   if([390,820,1000,1512].includes(width))await page.screenshot({path:join(out,width+'.png')});
   const potion=l('.play-item [data-play-read=item]').first();
