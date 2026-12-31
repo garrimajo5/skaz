@@ -403,7 +403,8 @@ body[data-page] #toast.undo-receipt-tight[data-kind="success"]:not([data-persist
  padding: 3px;
 }
 #toast.summon-undo > span { overflow: visible; max-block-size: none; line-height: 1.1; }
-#toast.summon-undo .slot-notice-balance { display: none; }
+#toast.summon-undo .slot-notice-balance,
+#toast.summon-undo .undo-short { display: none; }
 
 #toast .biography-short { display: none; }
 #toast.biography-compact .biography-short { display: inline; }

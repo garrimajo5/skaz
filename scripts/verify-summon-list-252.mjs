@@ -6,17 +6,18 @@ import {resolve,join} from 'node:path';
 import {mkdirSync,readFileSync} from 'node:fs';
 import {checkUndoNavigation} from './summon-undo-navigation-252.mjs';
 import {checkEditorRotation} from './summon-editor-rotation-252.mjs';
-import {checkHeroReceipt} from './summon-hero-receipt-252.mjs';
+import {checkHeroReceipt,checkItemReceipt} from './summon-hero-receipt-252.mjs';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
 const retry=process.argv[4]==='--hero-retry';
 const keyboard=process.argv[4]==='--undo-navigation';
-const onlyReceipt=keyboard||retry||process.argv[4]==='--hero-receipt';
+const itemReceipt=process.argv[4]==='--item-receipt';
+const onlyReceipt=itemReceipt||keyboard||retry||process.argv[4]==='--hero-receipt';
 const [pkg,dir]=process.argv.slice(2);
 const rotation=process.argv[4]==='--editor-rotation';
 const onlyTurn=process.argv[4]==='--turn-identity';
 const mode=process.argv[onlyReceipt||onlyTurn||rotation?5:4];
-if(!pkg||!dir||mode&&mode!=='--large-type')throw new Error('Usage: node scripts/verify-summon-list-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--hero-receipt|--hero-retry|--undo-navigation|--turn-identity|--editor-rotation] [--large-type]');
+if(!pkg||!dir||mode&&mode!=='--large-type')throw new Error('Usage: node scripts/verify-summon-list-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--item-receipt|--hero-receipt|--hero-retry|--undo-navigation|--turn-identity|--editor-rotation] [--large-type]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const themeAudit=readFileSync(new URL('./browser-theme-audit.js',import.meta.url),'utf8');
 const origin='http://127.0.0.1:4337';
@@ -31,12 +32,14 @@ try{
 }finally{await browser.close()}
 
 async function run(size){
- const fixture=createQuickAccessFixture({campaignPeople:true});
+ const extraItems=itemReceipt?['cloud','storm'].map(kind=>'srd51:2014:item:potion-of-'+kind+'-giant-strength'):[];
+ const fixture=createQuickAccessFixture({campaignPeople:true,extraItems});
  try{
   await new Promise((ok,fail)=>{fixture.server.once('error',fail);fixture.server.listen(4337,'127.0.0.1',ok)});
   mkdirSync(dir,{recursive:true});
   if(rotation)return await checkEditorRotation(openGame,size[0]);
   if(keyboard)return await checkUndoNavigation(await openGame(size[0]),dir,...size);
+  if(itemReceipt)return await checkItemReceipt(await openGame(size[0]),dir,...size);
   if(size)return await checkHeroReceipt(await openGame(size[0]),dir,...size,retry);
   if(onlyTurn)return await checkTurnIdentity(await openGame(),dir,frame);
   await checkList();

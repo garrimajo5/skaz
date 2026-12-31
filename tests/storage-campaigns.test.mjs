@@ -3834,6 +3834,39 @@ test('confirmed retry of a quick inventory undo clears the connection warning wi
  assert.equal(h.undoActions.filter(Boolean).length,1);
 });
 
+test('quick spend and undo identify the same item on retries without saving its display name',async()=>{
+ const writes=[],local=memory(),session=memory();
+ const h=harness(local,session,async(url,options)=>{
+  if(url==='/api/workspace')return response(payload(0));
+  writes.push(JSON.parse(options.body));
+  if(writes.length%2)throw new TypeError('no reply');
+  return response({...payload(writes.length/2),inventory:[],spellbook:[],replayed:true});
+ });
+ await h.api.boot();
+ const name='Зелье «Север» & <лёд>';
+ const item={catalogId:'test:north',quantity:1,entry:{name:{ru:name},item:{type:'potion'}}};
+ const noDisplayName=()=>{
+  for(const entry of [...local.values.values(),...session.values.values(),...writes]){
+   assert.ok(!JSON.stringify(entry).includes(name));
+  }
+ };
+ await assert.rejects(h.api.spendInventoryOne(item,h.api.snapshotKey()));
+ noDisplayName();
+ item.entry.name.ru='Другое зелье';
+ await h.click('sync-retry');
+ assert.deepEqual(writes[1],writes[0]);
+ assert.equal(h.messages.at(-1),'−1 · '+name);
+ assert.equal(h.messageOptions.at(-1).itemReceipt,name);
+ await h.undoActions.at(-1)();
+ noDisplayName();
+ await h.click('sync-retry');
+ assert.deepEqual(writes[3],writes[2]);
+ assert.equal(writes[2].targetMutationId,writes[0].mutationId);
+ assert.equal(h.messages.at(-1),'Возвращено: '+name);
+ assert.equal(h.messageOptions.at(-1).itemReceipt,name);
+ noDisplayName();
+});
+
 test('quick potion undo addresses only the confirmed spend and expires on the next revision',async()=>{
  const writes=[];
  const h=harness(memory(),memory(),async(url,options)=>{
