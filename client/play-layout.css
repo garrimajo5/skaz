@@ -353,7 +353,8 @@ body[data-theme="polar"] .play-effects {
 .play-layout :is(#play-consumables-title, .play-consumables > .small, #play-checks-toggle) {
   overflow-wrap: anywhere;
 }
-.play-layout :is(.play-spell-action, .play-consumables .play-item) {
+.play-layout .play-spell-action,
+.play-layout .play-consumables .play-item {
   margin-bottom: 5px;
   padding: 0 0 0 var(--play-art-inset, 8px);
   border: 1px solid var(--workspace-play-card-line, var(--line));
@@ -488,7 +489,8 @@ body[data-theme="polar"] .play-effects {
   outline-offset: 2px;
 }
 @container (max-width: 410px) {
-  .play-layout :is(.play-spell-action, .play-consumables .play-item) {
+  .play-layout .play-spell-action,
+  .play-layout .play-consumables .play-item {
     padding-inline: 3px 2px;
     gap: 4px;
     --focus-school-align: flex-start;

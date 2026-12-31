@@ -50,6 +50,10 @@ async function run(browser,width,height,theme){
    assert.ok(entry.button[3]>=44&&entry.read[3]>=44,context);
    if(!mode&&width>=568)assert.deepEqual(entry.button.slice(0,2),rows[0].button.slice(0,2),context);
   }
+  if(width===1512){
+   const gap=await l('.play-spell-action').first().evaluate(el=>getComputedStyle(el).marginBlockEnd);
+   assert.equal(gap,'9px','Desktop spell spacing in the 1512×982 reference');
+  }
   const before=await workspace();
   await l('#quick-resource-list button[data-resource=slot1]').first().tap();
   const ready=async()=>{
