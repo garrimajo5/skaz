@@ -134,6 +134,89 @@ async function checkTrimmedReply(page,store,width,writes){
  }finally{release()}
 }
 
+async function assertSheetFocus(field,context){
+ const hidden=await field.evaluate(input=>{
+  const viewport=window.visualViewport;
+  const missed=document.activeElement===input?[]:['focus'];
+  for(const node of [input,document.querySelector('#sheet-save'),document.querySelector('#sheet-cancel')]){
+   const rect=node.getBoundingClientRect();
+   const hit=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
+   if(rect.top<viewport.offsetTop-1||rect.bottom>viewport.offsetTop+viewport.height+1||!node.contains(hit))
+    missed.push(node.id||node.dataset.sheetNumber);
+  }
+  if(input.getBoundingClientRect().top<document.querySelector('.hero-toolbar').getBoundingClientRect().bottom-1)missed.push('behind toolbar');
+  return missed;
+ });
+ assert.deepEqual(hidden,[],context);
+}
+
+async function checkAllBlocks(page,store,writes){
+ const {width,height}=page.viewportSize();
+ const edit=page.locator('#sheet-edit'),save=page.locator('#sheet-save');
+ const field=id=>page.locator('#hero-bio-input-'+id);
+ const revision=store.read().revision,offset=writes.length;
+ const controls=()=>page.locator('[data-sheet-action],[data-biography-action]').evaluateAll(nodes=>
+  nodes.map(node=>node.getAttribute('aria-label')));
+ assert.deepEqual(await controls(),['Редактировать']);
+ await edit.tap();
+ assert.deepEqual(await controls(),['Сохранить','Отменить']);
+ const ids=await page.locator('[data-hero-section]').evaluateAll(nodes=>
+  nodes.map(node=>node.dataset.heroSection).filter(id=>id!=='stats'));
+ assert.equal(new Set(ids).size,8);
+ assert.equal(await page.locator('.hero-biography textarea').count(),8);
+ const number=page.locator('[data-sheet-number=initiative]');
+ const next=(await number.inputValue())==='14'?'15':'14';
+ await number.fill(next);
+ const text=id=>'Северный остров '+width+' '+id+'\nПутеводный огонь';
+ for(const [i,id] of ids.entries()){
+  const jump=page.locator('#hero-jump-'+id);
+  if(i%2)await jump.tap();else await jump.press('Enter');
+  await frame(page);
+  await assertSheetFocus(page.locator('#hero-'+id+'-heading'),id+' jump');
+  await page.keyboard.press('Tab');
+  const input=field(id);
+  assert.ok(await input.evaluate(el=>document.activeElement===el),id+' keyboard');
+  if(i===0)await resizeVisibleArea(page,Math.floor(height*.6),48);
+  await page.keyboard.press('Control+A');
+  await page.keyboard.insertText(text(id));
+  await frame(page);
+  await assertSheetFocus(input,id+' field');
+  // Return to the original orientation before editing the last block.
+  if(i===3||i===6){
+   const size=page.viewportSize();
+   await page.setViewportSize({width:size.height,height:size.width});
+   await resizeVisibleArea(page,Math.floor(size.width*.6),48);
+   await frame(page);
+   await assertSheetFocus(input,id+' turn');
+  }
+  assert.equal(await input.inputValue(),text(id));
+  assert.equal(writes.length,offset);
+ }
+ await resizeVisibleArea(page,null,null);
+ await save.tap();
+ await edit.waitFor();
+ assert.equal(store.read().revision,revision+1);
+ await page.reload();
+ await edit.tap();
+ assert.equal(await number.inputValue(),next);
+ for(const id of ids){
+  assert.equal(await field(id).inputValue(),text(id));
+  await field(id).fill('Не сохранять '+id);
+ }
+ await number.fill('0');
+ await page.locator('#sheet-cancel').tap();
+ await edit.waitFor();
+ assert.deepEqual(await controls(),['Редактировать']);
+ await edit.tap();
+ assert.equal(await number.inputValue(),next);
+ for(const id of ids)assert.equal(await field(id).inputValue(),text(id));
+ await page.locator('#sheet-cancel').tap();
+ await edit.waitFor();
+ assert.equal(store.read().revision,revision+1);
+ assert.deepEqual(writes.slice(offset),['http://127.0.0.1:4337/api/character-biography']);
+ console.log(width,height,'eight blocks and initiative, two rotations, one save OK');
+}
+
 async function checkPannedKeyboard(page,field){
  const initial=page.viewportSize();
  const draft=await field.inputValue();
@@ -141,18 +224,7 @@ async function checkPannedKeyboard(page,field){
   const height=offset===null?null:Math.floor(page.viewportSize().height*.56);
   await resizeVisibleArea(page,height,offset,event);
   await frame(page);
-  const hidden=await field.evaluate(input=>{
-   const viewport=window.visualViewport;
-   const missed=document.activeElement===input?[]:['focus'];
-   for(const node of [input,document.querySelector('#sheet-save'),document.querySelector('#sheet-cancel')]){
-    const rect=node.getBoundingClientRect();
-    const hit=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
-    if(rect.top<viewport.offsetTop-1||rect.bottom>viewport.offsetTop+viewport.height+1||!node.contains(hit))
-     missed.push(node.id||node.dataset.sheetNumber);
-   }
-   return missed;
-  });
-  assert.deepEqual(hidden,[],JSON.stringify({size:page.viewportSize(),offset,event}));
+  await assertSheetFocus(field,JSON.stringify({size:page.viewportSize(),offset,event}));
   assert.equal(await field.inputValue(),draft,'numeric draft after '+event+' '+offset);
  }
  await field.tap();
@@ -386,13 +458,14 @@ async function checkDelayedSave(page,store,width,writes){
 
 const away=process.argv[3]==='--away';
 const delayed=away||process.argv[3]==='--delayed';
-const large=process.argv[delayed?4:3]==='--large-type';
+const allBlocks=process.argv[3]==='--all-blocks';
+const large=process.argv[(delayed||allBlocks)?4:3]==='--large-type';
 const store=createFieldFixture();
 const server=createApp(store);
 const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),ignoreDefaultArgs:['--hide-scrollbars'],args:large?['--blink-settings=minimumFontSize=24']:[]});
 try{
  await new Promise((ok,fail)=>server.once('error',fail).listen(4337,'127.0.0.1',ok));
- if(large&&!delayed){
+ if(large&&!delayed&&!allBlocks){
   for(const [width,height,theme] of [[320,212,'polar'],[375,260,'atlas'],[568,320,'coal'],[420,420,'atlas'],[320,568,'polar']]){
    await checkNumberErrors(browser,width,height,theme);
   }
@@ -408,8 +481,9 @@ try{
   const field=id=>page.locator('#hero-bio-input-'+id);
   await edit.waitFor();
   await page.evaluate(()=>document.fonts.ready);
-  if(delayed){
-   if(away){
+  if(delayed||allBlocks){
+   if(allBlocks)await checkAllBlocks(page,store,writes);
+   else if(away){
     await checkTrimmedReply(page,store,width,writes);
     await checkAwayReceipt(page,store,width,writes);
    }
