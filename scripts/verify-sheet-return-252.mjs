@@ -61,10 +61,14 @@ async function checkLateInset(theme,width,height){
   assert.deepEqual(before,[text,text.length-1,text.length,'backward',true]);
   await resizeVisibleArea(page,Math.floor(height*.55),0);
   await page.setViewportSize({width:height,height:width});
-  await resizeVisibleArea(page,Math.max(190,Math.floor(width*.55)),0);
+  const keyboardHeight=Math.max(190,Math.floor(width*.55));
+  await resizeVisibleArea(page,keyboardHeight,0);
   await settle();
   for(const manual of [false,true]){
    if(manual){await field.evaluate(el=>el.scrollTop=0);await settle()}
+   // A delayed keyboard pan must preserve both caret following and manual reading.
+   await resizeVisibleArea(page,keyboardHeight,manual?0:44,'scroll');
+   await settle();
    for(const insets of [{left:44},{},{right:44},{}]){
     // Only the inset changes. No resize or input event may rescue the caret.
     await session.send('Emulation.setSafeAreaInsetsOverride',{insets});await settle();
@@ -72,10 +76,10 @@ async function checkLateInset(theme,width,height){
     const state=await field.evaluate(el=>{
      const r=el.getBoundingClientRect(),v=visualViewport;
      const toolbar=document.querySelector('.hero-toolbar').getBoundingClientRect();
-     return {top:r.top-Math.max(toolbar.bottom,v.offsetTop),bottom:v.offsetTop+v.height-r.bottom,
+     return {bar:toolbar.top-v.offsetTop,top:r.top-Math.max(toolbar.bottom,v.offsetTop),bottom:v.offsetTop+v.height-r.bottom,
       scroll:el.scrollTop,gap:el.scrollHeight-el.clientHeight-el.scrollTop};
     });
-    assert.ok(state.top>=-1&&state.bottom>=-1&&await field.evaluate(hit),JSON.stringify({theme,width,insets,state}));
+    assert.ok(state.bar>=-1&&state.top>=-1&&state.bottom>=-1&&await field.evaluate(hit),JSON.stringify({theme,width,insets,state}));
     assert.ok(manual?state.scroll===0&&state.gap>0:Math.abs(state.gap)<=1,JSON.stringify({theme,width,insets,manual,state}));
    }
   }
