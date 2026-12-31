@@ -28,6 +28,7 @@ const browser=await chromium.launch({...engine,ignoreDefaultArgs:['--hide-scroll
 try{
  const sizes=rotation?[['polar'],['coal'],['atlas']]:keyboard?[['coal',744,1133,false],['atlas',820,1180,true],['polar',982,1512,false]]:
   onlyReceipt?[['coal',390,844],['polar',1180,820],['atlas',820,1180],['polar',320,568],['coal',568,320]]:[null];
+ if(itemCheck)sizes.push(['coal',360,640,true]);
  if(retry)sizes.push(['coal',360,800]);
  for(const size of sizes)await run(size);
 }finally{await browser.close()}

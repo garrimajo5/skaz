@@ -145,7 +145,7 @@ export async function checkHeroReceipt({page,l,id,tap,add},dir,theme,width,heigh
  }finally{gate.resolve();await page.close()}
 }
 
-export async function checkItemReceipt({page,l,id,tap,add},dir,theme,width,height){
+export async function checkItemReceipt({page,l,id,tap,add},dir,theme,width,height,longName=false){
  const origin=new URL(page.url()).origin;
  const read=async()=>await (await fetch(origin+'/api/workspace?include=inventory')).json();
  const ready=async()=>{await l('#sync-status[data-state=ready]').waitFor();await frame(page)};
@@ -158,7 +158,7 @@ export async function checkItemReceipt({page,l,id,tap,add},dir,theme,width,heigh
   const fold=l('.concentration-fold');
   if(await fold.isVisible())await tap(fold);
   await tap(l('#play-battle-toggle'));
-  const summon=await add(1,'Ворон');
+  const summon=await add(1,longName?'Ворон Северного перевала и Лунного леса':'Ворон');
   assert.ok(summon);
   await tap(hero);
   const before=await read();
@@ -179,7 +179,9 @@ export async function checkItemReceipt({page,l,id,tap,add},dir,theme,width,heigh
     const action=el.querySelector('#undo'),a=action.getBoundingClientRect();
     const clear=x=>!x.width||!x.height||b.right<=x.left+1||b.left>=x.right-1||b.bottom<=x.top+1||b.top>=x.bottom-1;
     // Inline glyphs can extend beyond line-height. The enclosing toast must contain them.
-    return a.width>=44&&a.height>=44&&owner.textContent==='Герой'&&r.width>0&&owner.parentElement.clientWidth>1&&
+    // A translated 44px button can measure 43.999985 in Chromium.
+    return action.offsetWidth>=44&&action.offsetHeight>=44&&a.width>=43.999&&a.height>=43.999&&
+     owner.textContent==='Герой'&&r.width>0&&owner.parentElement.clientWidth>1&&
      r.left>=b.left-1&&r.right<=b.right+1&&r.top>=b.top-1&&r.bottom<=b.bottom+1&&
      r.top>=0&&r.bottom<=innerHeight&&
      action.contains(document.elementFromPoint(a.left+a.width/2,a.top+a.height/2))&&
@@ -189,20 +191,48 @@ export async function checkItemReceipt({page,l,id,tap,add},dir,theme,width,heigh
       const range=document.createRange();
       while(text.nextNode()){
        range.selectNodeContents(text.currentNode);
-       if(![...range.getClientRects()].every(clear))return false;
+       const clip=text.currentNode.parentElement.closest('strong')?.getBoundingClientRect();
+       if(![...range.getClientRects()].every(r=>(clip&&r.top>=clip.bottom)||clear(r)))return false;
       }
       return clear(node.querySelector('.play-hero-initial').getBoundingClientRect());
      });
    }),theme+' '+width+' visible hero label and unobstructed summon');
   };
+  // A clamped name still produces invisible Range rectangles below the second line.
+  const checkCompact=async()=>{
+   assert.ok(await toast.evaluate(el=>{
+    const p=el.firstElementChild,b=el.getBoundingClientRect();
+    const clear=node=>{
+     const x=node.getBoundingClientRect();
+     return !x.width||!x.height||b.right<=x.left+1||b.left>=x.right-1||b.bottom<=x.top+1||b.top>=x.bottom-1;
+    };
+    return p.clientHeight>1&&p.scrollHeight<=p.clientHeight+1&&p.scrollWidth<=p.clientWidth+1&&
+     [...document.querySelectorAll('.play-heading .play-session > span, .play-hp-summary, .play-armor-summary, .concentration-question, .play-hero-name small')].every(clear);
+   }),theme+' '+width+' readable amount and clear session, status and check');
+  };
   await tap(actor);await checkOwner();
+  if(longName)await checkCompact();
   await page.screenshot({path:join(dir,theme+'-'+width+'-item.png')});
   await tap(hero);
   assert.equal(await undo.getAttribute('aria-label'),'Отменить списание: '+name);
   await tap(actor);
   await page.setViewportSize({width:height,height:width});await frame(page);await frame(page);
   await checkOwner();
+  if(longName){
+   await page.setViewportSize({width,height});
+   await frame(page);await frame(page);
+   await checkCompact();
+  }
   await tap(undo);await ready();
+  if(longName){
+   await checkCompact();
+   await page.screenshot({path:join(dir,theme+'-'+width+'-returned.png')});
+   await page.setViewportSize({width:320,height:568});
+   await frame(page);await frame(page);
+   await checkCompact();
+   await page.setViewportSize({width,height});
+   await frame(page);
+  }
   assert.equal(await id(),summon);
   assert.equal(await toast.locator('[data-resource-owner]').textContent(),'Герой');
   assert.equal(await toast.locator('.undo-detail').textContent(),'Возвращено: '+name);
