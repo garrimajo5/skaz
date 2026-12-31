@@ -1036,7 +1036,9 @@ function revealBelowCheck(target){
  if(!panel)return;
  const fold=panel.querySelector('.concentration-fold');
  const foldable=fold?.getClientRects().length;
- if(!foldable&&!target.closest('.play-screen[data-play-summon-id]'))return;
+ const bookSearch=target.form?.id==='personal-spell-search';
+ if(bookSearch&&(getComputedStyle(panel).position!=='fixed'||(window.visualViewport?.scale??1)!==1))return;
+ if(!foldable&&!bookSearch&&!target.closest('.play-screen[data-play-summon-id]'))return;
  const box=target.getBoundingClientRect(),question=panel.getBoundingClientRect();
  if(!foldable){
   const limit=question.top-6;
@@ -2867,7 +2869,8 @@ function revealReadingFocus(target){
  }
  revealBelowFixedCrest(target);
  // A touch return from the bestiary also restores focus, without :focus-visible.
- if(target.id==='play-summon-stat-block'||target.id==='play-remove-active-summon'||target.matches?.('.play-actor-tools button:focus-visible'))revealBelowCheck(target);
+ const bookCheck=target.form?.id==='personal-spell-search'&&document.body.dataset.concentrationQuestion==='true';
+ if(bookCheck||target.id==='play-summon-stat-block'||target.id==='play-remove-active-summon'||target.matches?.('.play-actor-tools button:focus-visible'))revealBelowCheck(target);
  scheduleWorkspaceNotice();
 }
 function revealCharacterTabsAtTop(){
