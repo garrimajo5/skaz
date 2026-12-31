@@ -94,6 +94,45 @@ async function checkNumberErrors(browser,width,height,theme){
 }
 
 // Hold a real response until the next draft is already under the caret.
+async function checkTrimmedReply(page,store,width,writes){
+ const endpoint='http://127.0.0.1:4337/api/character-biography';
+ const edit=page.locator('#sheet-edit'),save=page.locator('#sheet-save');
+ const story=page.locator('#hero-bio-input-backstory');
+ const nav=id=>page.locator('.sidebar nav [data-page="'+id+'"]:visible,.bottomnav [data-page="'+id+'"]:visible').first().tap();
+ const marker='Маяк '+width;
+ await edit.tap();
+ await story.fill(marker+' ');
+ const start=store.read().revision,offset=writes.length;
+ let release;
+ const gate=new Promise(done=>{release=done});
+ await page.route(endpoint,async route=>{
+  const response=await route.fetch();
+  await gate;
+  await route.fulfill({response});
+ },{times:1});
+ try{
+  const done=page.waitForResponse(endpoint);
+  await Promise.all([page.waitForRequest(endpoint),save.tap()]);
+  await story.fill(marker);
+  const away=width===320||width===1180;
+  if(away)await nav('spells');
+  release();
+  await done;
+  await page.waitForFunction(()=>sheetEdit?.pending===false);
+  if(away)await nav('hero');
+  await save.waitFor();
+  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  assert.equal(await story.inputValue(),marker);
+  assert.equal(store.read().characterBiography.backstory,marker);
+  assert.equal(await save.getAttribute('aria-description'),null);
+  assert.equal(await page.locator('#toast.show[data-biography-status=unsent],#hero-block-backstory [role=status]').count(),0);
+  assert.equal(store.read().revision,start+1);
+  assert.deepEqual(writes.slice(offset),[endpoint]);
+  await page.locator('#sheet-cancel').tap();
+  console.log(width,'trimmed text, no false draft OK');
+ }finally{release()}
+}
+
 async function checkAwayReceipt(page,store,width,writes){
  const endpoint='http://127.0.0.1:4337/api/character-biography';
  const edit=page.locator('#sheet-edit'),save=page.locator('#sheet-save');
@@ -337,7 +376,10 @@ try{
   await edit.waitFor();
   await page.evaluate(()=>document.fonts.ready);
   if(delayed){
-   if(away)await checkAwayReceipt(page,store,width,writes);
+   if(away){
+    await checkTrimmedReply(page,store,width,writes);
+    await checkAwayReceipt(page,store,width,writes);
+   }
    else{
     await checkDelayedSave(page,store,width,writes);
     await checkSiblingUndo(page,store,width,writes);

@@ -87,12 +87,26 @@ function canEditBlocks(){
  return location.protocol!=='file:'&&SkazStorage.can('character')&&SkazStorage.profileEditorsAvailable?.()!==false;
 }
 const sheetDraftNotice='Есть новые правки. Сохрани их отдельно.';
+function changedSheetText(id,draft){
+ if(draft.value===draft.base)return false;
+ if(draft.value.length>SkazCharacterBiography.limit)return true;
+ return SkazCharacterBiography.validate(id,draft.value)!==draft.base;
+}
+function sheetInteger(raw){
+ return /^-?\d+$/.test(raw)?Number(raw):NaN;
+}
+function hasSheetChanges(edit){
+ for(const [key] of SkazStorage.statsFields){
+  const raw=edit.values[key].trim();
+  if(sheetInteger(raw)!==(edit.base.abilities[key]??edit.base[key]))return true;
+ }
+ for(const [id,draft] of biographyDrafts)if(changedSheetText(id,draft))return true;
+ return false;
+}
 function syncSheetDraftMark(){
  const edit=sheetEdit,button=document.getElementById('sheet-save');
  if(!edit||!button)return;
- const changed=SkazStorage.statsFields.some(([key])=>edit.values[key]!==String(edit.base.abilities[key]??edit.base[key]))
-  ||Array.from(biographyDrafts.values()).some(draft=>draft.value!==draft.base);
- if(changed){
+ if(hasSheetChanges(edit)){
   if(button.hasAttribute('aria-description'))return;
   button.setAttribute('aria-description','Есть несохранённые изменения');
   button.title='Сохранить · есть несохранённые изменения';
@@ -105,6 +119,7 @@ function syncSheetDraftMark(){
 }
 function showSheetDraftNotice(edit){
  edit.noticeOnReturn=false;
+ if(!hasSheetChanges(edit))return;
  if(document.querySelector('#toast.show:not([data-biography-status=saved])')||$('#dialog')?.open)return;
  edit.dismissNotice=toast(sheetDraftNotice,undefined,{biographyStatus:'unsent',dismissible:true});
 }
@@ -145,8 +160,8 @@ function showNumberError(field,text){
 function readSheetNumbers(edit){
  const stats=structuredClone(edit.base);
  for(const [key,title,min,max] of SkazStorage.statsFields){
-  const raw=edit.values[key].trim(),value=Number(raw);
-  if(!/^-?\d+$/.test(raw)||!Number.isSafeInteger(value)||value<min||value>max){
+  const raw=edit.values[key].trim(),value=sheetInteger(raw);
+  if(!Number.isSafeInteger(value)||value<min||value>max){
    const range=max===Number.MAX_SAFE_INTEGER?'от '+min:min+'…'+max;
    const hint=Number(raw)>max&&max===Number.MAX_SAFE_INTEGER?'число слишком велико':'целое '+range;
    const field=document.querySelector('[data-sheet-number="'+key+'"]');
@@ -245,7 +260,7 @@ async function sheetAction(action,approved){
    if(stats)edit.base=SkazStorage.stats();
    for(const [id,draft] of biographyDrafts){
     if(Object.hasOwn(changes,id))draft.base=changes[id];
-    draft.unsent=sent.get(id)!==draft.value;
+    draft.unsent=sent.get(id)!==draft.value&&changedSheetText(id,draft);
    }
    edit.pending=false;
    for(const draft of biographyDrafts.values())draft.saving=false;
@@ -4253,7 +4268,21 @@ document.addEventListener('input',e=>{
   }
  }
 });
-document.addEventListener('input',e=>{if(e.target.id?.startsWith('hero-bio-input-')){biographyForScope();const draft=biographyDrafts.get(e.target.id.slice('hero-bio-input-'.length));if(draft){draft.value=e.target.value;if(sheetEdit)syncSheetDraftMark();}}if(e.target.id==='spell-search'){spellQuery=e.target.value;$('#spell-results').innerHTML=spellCards()}});
+document.addEventListener('input',e=>{
+ if(e.target.id?.startsWith('hero-bio-input-')){
+  biographyForScope();
+  const id=e.target.id.slice('hero-bio-input-'.length),draft=biographyDrafts.get(id);
+  if(draft){
+   draft.value=e.target.value;
+   if(draft.unsent&&!changedSheetText(id,draft)){
+    draft.unsent=false;
+    e.target.closest('.hero-biography-block')?.querySelector('[role=status]')?.remove();
+   }
+   if(sheetEdit)syncSheetDraftMark();
+  }
+ }
+ if(e.target.id==='spell-search'){spellQuery=e.target.value;$('#spell-results').innerHTML=spellCards()}
+});
 document.addEventListener('change',e=>{if(e.target.id==='spell-scope'){spellFilter=e.target.value;$('#spell-results').innerHTML=spellCards()}if(e.target.id==='spell-level'){spellLevel=e.target.value;$('#spell-results').innerHTML=spellCards()}if(e.target.dataset.check){const id=e.target.dataset.check,checked=e.target.checked;change('Обновлён этап задания',()=>{state.checks[id]=checked})}});
 $('#dialog').addEventListener('click',e=>{if(e.target===$('#dialog')){const r=$('#dialog').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal()}});
 window.visualViewport?.addEventListener('resize',syncDialogViewport);
