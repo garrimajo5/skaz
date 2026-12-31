@@ -1156,6 +1156,9 @@ nav i[hidden]{display:none}
   overflow-y: auto;
   gap: 0;
  }
+ body:has(.play-screen:not([data-has-summons])) .concentration-copy strong { display: flex; flex-wrap: wrap; gap: 0 6px; }
+ body:has(.play-screen:not([data-has-summons])) .concentration-difficulty { order: -1; white-space: normal; }
+ body:has(.play-screen:not([data-has-summons])) .concentration-difficulty::before { content: none; }
  body:has(.play-screen:not([data-has-summons])) .concentration-question > .concentration-answers { gap: 4px; }
  body:has(.play-screen:not([data-has-summons])) .concentration-question button { padding: 0 8px; }
 }

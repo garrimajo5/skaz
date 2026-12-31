@@ -10,7 +10,7 @@ const origin='http://127.0.0.1:4337';
 const change=origin+'/api/resources/change';
 const read=async()=> (await fetch(origin+'/api/workspace')).json();
 const frame=p=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
-async function check(browser,width,height,theme,mode){
+async function check(browser,width,height,theme,mode,buffer=15){
  const picker=mode==='pickerSlot'||mode==='shared';
  const fixture=createQuickAccessFixture(picker?{extraSpells:['resistance'],lastSlot:true,emptyThirdCircle:true}:{extraSpells:mode.endsWith('Slot')?['fly']:mode==='cantrip'||mode==='adjacent'||mode==='conflict'?['resistance']:[]});
  let p;
@@ -19,6 +19,15 @@ async function check(browser,width,height,theme,mode){
   p=await browser.newPage({viewport:{width,height},hasTouch:true});
   p.setDefaultTimeout(5000);
   await p.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
+  if(mode==='temporaryHit'){
+   const {revision,state}=await read();
+   const updated=await fetch(origin+'/api/workspace',{
+    method:'PUT',headers:{'Content-Type':'application/json','X-Skaz-Client':'local-v1',Origin:origin},
+    body:JSON.stringify({mutationId:crypto.randomUUID(),expectedRevision:revision,label:'Проверка хитов',
+     state:{...state,hp:102,maxHp:125,tempHp:buffer,profile:{...state.profile,name:'Мирен Длинное Имя '.repeat(4).trim()}}})
+   });
+   assert.equal(updated.status,200);
+  }
   await p.goto(origin+'/#play');
   const ready=async()=>{await p.locator('#sync-status[data-state=ready]').waitFor();await frame(p)};
   await ready();
@@ -326,16 +335,36 @@ async function check(browser,width,height,theme,mode){
    assert.deepEqual((await read()).state.concentrationChecks,[]);
    return;
   }
-  if(mode==='secondHit'){
+  if(mode==='secondHit'||mode==='temporaryHit'){
    await p.locator('#play-battle-toggle').tap();
    await write(cast('detect-magic'));
    const hp=p.locator('#workspace-health');
+   const shield=mode==='temporaryHit'?await hp.locator('.play-temp-shield svg').elementHandle():null;
+   const checkShield=async expected=>{
+    if(!shield)return;
+    if(!expected){
+     assert.equal(await shield.evaluate(el=>el.isConnected),false);
+     assert.doesNotMatch(await hp.getAttribute('aria-label'),/временные хиты/);
+     return;
+    }
+    assert.ok(await shield.evaluate(el=>el.isConnected&&el.getBoundingClientRect().width>0),'lost shield at '+width);
+    assert.equal(await hp.locator('.play-temp-label').isVisible(),false);
+    assert.ok((await hp.getAttribute('aria-label')).includes('временные хиты: '+expected));
+    assert.equal(await hp.locator('small:last-child').innerText(),'+'+expected);
+   };
+   await checkShield(buffer);
+   const position=()=>hp.evaluate(el=>{
+    const r=el.querySelector('strong').getBoundingClientRect();
+    return [r.x,r.y,r.width].map(Math.round);
+   });
+   let start;
    for(const amount of ['3','4']){
     await p.evaluate(()=>window.scrollTo(0,0));await frame(p);
     assert.ok(await hp.evaluate(el=>{
      const r=el.getBoundingClientRect();
      return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
     }),'HP covered before '+amount+' damage at '+width);
+    if(shield)start??=await position();
     await hp.tap();
     const field=p.locator('#hp-value');
     await field.fill(amount);
@@ -343,19 +372,40 @@ async function check(browser,width,height,theme,mode){
     await frame(p);
     const question=p.locator('.concentration-question');
     await question.waitFor();
+    await checkShield(buffer===3?0:amount==='3'?12:8);
+    if(shield)assert.deepEqual(await position(),start,'HP moved at '+width);
+    if(shield)assert.ok(await hp.evaluate(el=>{
+     const r=el.getBoundingClientRect(), x=r.left+r.width/2;
+     return r.width>=44&&r.height>=44&&[r.top+2,r.top+r.height/2,r.bottom-2]
+      .every(y=>el.contains(document.elementFromPoint(x,y)));
+    }),'temporary HP clipped at '+width);
     assert.ok(await question.evaluate(el=>{
      const r=el.getBoundingClientRect(), undo=document.querySelector('#toast.show #undo');
      const answers=[...el.querySelectorAll('[data-concentration-answer]')];
-     return undo&&r.bottom<=undo.getBoundingClientRect().top&&
+     // The 44px Undo button can also fit beside the check, below the crest.
+     const u=undo?.getBoundingClientRect();
+     return u&&(r.bottom<=u.top||u.right<=r.left||r.right<=u.left)&&
       answers.map(b=>b.dataset.concentrationAnswer).join(',')==='pass,fail'&&
       [...answers,undo].every(b=>{
        const box=b.getBoundingClientRect();
-       return box.width>=44&&box.height>=44&&b.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2));
+       // A translated 44px button can measure 43.99997 in Chromium.
+       return box.width>=44-0.001&&box.height>=44-0.001&&b.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2));
       });
     }),'concentration choices blocked at '+width);
    }
    assert.ok(await p.locator('.concentration-copy').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'check overflows at '+width);
-   assert.deepEqual((await read()).state.concentrationChecks.map(check=>check.damage),[3,4]);
+   const {state}=await read();
+   assert.deepEqual(state.concentrationChecks.map(check=>check.damage),[3,4]);
+   if(shield){
+    assert.equal(state.hp,buffer===3?98:102);
+    assert.equal(state.tempHp,buffer===3?0:8);
+    await write(p.locator('#toast #undo'));
+    await checkShield(buffer-3);
+    const restored=await read();
+    assert.equal(restored.state.tempHp,buffer-3);
+    assert.equal(restored.state.hp,102);
+    assert.deepEqual(restored.state.concentrationChecks.map(check=>check.damage),[3]);
+   }
    return;
   }
   if(mode==='pendingChecks'){
@@ -672,9 +722,17 @@ async function suite(){
  await check(browser,844,390,'polar','foldSummon');
  console.log('folded HP retry without duplicate damage or focus loss OK');
  if(process.env.SKAZ_QA_FOLD==='1')return;
- for(const [w,h,theme] of [[360,320,'polar'],[420,300,'coal'],[519,320,'atlas'],[520,300,'atlas'],[568,320,'polar'],[640,360,'coal'],[740,320,'atlas'],[667,375,'polar'],[812,375,'coal']]){
+ for(const [w,h,theme] of [[320,300,'atlas'],[360,300,'polar'],[380,300,'coal'],[390,300,'polar'],[400,300,'atlas'],[360,320,'polar'],[420,300,'coal'],[519,320,'atlas'],[520,300,'atlas'],[568,320,'polar'],[640,360,'coal'],[740,320,'atlas'],[667,375,'polar'],[812,375,'coal']]){
   await check(browser,w,h,theme,'secondHit');
   console.log(w,h,theme,'second hit OK');
+ }
+ for(const [w,h,theme] of [[320,300,'polar'],[360,300,'coal'],[390,300,'atlas'],[400,300,'polar'],[440,300,'atlas'],[441,300,'coal'],[519,320,'coal'],[520,300,'atlas'],[650,300,'polar']]){
+  await check(browser,w,h,theme,'temporaryHit');
+  console.log(w,h,theme,'temporary hit and Undo OK');
+ }
+ for(const [w,h,theme] of [[320,300,'polar'],[440,300,'atlas'],[568,320,'coal']]){
+  await check(browser,w,h,theme,'temporaryHit',3);
+  console.log(w,h,theme,'empty shield and Undo OK');
  }
  if(process.env.SKAZ_QA_SECOND_HIT==='1')return;
  for(const [w,h,theme] of [[390,844,'polar'],[820,1180,'atlas'],[1180,820,'coal'],[1512,982,'polar']]){

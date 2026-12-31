@@ -2033,7 +2033,7 @@ test('profile and inventory render the same escaped hero and single health butto
   assert.equal((html.match(/<h1>/g)||[]).length,1);
   assert.ok(html.includes('<h1>'+title+'</h1>'));
   assert.match(html,/&lt;Miren&gt;/);
-  assert.match(html,/<small>\+3 временных<\/small>/);
+  assert.match(html,/\+3<span class="play-temp-label"> временных<\/span>/);
   assert.doesNotMatch(html,/id="play-quick-slot"/);
   assert.equal((html.match(/id="workspace-health"/g)||[]).length,1);
  }
@@ -3043,8 +3043,10 @@ test('the health button announces temporary HP separately from ordinary health',
  h.run('state.hp=12;state.maxHp=30;state.tempHp=7');
  const html=h.run('hero()');
  assert.match(html,/aria-label="Хиты: 12 из 30, временные хиты: 7\. Изменить хиты"/);
- assert.match(html,/\+7 временных/);
+ assert.match(html,/\+7<span class="play-temp-label"> временных<\/span>/);
+ assert.match(html,/class="play-temp-shield ui-inline-icon" data-ui-icon="shield" aria-hidden="true"/);
  h.run('state.tempHp=0');
+ assert.doesNotMatch(h.run('hero()'),/play-temp-shield|play-temp-label/);
  assert.match(h.run("hero()"),/aria-label="Хиты: 12 из 30\. Изменить хиты"/);
 });
 

@@ -226,7 +226,11 @@ const SkazPlayPresentation = (() => {
     }
     if (!nextTemporary) temporary?.remove();
     else if (!temporary) current.append(nextTemporary);
-    else if (temporary.textContent !== nextTemporary.textContent) temporary.textContent = nextTemporary.textContent;
+    else if (temporary.firstChild && nextTemporary.firstChild &&
+             temporary.firstChild.nodeValue !== nextTemporary.firstChild.nodeValue) {
+      // Only the leading amount changes. Keep the mounted shield and its text alternative.
+      temporary.firstChild.nodeValue = nextTemporary.firstChild.nodeValue;
+    }
     return true;
   }
 
@@ -256,7 +260,7 @@ const SkazPlayPresentation = (() => {
           <span class="play-hero-initial" aria-hidden="true">${escape(initial)}</span>
           <div><small class="play-active-hero-label" aria-hidden="true">Активный персонаж</small>${name}<small>${escape(character)}</small>${subclasses?`<small class="play-hero-subclass">${subclasses}</small>`:''}</div>
         </div>
-        <button id="workspace-health" type="button" class="play-hp-summary" aria-haspopup="dialog" aria-label="${escape(hits)}. Изменить хиты"><small>Хиты <span class="ui-inline-icon" data-ui-icon="edit" aria-hidden="true"></span></small><strong><span class="play-hp-current" style="--play-hp-number-width:${digits}ch">${escape(view.hp)}</span><span${reserve}> / ${escape(view.maxHp)}</span></strong><progress value="${escape(view.hp)}" max="${escape(view.maxHp)}" aria-hidden="true"></progress>${view.tempHp ? `<small>+${escape(view.tempHp)} временных</small>` : ''}</button>
+        <button id="workspace-health" type="button" class="play-hp-summary" aria-haspopup="dialog" aria-label="${escape(hits)}. Изменить хиты"><small>Хиты <span class="ui-inline-icon" data-ui-icon="edit" aria-hidden="true"></span></small><strong><span class="play-hp-current" style="--play-hp-number-width:${digits}ch">${escape(view.hp)}</span><span${reserve}> / ${escape(view.maxHp)}</span></strong><progress value="${escape(view.hp)}" max="${escape(view.maxHp)}" aria-hidden="true"></progress>${view.tempHp ? `<small title="Временные хиты">+${escape(view.tempHp)}<span class="play-temp-label"> временных</span><span class="play-temp-shield ui-inline-icon" data-ui-icon="shield" aria-hidden="true"></span></small>` : ''}</button>
         <div class="play-armor-summary"><small>КД</small><strong>${escape(view.armorClass??'—')}</strong></div>
         <div class="play-effects"><small>Состояния и эффекты</small>
           <div>${effects.join('') || '<span>Без отмеченных эффектов</span>'}</div>
