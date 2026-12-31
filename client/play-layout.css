@@ -353,12 +353,14 @@ body[data-theme="polar"] .play-effects {
 .play-layout :is(#play-consumables-title, .play-consumables > .small, #play-checks-toggle) {
   overflow-wrap: anywhere;
 }
-.play-layout .play-spell-action {
+.play-layout .play-spell-action,
+.play-layout .play-consumables .play-item {
   margin-bottom: 5px;
-  padding: 0 0 0 8px;
+  padding: 0 0 0 var(--play-art-inset, 8px);
   border: 1px solid var(--workspace-play-card-line, var(--line));
   border-radius: var(--radius-s);
   background: var(--workspace-play-card-bg, var(--panel));
+  border-inline-start: var(--play-stripe-width, 3px) solid var(--play-action-tone, var(--line));
   gap: 6px;
   flex-wrap: wrap;
 }
@@ -487,7 +489,13 @@ body[data-theme="polar"] .play-effects {
   outline-offset: 2px;
 }
 @container (max-width: 410px) {
-  .play-layout .play-spell-action { padding: 0 2px 0 3px; gap: 4px; --focus-school-align: flex-start; --focus-school-size: 18px; }
+  .play-layout .play-spell-action,
+  .play-layout .play-consumables .play-item {
+    padding-inline: 3px 2px;
+    gap: 4px;
+    --focus-school-align: flex-start;
+    --focus-school-size: 18px;
+  }
   .play-layout .play-spell-action > .play-spell-row {
     gap: 4px;
     padding-block: 0;
@@ -2017,6 +2025,59 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
   .play-turn-hint { order: 1; }
   .play-turn-counts button { line-height: 1.15; }
 }
+/* Figma 288:3. Items and spells share their card edges with either resource layout. */
+body[data-theme="polar"][data-page="play"] { --play-bonus-tone: #c4a5ec; }
+body[data-theme="coal"][data-page="play"] { --play-bonus-tone: #cbb5e7; }
+body[data-theme="atlas"][data-page="play"] { --play-bonus-tone: #694383; }
+body[data-page="play"] .play-spell-action[data-play-action-kind="action"] {
+  --play-action-tone: var(--accent);
+}
+body[data-page="play"] .play-spell-action[data-play-action-kind="bonus"] {
+  --play-action-tone: var(--play-bonus-tone, var(--muted));
+}
+body[data-page="play"] .play-consumables .play-item { --play-action-tone: var(--warn); }
+body[data-page="play"] :is(.play-spell-action[data-play-action-kind="action"],
+  .play-spell-action[data-play-action-kind="bonus"], .play-consumables .play-item)
+  .skaz-art:not(.skaz-art-loaded) {
+  background: color-mix(in srgb, var(--play-action-tone) 13%, var(--workspace-play-card-bg, var(--panel)));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--play-action-tone) 31%, transparent);
+}
+body[data-page="play"] .play-row .skaz-art:not(.skaz-art-loaded) .skaz-art-fallback [data-ui-icon] {
+  color: var(--play-action-tone, var(--muted));
+}
+.play-layout .play-side > .play-consumables {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.play-layout .play-consumables .play-item {
+  min-height: var(--play-card-min-block-size, 50px);
+}
+.play-layout .play-consumables .play-item > .play-row {
+  min-height: calc(var(--play-card-min-block-size, 50px) - 2px);
+  column-gap: var(--play-card-art-gap, 8px);
+  padding-inline: 0 8px;
+  background: transparent;
+  border-color: transparent;
+  border-inline-start-width: 0;
+}
+.play-layout .play-consumables .play-item > .play-row:hover { border-color: var(--accent); }
+.play-layout :is(.play-spell-action .play-casting-controls, .play-consumables .play-item) > .play-action-command {
+  min-block-size: calc(var(--play-card-min-block-size, 50px) - 2px);
+  align-self: stretch;
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
+  background: var(--workspace-play-price-bg, var(--raised));
+}
+@container consumables (max-width: 410px) {
+  .play-layout .play-consumables .play-item > .play-row { column-gap: 4px; }
+}
+@container consumables (max-width: 459px) {
+  .play-layout .play-consumables .play-item > .play-action-command {
+    min-inline-size: min(100px, 100%);
+    padding-inline: 3px;
+  }
+}
+
 #skip-to-resources { display: none; }
 
 @media (min-width: 1000px) and (min-height: 600px) and (orientation: landscape) {
@@ -2195,57 +2256,6 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
     text-transform: uppercase;
   }
   body[data-page="play"] :is(.play-spell-copy .play-action-kind, .play-action-command .play-price-caption) { display: none; }
-  body[data-theme="polar"][data-page="play"] { --play-bonus-tone: #c4a5ec; }
-  body[data-theme="coal"][data-page="play"] { --play-bonus-tone: #cbb5e7; }
-  body[data-theme="atlas"][data-page="play"] { --play-bonus-tone: #694383; }
-  body[data-page="play"] .play-spell-action[data-play-action-kind="action"] {
-    --play-action-tone: var(--accent);
-  }
-  body[data-page="play"] .play-spell-action[data-play-action-kind="bonus"] {
-    --play-action-tone: var(--play-bonus-tone, var(--muted));
-  }
-  body[data-page="play"] .play-consumables .play-item { --play-action-tone: var(--warn); }
-  body[data-page="play"] :is(.play-spell-action[data-play-action-kind="action"],
-    .play-spell-action[data-play-action-kind="bonus"], .play-consumables .play-item)
-    .skaz-art:not(.skaz-art-loaded) {
-    background: color-mix(in srgb, var(--play-action-tone) 13%, var(--workspace-play-card-bg, var(--panel)));
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--play-action-tone) 31%, transparent);
-  }
-  body[data-page="play"] .play-row .skaz-art:not(.skaz-art-loaded) .skaz-art-fallback [data-ui-icon] {
-    color: var(--play-action-tone, var(--muted));
-  }
-  body[data-page="play"] :is(.play-spell-action, .play-consumables .play-item) {
-    padding-inline-start: var(--play-art-inset, 8px);
-    border-inline-start: var(--play-stripe-width) solid var(--play-action-tone, var(--line));
-  }
-  .play-layout .play-side > .play-consumables {
-    padding: 0;
-    border: 0;
-    background: transparent;
-  }
-  .play-layout .play-consumables .play-item {
-    min-height: var(--play-card-min-block-size, 50px);
-    margin-block-end: 5px;
-    gap: 6px;
-    border: 1px solid var(--workspace-play-card-line, var(--line));
-    border-radius: var(--radius-s);
-    background: var(--workspace-play-card-bg, var(--panel));
-  }
-  .play-layout .play-consumables .play-item > .play-row {
-    min-height: calc(var(--play-card-min-block-size, 50px) - 2px);
-    column-gap: var(--play-card-art-gap, 8px);
-    padding-inline: 0 8px;
-    background: transparent;
-    border-color: transparent;
-    border-inline-start-width: 0;
-  }
-  .play-layout .play-consumables .play-item > .play-row:hover { border-color: var(--accent); }
-  .play-layout :is(.play-spell-action .play-casting-controls, .play-consumables .play-item) > .play-action-command {
-    min-block-size: calc(var(--play-card-min-block-size, 50px) - 2px);
-    align-self: stretch;
-    border-radius: 0 var(--radius-s) var(--radius-s) 0;
-    background: var(--workspace-play-price-bg, var(--raised));
-  }
   /* Figma 288:3. Both lists use one command column. Allow long labels to grow at large text sizes. */
   .play-layout :is(.play-casting-controls, .play-consumables .play-item) > .play-action-command {
     width: 124px;
@@ -2803,7 +2813,7 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
   /* Keep spell and item targets clear of the fixed menu throughout a scroll. */
   body[data-page="play"] .play-actions .play-list { padding-inline-start: var(--play-crest-offset); }
   /* Match the first card without narrowing the list or shifting the resource rail. */
-  body[data-page="play"] :is(.play-actions > h2, .play-consumables > h2) { margin-inline-start: var(--play-crest-offset); }
+  body[data-page="play"] :is(.play-actions > h2, .play-consumables > h2, .play-consumables > .small) { margin-inline-start: var(--play-crest-offset); }
   #quick-state .quick-resource-actions { margin-inline-start: var(--play-crest-offset); }
   #quick-state .quick-tools-panel { inset-inline-start: calc(0px - var(--play-crest-offset)); }
   /* Keep room for the two-digit total and the focused arrow at 320px. */
