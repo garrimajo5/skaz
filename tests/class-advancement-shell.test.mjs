@@ -1,13 +1,13 @@
 import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';
 class Element{get parentElement(){return this.parent;}constructor(tag){this.tagName=tag;this.children=[];this.isConnected=true;this.value='';}append(...items){for(const item of items)item.parent=this;this.children.push(...items);}replaceChildren(...items){this.children=[];this.append(...items);}addEventListener(type,listener){this['on'+type]=listener;}setAttribute(k,v){this[k]=v;}removeAttribute(k){delete this[k];}querySelector(){return null;}remove(){this.parent.children.splice(this.parent.children.indexOf(this),1);}focus(){if(this.ownerDocument)this.ownerDocument.activeElement=this;}}
-function fixture({late=false,level=3,ready=true,missingProfileParts=[],failClasses=false,onClassRead,failPlanFor=null,onPlanRead,onPlanMount,onSend=async()=>({}),automaticRestriction=null,classId=null,sheetClass=null,manualEditors=true,multiclass=null}={}){
+function fixture({resumeSheetStats,late=false,level=3,ready=true,missingProfileParts=[],failClasses=false,onClassRead,failPlanFor=null,onPlanRead,onPlanMount,onSend=async()=>({}),automaticRestriction=null,classId=null,sheetClass=null,manualEditors=true,multiclass=null}={}){
  let modalMarkup='';
  let current={identity:'user',viewId:'window',characterId:'hero',sessionId:'session'},watch,release,options,disposed=0,refreshed=0,accepted=0,finish,classReads=0,manualFocus,classFocus,statsFocus,destroyedEditors=0;
  const notices=[],planReads=[];
  const root=new Element('div'),dialog=new Element('dialog');dialog.open=true;
  const transport={classes:()=>{classReads++;if(failClasses&&classReads===1)return Promise.reject(Error('No connection'));if(onClassRead&&classReads===2)return onClassRead();return late?new Promise(r=>finish=r):Promise.resolve({ready,missingProfileParts,level,classId,sheetClass,automaticRestriction,multiclass,classes:[{slug:'fighter',name:{ru:'Воин'}},{slug:'wizard',name:{ru:'Волшебник'}}]});},plan:async id=>{planReads.push(id);if(id===failPlanFor)throw Error('Plan unavailable');return onPlanRead?onPlanRead():{};},preview:async()=>({}),send:onSend,destroy(){disposed++;}};
  const document={body:new Element('body'),activeElement:null,createElement(tag){const element=new Element(tag);element.ownerDocument=this;return element;},getElementById:id=>id==='dialog'?dialog:root,addEventListener(){}};document.activeElement=document.body;
- const context=vm.createContext({revealWorkspaceDialogControl(){},state:{profile:{name:'Вымышленный герой'}},SkazMulticlassAdvancement:{mount(host,config){options=config;return {destroy(){},pending:false};}},SkazCharacterSheet:{edit:options=>{manualFocus=options.focusLevel;classFocus=options.focusClass;}},SkazStorage:{advancementScope:()=>current,profileEditorsAvailable:()=>manualEditors,editStats:options=>{statsFocus=options.focusFirstAbility;},refreshAfterAdvancement:async()=>{refreshed++;},acceptAdvancement:()=>{accepted++;return true;}},SkazClassAdvancementTransport:{incompletePlanMessage:'Неполный план',create:()=>transport},SkazPrivateExit:{register:()=>()=>{}},SkazPersonalArtSession:{register:fn=>{release=fn;return ()=>{};}},SkazClassAdvancement:{mount:async(host,o)=>{options=o;return {initialError:onPlanMount?.(host),destroy(){destroyedEditors++;},pending:false};}},MutationObserver:class{constructor(fn){watch=fn;}observe(){}},document,modal(markup){modalMarkup=markup;},closeModal(){dialog.open=false;},toast(message){notices.push(message);}});
+ const context=vm.createContext({resumeSheetStats,revealWorkspaceDialogControl(){},state:{profile:{name:'Вымышленный герой'}},SkazMulticlassAdvancement:{mount(host,config){options=config;return {destroy(){},pending:false};}},SkazCharacterSheet:{edit:options=>{manualFocus=options.focusLevel;classFocus=options.focusClass;}},SkazStorage:{advancementScope:()=>current,profileEditorsAvailable:()=>manualEditors,editStats:options=>{statsFocus=options.focusFirstAbility;},refreshAfterAdvancement:async()=>{refreshed++;},acceptAdvancement:()=>{accepted++;return true;}},SkazClassAdvancementTransport:{incompletePlanMessage:'Неполный план',create:()=>transport},SkazPrivateExit:{register:()=>()=>{}},SkazPersonalArtSession:{register:fn=>{release=fn;return ()=>{};}},SkazClassAdvancement:{mount:async(host,o)=>{options=o;return {initialError:onPlanMount?.(host),destroy(){destroyedEditors++;},pending:false};}},MutationObserver:class{constructor(fn){watch=fn;}observe(){}},document,modal(markup){modalMarkup=markup;},closeModal(){dialog.open=false;},toast(message){notices.push(message);}});
  const editorSource=readFileSync(new URL('../client/class-advancement.js',import.meta.url),'utf8');
  const editor=vm.runInNewContext(editorSource+'\nSkazClassAdvancement;');
  context.SkazClassAdvancement.classMismatchNotice=editor.classMismatchNotice;
@@ -274,6 +274,19 @@ test('recognized multiclass sheet offers the existing manual editor directly',as
  assert.equal(f.options,undefined);
 });
 
+test('the stats shortcut resumes the open sheet and ignores a stale character',async()=>{
+ for(const mode of ['open','closed','changed']){
+  let resumes=0;
+  const f=fixture({ready:false,missingProfileParts:['stats'],resumeSheetStats(){resumes++;return mode==='open';}});
+  await f.api.open();
+  const button=f.document.activeElement;
+  if(mode==='changed')f.change();
+  button.onclick();
+  assert.equal(resumes,mode==='changed'?0:1);
+  assert.equal(f.statsFocus,mode==='closed'?true:undefined);
+  assert.equal(f.accepted,0);
+ }
+});
 test('the missing profile step opens the matching editor and skips already saved parts',async()=>{
  for(const missingProfileParts of [['sheet'],['stats'],['sheet','stats']]){
   const f=fixture({ready:false,missingProfileParts});

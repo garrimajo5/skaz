@@ -95,7 +95,13 @@ function changedSheetText(id,draft){
 function sheetInteger(raw){
  return /^-?\d+$/.test(raw)?Number(raw):NaN;
 }
+const sheetStatsHint='Введи итоговые значения. Хиты, класс и данные героя сохраняются отдельно.';
+const initialStatsHint='Сверь значения перед повышением. Общая кнопка «Сохранить» запишет характеристики и текст листа.';
+function needsInitialStats(edit){
+ return edit.confirmInitialStats&&!SkazStorage.manualStats();
+}
 function hasSheetChanges(edit){
+ if(needsInitialStats(edit))return true;
  for(const [key] of SkazStorage.statsFields){
   const raw=edit.values[key].trim();
   if(sheetInteger(raw)!==(edit.base.abilities[key]??edit.base[key]))return true;
@@ -106,6 +112,11 @@ function hasSheetChanges(edit){
 function syncSheetDraftMark(){
  const edit=sheetEdit,button=document.getElementById('sheet-save');
  if(!edit||!button)return;
+ const hint=document.getElementById('sheet-stats-hint');
+ if(hint){
+  const text=needsInitialStats(edit)?initialStatsHint:sheetStatsHint;
+  if(hint.textContent!==text)hint.textContent=text;
+ }
  if(hasSheetChanges(edit)){
   if(button.hasAttribute('aria-description'))return;
   button.setAttribute('aria-description','Есть несохранённые изменения');
@@ -133,8 +144,8 @@ function sheetEditButtons(){
 }
 function sheetFields(edit){
  return '<div class="sheet-numbers">'+SkazStorage.statsFields.map(([key,title,min,max])=>
-  '<label>'+title+'<input type="number" min="'+min+'" max="'+max+'" required id="hero-number-'+key+'" data-sheet-number="'+key+'" value="'+esc(edit.values[key])+'"></label>'
- ).join('')+'</div><p class="small">Введи итоговые значения. Хиты, класс и данные героя сохраняются отдельно.</p>';
+  '<label>'+title+'<input type="number" min="'+min+'" max="'+max+'" required id="hero-number-'+key+'" data-sheet-number="'+key+'"'+(key==='str'?' aria-describedby="sheet-stats-hint"':'')+' value="'+esc(edit.values[key])+'"></label>'
+ ).join('')+'</div><p id="sheet-stats-hint" class="small">'+(needsInitialStats(edit)?initialStatsHint:sheetStatsHint)+'</p>';
 }
 let releaseNumberNotice=null;
 function showNumberError(field,text){
@@ -180,7 +191,7 @@ function readSheetNumbers(edit){
   if(Object.hasOwn(stats.abilities,key))stats.abilities[key]=value;
   else stats[key]=value;
  }
- if(JSON.stringify(stats)===JSON.stringify(edit.base))return;
+ if(!needsInitialStats(edit)&&JSON.stringify(stats)===JSON.stringify(edit.base))return;
  return SkazProfileRules.reconcile({stats}).stats;
 }
 function beginSheetEdit(){
@@ -192,6 +203,21 @@ function beginSheetEdit(){
   const value=bio[id]??'';
   biographyDrafts.set(id,{base:value,value,saving:false});
  }
+}
+function resumeSheetStats(){
+ if(page!=='hero'||!sheetEdit)return false;
+ const edit=sheetEdit,scope=biographyForScope(),dialog=$('#dialog');
+ if(sheetEdit!==edit||edit.pending||!canEditBlocks()||!dialog.open)return true;
+ closeModal();
+ if(dialog.open)return true;
+ // The standard dialog close handler first restores the level button.
+ dialog.addEventListener('close',()=>{
+  if(dialog.open||page!=='hero'||scope!==biographyForScope()||sheetEdit!==edit||edit.pending||!canEditBlocks())return;
+  edit.confirmInitialStats=true;
+  syncSheetDraftMark();
+  document.getElementById('hero-number-str')?.focus();
+ },{once:true});
+ return true;
 }
 function redrawSheetEdit(){
  if(page!=='hero')return;
