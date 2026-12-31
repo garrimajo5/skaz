@@ -467,7 +467,14 @@ async function checkPannedKeyboard(page,field,profile){
   await field.evaluate((el,[,start,end,direction])=>el.setSelectionRange(start,end,direction),saved);
   await frame(page);
  }
- assert.equal(await level.locator('.heading-action-label').isVisible(),true);
+ assert.ok(await level.locator('.heading-action-icon').isVisible());
+ for(const button of [level,page.locator('#sheet-save'),page.locator('#sheet-cancel')]){
+  assert.ok(await button.evaluate(el=>{
+   const b=el.getBoundingClientRect();
+   return b.width>=44&&b.height>=44&&[b.left+7,b.right-7].every(x=>
+    [b.top+2,b.bottom-2].every(y=>el.contains(document.elementFromPoint(x,y))));
+  }),'Level, save and cancel must remain reachable after closing the keyboard');
+ }
 }
 
 async function checkVisualKeyboard(page,field){
@@ -819,7 +826,7 @@ async function checkCharacterToolbar(page,profile) {
   await page.keyboard.press('ArrowLeft');
   const draft=await textarea.inputValue();
   const caret=await textarea.evaluate(input=>input.selectionStart);
-  for(const width of [700,320]){
+  for(const width of largePhone?[700,480,421,420,390,375,360,320]:[700,320]){
    await page.setViewportSize({width,height:212});
    await frame(page);
    const position=await textarea.evaluate((input,caret)=>{
@@ -836,6 +843,18 @@ async function checkCharacterToolbar(page,profile) {
    assert.deepEqual(position,{visible:true,caret:true});
    assert.equal(await textarea.inputValue(),draft);
    await assertLevelVisible(level,'typing at '+width);
+   if(largePhone&&width===320){
+    const longJump=toolbar.getByRole('button',{name:'Союзники и организации',exact:true});
+    await page.screenshot({path:join(out,profile.theme+'-short-editor.png'),scale:'css'});
+    await longJump.press('Enter');
+    await frame(page);
+    await assertSectionVisible(longJump,false);
+    await checkTarget('Союзники и организации');
+    await page.locator('#hero-jump-backstory').press('Enter');
+    await frame(page);
+    await textarea.focus();
+    await frame(page);
+   }
   }
   for(const action of ['cancel','save']){
    const button=page.locator('#sheet-'+action);
