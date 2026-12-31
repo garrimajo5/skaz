@@ -3412,6 +3412,27 @@ test('a remote biography change offers comparison before any replacement is arme
  assert.equal(views[2],views[0]);
 });
 
+test('a lost sheet reply only advances the base for identical stats including agreements',()=>{
+ const h=harness({hash:'#hero'});
+ const result=h.run(`(()=>{
+  let ready=false;
+  canEditBlocks=()=>ready;
+  const submitted={initiative:14,ruleAcknowledgements:[{note:'Стол'}]};
+  const make=()=>({base:{initiative:2},values:{initiative:'-1'},unconfirmedStats:submitted});
+  const own=make(),other=make(),agreement=make();
+  reconcileSheetStats(own,own.base);
+  const waiting=own.unconfirmedStats===submitted;
+  ready=true;
+  reconcileSheetStats(own,{...submitted});
+  reconcileSheetStats(other,{...submitted,initiative:15});
+  reconcileSheetStats(agreement,{...submitted,ruleAcknowledgements:[]});
+  // A later matching snapshot cannot erase a genuine intervening conflict.
+  reconcileSheetStats(other,submitted);
+  return [waiting,own.base.initiative,own.values.initiative,other.base.initiative,agreement.base.initiative].join(',');
+ })()`);
+ assert.equal(result,'true,14,-1,2,2');
+});
+
 test('a lost biography reply only rebases on the actual submitted text',async()=>{
  for(const same of [true,false]){
   const h=harness({hash:'#hero'});
