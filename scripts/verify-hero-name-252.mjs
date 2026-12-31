@@ -7,6 +7,37 @@ import {frame} from './summon-viewport-252.mjs';
 const [pkg,mode]=process.argv.slice(2);
 if(!pkg||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-hero-name-252.mjs PLAYWRIGHT_PACKAGE [--large-type]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
+async function checkNarrowName(page,theme){
+ const line='Освальд Серебряный Хранитель Четырёх Ветров';
+ await page.route('**/api/workspace*',async route=>{
+  const response=await route.fetch();
+  const json=await response.json();
+  json.state.profile.name=line;
+  await route.fulfill({response,json});
+ });
+ await page.setViewportSize({width:320,height:568});
+ await page.reload();
+ await page.locator('#sync-status[data-state=ready]').waitFor();
+ await page.evaluate(()=>document.fonts.ready);
+ const name=page.locator('#workspace-hero-link strong');
+ assert.equal(await name.textContent(),line);
+ for(const width of [320,340,350,360,375,389]){
+  await page.setViewportSize({width,height:568});
+  await frame(page);
+  const state=await name.evaluate(el=>{
+   const range=document.createRange(),word='Серебряный';
+   const start=el.textContent.indexOf(word);
+   range.setStart(el.firstChild,start);
+   range.setEnd(el.firstChild,start+word.length);
+   const button=document.querySelector('#workspace-health').getBoundingClientRect();
+   const box=el.getBoundingClientRect();
+   return {lines:range.getClientRects().length,overflow:el.scrollWidth-el.clientWidth,
+    gap:button.top>=box.bottom?null:button.left-box.right};
+  });
+  assert.ok(state.lines===1&&state.overflow<=1&&(state.gap===null||state.gap>=4),JSON.stringify({theme,width,state}));
+ }
+}
+
 const fixture=createQuickAccessFixture({campaignPeople:true});
 let browser;
 try{
@@ -32,14 +63,30 @@ try{
    }),detail+' navigation');
    assert.equal(await title.innerText(),'Мирен Таль');
    assert.ok(await title.evaluate(el=>el.clientWidth>=el.scrollWidth-1),detail+' clipped name');
+   assert.ok(await title.evaluate(el=>{
+    const link=el.closest('a'),box=link.getBoundingClientRect();
+    const x=box.left+box.width/2;
+    return [-21,21].every(dx=>[1,43].every(dy=>link.contains(document.elementFromPoint(x+dx,box.top+dy))));
+   }),detail+' name target 44×44');
    if(width>=1180||(!mode&&width>=1000))assert.ok(await page.locator('.play-hero-initial').isVisible(),detail+' initial');
   }
-  await page.setViewportSize({width:1000,height:600});await frame(page);
   const geometry=()=>page.locator('#workspace-health').boundingBox();
-  const before=await geometry();
-  assert.ok(before&&before.width>=44&&before.height>=44,'HP button must be visible and tappable');
-  await title.tap();await page.locator('body[data-page=hero]').waitFor();await frame(page);
-  assert.deepEqual(await geometry(),before,'HP shifted after opening character');
+  for(const [width,height] of [[1000,600],[320,568]]){
+   await page.setViewportSize({width,height});
+   if(width===320){
+    await page.goto('http://127.0.0.1:4337/#play');
+    await page.locator('body[data-page=play] #play-summons').waitFor();
+   }
+   await frame(page);
+   const before=await geometry();
+   assert.ok(before&&before.width>=44&&before.height>=44,'HP button must be visible and tappable');
+   const link=await page.locator('#workspace-hero-link').boundingBox();
+   await page.touchscreen.tap(link.x+link.width/2,link.y+42);
+   await page.locator('body[data-page=hero]').waitFor();
+   await frame(page);
+   assert.deepEqual(await geometry(),before,'HP shifted after opening character at '+width);
+  }
+  await checkNarrowName(page,theme);
   await page.close();
   console.log(theme,mode||'normal','hero name, navigation and health OK');
  }
