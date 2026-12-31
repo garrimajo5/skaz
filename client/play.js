@@ -817,7 +817,7 @@ const SkazPlay = (()=>{
   const marker=on?'<span class="play-concentration-marker" data-ui-icon="focus" aria-hidden="true"></span>':'';
   return '<div class="play-spell-action" data-play-action-kind="'+group+'">'+
    '<button class="play-row play-spell-row'+(on?' is-concentrating':'')+'" data-play-read="spell" data-id="'+escape(catalogId)+'"'+readLabel+'>'+
-   '<span class="play-art">'+art+marker+'<span class="play-spell-level" aria-label="'+circle+'">'+(spell?.level===0?'∅':spell?.level??'?')+'</span></span>'+
+   '<span class="play-art"'+(spell?.concentration?' data-focus-capable':'')+'>'+art+marker+'<span class="play-spell-level" aria-label="'+circle+'">'+(spell?.level===0?'∅':spell?.level??'?')+'</span></span>'+
    '<span class="play-spell-copy"><small class="play-action-kind" aria-hidden="true">'+label+'</small><strong>'+escape(entry.name.ru)+'</strong>'+
    '<small title="'+escape(summary)+'">'+detail+'</small></span></button>'+
    castControls(item,name)+'</div>';

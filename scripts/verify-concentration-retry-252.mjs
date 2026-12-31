@@ -29,6 +29,7 @@ async function check(browser,width,height,theme,mode,buffer=15){
    });
    assert.equal(updated.status,200);
   }
+  if(mode==='summary'&&process.env.SKAZ_QA_FOCUS_SUMMARY==='fallback')await p.route('**/api/art',route=>route.abort('failed'));
   await p.goto(origin+'/#play');
   const ready=async()=>{await p.locator('#sync-status[data-state=ready]').waitFor();await frame(p)};
   await ready();
@@ -51,6 +52,12 @@ async function check(browser,width,height,theme,mode,buffer=15){
   if(mode==='summary'){
    const button=cast('detect-magic');
    const row=p.locator('.play-spell-row[data-id$=":detect-magic"]');
+   const fallback=process.env.SKAZ_QA_FOCUS_SUMMARY==='fallback';
+   await row.scrollIntoViewIfNeeded();
+   const picture=row.locator(fallback?'.skaz-art-fallback .ui-icon':'.skaz-art-loaded img');
+   await picture.waitFor();
+   const original=await picture.elementHandle();
+   if(!fallback)await original.evaluate(img=>img.decode());
    const measure=async active=>{
     await p.evaluate(()=>document.fonts.ready);
     await frame(p);
@@ -74,7 +81,21 @@ async function check(browser,width,height,theme,mode,buffer=15){
      assert.ok(layout.width>=layout.room-1,JSON.stringify(layout));
      assert.equal(layout.overflow,false,JSON.stringify(layout));
     }
-    return layout.geometry;
+    assert.ok(await original.evaluate(node=>node.isConnected&&getComputedStyle(node).visibility==='visible'));
+    if(!fallback)return layout.geometry;
+    const icon=await row.evaluate(el=>{
+     const tile=el.querySelector('.play-art').getBoundingClientRect();
+     const glyph=el.querySelector('.skaz-art-fallback .ui-icon').getBoundingClientRect();
+     const marker=el.querySelector('.play-concentration-marker')?.getBoundingClientRect();
+     const level=el.querySelector('.play-spell-level').getBoundingClientRect();
+     return {
+      clear:glyph.bottom<=level.top+0.5&&(!marker?.width||glyph.right<=marker.left+0.5),
+      geometry:[glyph.x-tile.x,glyph.y-tile.y,glyph.width,glyph.height]
+     };
+    });
+    assert.ok(icon.clear,'School icon overlaps a badge at '+width);
+    assert.ok(icon.geometry[2]>=18&&icon.geometry[3]>=18);
+    return [...layout.geometry,...icon.geometry];
    };
    const baseline=await measure(false);
    const before=await read();
@@ -776,7 +797,7 @@ async function check(browser,width,height,theme,mode,buffer=15){
 }
 const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args:option?['--blink-settings=minimumFontSize=24']:[]});
 async function suite(){
- if(process.env.SKAZ_QA_FOCUS_SUMMARY==='1'){
+ if(['1','fallback'].includes(process.env.SKAZ_QA_FOCUS_SUMMARY)){
   for(const [w,h,theme] of [
    [1512,982,'polar'],[1180,820,'atlas'],[1133,744,'coal'],[744,1133,'atlas'],
    [820,1180,'coal'],[1024,768,'polar'],[568,320,'polar'],[440,800,'atlas'],

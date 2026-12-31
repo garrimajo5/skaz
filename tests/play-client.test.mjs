@@ -776,7 +776,7 @@ test('wide action styling follows the casting group without replacing its label'
  assert.match(html,/>Бонусное действие<\/small>/);
 });
 
- test('only the recorded concentration spell receives an active marker',async()=>{const h=harness(),a=spell('Bless'),b=spell('Aid');a.entry.spell.concentration=true;h.concentration('Bless');await loaded(h,[a,b]);assert.equal((h.get('play-content').innerHTML.match(/is-concentrating/g)||[]).length,1);assert.match(h.get('play-content').innerHTML,/data-ui-icon="focus"><\/span> действует/);h.concentration('Aid');await h.click('',{playSpellScope:'all'});assert.doesNotMatch(h.get('play-content').innerHTML,/is-concentrating/);});
+ test('only the recorded concentration spell receives an active marker',async()=>{const h=harness(),a=spell('Bless'),b=spell('Aid');a.entry.spell.concentration=true;h.concentration('Bless');await loaded(h,[a,b]);assert.equal((h.get('play-content').innerHTML.match(/is-concentrating/g)||[]).length,1);assert.equal((h.get('play-content').innerHTML.match(/data-focus-capable/g)||[]).length,1);assert.match(h.get('play-content').innerHTML,/data-ui-icon="focus"><\/span> действует/);h.concentration('Aid');await h.click('',{playSpellScope:'all'});assert.doesNotMatch(h.get('play-content').innerHTML,/is-concentrating/);});
 
 test('cast form offers lowest available circle, warns on replacement and submits once; stale form cannot cast',async()=>{
  const h=harness(),entry=spell('Focus',1);entry.entry.spell.concentration=true;await loaded(h,[entry]);h.concentration('Old focus');const trigger={dataset:{playCast:'Focus'}};await h.click('',trigger.dataset,trigger);assert.equal(h.modalReturn(),trigger);assert.match(h.html(),/Сменит концентрацию «Old focus»/);assert.match(h.html(),/aria-describedby="cast-replacement cast-slot-price"/);assert.match(h.html(),/Ячейка 2 круга · 2 → 1/);assert.doesNotMatch(h.html(),/cast-checks|<select/);h.get('play-cast-form').onsubmit({preventDefault(){}});h.get('play-cast-form').onsubmit({preventDefault(){}});assert.equal(h.casts.length,1);assert.equal(JSON.stringify(h.casts[0]),JSON.stringify(['Focus',{kind:'slot',level:2},'a']));
@@ -1216,6 +1216,7 @@ test('a spell with a circle picker reserves the compact manual price and announc
  await loaded(h,[focus]);
  let html=h.get('play-content').innerHTML;
  assert.match(html,/data-alternate="Вручную"><span>Сотворить<\/span>/);
+ assert.match(html,/class="play-art" data-focus-capable/);
  assert.match(html,/class="play-focus-summary"><span aria-hidden="false">.*?<\/span><span aria-hidden="true">/);
  assert.match(html,/Сменит концентрацию «Previous»/);
  h.setSlots({1:0,2:0,3:0});
