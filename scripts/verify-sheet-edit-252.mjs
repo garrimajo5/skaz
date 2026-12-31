@@ -136,6 +136,7 @@ async function checkTrimmedReply(page,store,width,writes){
 
 async function checkPannedKeyboard(page,field){
  const initial=page.viewportSize();
+ const draft=await field.inputValue();
  async function check(offset,event){
   const height=offset===null?null:Math.floor(page.viewportSize().height*.56);
   await resizeVisibleArea(page,height,offset,event);
@@ -152,6 +153,7 @@ async function checkPannedKeyboard(page,field){
    return missed;
   });
   assert.deepEqual(hidden,[],JSON.stringify({size:page.viewportSize(),offset,event}));
+  assert.equal(await field.inputValue(),draft,'numeric draft after '+event+' '+offset);
  }
  await field.tap();
  await check(0,'resize');
