@@ -8,6 +8,10 @@
 
 Для проверки с высотой 212 px задай `SKAZ_QA_LARGE_PHONE=1` перед командой галереи, для имитации клавиатуры на 320, 360 и 375 px запусти отдельно с `SKAZ_QA_NARROW_PHONE=1`. Это браузерная проверка.
 
+[Числовое поле до исправления](owner-sheet-252/numbers-before.png) · [После](owner-sheet-252/320-numbers.png). Открой «Характеристики», перейди по девяти полям клавишей Tab. При открытии клавиатуры в поле должен оставаться виден ввод. При 320×212 и 24 px подпись над числом может уйти за край, само число должно остаться доступно.
+
+Для `node scripts/verify-hero-jumps-252.mjs PLAYWRIGHT_PACKAGE_JSON --large-type` задай `SKAZ_QA_NUMBERS=1` и `SKAZ_QA_KEYBOARD=1`. Отдельно запусти только с `SKAZ_QA_SHORT_EDIT=1`, чтобы проверить выделение в восьми блоках, замену, общую запись, перезагрузку и отмену.
+
 ## Лист и возврат из «Кампании» · 31 декабря
 
 [Лист](owner-sheet-252/1512-hero.png) · [Общий редактор](sheet-batch-edit.png) · [Разделы](sheet-batch-blocks.png) · [Инвентарь](owner-sheet-252/1512-inventory.png) · [Кампания](owner-bc158919/1512-campaign.png) · [Замеры Edge](owner-sheet-252/edge.json)

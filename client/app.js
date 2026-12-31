@@ -2627,7 +2627,7 @@ function syncHeroKeyboardSpace(){
 let heroFocusView=null;
 function heroFocusViewport(){
  const field=document.activeElement;
- if(page!=='hero'||!field?.matches?.('.hero-toolbar button,.hero-biography-block textarea,'+heroSectionTarget)||$('#dialog')?.open)return null;
+ if(page!=='hero'||!field?.matches?.('.hero-toolbar button,.hero-biography-block textarea,[data-sheet-number],'+heroSectionTarget)||$('#dialog')?.open)return null;
  const toolbar=$('#main .hero-toolbar');
  if(!toolbar)return null;
  const viewport=window.visualViewport;
@@ -4911,7 +4911,7 @@ $('#main')?.addEventListener('focusin',event=>{
    if(shift)window.scrollBy({top:Math.floor(shift),behavior:'instant'});
   }
   rememberHeroFocusView();
- }else if(target.matches?.('.hero-comparison summary, .hero-biography button')){
+ }else if(target.matches?.('.hero-comparison summary, .hero-biography button, [data-sheet-number]')){
   if(target!==pressedWorkspaceControl)revealBelowHeroToolbar(target,true);
   rememberHeroFocusView();
  }
