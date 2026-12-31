@@ -76,6 +76,13 @@ async function checkRoundTouch(browser,width,height,colorScheme,large){
   assert.equal(await page.locator('#play-round-label').textContent(),'1000');
   assert.deepEqual(await next.boundingBox(),before);
   await checkRoundAlignment(page);
+  if(width===320){
+   for(const edge of [440,441,width]){
+    await page.setViewportSize({width:edge,height});
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+    await checkRoundAlignment(page);
+   }
+  }
   await page.locator('#play-battle-end').tap();
   await page.locator('#play-battle-toggle').waitFor();
  }finally{await page.close()}
