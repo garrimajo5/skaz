@@ -145,6 +145,62 @@ export async function checkHeroReceipt({page,l,id,tap,add},dir,theme,width,heigh
  }finally{gate.resolve();await page.close()}
 }
 
+// A delayed spend must not move the caret or hide the book filter behind the hero's check.
+export async function checkBookSearch({page,l,tap},theme,width,height){
+ const origin=new URL(page.url()).origin;
+ const read=async()=>await (await fetch(origin+'/api/workspace?include=inventory')).json();
+ const gate=Promise.withResolvers(),remove=origin+'/api/inventory/remove';
+ const field=l('#personal-spell-search input[name=q]');
+ const ready=async()=>{await l('#sync-status[data-state=ready]').waitFor();await frame(page)};
+ const visible=async()=>{
+  await frame(page);
+  assert.ok(await field.evaluate(el=>{
+   const r=el.getBoundingClientRect();
+   return el===document.activeElement&&[r.top+5,r.bottom-5].every(y=>
+    document.elementFromPoint(r.left+32,y)===el);
+  }),theme+' '+width+' book search hidden or blurred');
+ };
+ try{
+  await page.setViewportSize({width,height});await frame(page);
+  const before=await read();
+  const fold=l('.concentration-fold[aria-expanded=true]');
+  if(await fold.isVisible())await tap(fold);
+  await page.route(remove,async route=>{
+   const response=await route.fetch();
+   await gate.promise;
+   await route.fulfill({response});await response.dispose();
+  },{times:1});
+  await Promise.all([page.waitForRequest(remove),tap(l('[data-play-spend$=":potion-of-cloud-giant-strength"]'))]);
+  await tap(l('nav:visible [data-page=spells]:visible').first());
+  const summary=l('.book-filters summary');
+  if(!await field.isVisible())await summary.press('Enter');
+  await summary.focus();await page.keyboard.press('Tab');
+  await visible();
+  await page.keyboard.insertText('Луч ода');
+  await field.evaluate(el=>el.setSelectionRange(4,4));
+  const original=await field.elementHandle();
+  gate.resolve();
+  const undo=l('#toast.show #undo');
+  await undo.waitFor();await ready();await visible();
+  assert.ok(await original.evaluate(el=>el===document.activeElement&&el.selectionStart===4));
+  await page.keyboard.insertText('хол');
+  for(const size of [{width:height,height:width},{width,height}]){
+   await page.setViewportSize(size);await frame(page);await visible();
+  }
+  await tap(undo);await ready();
+  assert.equal(await field.inputValue(),'Луч холода');
+  const end=await read();
+  assert.equal(end.revision,before.revision+2);
+  assert.deepEqual(end.inventory,before.inventory);
+  assert.deepEqual(end.state,before.state);
+  console.log(theme,width,height,'book search and pending check OK');
+ }finally{
+  gate.resolve();
+  await page.unrouteAll({behavior:'wait'});
+  await page.close();
+ }
+}
+
 export async function checkItemReceipt({page,l,id,tap,add},dir,theme,width,height,longName=false){
  const origin=new URL(page.url()).origin;
  const read=async()=>await (await fetch(origin+'/api/workspace?include=inventory')).json();

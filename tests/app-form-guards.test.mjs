@@ -4035,6 +4035,28 @@ test('Campaign keeps only the focused row clear of the crest when it fits',()=>{
  assert.deepEqual(JSON.parse(result),[-48,'end','end','end']);
 });
 
+test('Magic scrolls a covered search field above the fixed concentration check only when it fits',()=>{
+ const result=harness({hash:'#spells'}).run(`(()=>{
+  const moves=[];
+  let top=180,left=12,position='fixed';
+  const panel={querySelector:()=>null,getBoundingClientRect:()=>({left,right:left+300,top})};
+  const field={form:{id:'personal-spell-search'},closest:()=>null,
+   getBoundingClientRect:()=>({left:16,right:260,top:160,bottom:206,height:46})};
+  document.activeElement=field;
+  document.querySelector=s=>s==='.concentration-question'?panel:null;
+  getComputedStyle=()=>({position});
+  workspaceVerticalBounds=()=>({top:60,bottom:250});
+  window.scrollBy=options=>moves.push(options.top);
+  revealBelowCheck(field);
+  top=220;revealBelowCheck(field);
+  top=100;revealBelowCheck(field);
+  top=180;left=280;revealBelowCheck(field);
+  left=12;position='static';revealBelowCheck(field);
+  return JSON.stringify(moves);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[32]);
+});
+
 test('Magic keeps the first caption of the focused row clear without chasing another row',()=>{
  const result=harness({hash:'#spells'}).run(`(()=>{
   const calls=[];
@@ -4044,6 +4066,7 @@ test('Magic keeps the first caption of the focused row clear without chasing ano
   window.scrollBy=options=>calls.push(options.top);
   scheduleWorkspaceNotice=()=>{};
   const box=(left,top,bottom)=>({left,right:left+140,top,bottom,height:bottom-top});
+  document.body.dataset.concentrationQuestion='false';
   let end=133,peerEnd=end;
   const previous={getBoundingClientRect:()=>box(16,-30,18)};
   const peer={getBoundingClientRect:()=>box(16,12,peerEnd)};

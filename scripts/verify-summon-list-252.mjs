@@ -6,7 +6,7 @@ import {resolve,join} from 'node:path';
 import {mkdirSync,readFileSync} from 'node:fs';
 import {checkUndoNavigation} from './summon-undo-navigation-252.mjs';
 import {checkEditorRotation} from './summon-editor-rotation-252.mjs';
-import {checkHeroReceipt,checkItemReceipt} from './summon-hero-receipt-252.mjs';
+import {checkHeroReceipt,checkItemReceipt,checkBookSearch} from './summon-hero-receipt-252.mjs';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
 const retry=process.argv[4]==='--hero-retry';
@@ -46,6 +46,7 @@ async function run(size){
    body:JSON.stringify({mutationId:crypto.randomUUID(),expectedRevision:revision,label:'Проверка',state:{
     ...state,tempHp:18,concentration:'Невидимость',concentrationChecks:[{id:'hero-only',spell:'Невидимость',damage:22,dc:11}]}})});
    assert.ok(response.ok);
+   await checkBookSearch(await openGame(size[0]),...size);
   }
   if(rotation)return await checkEditorRotation(openGame,size[0]);
   if(keyboard)return await checkUndoNavigation(await openGame(size[0]),dir,...size);
