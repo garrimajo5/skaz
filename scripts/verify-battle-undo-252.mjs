@@ -165,6 +165,35 @@ async function checkCampaignReturn(page,read,ready){
  console.log('Campaign and People return with Undo OK');
 }
 
+// Measure before Playwright has a chance to scroll a covered target into view.
+async function checkSummonEntry(page,read,ready,large){
+ const before=await read();
+ const manager=page.locator('#play-summons');
+ const target=()=>manager.evaluate(async el=>{
+  await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+  const {left,top,width,height,bottom}=el.getBoundingClientRect();
+  const limit=document.querySelector('.bottomnav').getBoundingClientRect().top;
+  const hit=[3,height/2,height-3].every(y=>el.contains(document.elementFromPoint(left+width/2,top+y)));
+  return {hit,top,bottom,limit,width,height,x:left+width/2,y:top+height/2};
+ });
+ await page.locator('#play-battle-toggle').tap();
+ await ready();
+ if(large){
+  // When the status strip needs more lines, the shortcut must reveal the button.
+  await page.locator('#skip-to-summons').press('Enter');
+  await page.locator('#play-summons:focus').waitFor();
+ }
+ const box=await target();
+ assert.ok(box.hit&&box.top>=0&&box.bottom<=box.limit&&box.height>=44&&box.width>=44,JSON.stringify(box));
+ await page.touchscreen.tap(box.x,box.y);
+ await page.locator('#dialog[open] #play-summon-form').waitFor();
+ await page.keyboard.press('Escape');
+ await page.locator('#play-summons:focus').waitFor();
+ assert.ok((await target()).hit);
+ assert.equal(await page.locator('#play-round-label').textContent(),'1');
+ assert.equal((await read()).revision,before.revision);
+}
+
 async function checkBattleLayout(page,read,ready,width){
  const first=await read();
  const start=page.locator('#play-battle-toggle');
@@ -249,6 +278,10 @@ for(const native of [false,true])for(const size of [0,24]){
   args:size?['--blink-settings=minimumFontSize=24']:[]});
  try{
   if(process.env.SKAZ_QA_BATTLE_LAYOUT==='1'){
+   for(const theme of ['polar','coal','atlas']){
+    await run(browser,320,568,theme,(page,read,ready)=>checkSummonEntry(page,read,ready,size===24));
+    console.log('Summons 320×568',theme,native,size,'OK');
+   }
    for(const [w,h,theme] of [
     [1512,982,'polar'],[1180,820,'atlas'],[1133,744,'coal'],[744,1133,'atlas'],
     [820,1180,'coal'],[1024,768,'polar'],[568,320,'polar'],[390,844,'coal'],[320,568,'polar']

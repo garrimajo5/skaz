@@ -127,7 +127,9 @@ body[data-workspace-shell="shared"] .shell main {
 .play-hero-band strong { font-size: 18px; font-weight: 600; }
 .play-hero-name { display: flex; min-width: 0; align-items: center; gap: 12px; overflow-wrap: anywhere; container-type: inline-size; }
 .play-hero-name > div { min-inline-size: 0; }
-.play-hero-link { display: inline-block; max-inline-size: 100%; color: var(--text); overflow-wrap: anywhere; }
+.play-hero-link { position: relative; display: inline-block; min-inline-size: min(44px, 100%); max-inline-size: 100%; color: var(--text); overflow-wrap: anywhere; }
+/* Extend the name target into its class line without moving the band. */
+.play-hero-link::after { content: ""; position: absolute; inset: 0; min-block-size: 44px; }
 .play-hero-link:is(:hover, :focus-visible) strong { text-decoration: underline; text-underline-offset: .15em; }
 .play-hero-name strong {
   display: block;
@@ -1344,6 +1346,17 @@ body[data-theme="polar"] .play-effects {
     margin-inline-start: auto;
     scroll-margin-block-end: 8px;
   }
+}
+
+/* Keep short names and status chips on one line when space permits,
+   without moving the other groups or shrinking the touch targets. */
+@media (max-width: 389px) {
+  .play-hero-name { column-gap: 8px; }
+  /* The regular 42px initial and 8px gap would leave less than 16ch for the name. */
+  @container (max-width: calc(16ch + 50px)) {
+    .play-hero-initial { flex-basis: 28px; height: 28px; font-size: 18px; }
+  }
+  .play-effects > div > span { padding-inline: 4px; }
 }
 
 /* Keep the first action in view when the fixed pult takes up a short phone screen. */
