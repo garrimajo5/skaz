@@ -20,6 +20,13 @@ async function checkWord(input,text){
  const cursor=await input.evaluate(el=>[el.value,el.selectionStart,el.selectionEnd,el.selectionDirection]);
  assert.deepEqual(cursor,[text,text.length-4,text.length,'backward']);
 }
+async function tabTo(page,input,text){
+ const active=()=>input.evaluate(el=>document.activeElement===el);
+ for(let i=0;i<70&&!await active();i++)await page.keyboard.press('Tab');
+ assert.equal(await active(),true);
+ await frame(page);
+ await checkWord(input,text);
+}
 async function verify(theme,width,height,returnWidth,returnHeight){
  const game=createQuickAccessFixture({campaignPeople:true,quests:[{title:'Встреча у реки',description:'',status:'active',steps:[]}],secondBook:{name:'Лира',spells:['light']}});
  const page=await browser.newPage({hasTouch:true,viewport:{width:1512,height:982}});
@@ -64,7 +71,7 @@ async function verify(theme,width,height,returnWidth,returnHeight){
   await checkWord(people,'Страж леса');
   await magic();
   await checkWord(book,'Луч огня');
-  await book.focus();await page.keyboard.insertText('света');
+  await tabTo(page,book,'Луч огня');await page.keyboard.insertText('света');
   assert.equal(await book.inputValue(),'Луч света');
   // Delay the applied search. Neither navigation nor a late response should submit the draft.
   const calls=[];
@@ -76,7 +83,7 @@ async function verify(theme,width,height,returnWidth,returnHeight){
   await roster();await frame(page);
   await checkWord(people,'Страж леса');
   assert.notEqual(await people.evaluate(el=>document.activeElement===el),true);
-  await people.focus();await page.keyboard.insertText('моря');
+  await tabTo(page,people,'Страж леса');await page.keyboard.insertText('моря');
   await resizeVisibleArea(page,Math.floor(returnHeight*.56),0);
   gate.resolve();await waitList();await frame(page);
   assert.deepEqual(calls,['Страж']);
@@ -98,12 +105,22 @@ async function verify(theme,width,height,returnWidth,returnHeight){
   await checkWord(quest,'Слуги тени');
   assert.equal(await status.inputValue(),'completed');
   assert.equal(await quest.evaluate(e=>document.activeElement===e),false);
-  await quest.focus();await page.keyboard.insertText('ночи');
+  await tabTo(page,quest,'Слуги тени');await page.keyboard.insertText('ночи');
   assert.equal(await quest.inputValue(),'Слуги ночи');
+  // A tap must still place the caret instead of restoring the old selection.
+  const full='Лес '.repeat(49)+'река';
+  await selectWord(quest,full);
+  await jump('library');await jump('quests');
+  await tabTo(page,quest,full);
+  assert.ok(await quest.evaluate(e=>e.scrollLeft+e.clientWidth>=e.scrollWidth-2));
+  await jump('library');await jump('quests');
+  await quest.tap({position:{x:22,y:20}});await frame(page);
+  assert.ok(await quest.evaluate(e=>e.selectionStart===e.selectionEnd&&e.selectionStart<196));
+  await quest.fill('Слуги ночи');
   await quest.press('Enter');await card.waitFor({state:'detached'});
   await jump('library');await checkWord(library,'Луч огня');
   assert.equal(await library.evaluate(e=>document.activeElement===e),false);
-  await library.focus();await page.keyboard.insertText('света');
+  await tabTo(page,library,'Луч огня');await page.keyboard.insertText('света');
   assert.equal(await library.inputValue(),'Луч света');
   await library.press('Enter');
   assert.doesNotMatch(JSON.stringify(await page.evaluate(()=>history.state)),/Слуги|Луч/);
