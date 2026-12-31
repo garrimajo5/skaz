@@ -6,8 +6,8 @@ const proof=process.env.SKAZ_ROUND_PROOF;
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
 const [pkg,...flags]=process.argv.slice(2);
-const large=flags.includes('--large-type'),contrast=flags.includes('--contrast');
-if(!pkg||flags.length!==Number(large)+Number(contrast))throw Error('Usage: node scripts/verify-round-retry-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type] [--contrast]');
+const large=flags.includes('--large-type'),contrast=flags.includes('--contrast'),campaign=flags.includes('--campaign');
+if(!pkg||(campaign&&contrast)||flags.length!==Number(large)+Number(contrast)+Number(campaign))throw Error('Usage: node scripts/verify-round-retry-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type] [--contrast | --campaign]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const endpoint=origin+'/api/resources/change';
@@ -249,8 +249,93 @@ async function check(browser,width,height,theme,method='touch'){
   throw e;
  }finally{restore.resolve();release.resolve();await p.close();if(fixture.server.listening)await fixture.stop()}
 }
+// The server accepts the slot before navigation but the receipt arrives only
+// after rotation. A replay must keep the same mutation and the current focus.
+async function campaignRound(browser,width,height,theme,lost){
+ const page=await browser.newPage({viewport:{width:1512,height:982},hasTouch:true});
+ const fixture=createQuickAccessFixture({campaignPeople:true});
+ const hold=Promise.withResolvers(),saved=Promise.withResolvers(),commands=[],errors=[];
+ const locator=selector=>page.locator(selector);
+ const status=state=>locator('#sync-status[data-state='+state+']').waitFor();
+ const people=locator('.campaign-sections [data-target=people][aria-current=page]');
+ const focused=()=>people.evaluate(el=>{
+  const box=el.getBoundingClientRect();
+  return el===document.activeElement&&el.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2));
+ });
+ try{
+  await new Promise((ok,no)=>fixture.server.once('error',no).listen(4337,'127.0.0.1',ok));
+  page.setDefaultTimeout(7500);
+  const initial=await read();
+  page.on('pageerror',err=>errors.push(err.message));
+  await page.route(endpoint,async route=>{
+   commands.push(route.request().postDataJSON());
+   const first=commands.length===1;
+   const response=await route.fetch().catch(error=>{saved.resolve(error.message);throw error});
+   saved.resolve(response.status());
+   await hold.promise;
+   if(first&&lost)await route.abort('failed');
+   else await route.fulfill({response});
+  });
+  await page.addInitScript(color=>localStorage.setItem('skaz-theme',color),theme);
+  await page.goto(origin+'/#play');
+  await status('ready');
+  await locator('#play-battle-toggle').tap();
+  await locator('#play-next-round').tap();
+  const round=()=>locator('#play-round-label').textContent();
+  assert.equal(await round(),'2');
+  await Promise.all([
+   page.waitForRequest(endpoint),
+   locator('#quick-resource-list button[data-resource=slot1][data-delta="-1"]').last().tap()
+  ]);
+  assert.equal(await saved.promise,200);
+  assert.equal((await read()).revision,initial.revision+1);
+  await locator('[data-campaign-people-shortcut]:visible svg').tap();
+  await people.focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  await page.setViewportSize({width,height});
+  await frame(page);
+  await frame(page);
+  assert.ok(await focused(),'before receipt '+width);
+  hold.resolve();
+  if(lost){
+   await status('problem');
+   await frame(page);
+   assert.ok(await focused(),'lost receipt '+width);
+   await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+  }
+  await status('ready');
+  await frame(page);
+  assert.ok(await focused(),'after receipt '+width);
+  await locator('nav:visible [data-page=spells]:visible svg').tap();
+  await locator('#magic-slot-balances').waitFor();
+  await locator('nav:visible [data-page=play]:visible svg').tap();
+  assert.equal(await round(),'2');
+  await locator('#play-next-round').tap();
+  assert.equal(await round(),'3');
+  const end=await read();
+  assert.equal(commands.length,lost?2:1);
+  if(lost)assert.deepEqual(commands[0],commands[1]);
+  assert.equal(end.revision,initial.revision+1);
+  assert.deepEqual(end.context,initial.context);
+  assert.equal(end.state.slots[1],initial.state.slots[1]-1);
+  assert.deepEqual(errors,[]);
+  console.log(width,height,theme,lost?'replay':'delayed','OK');
+ }finally{
+  hold.resolve();
+  await page.close();
+  if(fixture.server.listening)await fixture.stop();
+ }
+}
+
 const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args:large?['--blink-settings=minimumFontSize=24']:[]});
-try{
+async function run(){
+ if(campaign){
+  for(const profile of [[568,320,'atlas'],[744,1133,'coal'],[1180,820,'polar'],[390,844,'polar']]){
+   for(const lost of [false,true])await campaignRound(browser,...profile,lost);
+  }
+  return;
+ }
  if(!contrast){
   for(const [w,h,t] of [[320,568,'coal'],[568,320,'atlas'],[820,1180,'polar'],[1180,820,'coal'],[1512,982,'atlas']])await check(browser,w,h,t,'draft');
   for(const [w,h,t] of [[1512,982,'polar'],[820,1180,'coal'],[1180,820,'atlas'],[390,844,'polar'],[320,568,'coal']])await check(browser,w,h,t);
@@ -259,4 +344,5 @@ try{
  }
  await check(browser,320,568,'coal','tab');
  await check(browser,1133,744,'atlas','tab');
-}finally{await browser.close()}
+}
+try{await run()}finally{await browser.close()}
