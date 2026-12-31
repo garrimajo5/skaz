@@ -70,13 +70,22 @@ try{
    }),detail+' name target 44×44');
    if(width>=1180||(!mode&&width>=1000))assert.ok(await page.locator('.play-hero-initial').isVisible(),detail+' initial');
   }
-  await page.setViewportSize({width:1000,height:600});await frame(page);
   const geometry=()=>page.locator('#workspace-health').boundingBox();
-  const before=await geometry();
-  assert.ok(before&&before.width>=44&&before.height>=44,'HP button must be visible and tappable');
-  const link=await page.locator('#workspace-hero-link').boundingBox();
-  await page.touchscreen.tap(link.x+link.width/2,link.y+42);await page.locator('body[data-page=hero]').waitFor();await frame(page);
-  assert.deepEqual(await geometry(),before,'HP shifted after opening character');
+  for(const [width,height] of [[1000,600],[320,568]]){
+   await page.setViewportSize({width,height});
+   if(width===320){
+    await page.goto('http://127.0.0.1:4337/#play');
+    await page.locator('body[data-page=play] #play-summons').waitFor();
+   }
+   await frame(page);
+   const before=await geometry();
+   assert.ok(before&&before.width>=44&&before.height>=44,'HP button must be visible and tappable');
+   const link=await page.locator('#workspace-hero-link').boundingBox();
+   await page.touchscreen.tap(link.x+link.width/2,link.y+42);
+   await page.locator('body[data-page=hero]').waitFor();
+   await frame(page);
+   assert.deepEqual(await geometry(),before,'HP shifted after opening character at '+width);
+  }
   await checkNarrowName(page,theme);
   await page.close();
   console.log(theme,mode||'normal','hero name, navigation and health OK');
