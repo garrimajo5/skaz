@@ -2829,6 +2829,14 @@ function revealReadingFocus(target){
   if(shift)window.scrollBy({top:shift,behavior:'instant'});
  }
  if(fits)revealBelowFixedCrest(group,target);
+ // The book grid wraps from three columns to one. Protect the caption at
+ // the start of the active row, without pulling a different row into view.
+ if(fits&&target.form?.id==='personal-spell-search'&&fixedCrestBounds()){
+  const edge=group.getBoundingClientRect().bottom;
+  const first=[...target.form.querySelectorAll('label')].find(label=>
+   Math.abs(label.getBoundingClientRect().bottom-edge)<1);
+  if(first&&first!==group)revealBelowFixedCrest(first,target);
+ }
  revealBelowFixedCrest(target);
  // A touch return from the bestiary also restores focus, without :focus-visible.
  if(target.id==='play-summon-stat-block'||target.id==='play-remove-active-summon'||target.matches?.('.play-actor-tools button:focus-visible'))revealBelowCheck(target);
@@ -3278,7 +3286,6 @@ function scheduleWorkspaceNotice(){
   if(page!=='campaign')positionWorkspaceNotice();
  });
 }
-const bookQuerySelector='#personal-spell-search input[name=q]';
 let toastTimer,toastVersion=0,dismissBookNotice,returnToastFocus,toastFocusEntry,undoTabFocus;
 function resetUndoTabFocus(){
  undoTabFocus=null;
@@ -3350,6 +3357,8 @@ function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,
  const quickOrigin=castOrigin||spentOrigin||undoControl;
  const trigger=castOrigin||document.activeElement,openedRoute=routeVersion,openedContext=SkazStorage.contextKey();
  const magicSlots=resourceUndo&&page==='spells';
+ const editingBook=target=>magicSlots&&target?.isConnected&&target.form?.id==='personal-spell-search'&&
+  target.matches('input,select');
  const resourceFocus=!undo?null:magicSlots
   ?trackerPosition(trigger?.closest?.('#magic-slot-balances .resource-dots button'))
   :quickResourceFocus();
@@ -3358,11 +3367,11 @@ function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,
  returnToastFocus=()=>{
   if(openedContext!==SkazStorage.contextKey()||!notification.contains(document.activeElement))return;
   const sameRoute=openedRoute===routeVersion;
-  // A player can start editing the book query before undoing a slot change.
+  // A player can start editing the book filters before undoing a slot change.
   // Resume that edit instead of scrolling back to the original slot.
   const entry=toastFocusEntry;
   if(magicSlots&&sameRoute&&entry?.routeVersion===routeVersion&&entry.context===openedContext&&
-    entry.target===$(bookQuerySelector)){
+    editingBook(entry.target)){
    entry.target.focus({preventScroll:true});
    if(document.activeElement===entry.target)return entry.target;
   }
@@ -3471,7 +3480,7 @@ function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,
    const result=undo();
    // Undo can bring back a numeric control that disappeared when the action settled.
    if((quickOrigin||resourceFocus)&&target&&sameScope()){
-    if(resourceFocus&&!trigger.isConnected&&!(magicSlots&&target===$(bookQuerySelector))){
+    if(resourceFocus&&!trigger.isConnected&&!editingBook(target)){
      const active=document.activeElement;
      const restored=resourceTarget();
      if(active===target||active===document.body)restored?.focus({preventScroll:true});
@@ -4710,7 +4719,7 @@ function syncSessionMenuViewport(){
  SkazUI.updateSessionMenuViewport($('#session-menu'),window.visualViewport,window.innerHeight);
  if((window.visualViewport?.scale??1)===1)SkazStorage.revealMenuFocus();
 }
-const workspaceSearchFields=`#inventory-page #inventory-query, ${bookQuerySelector}, #campaign-query, #catalog-search input[name=q], #personal-quest-search input[name=q]`;
+const workspaceSearchFields='#inventory-page #inventory-query, #personal-spell-search input[name=q], #campaign-query, #catalog-search input[name=q], #personal-quest-search input[name=q]';
 function syncSearchKeyboardSpace(){
  const viewport=window.visualViewport;
  // Campaign keeps the same section when navigating from People to Overview.

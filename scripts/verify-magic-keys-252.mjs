@@ -94,7 +94,7 @@ async function check(browser,width,height,theme){
  }
 }
 
-async function checkDraft(browser,width,height,theme,lose){
+async function checkDraft(browser,width,height,theme,lose,filter){
  const game=createQuickAccessFixture();
  const p=await browser.newPage({viewport:{width,height},hasTouch:true});
  const commands=[],errors=[];
@@ -122,15 +122,29 @@ async function checkDraft(browser,width,height,theme,lose){
   const q=p.locator('#personal-spell-search input[name=q]');
   if(!await q.isVisible())await p.locator('.book-filters summary').tap();
   await q.tap();await q.fill('Тишина');await q.press('Shift+ArrowLeft');
+  const control=filter?p.locator('#personal-spell-search select[name='+filter+']'):q;
+  if(filter){
+   await control.scrollIntoViewIfNeeded();
+   await control.focus();
+   await p.keyboard.press('Home');await p.keyboard.press('ArrowDown');await frame(p);
+  }
+  const value=await control.inputValue();
+  if(filter)assert.notEqual(value,'');
+  else assert.equal(value,'Тишина');
   const inspect=async stage=>{
    await frame(p);
-   const report=await q.evaluate(el=>{
+   const report=await control.evaluate(el=>{
     const r=el.getBoundingClientRect();
     const visible=el===document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
-    return {edit:[document.activeElement===el,visible,el.value,el.selectionStart,el.selectionEnd,el.selectionDirection],
+    const edge=el.closest('label').getBoundingClientRect().bottom;
+    const first=[...el.form.querySelectorAll('label')].find(l=>Math.abs(l.getBoundingClientRect().bottom-edge)<1);
+    const caption=first.getBoundingClientRect();
+    const clear=first.contains(document.elementFromPoint(caption.left+4,caption.top+5));
+    return {clear,edit:[document.activeElement===el,visible,el.value,el.selectionStart,el.selectionEnd,el.selectionDirection],
      position:[scrollY,r.top,r.bottom]};
    });
-   assert.deepEqual(report.edit,[true,true,'Тишина',5,6,'backward'],stage);
+   assert.deepEqual(report.edit,[true,true,value,...(filter?[undefined,undefined,undefined]:[5,6,'backward'])],stage);
+   assert.ok(report.clear,stage+' first caption covered');
    return report.position;
   };
   await inspect('pending');
@@ -149,13 +163,19 @@ async function checkDraft(browser,width,height,theme,lose){
   assert.equal((await read()).revision,before.revision+1);
   await p.locator('#toast #undo').tap();await ready();
   assert.deepEqual(await inspect('undo'),position);
-  await p.keyboard.insertText('ы');
-  assert.equal(await q.inputValue(),'Тишины');
+  if(filter){
+   await p.keyboard.press('ArrowUp');
+   assert.notEqual(await control.inputValue(),value);
+   assert.equal(await q.inputValue(),'Тишина');
+  }else{
+   await p.keyboard.insertText('ы');
+   assert.equal(await q.inputValue(),'Тишины');
+  }
   const after=await read();
   assert.equal(after.revision,before.revision+2);
   assert.deepEqual(after.state.slots,before.state.slots);
   assert.deepEqual(errors,[]);
-  console.log('draft',width,height,theme,lose?'retry':'normal','OK');
+  console.log(filter||'draft',width,height,theme,lose?'retry':'normal','OK');
  }finally{
   release();
   try{await p.close()}finally{if(game.server.listening)await game.stop()}
@@ -167,6 +187,7 @@ try{
  for(const [w,h,t] of [[320,568,'polar'],[568,320,'atlas'],[390,844,'coal'],[744,1133,'atlas'],[1133,744,'coal'],[1512,982,'polar']]){
   if(mode==='--draft'){
    for(const lose of [false,true])await checkDraft(browser,w,h,t,lose);
+   for(const filter of ['level','scope','ritual','concentration'])await checkDraft(browser,w,h,t,true,filter);
   }else await check(browser,w,h,t);
  }
 }finally{await browser.close()}
