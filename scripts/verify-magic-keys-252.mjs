@@ -4,7 +4,7 @@ import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
 const [pkg,mode,...extra]=process.argv.slice(2);
-if(!pkg||extra.length||mode&&!['--large-type','--draft'].includes(mode))throw Error('Usage: node scripts/verify-magic-keys-252.mjs PLAYWRIGHT_PACKAGE [--large-type|--draft]');
+if(!pkg||extra.length||mode&&!['--large-type','--draft','--queued','--queued-large'].includes(mode))throw Error('Usage: node scripts/verify-magic-keys-252.mjs PLAYWRIGHT_PACKAGE [--large-type|--draft|--queued|--queued-large]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const change=origin+'/api/resources/change';
@@ -94,8 +94,10 @@ async function check(browser,width,height,theme){
  }
 }
 
-async function checkDraft(browser,width,height,theme,lose,filter){
- const game=createQuickAccessFixture();
+async function checkDraft(browser,width,height,theme,{lost,filter,queued=false,manual=false}){
+ // Keep the built-in balance different to catch charging the wrong source.
+ const counter={name:'Ячейки 1 круга',id:'manual-level-1',current:1,max:4};
+ const game=createQuickAccessFixture(manual?{wizardBook:true,wizardCounters:[counter]}:{lastSlot:queued});
  const p=await browser.newPage({viewport:{width,height},hasTouch:true});
  const commands=[],errors=[];
  let release;
@@ -108,16 +110,22 @@ async function checkDraft(browser,width,height,theme,lose,filter){
   p.on('request',req=>{if(req.url()===change)commands.push(req.postDataJSON())});
   const ready=()=>p.locator('#sync-status[data-state=ready]').waitFor();
   const read=async()=>await (await fetch(origin+'/api/workspace')).json();
+  // Lose only the selected reply, after the server has committed the write.
+  let sent=0,firstWrite;
   await p.route(change,async route=>{
-   const response=await route.fetch();
-   await gate;
+   const attempt=++sent;
+   const write=route.fetch();
+   if(attempt===1)firstWrite=write;
+   const response=await write;
+   if(attempt===1)await gate;
    if(p.isClosed())return;
-   if(lose)await route.abort('failed');
+   if(attempt===lost)await route.abort('failed');
    else await route.fulfill({response});
-  },{times:1});
+  },{times:lost||1});
   await p.goto(origin+'/#spells');await ready();
   const before=await read();
-  const slot=p.locator('#magic-slot-balances button[data-resource=slot1]').nth(2);
+  const source=manual?'[data-counter-id="'+counter.id+'"]':'[data-resource=slot1]';
+  const slot=p.locator('#magic-slot-balances button'+source).nth(queued?0:2);
   await slot.tap();
   const q=p.locator('#personal-spell-search input[name=q]');
   if(!await q.isVisible())await p.locator('.book-filters summary').tap();
@@ -150,18 +158,44 @@ async function checkDraft(browser,width,height,theme,lose,filter){
   await inspect('pending');
   await p.setViewportSize({width:height,height:width});await frame(p);
   const position=await inspect('rotation');
+  const undo=p.locator('#toast #undo');
+  if(queued){
+   // Read the committed state, not a race between two local connections.
+   assert.ok(firstWrite,'slot change was not intercepted');
+   assert.ok((await firstWrite).ok());
+   const spent=await read();
+   if(manual){
+    assert.deepEqual(before.characterSheet.counters,[counter]);
+    assert.notEqual(before.state.slots[1],counter.current);
+    assert.deepEqual(spent.characterSheet.counters,[{...counter,current:0}]);
+    assert.deepEqual(spent.state.slots,before.state.slots);
+   }else{
+    assert.equal(before.state.slots[1],1);
+    assert.equal(spent.state.slots[1],0);
+   }
+   assert.equal(spent.revision,before.revision+1);
+   await undo.tap();
+   assert.deepEqual(await inspect('queued'),position);
+   assert.equal(commands.length,1,'inverse sent before acknowledgement');
+  }
   release();
-  if(lose){
+  if(lost){
    await p.locator('#sync-status[data-state=problem]').waitFor();
    assert.deepEqual(await inspect('lost'),position);
    await p.evaluate(()=>window.dispatchEvent(new Event('online')));
   }
   await ready();
   assert.deepEqual(await inspect('confirmed'),position);
-  assert.equal(commands.length,lose?2:1);
-  if(lose)assert.deepEqual(commands[0],commands[1]);
-  assert.equal((await read()).revision,before.revision+1);
-  await p.locator('#toast #undo').tap();await ready();
+  if(!queued){
+   assert.equal((await read()).revision,before.revision+1);
+   await undo.tap();await ready();
+  }
+  assert.equal(commands.length,lost?3:2);
+  if(lost)assert.deepEqual(commands[lost-1],commands[lost]);
+  assert.ok(commands[0].mutationId);
+  assert.ok(commands.at(-1).mutationId);
+  assert.notEqual(commands.at(-1).mutationId,commands[0].mutationId);
+  assert.equal(commands.at(-1).targetMutationId,commands[0].mutationId);
   assert.deepEqual(await inspect('undo'),position);
   if(filter){
    await p.keyboard.press('ArrowUp');
@@ -175,19 +209,32 @@ async function checkDraft(browser,width,height,theme,lose,filter){
   assert.equal(after.revision,before.revision+2);
   assert.deepEqual(after.state.slots,before.state.slots);
   assert.deepEqual(errors,[]);
-  console.log(filter||'draft',width,height,theme,lose?'retry':'normal','OK');
+  if(queued){
+   if(manual)assert.deepEqual(after.characterSheet.counters,[counter]);
+   await p.reload();await ready();
+   await slot.waitFor();
+   assert.match(await slot.getAttribute('aria-label'),manual?/^Ресурс Ячейки 1 круга, доступна\./:/^Ячейка 1 круга, доступна\./);
+   assert.equal((await read()).revision,after.revision);
+   assert.equal(commands.length,lost?3:2);
+   assert.deepEqual(errors,[]);
+  }
+  console.log(filter||(manual?'manual':queued?'queued':'draft'),width,height,theme,['normal','lost-spend','lost-undo'][lost],'OK');
  }finally{
   release();
   try{await p.close()}finally{if(game.server.listening)await game.stop()}
  }
 }
 
-const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),ignoreDefaultArgs:['--hide-scrollbars'],args:mode==='--large-type'?['--blink-settings=minimumFontSize=24']:[]});
+const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),ignoreDefaultArgs:['--hide-scrollbars'],args:mode==='--large-type'||mode==='--queued-large'?['--blink-settings=minimumFontSize=24']:[]});
 try{
  for(const [w,h,t] of [[320,568,'polar'],[568,320,'atlas'],[390,844,'coal'],[744,1133,'atlas'],[1133,744,'coal'],[1512,982,'polar']]){
-  if(mode==='--draft'){
-   for(const lose of [false,true])await checkDraft(browser,w,h,t,lose);
-   for(const filter of ['level','scope','ritual','concentration'])await checkDraft(browser,w,h,t,true,filter);
+  if(mode?.startsWith('--queued')){
+   for(const manual of [false,true]){
+    for(const lost of [0,1,2])await checkDraft(browser,w,h,t,{queued:true,manual,lost});
+   }
+  }else if(mode==='--draft'){
+   for(const lost of [0,1])await checkDraft(browser,w,h,t,{lost});
+   for(const filter of ['level','scope','ritual','concentration'])await checkDraft(browser,w,h,t,{lost:1,filter});
   }else await check(browser,w,h,t);
  }
 }finally{await browser.close()}
