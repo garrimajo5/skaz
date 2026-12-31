@@ -1860,7 +1860,9 @@ test('a selected private source stays with its original catalog view when old se
   assert.ok(h.requests.length >= 6, 'The changed context requests a fresh catalog');
   const currentSearch = new URL(h.requests[4].url, 'http://fixture.invalid').searchParams;
   assert.equal(currentSearch.get('sort'), 'name-desc');
-  assert.equal(currentSearch.get('q'), 'fixture');
+  // Never send the previous hero's free text to the next catalog.
+  assert.equal(currentSearch.get('q'), '');
+  assert.equal(currentSearch.get('offset'), '0');
   assert.equal(currentSearch.has('source'), false);
   assert.doesNotMatch(h.view(), new RegExp(label));
 
@@ -2110,8 +2112,20 @@ test('pending catalog queries survive a revision but never follow a different ga
   h.setOwner('hero:1');
   assert.match(h.view(),/value="private draft"/);
   h.setOwner(key,user);
-  assert.doesNotMatch(h.view(),/private draft/);
-  assert.match(h.view(),/value="original"/);
+  const next=h.view();
+  assert.doesNotMatch(next,/private draft|value="original"/);
+  assert.match(next,/name="q"[^>]*value=""/);
+ }
+});
+
+test('applied catalog query survives the same hero revision only',()=>{
+ for(const [key,user] of [['hero-two:0','user-a'],['hero:0','user-b']]){
+  const h=harness('http:',true);
+  h.view();h.submit('Проводник',{kind:'mechanic'});
+  h.setOwner('hero:1','user-a');
+  assert.match(h.view(),/value="Проводник"/);
+  h.setOwner(key,user);
+  assert.doesNotMatch(h.view(),/value="Проводник"/);
  }
 });
 

@@ -105,6 +105,7 @@ async function verify(theme,width,height,returnWidth,returnHeight){
   assert.equal(await library.evaluate(e=>document.activeElement===e),false);
   await library.focus();await page.keyboard.insertText('света');
   assert.equal(await library.inputValue(),'Луч света');
+  await library.press('Enter');
   assert.doesNotMatch(JSON.stringify(await page.evaluate(()=>history.state)),/Слуги|Луч/);
   const after=await (await fetch(origin+'/api/workspace')).json();
   assert.equal(after.revision,before.revision);
@@ -122,6 +123,8 @@ async function verify(theme,width,height,returnWidth,returnHeight){
   await jump('quests');await card.waitFor();
   assert.equal(await quest.inputValue(),'');
   assert.equal(await status.inputValue(),'all');
+  await jump('library');
+  assert.equal(await library.inputValue(),'');
   assert.deepEqual(errors,[]);
   console.log(theme,width,height,returnWidth,returnHeight,'OK');
  }finally{

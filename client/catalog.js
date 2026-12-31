@@ -109,6 +109,7 @@ const SkazCatalog = (() => {
     if(searchOwner && searchOwner!==current){
       clearTimeout(searchTimer);
       searchDraft=null;
+      query='';offset=0;
     }
     searchOwner=current;
   }
