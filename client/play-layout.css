@@ -1467,6 +1467,34 @@ body[data-theme="polar"] .play-effects {
   color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
+.play-hp-summary .play-temp-shield { display: none; }
+
+/* Leave a full hit target between the check and Undo, including at 24px type. */
+@media (max-width: 650px) and (min-height: 300px) and (max-height: 360px) and (orientation: landscape) {
+  /* Leave room for 999 / 999 plus the gap without forcing the name into a sliver. */
+  .play-hero-band:has(.play-hero-link) .play-hero-name { flex-basis: clamp(74px, 100% - 132px, 250px); }
+  .play-hero-band:has(.play-hero-link) .play-hp-summary {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    align-self: flex-start;
+    margin-block-start: 14px;
+    line-height: 1;
+  }
+  .play-hero-band:has(.play-hero-link) .play-hp-summary > small:first-child,
+  .play-hp-summary .play-temp-label { display: none; }
+  .play-hp-summary .play-temp-shield { display: inline-flex; vertical-align: middle; }
+  .play-hp-summary .play-temp-shield .ui-icon { width: 16px; height: 16px; }
+}
+/* Above 440px the round control uses one row. Allow for the missing second
+   line and its 9px gap and chrome when two lines exceed the 44px target. */
+@media (440px < width <= 650px) and (min-height: 300px) and (max-height: 360px) and (orientation: landscape) {
+  .play-hero-band:has(.play-hero-link) .play-hp-summary {
+    margin-block-start: calc(14px + max(0px, 2lh + 9px - var(--touch, 44px)));
+  }
+}
+
 /* A 24px arrow fits the same touch target as the single text button. */
 .play-actor-tools :is(#play-actor-prev, #play-actor-next) { padding-block: 8px; }
 .play-actor-chevron { display: grid; place-items: center; }
