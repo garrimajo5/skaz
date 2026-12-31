@@ -954,7 +954,7 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 .compact-comparisons .hero-compare-short { display:inline; }
 .compact-comparisons .hero-comparison { grid-template-columns:fit-content(40%) minmax(0,1fr); align-items:start; gap:8px; }
 .compact-comparisons .hero-comparison blockquote { padding:0 0 0 8px; }
-.compact-comparisons .hero-comparison details { grid-column:1/-1; }
+.compact-comparisons .hero-comparison > :is(details,button) { grid-column:1/-1; }
 .compact-comparisons .hero-comparison :is(summary, button) { padding-block:4px; }
 .hero-stats-block .hero-metrics[data-no-magic] { grid-template-columns:minmax(0,1fr); }
 .magic-resources { margin-block-end:12px; }

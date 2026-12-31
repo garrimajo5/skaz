@@ -158,11 +158,13 @@ function showNumberError(field,text){
  };
 }
 function reconcileSheetStats(edit,current){
- // Only the first authoritative snapshot can confirm the exact submitted stats.
+ // A retry can return a later snapshot. Keep the submitted values as the comparison base.
  if(!edit?.unconfirmedStats||!canEditBlocks())return;
  const submitted=edit.unconfirmedStats;
  delete edit.unconfirmedStats;
- if(JSON.stringify(current)===JSON.stringify(submitted))edit.base=current;
+ if(edit.sheetReceipt?.confirmed)edit.base=submitted;
+ else if(JSON.stringify(current)===JSON.stringify(submitted))edit.base=current;
+ delete edit.sheetReceipt;
 }
 function readSheetNumbers(edit){
  const stats=structuredClone(edit.base);
@@ -227,16 +229,27 @@ async function sheetAction(action,approved){
    const latest=SkazStorage.stats();
    if(JSON.stringify(edit.base)!==JSON.stringify(latest)){
     if(JSON.stringify(stats)!==JSON.stringify(latest)){
-     const differences=SkazStorage.statsFields.flatMap(([key,title])=>{
+     const updatedFields=SkazStorage.statsFields.filter(([key])=>
+      (latest.abilities[key]??latest[key])!==(edit.base.abilities[key]??edit.base[key]));
+     const differences=updatedFields.map(([key,title])=>{
       const value=latest.abilities[key]??latest[key];
-      return value===(edit.base.abilities[key]??edit.base[key])?[]:[esc(title)+': '+value];
+      const local=sheetInteger(edit.values[key].trim());
+      const conflict=local!==value&&local!==(edit.base.abilities[key]??edit.base[key]);
+      return '<li>'+esc(title)+' · в игре '+value+(conflict?' · у тебя '+local:'')+'</li>';
      });
-     modal('<h2>Характеристики изменились</h2><p>В игре обновились значения или согласования. '+differences.join(' · ')+'</p><p>Можно принять характеристики из игры, сохранив черновики текстовых блоков.</p><button id="sheet-refresh-stats">Принять характеристики из игры</button>');
+     modal('<h2>Характеристики изменились</h2>'+(differences.length?'<ul>'+differences.join('')+'</ul>':'')
+      +'<p>Принять изменения и согласования из игры? '
+      +'Остальные числа и текст останутся в черновике.</p><div class="dialog-actions"><button id="sheet-refresh-stats" class="primary">Принять изменения из игры</button><button id="sheet-keep-draft">Вернуться к правкам</button></div>');
+     $('#sheet-keep-draft').onclick=closeModal;
      $('#sheet-refresh-stats').onclick=()=>{
       closeModal();
-      if(sheetEdit!==edit||scope!==biographyForScope())return;
+      if(sheetEdit!==edit||scope!==biographyForScope()||!canEditBlocks())return;
+      if(JSON.stringify(latest)!==JSON.stringify(SkazStorage.stats())){
+       toast('Характеристики снова изменились. Нажми «Сохранить», чтобы сверить их.',undefined,{error:true});
+       return;
+      }
       edit.base=latest;
-      for(const [key] of SkazStorage.statsFields)edit.values[key]=String(latest.abilities[key]??latest[key]);
+      for(const [key] of updatedFields)edit.values[key]=String(latest.abilities[key]??latest[key]);
       redrawSheetEdit();
      };
      return;
@@ -288,10 +301,16 @@ async function sheetAction(action,approved){
  }catch(error){
   if(scope!==biographyForScope()||sheetEdit!==edit)return;
   edit.pending=false;
-  if(error.unconfirmedBiography&&stats)edit.unconfirmedStats=stats;
+  if(error.unconfirmedBiography&&stats){
+   edit.unconfirmedStats=stats;
+   edit.sheetReceipt=error.sheetReceipt;
+  }
   for(const [id,draft] of biographyDrafts){
    draft.saving=false;
-   if(error.unconfirmedBiography&&Object.hasOwn(changes,id))draft.unconfirmed=changes[id];
+   if(error.unconfirmedBiography&&Object.hasOwn(changes,id)){
+    draft.unconfirmed=changes[id];
+    draft.sheetReceipt=error.sheetReceipt;
+   }
   }
   if(page==='hero'){
    // Local number validation already focused the original input. Replacing
@@ -302,7 +321,7 @@ async function sheetAction(action,approved){
    }
    render();
    const dismiss=toast(error.message,undefined,{error:true,dismissible:true});
-   if(error.status===409)dismissBiographyConflict=dismiss;
+   if(error.status===409||error.unconfirmedBiography)dismissBiographyConflict=dismiss;
   }
  }
 }
@@ -321,9 +340,12 @@ function reconcileBiographyDraft(id,draft,current){
  if(!draft||draft.unconfirmed===undefined||!SkazStorage.can('character'))return;
  const submitted=draft.unconfirmed;
  delete draft.unconfirmed;
- if(current!==submitted)return;
- draft.base=current;
- draft.unsent=SkazCharacterBiography.validate(id,draft.value)!==current;
+ const confirmed=draft.sheetReceipt?.confirmed;
+ delete draft.sheetReceipt;
+ if(!confirmed&&current!==submitted)return;
+ draft.base=submitted;
+ const next=draft.value.length>SkazCharacterBiography.limit?null:SkazCharacterBiography.validate(id,draft.value);
+ draft.unsent=next!==submitted&&next!==current;
  delete draft.conflict;
 }
 function biographySection(id,label){
@@ -339,7 +361,7 @@ function biographySection(id,label){
  const pending=draft?.saving===true;
  const changed=draft&&draft.base!==value;
  const overwrite=changed&&draft.conflict===value;
- const buttons=sheetEdit?(overwrite?biographyButton(id,'keep','close','Оставить сохранённую версию: '+label,pending)
+ const buttons=sheetEdit?(overwrite?''
   :changed?biographyButton(id,'compare','compare','Сравнить версии: '+label,!allowed||pending):''):
   draft?biographyButton(id,'save',changed?'compare':'saved',(changed?'Сравнить версии: ':'Сохранить: ')+label,!allowed||pending)
   +biographyButton(id,'cancel','close','Отменить изменения: '+label,pending)
@@ -357,7 +379,10 @@ function biographySection(id,label){
    +'<blockquote class="hero-biography-value">'+esc(value||'Поле очищено')+'</blockquote>'
    +'<details data-comparison-field="'+id+'"><summary id="hero-replace-'+id+'">Заменить моим текстом</summary>'
    +'<button type="button" id="hero-bio-overwrite-'+id+'" data-biography-action="overwrite" data-biography-field="'+id+'"'
-   +(!allowed||pending?' disabled':'')+'>Подтвердить замену</button></details></div>':'')+'</section>';
+   +(!allowed||pending?' disabled':'')+'>Подтвердить замену</button></details>'
+   +(sheetEdit?'<button type="button" id="hero-bio-keep-'+id+'" data-biography-action="keep" data-biography-field="'+id+'"'
+    +(pending?' disabled':'')+'>Оставить версию из игры</button>':'')
+   +'</div>':'')+'</section>';
 }
 function refreshAroundBiography(root,field,markup){
  // A browser undo stack spans controls. Detaching even a blurred editor

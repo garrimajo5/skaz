@@ -66,6 +66,38 @@ function harness(localStorage, sessionStorage, fetch, navigator, SkazAccount, wi
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const payload = (revision, campaignId = 'first') => ({ schemaVersion: 1, revision, state: seed, context: { campaignId, characterId: campaignId + '-hero', sessionId: campaignId + '-session' } });
 const response = data => ({ ok: true, json: async () => data });
+test('only the confirmed sheet POST advances its receipt, even when the response includes a newer change',async()=>{
+ for(const outcome of ['confirmed','discard','other-context','old-revision']){
+  const requests=[];
+  const h=harness(memory(),memory(),async(url,options)=>{
+   if(!options?.body)return response(payload(requests.length?3:1));
+   requests.push(JSON.parse(options.body));
+   if(requests.length===1)throw Error('offline');
+   const context=outcome==='other-context'?'second':'first';
+   return response({...payload(outcome==='old-revision'?1:3,context),
+    characterStats:{...requests[0].stats,speed:45}});
+  });
+  await h.api.boot();
+  const stats={...h.api.stats(),initiative:14};
+  let receipt;
+  await assert.rejects(h.api.saveBiography({goals:'Маяк'},stats),error=>{
+   receipt=error.sheetReceipt;
+   return error.unconfirmedBiography===true;
+  });
+  assert.equal(receipt.confirmed,false);
+  if(outcome==='discard'){
+   await h.click('sync-current');
+   await h.get('#discard-draft').onclick();
+   assert.equal(requests.length,1);
+  }else{
+   await h.click('sync-retry');
+   assert.equal(requests.length,2);
+   assert.deepEqual(requests[0],requests[1]);
+  }
+  assert.equal(receipt.confirmed,outcome==='confirmed',outcome);
+ }
+});
+
 test('a loaded game distinguishes a pending receipt from a failed connection without exposing draft text',async()=>{
  const local=memory(),session=memory(),id=randomUUID(),key='skaz-pending-v1:'+id;
  session.setItem('skaz-tab-id',id);
