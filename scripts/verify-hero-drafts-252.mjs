@@ -115,6 +115,9 @@ async function check(browser,width,height,theme){
   for(const id of fields)original.set(id,await displayed(id));
   const input=id=>p.locator('#hero-bio-input-'+id);
   const before=await read();
+  // Large text may push the toolbar below the first fold on a short phone.
+  await p.locator('#sheet-edit').scrollIntoViewIfNeeded();
+  await settle(p);
   await tapVisible(p,p.locator('#sheet-edit'));
   for(const id of fields){
    await jump(id);
@@ -130,6 +133,8 @@ async function check(browser,width,height,theme){
    await tapVisible(p,p.locator('#sheet-edit'));
    await jump(id);await input(id).fill(draft(id));
    const save=index%2===Number(Boolean(mode));
+   // The first save already submitted the last field as a sibling.
+   const changed=expected[id]!==draft(id).trim();
    const action=p.locator(save?'#sheet-save':'#sheet-cancel');
    if(save&&saved<2){
     const other=saved? id:order.at(-1);
@@ -138,7 +143,7 @@ async function check(browser,width,height,theme){
     expected[other]=draft(other).trim();
    }else await tapVisible(p,action);
    await input(id).waitFor({state:'detached'});
-   if(save){expected[id]=draft(id).trim();saved++}
+   if(save&&changed){expected[id]=draft(id).trim();saved++}
    const state=await read();
    assert.equal(state.revision,before.revision+saved);
    assert.deepEqual(state.characterBiography,expected);
@@ -149,9 +154,9 @@ async function check(browser,width,height,theme){
   for(const id of fields){
    assert.equal(await displayed(id),expected[id]||original.get(id));
   }
-  assert.deepEqual(writes,Array(4).fill(origin+'/api/character-biography'));
+  assert.deepEqual(writes,Array(mode?3:4).fill(origin+'/api/character-biography'));
   assert.deepEqual(errors,[]);
-  console.log(width,height,theme,mode||'normal','8 drafts, undo/redo across 2 replies, 4 saves, 4 draft cancellations OK');
+  console.log(width,height,theme,mode||'normal','8 drafts, undo/redo across 2 replies, changed saves only, 4 draft cancellations OK');
  }finally{await p.close()}
 }
 
