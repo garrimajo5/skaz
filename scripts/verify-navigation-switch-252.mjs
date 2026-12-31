@@ -5,6 +5,43 @@ import {join,resolve} from 'node:path';
 import {createFieldFixture} from './field-fixture.mjs';
 import {createApp} from '../server/app.mjs';
 
+import {measure as measureNav} from './measure-navigation-252.mjs';
+
+async function checkFocusTransfer(page,switchWhile){
+ const wide={width:1512,height:982},short={width:1133,height:599},portrait={width:820,height:1180};
+ const rail='.sidebar nav',dock='.bottomnav';
+ const focused=async(nav,key)=>{
+  await frame(page);
+  const items=await page.locator(nav+' button:visible').evaluateAll(measureNav);
+  const item=items.find(i=>i.key===key);
+  assert.ok(item?.focused&&item.visible&&item.drawn&&item.named&&item.inside,JSON.stringify({nav,key,item}));
+  assert.equal(item.icon,'#skaz-icon-'+(key==='spells'?'magic':key));
+  assert.deepEqual(items.filter(i=>i.selected).map(i=>i.key),['inventory']);
+  assert.equal(new URL(page.url()).hash,'#inventory');
+ };
+ for(const key of ['spells','people']){
+  await page.setViewportSize(wide);
+  const proxy=key==='people'?'campaign':key;
+  await switchWhile(async()=>{
+   await page.locator(rail+' [data-page='+(key==='people'?'campaign':'hero')+']').focus();
+   await page.keyboard.press('Tab');
+   await focused(rail,key);
+   await page.setViewportSize(portrait);
+   await focused(dock,proxy);
+  });
+  await focused(dock,proxy);
+  await page.setViewportSize(short);
+  await focused(dock,proxy);
+  await page.setViewportSize({...short,height:600});
+  await focused(rail,proxy);
+  // The separate People shortcut needs both 1320px width and 900px height.
+  for(const [width,height] of [[1319,900],[1320,900],[1320,899],[1512,982]]){
+   await page.setViewportSize({width,height});
+   await focused(rail,width>=1320&&height>=900?key:proxy);
+  }
+ }
+}
+
 const [pkg,out,engine]=process.argv.slice(2);
 if(!pkg||!out)throw Error('Usage: node scripts/verify-navigation-switch-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [CHROMIUM_EXECUTABLE]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
@@ -206,6 +243,7 @@ async function run(browser,width,height,theme,peopleMode){
     });
    }),'hero confirmation must clear both inventory labels');
    await expectLibrary('.bottomnav',{width,height});
+   await checkFocusTransfer(page,switchWhile);
    const wide={width:1512,height:982},portrait={width:820,height:1180};
    const focused=async selector=>{
     const button=page.locator(selector);
