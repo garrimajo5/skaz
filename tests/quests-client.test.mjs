@@ -36,6 +36,16 @@ test('an open quest list retains ready results through a same-game conflict',asy
 });
 const quest = (i = 0) => ({ id: 'quest-' + i, title: 'Задание ' + i, description: '<img src=x onerror=alert(1)>', status: i % 2 ? 'completed' : 'active', steps: [{ id: 'step-' + i, title: 'Найти проводника ' + i, done: false }] });
 
+test('quest search belongs to a character and survives a revision within that game',()=>{
+  const h=harness();h.view();h.search('Проводник','completed');
+  h.setKey('first:2');
+  const same=h.view();
+  assert.match(same,/value="Проводник"/);
+  assert.match(same,/value="completed" selected/);
+  h.setKey('second:1');
+  assert.doesNotMatch(h.view(),/Проводник|value="completed" selected/);
+});
+
 test('quest screen searches steps, filters status, paginates and escapes text', async () => {
   const h = harness(); h.view(); h.tasks.shift()(); h.requests[0].resolve({ quests: Array.from({length:15},(_,i) => quest(i)) }); await settle();
   assert.match(h.region.innerHTML, /1–12 из 15/); assert.match(h.region.innerHTML, /&lt;img/); assert.doesNotMatch(h.region.innerHTML, /<img/);

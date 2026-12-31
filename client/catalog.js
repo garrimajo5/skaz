@@ -109,6 +109,7 @@ const SkazCatalog = (() => {
     if(searchOwner && searchOwner!==current){
       clearTimeout(searchTimer);
       searchDraft=null;
+      query='';offset=0;
     }
     searchOwner=current;
   }
@@ -1823,5 +1824,5 @@ const SkazCatalog = (() => {
     referenceReturn={onBack,valid,label,returnOnEscape,focusReturn,spellFactsLevel};
     showDetails(entry);
   }
-  return { view, updateResources, updateSheetReaderStatus, rememberResults, captureResultFocus, captureSearchFocus, reload: load, reviewedFeatText,openReference,readSnapshot,offerSetup,openBestiary };
+  return { view, updateResources, updateSheetReaderStatus, rememberResults, captureResultFocus, captureSearchFocus, resumeQuery:scheduleSearch, reload: load, reviewedFeatText,openReference,readSnapshot,offerSetup,openBestiary };
 })();

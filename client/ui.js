@@ -320,6 +320,20 @@ const SkazUI = (()=>{
   field.setSelectionRange(draft.start,draft.end,draft.direction);
   field.scrollLeft=draft.scrollLeft;
  }
+ // Tab navigation restores input state only. The heading keeps keyboard focus.
+ function captureTabSearch(form,{manual=false,onQuery=null}={}){
+  const draft=captureQuery(form?.elements.namedItem('q'));
+  if(!draft)return null;
+  const filter=manual?form.elements.namedItem('status')?.value:null;
+  return replacement=>{
+   const field=replacement?.elements.namedItem('q');
+   if(!field||(!manual&&field.value!==draft.value))return;
+   restoreQuery(field,draft);
+   const status=manual&&replacement.elements.namedItem('status');
+   if(status&&filter!=null)status.value=filter;
+   onQuery?.(field);
+  };
+ }
  function captureSearchForm(id,{manual=false,onQuery=null}={}){
   const form=document.getElementById(id);
   const field=form?.elements?.namedItem('q');
@@ -358,5 +372,5 @@ const SkazUI = (()=>{
    }
   };
  }
- return {captureQuery,restoreQuery,captureSearchForm,sheetSaveNotice,entryRow,spellSchools,spellCircleLabel,spellControlName,spellIdentityMarkup,spellRange,ordinaryArmorFacts,ordinaryEquipmentFacts,patchButton,sectionLoadFailure,focusPager,refreshSectionResults,noticePlacement,noticeClearance,keyboardReducesViewport,updateSessionMenuViewport,updateDialogViewport,dialogReturn,updateFormHint,revealInlineControl};
+ return {captureQuery,restoreQuery,captureTabSearch,captureSearchForm,sheetSaveNotice,entryRow,spellSchools,spellCircleLabel,spellControlName,spellIdentityMarkup,spellRange,ordinaryArmorFacts,ordinaryEquipmentFacts,patchButton,sectionLoadFailure,focusPager,refreshSectionResults,noticePlacement,noticeClearance,keyboardReducesViewport,updateSessionMenuViewport,updateDialogViewport,dialogReturn,updateFormHint,revealInlineControl};
 })();

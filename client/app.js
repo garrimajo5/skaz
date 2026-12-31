@@ -4,6 +4,26 @@ let state;try{state={...structuredClone(initial),...JSON.parse(localStorage.getI
 if(location.protocol!=='file:')state=structuredClone(initial);
 state.theme=SkazStorage.preference();
 if(!['polar','coal','atlas'].includes(state.theme))state.theme='polar';
+const tabSearches=new Map();
+let tabSearchScope;
+function rememberTabSearch(main){
+ const scope=workspaceMemoryScope();
+ if(scope!==tabSearchScope){
+  tabSearches.clear();
+  tabSearchScope=scope;
+  return;
+ }
+ const previous=document.body.dataset.page;
+ if(previous===page||!['library','quests'].includes(previous))return;
+ const manual=previous==='quests';
+ const form=main.querySelector(manual?'#personal-quest-search':'#catalog-search');
+ tabSearches.set(previous,SkazUI.captureTabSearch(form,manual?{manual}:{onQuery:SkazCatalog.resumeQuery}));
+}
+function restoreTabSearch(main){
+ const restore=tabSearches.get(page);
+ tabSearches.delete(page);
+ if(restore)restore(main.querySelector(page==='quests'?'#personal-quest-search':'#catalog-search'));
+}
 let campaignReturn=null, campaignEntry=null, summonCatalogReturn=null;
 // Changes when the player selects a different workspace view, including within the same hash.
 let routeVersion=0;
@@ -1521,6 +1541,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  const workspaceSummary=$('.workspace-summary');
  if(!main||!quick||!home)return;
  const enteringCharacterTabs=shortCharacterLandscape?.matches&&(page==='hero'||page==='spells')&&!main.querySelector('.profile-sections');
+ rememberTabSearch(main);
  SkazSpellbook.captureFilters(main);
  SkazPlay.captureSpellScopeScroll(main);
  const sectionNav=mountedPreparation?.page===page&&mountedPreparation.context===SkazStorage.contextKey()
@@ -1648,6 +1669,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
     SkazSpellbook.restoreFilters(main);
     syncSlotHint(main.querySelector('#magic-slot-balances'));
    }
+   restoreTabSearch(main);
    if(page==='library')SkazCatalog.rememberResults?.(main.querySelector('#catalog-results'));
   }
  }
