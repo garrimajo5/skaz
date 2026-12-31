@@ -665,7 +665,8 @@ async function checkSpellMarkers(page,width){
   const range=document.createRange();
   range.selectNodeContents(level);
   const glyph=range.getBoundingClientRect();
-  const school=row.querySelector('.skaz-art-fallback .ui-icon')?.getBoundingClientRect();
+  const icon=row.querySelector('.skaz-art-fallback .ui-icon');
+  const school=icon&&getComputedStyle(icon).visibility==='visible'?icon.getBoundingClientRect():null;
   return {text:level.textContent,active:Boolean(marker?.height),
    bounds:[school?.width,school?.height,school?.bottom,box.top,school?.right,marker?.left],
    schoolClear:!!school&&school.width>=18&&school.height>=18&&school.bottom<=box.top+0.5&&
@@ -785,6 +786,9 @@ async function checkRestClearance(page){
 async function checkResourceLabels([width,height,theme],{groupsExpected=3,buttonsExpected=16}={}){
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  try{
+  // Exercise the visible school icons deterministically. verify-slot-art-252
+  // covers the separate transition to a decoded thumbnail.
+  await page.route('**/api/art',route=>route.abort('failed'));
   page.setDefaultTimeout(5000);
   await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
   await page.goto(origin+'/#play');
