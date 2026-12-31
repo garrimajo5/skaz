@@ -62,6 +62,44 @@ async function state(page,initial,focus){
  },{selectors,initial,focus});
 }
 
+async function expectFocus(page,id){
+ await turn(page);
+ const info=await page.evaluate(()=>{
+  const el=document.activeElement,r=el.getBoundingClientRect();
+  return {id:el.id,focus:el.matches(':focus-visible'),inside:r.top>=-1&&r.bottom<=innerHeight+1&&r.left>=-1&&r.right<=innerWidth+1,
+   hit:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
+ });
+ assert.ok(info.id===id&&info.focus&&info.inside&&info.hit,JSON.stringify({expected:id,...info}));
+}
+async function tabTo(page,id){
+ for(let i=0;i<12&&!await page.evaluate(id=>document.activeElement.id===id,id);i++){
+  await page.keyboard.press('Tab');
+ }
+ await expectFocus(page,id);
+}
+async function reviewByKeyboard(page,profile,afterCancel){
+ await tabTo(page,'resource-review');
+ await page.keyboard.press('Enter');
+ await page.locator('#resource-review-accept').waitFor();
+ await tabTo(page,'resource-review-accept');
+ // The low landscape viewport includes a keyboard. Dismiss it on return to portrait.
+ const rotated=profile.height===212?{width:390,height:844}:{width:profile.height,height:profile.width};
+ await page.setViewportSize(rotated);
+ await expectFocus(page,'resource-review-accept');
+ await page.keyboard.press('Escape');
+ await page.locator('dialog[open]').waitFor({state:'hidden'});
+ await expectFocus(page,'session-menu-trigger');
+ await afterCancel();
+ await page.keyboard.press('Enter');
+ await tabTo(page,'resource-review');
+ await page.keyboard.press('Enter');
+ await page.locator('#resource-review-accept').waitFor();
+ await tabTo(page,'resource-review-accept');
+ await page.setViewportSize({width:profile.width,height:profile.height});
+ await expectFocus(page,'resource-review-accept');
+ await page.keyboard.press('Enter');
+}
+
 async function run(browser,profile){
  const store=createFieldFixture();
  const server=createApp(store,{artLibrary});
@@ -181,14 +219,30 @@ async function run(browser,profile){
   await page.keyboard.press('Escape');
   await page.locator('dialog[open]').waitFor({state:'hidden'});
   assert.equal(await alwaysOpen.evaluate(el=>el===document.activeElement),true);
-  await page.locator('#sync-status').click();
+  const keyboard=largeType||profile.width===820||profile.width===1180;
+  if(keyboard)await page.locator('#session-menu-trigger').press('Enter');
+  else await page.locator('#sync-status').click();
   const menu=page.locator('.session-menu-panel');
   await menu.waitFor();
   assert.ok(await menu.evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight+1),
    'Session menu must remain inside the viewport with internal scrolling');
-  await page.locator('#resource-review').click();
-  await page.locator('#resource-review-accept').click();
+  if(keyboard){
+   const beforeReview=store.read(),postCount=commands.length;
+   await reviewByKeyboard(page,profile,async()=>{
+    assert.equal(commands.length,postCount);
+    assert.deepEqual(store.read(),beforeReview);
+    assert.equal(await page.locator('#sync-status').getAttribute('data-status'),'resource-conflict');
+    assert.equal(await page.locator(selectors.input).inputValue(),pending.query);
+   });
+  }
+  else{
+   await page.locator('#resource-review').click();
+   await page.locator('#resource-review-accept').click();
+  }
   await ready(page);
+  if(keyboard)await expectFocus(page,'session-menu-trigger');
+  assert.equal(await page.locator('.play-hp-current').innerText(),String(original.state.hp-1));
+  assert.equal(await page.locator(selectors.input).inputValue(),pending.query);
   await card.waitFor();
   assert.equal(await page.locator(selectors.add).getAttribute('aria-disabled'),null);
   assert.match(await card.getAttribute('aria-label'),/^Описание и отметка:/);
