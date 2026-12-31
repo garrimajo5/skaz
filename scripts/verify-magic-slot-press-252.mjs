@@ -251,6 +251,8 @@ async function checkChangingTarget(){
   const first=page.locator('button[data-tracker][data-resource=slot1]:visible');
   const second=page.locator('button[data-tracker][data-resource=slot2]:visible').first();
   const a=await second.boundingBox();
+  const last=await first.last().boundingBox();
+  const rightEdge=last.x+last.width;
   await resize(390);
   const b=await first.last().boundingBox();
   const point={
@@ -277,10 +279,15 @@ async function checkChangingTarget(){
    }
   }
   // After reflow, empty space is not permission to restore the original slot.
-  await resize(390);
-  const gap={x:b.x+0.5,y:b.y+b.height/2};
+  // Target the centre of the actual gutter after reflow. A fractional point
+  // near its edge can hit the neighbouring circle in Chromium.
+  const gap={x:Math.round((rightEdge+a.x)/2),y:point.y};
+  assert.ok(gap.x>rightEdge&&gap.x<a.x,'no interior point between circles');
   for(const long of [false,true]){
-   assert.ok(await underFinger(first.last(),gap));
+   assert.ok(await first.evaluateAll((buttons,p)=>{
+    const hit=document.elementFromPoint(p.x,p.y);
+    return buttons.some(button=>button.contains(hit));
+   },gap),'press starts on a first-circle slot');
    await touch('touchStart',gap);
    await resize(360);
    assert.ok(await page.evaluate(p=>!document.elementFromPoint(p.x,p.y)?.closest('button'),gap),'release in a gap');
