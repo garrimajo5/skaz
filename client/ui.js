@@ -319,6 +319,27 @@ const SkazUI = (()=>{
   if(field.value!==draft.value)field.value=draft.value;
   field.setSelectionRange(draft.start,draft.end,draft.direction);
   field.scrollLeft=draft.scrollLeft;
+  // Chromium selects the entire input on Tab after focus. Respect explicit
+  // selections on first entry only, and never override a tap or subsequent key.
+  if(draft.start===draft.end||!field.addEventListener)return;
+  const events=new AbortController();
+  const options={once:true,signal:events.signal};
+  const cancel=()=>events.abort();
+  const resume=()=>{
+   if(events.signal.aborted)return;
+   cancel();
+   if(field.value!==draft.value||document.activeElement!==field)return;
+   if(field.selectionStart===0&&field.selectionEnd===field.value.length)
+    field.setSelectionRange(draft.start,draft.end,draft.direction);
+   if(field.selectionStart===draft.start&&field.selectionEnd===draft.end&&draft.end===field.value.length)
+    field.scrollLeft=field.scrollWidth;
+  };
+  field.addEventListener('pointerdown',cancel,options);
+  field.addEventListener('focus',()=>{
+   field.addEventListener('blur',cancel,options);
+   field.addEventListener('keydown',resume,options);
+   requestAnimationFrame(resume);
+  },options);
  }
  // Tab navigation restores input state only. The heading keeps keyboard focus.
  function captureTabSearch(form,{manual=false,onQuery=null}={}){

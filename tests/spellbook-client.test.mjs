@@ -575,6 +575,29 @@ test('a cold book opens after replay confirms an unchanged revision and preserve
  assert.equal(h.renders(),0);
 });
 
+test('search selection resumes before the first keystroke but never overrides a pointer, blur or changed value',()=>{
+ for(const mode of ['frame','keydown','pointerdown','blur','changed']){
+  const field=Object.assign(new EventTarget(),{value:'Луч огня',scrollWidth:200,
+   setSelectionRange(start,end,direction){this.selectionStart=start;this.selectionEnd=end;this.selectionDirection=direction;}});
+  let run;
+  const ctx=vm.createContext({document:{activeElement:field},requestAnimationFrame:fn=>run=fn,AbortController});
+  vm.runInContext(uiSource,ctx);
+  vm.runInContext('SkazUI.restoreQuery',ctx)(field,{value:field.value,start:4,end:8,direction:'backward',scrollLeft:0});
+  if(mode==='pointerdown')field.dispatchEvent(new Event(mode));
+  field.dispatchEvent(new Event('focus'));
+  field.setSelectionRange(0,8,'forward');
+  if(mode==='changed')field.value='Лучи дня';
+  if(mode==='blur'||mode==='keydown')field.dispatchEvent(new Event(mode));
+  if(mode==='keydown')assert.equal(field.selectionStart,4);
+  run?.();
+  const resumed=mode==='keydown'||mode==='frame';
+  assert.equal(field.selectionStart,resumed?4:0,mode);
+  assert.equal(field.scrollLeft,resumed?200:0,mode);
+  field.setSelectionRange(2,2,'none');run?.();
+  assert.equal(field.selectionStart,2);
+ }
+});
+
 test('book restores a matching selection once without focusing or overwriting another search',()=>{
  const h=harness();h.view();
  const ranges=[];
