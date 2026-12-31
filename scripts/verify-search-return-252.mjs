@@ -21,7 +21,7 @@ async function checkWord(input,text){
  assert.deepEqual(cursor,[text,text.length-4,text.length,'backward']);
 }
 async function verify(theme,width,height,returnWidth,returnHeight){
- const game=createQuickAccessFixture({campaignPeople:true,secondBook:{name:'Лира',spells:['light']}});
+ const game=createQuickAccessFixture({campaignPeople:true,quests:[{title:'Встреча у реки',description:'',status:'active',steps:[]}],secondBook:{name:'Лира',spells:['light']}});
  const page=await browser.newPage({hasTouch:true,viewport:{width:1512,height:982}});
  page.setDefaultTimeout(6000);
  const l=selector=>page.locator(selector);
@@ -83,6 +83,29 @@ async function verify(theme,width,height,returnWidth,returnHeight){
   assert.deepEqual(await people.evaluate(el=>[el.value,el.selectionStart,el.selectionEnd,el===document.activeElement]),['Страж моря',10,10,true]);
   await resizeVisibleArea(page,null,null);
   assert.doesNotMatch(JSON.stringify(await page.evaluate(()=>history.state)),/Страж|Луч/);
+  const jump=async key=>nav.locator('[data-page='+key+']').press('Enter');
+  const quest=l('#personal-quest-search input[name=q]');
+  const status=l('#personal-quest-search select[name=status]');
+  const library=l('#catalog-search input[name=q]');
+  const card=l('#personal-quest-results').getByText('Встреча у реки',{exact:true}).first();
+  await jump('quests');await card.waitFor();
+  await status.selectOption('completed');
+  await selectWord(quest,'Слуги тени');
+  await jump('library');
+  await selectWord(library,'Луч огня');
+  await magic();
+  await jump('quests');await card.waitFor();
+  await checkWord(quest,'Слуги тени');
+  assert.equal(await status.inputValue(),'completed');
+  assert.equal(await quest.evaluate(e=>document.activeElement===e),false);
+  await quest.focus();await page.keyboard.insertText('ночи');
+  assert.equal(await quest.inputValue(),'Слуги ночи');
+  await quest.press('Enter');await card.waitFor({state:'detached'});
+  await jump('library');await checkWord(library,'Луч огня');
+  assert.equal(await library.evaluate(e=>document.activeElement===e),false);
+  await library.focus();await page.keyboard.insertText('света');
+  assert.equal(await library.inputValue(),'Луч света');
+  assert.doesNotMatch(JSON.stringify(await page.evaluate(()=>history.state)),/Слуги|Луч/);
   const after=await (await fetch(origin+'/api/workspace')).json();
   assert.equal(after.revision,before.revision);
   await magic();
@@ -96,6 +119,9 @@ async function verify(theme,width,height,returnWidth,returnHeight){
   await magic();
   assert.equal(await book.inputValue(),'');
   assert.deepEqual(calls,['Страж']);
+  await jump('quests');await card.waitFor();
+  assert.equal(await quest.inputValue(),'');
+  assert.equal(await status.inputValue(),'all');
   assert.deepEqual(errors,[]);
   console.log(theme,width,height,returnWidth,returnHeight,'OK');
  }finally{
