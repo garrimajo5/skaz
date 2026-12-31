@@ -584,6 +584,9 @@ async function checkSheetReturn(page,profile){
  await field.fill('Встреча на мосту.\n'.repeat(25));
  await field.press('Control+End');
  await field.press('Shift+ArrowLeft');
+ // A second open editor must not supersede the following explicit section jump.
+ const goals=page.locator('#hero-bio-input-goals');
+ await goals.fill('Вернуться к мосту');
  await jump.press('Enter');
  await frame(page);
  const draft=await read(),before=await position();
@@ -598,7 +601,9 @@ async function checkSheetReturn(page,profile){
   await field.waitFor();
   await frame(page);
   assert.deepEqual(await read(),draft,'Keep the unfinished text and selection');
+  assert.equal(await goals.inputValue(),'Вернуться к мосту');
   if(!rotate)assert.deepEqual(await position(),before,'Return to both scroll positions');
+  if(rotate)await page.screenshot({path:join(out,profile.width+'-sheet-return.png'),scale:'css'});
   assert.ok(await jump.evaluate(button=>{
    const b=button.getBoundingClientRect(),r=button.parentElement.getBoundingClientRect();
    return b.left>=r.left-1&&b.right<=r.right+1&&button.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2));
