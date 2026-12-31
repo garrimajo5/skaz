@@ -2978,7 +2978,8 @@ function positionWorkspaceNotice(campaign=false){
  const balance=message.querySelector('.slot-notice-balance');
  const incomingSlot=topUndo&&balance&&page!=='play'&&page!=='spells';
  const slotHeading=topUndo&&balance&&page==='play'&&!heroReceipt;
- const headingControls=topUndo?'.play-heading h1, .play-heading button, ':'';
+ const itemCaption=heroReceipt&&message.dataset.itemReceipt==='true'?'.play-heading .play-session > span, ':'';
+ const headingControls=topUndo?itemCaption+'.play-heading h1, .play-heading button, ':'';
  const pageControls=campaign?campaignNoticeControls:workspaceNoticeControls[page]+
   (heroReceipt?', .play-hero-band, #play-actions-title, #play-content > p':slotHeading?', .play-screen:not([data-has-summons]) #play-actions-title':'');
  // A save can still be visible after switching between the sheet and Magic.
@@ -3076,7 +3077,11 @@ function positionWorkspaceNotice(campaign=false){
    if(message.dataset.itemReceipt==='true'&&node.matches('.play-hero-name')&&!node.querySelector('button,a,[tabindex]')){
     const range=document.createRange();
     range.selectNodeContents(node);
-    safe.push(...range.getClientRects());
+    // Range includes lines hidden by the two-line clamp below the name.
+    const box=node.getBoundingClientRect();
+    for(const line of range.getClientRects()){
+     if(line.top<box.bottom&&line.bottom>box.top)safe.push(line);
+    }
     continue;
    }
    const rect=node.getBoundingClientRect();
