@@ -196,7 +196,10 @@ const SkazClassAdvancementShell=(()=>{
      const buttons=info.automaticRestriction?[manual]:[];
      if(!info.automaticRestriction){
       if(needsSheet)buttons.push(profileAction('Заполнить класс и уровень',()=>SkazCharacterSheet.edit({focusClass:true})));
-      if(needsStats)buttons.push(profileAction('Заполнить характеристики',()=>SkazStorage.editStats({focusFirstAbility:true})));
+      if(needsStats)buttons.push(profileAction('Заполнить характеристики',()=>{
+       if(typeof resumeSheetStats==='function'&&resumeSheetStats())return;
+       SkazStorage.editStats({focusFirstAbility:true});
+      }));
      }
      if(buttons.length){
       const actions=document.createElement('div');
