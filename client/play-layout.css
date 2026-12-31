@@ -1577,7 +1577,16 @@ body[data-theme="polar"] .play-effects {
 #play-battle-toggle {
   background: color-mix(in srgb, var(--red) 12%, var(--workspace-heading-bg, var(--panel)));
 }
-.play-round-copy { min-inline-size: 0; overflow-wrap: anywhere; text-align: center; }
+.play-round-copy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: .25em;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
 .play-round-title { display: inline-flex; align-items: center; gap: 4px; max-inline-size: 100%; }
 #play-round-label { display: inline-block; inline-size: 4ch; white-space: nowrap; }
 .heading-action-icon { display: none; }
