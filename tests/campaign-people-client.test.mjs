@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
 const source=readFileSync(new URL('../client/campaign-people.js',import.meta.url),'utf8');
+const uiSource=readFileSync(new URL('../client/ui.js',import.meta.url),'utf8');
 const renderer=source.slice(source.indexOf('  const renderedMarkup='),source.indexOf('  function draw(){'));
 
 test('campaign card refresh follows the last focused action, preserving manual scroll and later choices',async()=>{
@@ -261,6 +262,7 @@ test('campaign route version tracks actual section and person changes within the
   sections:{overview:{},people:{}},view:{section:'overview',selectedId:null},routeVersion:0,listDraft:null,el:()=>null,
   history:null,historyWaiting:false,result:null,failure:'',document:{activeElement:null},draw(){},load(){}
  });
+ vm.runInContext(uiSource,sandbox);
  vm.runInContext(navigate,sandbox);
  for(const [call,version] of [
   ["navigate('unknown')",0], ["navigate('overview')",0], ["navigate('people')",1],
@@ -272,7 +274,7 @@ test('campaign route version tracks actual section and person changes within the
  }
 });
 
-test('campaign people keeps draft separate from applied search only on a card round trip',()=>{
+test('campaign people keeps draft separate from applied search on a card round trip and clears it on a section change',()=>{
  const navigate=source.slice(source.indexOf('  function selectView('),source.indexOf('  function search('));
  const view={section:'people',selectedId:null,query:'река'};
  let field;
@@ -285,6 +287,7 @@ test('campaign people keeps draft separate from applied search only on a card ro
   }:null;},
   load(){draws.push([view.query,field?.value]);}
  });
+ vm.runInContext(uiSource,sandbox);
  vm.runInContext(navigate,sandbox);
  for(const back of ["navigate('people',null,'list')","navigate('people')"]){
   field={value:' новый ',selectionStart:1,selectionEnd:6,selectionDirection:'backward'};

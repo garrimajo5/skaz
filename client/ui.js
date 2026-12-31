@@ -308,6 +308,18 @@ const SkazUI = (()=>{
    '<button id="'+screen+'-selection-menu" aria-controls="session-menu">Открыть меню СКАЗ</button>';
   return '';
  }
+ // Preserve a search draft across a replaced screen without moving navigation focus.
+ function captureQuery(field){
+  if(!field)return null;
+  const {value,selectionStart:start,selectionEnd:end,selectionDirection:direction,scrollLeft}=field;
+  return {value,start,end,direction,scrollLeft};
+ }
+ function restoreQuery(field,draft){
+  if(!field||!draft)return;
+  if(field.value!==draft.value)field.value=draft.value;
+  field.setSelectionRange(draft.start,draft.end,draft.direction);
+  field.scrollLeft=draft.scrollLeft;
+ }
  function captureSearchForm(id,{manual=false,onQuery=null}={}){
   const form=document.getElementById(id);
   const field=form?.elements?.namedItem('q');
@@ -346,5 +358,5 @@ const SkazUI = (()=>{
    }
   };
  }
- return {captureSearchForm,sheetSaveNotice,entryRow,spellSchools,spellCircleLabel,spellControlName,spellIdentityMarkup,spellRange,ordinaryArmorFacts,ordinaryEquipmentFacts,patchButton,sectionLoadFailure,focusPager,refreshSectionResults,noticePlacement,noticeClearance,keyboardReducesViewport,updateSessionMenuViewport,updateDialogViewport,dialogReturn,updateFormHint,revealInlineControl};
+ return {captureQuery,restoreQuery,captureSearchForm,sheetSaveNotice,entryRow,spellSchools,spellCircleLabel,spellControlName,spellIdentityMarkup,spellRange,ordinaryArmorFacts,ordinaryEquipmentFacts,patchButton,sectionLoadFailure,focusPager,refreshSectionResults,noticePlacement,noticeClearance,keyboardReducesViewport,updateSessionMenuViewport,updateDialogViewport,dialogReturn,updateFormHint,revealInlineControl};
 })();

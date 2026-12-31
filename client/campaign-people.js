@@ -30,7 +30,7 @@ const SkazCampaign = (function(){
   /** @type {CampaignScreenState} */
   let view={section:'overview',query:'',selectedId:null,scope:null};
   let root=null, serial=0, version=null, editorState=null, result=null, failure='', loading=false;
-  /** @type {{value:string,start:number,end:number,direction:'forward'|'backward'|'none'}|null} */
+  /** @type {{value:string,start:number,end:number,direction:'forward'|'backward'|'none',scrollLeft:number}|null} */
   let listDraft=null;
   /** @type {HTMLButtonElement|HTMLInputElement|null} */
   let searchNoticeOrigin=null;
@@ -609,7 +609,7 @@ const SkazCampaign = (function(){
 
   /**
    * @param {HTMLElement} main
-   * @param {{section: string, focus: boolean} | null} entry An explicit section requested by the outer navigation.
+   * @param {{section: string, focus: boolean, fromHistory?: boolean} | null} entry An explicit section requested by the outer navigation.
    * @param {string} [returnLabel] Label for the route that the heading returns to.
    * @param {boolean} [refresh] Explicit refresh of the current screen.
    */
@@ -622,8 +622,11 @@ const SkazCampaign = (function(){
     if(replaceScreen){
       moveNotice(el('toast'));
       const target=section||(refresh&&existing?refreshedSection(view,scope):'overview');
-      ++serial; view={section:target,query:'',selectedId:null,scope}; version=null;editorState=null;
-      history=null;historyWaiting=false;listDraft=null;listTrigger=null;listScroll=0;navigationFocus=null;result=null;failure='';
+      // Compact navigation goes through Overview. Browser history restores only the section.
+      if(existing||entry?.fromHistory||!scope||view.scope?.key!==scope.key||
+         (target!=='people'&&target!=='overview'))listDraft=null;
+      ++serial; view={section:target,query:listDraft?view.query:'',selectedId:null,scope}; version=null;editorState=null;
+      history=null;historyWaiting=false;listTrigger=null;listScroll=0;navigationFocus=null;result=null;failure='';
       if(editor){editor=null;closeModal();}
       // Existing fragments are replaced only on entry or a context change.
       subscriptions?.abort();
@@ -665,6 +668,7 @@ const SkazCampaign = (function(){
       if(editorState!==availability){
         editorState=availability;draw();
       }
+      if(replaceScreen)restoreListDraft();
       if(version!==scope.revision){
         version=scope.revision;
         void load({holdResults:Boolean(result)});
@@ -673,12 +677,13 @@ const SkazCampaign = (function(){
     if(section&&entry.focus)el('campaign-section-heading')?.focus({preventScroll:true});
     scheduleNotice();
   }
-  function unmount(){
+  function unmount({keepSearch=false}={}){
     ++serial;
+    if(!keepSearch||!root||view.section!=='people'||!view.scope||view.scope.key!==api().scope()?.key)listDraft=null;
+    else if(!view.selectedId)listDraft=SkazUI.captureQuery(el('campaign-query'));
     subscriptions?.abort();
     root=null;
     searchNoticeOrigin=null;
-    listDraft=null;
     navigationFocus=null;
     if(noticeFrame)cancelAnimationFrame(noticeFrame);
     noticeFrame=0;
@@ -695,24 +700,21 @@ const SkazCampaign = (function(){
     view.section=section;view.selectedId=person;history=null;historyWaiting=false;
     if(typeof syncWorkspaceNavigation==='function')syncWorkspaceNavigation();
   }
+  function restoreListDraft(){
+    if(!listDraft||view.section!=='people'||view.selectedId)return;
+    // Restore before the request. A late response must never replace new typing.
+    SkazUI.restoreQuery(el('campaign-query'),listDraft);
+    listDraft=null;
+  }
   function navigate(section,person=null,focusDestination='heading'){
     if(!Object.hasOwn(sections,section))return;
-    if(section!=='people'||view.section!=='people')listDraft=null;
-    else if(!view.selectedId&&person){
-      const input=el('campaign-query');
-      listDraft=input?{value:input.value,start:input.selectionStart,end:input.selectionEnd,direction:input.selectionDirection}:null;
+    if(section!=='people')listDraft=null;
+    else if(view.section==='people'&&!view.selectedId&&person){
+      listDraft=SkazUI.captureQuery(el('campaign-query'));
     }
     selectView(section,person);result=null;failure='';
     draw();
-    if(listDraft&&!person){
-      // Restore before the request. A late response must never replace new typing.
-      const input=el('campaign-query');
-      if(input){
-        input.value=listDraft.value;
-        input.setSelectionRange(listDraft.start,listDraft.end,listDraft.direction);
-      }
-      listDraft=null;
-    }
+    restoreListDraft();
     navigationFocus=focusDestination?{origin:document.activeElement,destination:focusDestination}:null;
     void load();
   }

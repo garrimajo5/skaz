@@ -26,7 +26,7 @@ const SkazSpellbook = (() => {
         learningMode=validLearning(workspaceMode);
         offset=0;query='';scope=knownCaster()?'known':'prepared';level='';ritual='';concentration='';
         draft={q:'',scope,level:'',ritual:'',concentration:''};
-        filtersOpen=false;
+        filtersOpen=false;queryCursor=null;
       }
       contextKey=next;key=current;data=[];status='idle';++serial;
     }
@@ -261,10 +261,20 @@ const SkazSpellbook = (() => {
     }
   }
   function rememberSearch(event){const form=event.target.form;if(form?.id!=='personal-spell-search'||key!==SkazStorage.snapshotKey())return;draft={q:form.elements.q.value,scope:form.elements.scope.value,level:form.elements.level.value,ritual:form.elements.ritual?.value||'',concentration:form.elements.concentration?.value||''};}
+  let queryCursor=null;
   function captureFilters(root){
     if(contextKey!==SkazStorage.contextKey())return;
     const details=root.querySelector('.book-filters');
-    if(details)filtersOpen=details.open;
+    if(!details)return;
+    filtersOpen=details.open;
+    queryCursor=SkazUI.captureQuery(details.querySelector('input[name=q]'));
+  }
+  function restoreFilters(root){
+    const input=root.querySelector('#personal-spell-search input[name=q]');
+    if(contextKey===SkazStorage.contextKey()&&input&&queryCursor?.value===input.value){
+      SkazUI.restoreQuery(input,queryCursor);
+    }
+    queryCursor=null;
   }
   document.addEventListener('input',rememberSearch);
   document.addEventListener('change',rememberSearch);
@@ -330,5 +340,5 @@ const SkazSpellbook = (() => {
       });
     }
   });
-  return {view,updateResources,captureFilters};
+  return {view,updateResources,captureFilters,restoreFilters};
 })();
