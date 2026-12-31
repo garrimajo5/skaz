@@ -12,6 +12,8 @@
 
 Для `node scripts/verify-hero-jumps-252.mjs PLAYWRIGHT_PACKAGE_JSON --large-type` задай `SKAZ_QA_NUMBERS=1` и `SKAZ_QA_KEYBOARD=1`. Отдельно запусти только с `SKAZ_QA_SHORT_EDIT=1`, чтобы проверить выделение в восьми блоках, замену, общую запись, перезагрузку и отмену.
 
+**Исправление пропущенного числа.** Очисти «Силу», измени «Предысторию» и нажми «Сохранить». [Раньше](owner-sheet-252/empty-before.png) поле теряло фокус. [Сейчас](owner-sheet-252/320-invalid.png) можно сразу ввести число. До исправления ни один блок не записывается. Проверь после повторного сохранения и перезагрузки. Сценарий воспроизводит `node scripts/verify-sheet-edit-252.mjs PLAYWRIGHT_PACKAGE_JSON`.
+
 ## Лист и возврат из «Кампании» · 31 декабря
 
 [Лист](owner-sheet-252/1512-hero.png) · [Общий редактор](sheet-batch-edit.png) · [Разделы](sheet-batch-blocks.png) · [Инвентарь](owner-sheet-252/1512-inventory.png) · [Кампания](owner-bc158919/1512-campaign.png) · [Замеры Edge](owner-sheet-252/edge.json)

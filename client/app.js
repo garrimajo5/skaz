@@ -104,8 +104,11 @@ function readSheetNumbers(edit){
  for(const [key,title,min,max] of SkazStorage.statsFields){
   const raw=edit.values[key].trim(),value=Number(raw);
   if(!/^-?\d+$/.test(raw)||!Number.isSafeInteger(value)||value<min||value>max){
-   document.querySelector('[data-sheet-number="'+key+'"]')?.focus();
-   throw Error(title+': целое число от '+min+' до '+max);
+   const range=max===Number.MAX_SAFE_INTEGER?'не меньше '+min:'от '+min+' до '+max;
+   const hint=Number(raw)>max&&max===Number.MAX_SAFE_INTEGER?'слишком большое число':'введи целое число '+range;
+   const field=document.querySelector('[data-sheet-number="'+key+'"]');
+   field?.focus();
+   throw Object.assign(new Error(title+': '+hint),{sheetField:field});
   }
   if(Object.hasOwn(stats.abilities,key))stats.abilities[key]=value;
   else stats[key]=value;
@@ -223,7 +226,9 @@ async function sheetAction(action,approved){
    if(error.unconfirmedBiography&&Object.hasOwn(changes,id))draft.unconfirmed=changes[id];
   }
   if(page==='hero'){
-   render();
+   // Local number validation already focused the original input. Replacing
+   // the sheet here would dismiss the keyboard before the player can type.
+   if(!error.sheetField?.isConnected)render();
    const dismiss=toast(error.message,undefined,{error:true,dismissible:true});
    if(error.status===409)dismissBiographyConflict=dismiss;
   }

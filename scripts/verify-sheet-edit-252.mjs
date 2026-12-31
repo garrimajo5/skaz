@@ -31,7 +31,16 @@ try{
   await field('backstory').fill('Север\nГавань');
   const str=page.locator('[data-sheet-number=str]');
   const next=Number(await str.inputValue())===15?16:15;
-  await str.fill(String(next));
+  await str.fill('');
+  await page.locator('#hero-jump-backstory').press('Enter');
+  await save.tap();
+  await page.locator('#toast').filter({hasText:'Сила'}).waitFor();
+  assert.doesNotMatch(await page.locator('#toast').innerText(),/9007199254740991/);
+  assert.equal(writes.length,0);
+  assert.equal(store.read().revision,start.revision);
+  assert.equal(await field('goals').inputValue(),'Мост '+width);
+  assert.ok(await str.evaluate(el=>el===document.activeElement),'Type the correction without refocusing');
+  await page.keyboard.type(String(next));
   await save.tap();
   await edit.waitFor();
   assert.equal(store.read().revision,start.revision+1);
