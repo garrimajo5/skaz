@@ -405,8 +405,11 @@ details.campaign-record > summary {
     gap: 4px;
   }
   .campaign-sections button { flex: 1 0 min-content; }
-  /* Leave room for the fixed crest when the toolbar fills the viewport. */
-  .campaign-sections { padding-inline-start: clamp(0px, 280px - 100vh, 40px); }
+}
+
+@media (max-width: 359px) {
+  /* Let the shorter label give space to its neighbour beside the crest. */
+  .campaign-sections button { flex-basis: min-content; }
 }
 
 /* A failed refresh must not move the previous results under a player's finger. */

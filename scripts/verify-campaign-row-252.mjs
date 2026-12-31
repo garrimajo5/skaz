@@ -15,6 +15,57 @@ const sizes=[[320,568],[360,740],[390,844],[391,844],[412,915],[540,320],[568,32
  [641,400],[641,401],[700,212],[844,390],[744,1133],[1133,744],[820,1180],[1180,820],[1512,982]];
 const frames=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
 
+async function checkCrest(page,nav){
+ const cdp=await page.context().newCDPSession(page);
+ const overview=nav.locator('[data-target=overview]');
+ const people=nav.locator('[data-target=people]');
+ const add=page.getByRole('button',{name:'Добавить персонажа',exact:true});
+ const query=page.locator('#campaign-query');
+ for(const [width,height,left,right] of [[320,270,0,0],[320,270,26,0],[390,270,0,0],[568,270,0,36]]){
+  await page.setViewportSize({width,height});
+  await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{left,right,top:0,bottom:0}});
+  await frames(page);
+  const state=await nav.evaluate(el=>{
+   const crest=document.querySelector('#session-menu-trigger').getBoundingClientRect();
+   const buttons=[...el.querySelectorAll('button')].map(b=>b.getBoundingClientRect());
+   const controls=[...buttons,...['#campaign-query','#campaign-search-submit','#campaign-people-actions button']
+    .map(selector=>document.querySelector(selector).getBoundingClientRect())];
+   return {gap:Math.min(...controls.map(r=>r.left))-crest.right,
+    end:document.documentElement.clientWidth-Math.max(...controls.map(r=>r.right)),
+    rows:new Set(buttons.map(b=>b.top)).size};
+  });
+  const why=JSON.stringify({width,left,right,state});
+  assert.ok(state.gap>=4&&state.end>=right,why);
+  if(!mode&&width===320&&!left)assert.equal(state.rows,2,why);
+  // A locator tap could scroll the control out from under the fixed menu.
+  for(const control of [overview,add]){
+   await control.evaluate(el=>scrollBy(0,el.getBoundingClientRect().top-9));
+   await frames(page);
+   const point=await control.evaluate(el=>{
+    const r=el.getBoundingClientRect(),m=document.querySelector('#session-menu-trigger').getBoundingClientRect();
+    const x=r.left+3,y=m.top+m.height/2;
+    const hit=document.elementFromPoint(x,y);
+    return {x,y,top:r.top,scrollY,control:el.textContent,hit:el.contains(hit),target:hit?.tagName};
+   });
+   assert.ok(point.hit,JSON.stringify({width,point}));
+   await page.touchscreen.tap(point.x,point.y);
+   await frames(page);
+   assert.equal(await page.locator('#session-menu[open]').count(),0);
+   if(control===overview){
+    await nav.locator('[data-target=overview][aria-current=page]').waitFor();
+    await people.tap();
+    await query.waitFor();
+    await frames(page);await frames(page);
+   }else{
+    await page.locator('#dialog .campaign-form input[name=name]').waitFor();
+    await page.keyboard.press('Escape');
+    await page.locator('#dialog').waitFor({state:'hidden'});
+    assert.ok(await add.evaluate(el=>document.activeElement===el));
+   }
+  }
+ }
+}
+
 function measure(buttons){
  const crest=document.querySelector('#session-menu-trigger').getBoundingClientRect();
  const dock=document.querySelector('.bottomnav').getBoundingClientRect();
@@ -71,6 +122,7 @@ try{
   await nav.locator('[data-target=actions][aria-current=page]').waitFor();
   await current.tap();
   await nav.locator('[data-target=people][aria-current=page]').waitFor();
+  await checkCrest(page,nav);
   await page.close();
   console.log(theme,mode||'standard',sizes.length,'sizes OK');
  }
