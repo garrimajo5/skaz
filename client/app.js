@@ -313,39 +313,56 @@ function biographySection(id,label){
    +(!allowed||pending?' disabled':'')+'>Подтвердить замену</button></details></div>':'')+'</section>';
 }
 function refreshAroundBiography(root,field,markup){
- // Disconnecting an editor discards native undo and partial number input.
- // Validate the entire path before refreshing only its siblings.
+ // A browser undo stack spans controls. Detaching even a blurred editor
+ // can make Ctrl+Z undo an older edit in a different section.
  const template=document.createElement('template');
  template.innerHTML=markup;
- let next=template.content.getElementById(field.id);
- if(!next||next.value!==field.value)return false;
- const path=[];
- for(let live=field;live!==root;live=live.parentNode,next=next.parentNode){
-  if(!live||!next)return false;
-  const shell=live.cloneNode(false);
-  // Ignore transient keyboard layout. Keep the checks on constraints and permissions.
-  if(live===field){
-   shell.style.removeProperty('--hero-editor-space');
-   // The live value already matched above. Only the original HTML default may differ.
-   if(field.matches('input[data-sheet-number]'))shell.defaultValue=next.defaultValue;
+ const freshRoot=root.matches('.hero-biography-block')?template.content.firstElementChild:template.content;
+ if(!freshRoot||freshRoot!==template.content&&!root.cloneNode(false).isEqualNode(freshRoot.cloneNode(false)))return false;
+ const editors=sheetEdit?root.querySelectorAll('input[data-sheet-number], textarea[id^=hero-bio-input-]'):[field];
+ const retained=new Map([[root,freshRoot]]);
+ for(const editor of editors){
+  let next=template.content.getElementById(editor.id);
+  if(!next||next.value!==editor.value)return false;
+  let live=editor;
+  for(;!retained.has(live);live=live.parentNode,next=next.parentNode){
+   if(!live||!next)return false;
+   const shell=live.cloneNode(false);
+   if(live===editor){
+    shell.style.removeProperty('--hero-editor-space');
+    // Only the original HTML default may differ, never the constraints.
+    if(editor.matches('input[data-sheet-number]'))shell.defaultValue=next.defaultValue;
+   }
+   if(live.matches('.hero-biography')){
+    shell.style.removeProperty('padding-block-end');
+    shell.classList.remove('compact-comparisons');
+   }
+   if(shell.getAttribute('style')==='')shell.removeAttribute('style');
+   if(!shell.isEqualNode(next.cloneNode(false)))return false;
+   retained.set(live,next);
   }
-  if(live.matches('.hero-biography')){
-   shell.style.removeProperty('padding-block-end');
-   shell.classList.remove('compact-comparisons');
+  if(retained.get(live)!==next)return false;
+ }
+ if(!editors.length||field&&!retained.has(field))return false;
+ // Validate the order of every shared ancestor before changing the DOM.
+ const parents=new Set();
+ for(const node of retained.keys())if(node!==root)parents.add(node.parentNode);
+ const kept=new Set(retained.values());
+ const groups=[];
+ for(const parent of parents){
+  const fresh=retained.get(parent);
+  const anchors=Array.from(parent.childNodes).filter(node=>retained.has(node));
+  const replacements=Array.from(fresh.childNodes).filter(node=>kept.has(node));
+  if(anchors.length!==replacements.length||anchors.some((node,i)=>retained.get(node)!==replacements[i]))return false;
+  groups.push({parent,children:Array.from(fresh.childNodes)});
+ }
+ for(const {parent,children} of groups){
+  for(const node of Array.from(parent.childNodes))if(!retained.has(node))node.remove();
+  let anchor=parent.firstChild;
+  for(const child of children){
+   if(kept.has(child))anchor=anchor.nextSibling;
+   else parent.insertBefore(child,anchor);
   }
-  if(shell.getAttribute('style')==='')shell.removeAttribute('style');
-  if(!shell.isEqualNode(next.cloneNode(false)))return false;
-  path.push([live,next]);
- }
- // A single block comes with its own wrapper. The page supplies inner HTML.
- if(next!==template.content){
-  if(next!==template.content.firstElementChild||!root.cloneNode(false).isEqualNode(next.cloneNode(false)))return false;
- }
- for(const [live,fresh] of path){
-  while(live.previousSibling)live.previousSibling.remove();
-  while(live.nextSibling)live.nextSibling.remove();
-  while(fresh.previousSibling)live.before(fresh.parentNode.firstChild);
-  while(fresh.nextSibling)live.after(fresh.parentNode.lastChild);
  }
  return true;
 }
@@ -721,7 +738,7 @@ function pending(){return events.filter(e=>!state.accepted.includes(e.id)&&!stat
 let mountedPreparation;
 const shortCharacterLandscape=window.matchMedia?.('(max-height: 500px) and (orientation: landscape)');
 function renderPreparation({title,content,actions,sectionNavigation,actor=SkazPlay.actorView(),mapOnly=false}){
- mountedPreparation={page,context:SkazStorage.contextKey(),actor,content};
+ mountedPreparation={page,context:SkazStorage.contextKey(),actor,content,edit:page==='hero'?sheetEdit:null};
  return SkazPlayPresentation.prepare({actor,title,content,actions,sectionNavigation,mapOnly});
 }
 const spellAddLabel='Добавить заклинание';
@@ -1772,6 +1789,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   }
  }
  const biographyField=page==='hero'&&document.activeElement?.matches?.('textarea[id^=hero-bio-input-]')?document.activeElement:null;
+ const previousEdit=sectionNav&&page==='hero'?mountedPreparation.edit:null;
  const activeEditor=biographyField||(sectionNav&&document.activeElement?.matches?.('input[data-sheet-number]')?document.activeElement:null);
  // A pending save can also remount a different editor while the player types.
  const readingAnchor=(change==='refresh'||biographyField)&&sectionNav&&!sectionTarget&&page==='hero'
@@ -1878,7 +1896,8 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   if(!retainedPreparation){
    if(quick.parentElement!==home) home.append(quick);
    const markup=({hero,spells:spellsPage,journal,quests,map:mapPage,library,inventory:inventoryPage}[page]||hero)();
-   if(!activeEditor||!sameCheckScope||!sectionNav||!SkazStorage.can('character')||
+   const sameEdit=sheetEdit&&sheetEdit===previousEdit;
+   if(!(sameEdit||!sheetEdit&&activeEditor)||!sameCheckScope||!sectionNav||!SkazStorage.can('character')||
       !refreshAroundBiography(main,activeEditor,markup))main.innerHTML=markup;
    if(page==='spells'){
     SkazSpellbook.restoreFilters(main);

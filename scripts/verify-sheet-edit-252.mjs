@@ -94,6 +94,81 @@ async function checkNumberErrors(browser,width,height,theme){
 }
 
 // Hold a real response until the next draft is already under the caret.
+async function checkSiblingUndo(page,store,width,writes){
+ const endpoint='http://127.0.0.1:4337/api/character-biography';
+ const edit=page.locator('#sheet-edit'),save=page.locator('#sheet-save');
+ const number=page.locator('[data-sheet-number=initiative]');
+ const story=page.locator('#hero-bio-input-backstory');
+ const start=store.read().revision,offset=writes.length;
+ for(const target of ['number','story','toolbar']){
+  await edit.tap();
+  const marker='Маяк '+width+' '+target;
+  await story.fill(marker);
+  const old=await number.inputValue();
+  const value=old==='13'?'12':'13';
+  let release;
+  const gate=new Promise(done=>{release=done});
+  await page.route(endpoint,async route=>{
+   const response=await route.fetch();
+   await gate;
+   await route.fulfill({response});
+  },{times:1});
+  try{
+   const done=page.waitForResponse(endpoint);
+   await Promise.all([page.waitForRequest(endpoint),save.tap()]);
+   const text=target==='story';
+   const last=text?story:number;
+   await last.focus();
+   await page.keyboard.press('Control+A');
+   await page.keyboard.type(text?'Port':value);
+   await (target==='toolbar'?page.locator('#hero-jump-goals'):text?number:story).focus();
+   release();
+   await done;
+   await page.locator('#sheet-save:not([aria-disabled=true])').waitFor();
+   await last.focus();
+   await page.keyboard.press('Control+z');
+   assert.equal(await number.inputValue(),old,target);
+   assert.equal(await story.inputValue(),marker,target);
+   await page.keyboard.press('Control+y');
+   assert.equal(await number.inputValue(),text?old:value);
+   assert.equal(await story.inputValue(),text?'Port':marker);
+   assert.equal(store.read().characterBiography.backstory,marker);
+   await save.tap();
+   await edit.waitFor();
+   await page.reload();
+   await edit.tap();
+   assert.equal(await number.inputValue(),text?old:value);
+   assert.equal(await story.inputValue(),text?'Port':marker);
+   await page.locator('#sheet-cancel').tap();
+  }finally{release()}
+ }
+ assert.deepEqual(writes.slice(offset),Array(6).fill(endpoint));
+ assert.equal(store.read().revision,start+6);
+ // The next render must not keep native input history across an authority
+ // or workspace change. Only simulate the client state, never issue a write.
+ await edit.tap();
+ await story.fill('Только в первом черновике');
+ const guards=await page.evaluate(()=>{
+  const {can,contextKey}=SkazStorage;
+  const fields=()=>Array.from(document.querySelectorAll('#main input[data-sheet-number], #main textarea[id^=hero-bio-input-]'));
+  try{
+   const first=fields();
+   SkazStorage.can=key=>key!=='character'&&can(key);
+   render();
+   const revoked=first.every(e=>!e.isConnected)&&document.querySelector('#sheet-save')?.disabled;
+   SkazStorage.can=can;
+   render();
+   const second=fields();
+   SkazStorage.contextKey=()=>contextKey()+'-other';
+   render();
+   return [first.length>8,revoked,second.length>8,second.every(e=>!e.isConnected),fields().length];
+  }finally{Object.assign(SkazStorage,{can,contextKey})}
+ });
+ assert.deepEqual(guards,[true,true,true,true,0]);
+ assert.equal(writes.length,offset+6);
+ console.log(width,'sibling undo, redo, toolbar, reload, permission and scope guards OK');
+}
+
 async function checkDelayedSave(page,store,width,writes){
  const endpoint='http://127.0.0.1:4337/api/character-biography';
  const edit=page.locator('#sheet-edit'),save=page.locator('#sheet-save');
@@ -187,6 +262,7 @@ try{
   await page.evaluate(()=>document.fonts.ready);
   if(delayed){
    await checkDelayedSave(page,store,width,writes);
+   await checkSiblingUndo(page,store,width,writes);
    assert.deepEqual(errors,[]);
    await page.close();
    continue;
