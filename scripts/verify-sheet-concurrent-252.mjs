@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
+import {resizeVisibleArea} from './summon-viewport-252.mjs';
 import {createFieldFixture} from './field-fixture.mjs';
 import {createApp} from '../server/app.mjs';
 
@@ -19,7 +20,8 @@ async function checkChoice(page,id,width,height){
   const ring=Math.max(0,parseFloat(style.outlineWidth)+parseFloat(style.outlineOffset));
   const visible=[box.top+2,box.bottom-2].every(y=>[box.left+8,box.right-8].every(x=>button.contains(document.elementFromPoint(x,y))));
   return {focused:button===document.activeElement,visible,
-   fits:box.top-ring>=bounds.top-1&&box.bottom+ring<=bounds.bottom+1,
+   fits:box.top-ring>=Math.max(bounds.top,visualViewport.offsetTop)-1&&
+    box.bottom+ring<=Math.min(bounds.bottom,visualViewport.offsetTop+visualViewport.height)+1,
    overflow:content.scrollWidth>content.clientWidth+1};
  });
  assert.deepEqual(result,{focused:true,visible:true,fits:true,overflow:false},id+' at '+width+'×'+height+' '+JSON.stringify(result));
@@ -106,6 +108,9 @@ async function check(browser,width,height,theme,reset,overlap){
   // Tab before rotating. An automated tap would silently scroll a clipped choice back into view.
   await page.keyboard.press('Tab');
   await checkChoice(page,'sheet-refresh-stats',width,height);
+  await resizeVisibleArea(page,212,42);
+  await checkChoice(page,'sheet-refresh-stats',width,height);
+  await resizeVisibleArea(page,null,null);
   await checkChoice(page,'sheet-refresh-stats',568,212);
   await checkChoice(page,'sheet-refresh-stats',320,212);
   await page.keyboard.press('Tab');
