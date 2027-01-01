@@ -4,8 +4,9 @@ import {resolve} from 'node:path';
 import {createFieldFixture} from './field-fixture.mjs';
 import {createApp} from '../server/app.mjs';
 
-const [pkg,mode,...extra]=process.argv.slice(2);
-if(!pkg||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-hero-compare-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type]');
+const [pkg,...flags]=process.argv.slice(2);
+const large=flags.includes('--large-type'),mixed=flags.includes('--mixed');
+if(!pkg||flags.some(flag=>!['--large-type','--mixed'].includes(flag)))throw Error('Usage: node scripts/verify-hero-compare-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type] [--mixed]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337/#hero';
 const settle=p=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
@@ -34,7 +35,10 @@ async function check(browser,width,height,theme){
    await el.fill('Северный мост '+await el.getAttribute('id'));
   }
   const draft=p.locator('#hero-bio-input-allies');
-  await draft.fill('Свой текст');
+  const local=mixed?'Свой текст'.padEnd(4000,'я')+'Север':'Свой текст';
+  await draft.fill(local);
+  const ownGoals='Свой маршрут'.padEnd(4000,'я')+'Север';
+  if(mixed)await p.locator('#hero-bio-input-goals').fill(ownGoals);
   await draft.press('Shift+ArrowLeft');
   await other.locator('#sheet-save').tap();
   await other.locator('#sheet-edit').waitFor();
@@ -55,8 +59,8 @@ async function check(browser,width,height,theme){
   await p.locator('#hero-bio-compare-allies').waitFor();
   await settle(p);
   const after=await sizes();
-  assert.equal(await draft.inputValue(),'Свой текст');
-  assert.deepEqual(await draft.evaluate(e=>[e.selectionStart,e.selectionEnd]),[9,10]);
+  assert.equal(await draft.inputValue(),local);
+  assert.deepEqual(await draft.evaluate(e=>[e.selectionStart,e.selectionEnd]),[local.length-1,local.length]);
   assert.equal(await p.locator('[data-biography-action=compare]').count(),8);
   const shifted=after.filter((a,i)=>Math.abs(a.offset-before[i].offset)>1);
   assert.deepEqual(shifted,[],JSON.stringify({width,height,theme,shifted}));
@@ -86,7 +90,7 @@ async function check(browser,width,height,theme){
    await p.setViewportSize(size);await settle(p);
    assert.deepEqual(await controls(),[]);
    assert.equal(await p.locator('#hero-block-allies blockquote').textContent(),saved);
-   assert.equal(await draft.inputValue(),'Свой текст');
+   assert.equal(await draft.inputValue(),local);
    assert.equal(await focused(heading),null);
   }
   await p.locator('#hero-bio-keep-allies').press('Enter');
@@ -94,6 +98,12 @@ async function check(browser,width,height,theme){
   assert.equal(await draft.inputValue(),saved);
   await settle(p);
   assert.equal(await focused(draft),null);
+  if(mixed){
+   await checkMixedChoice(p,store,initial,ownGoals);
+   assert.deepEqual(errors,[]);
+   console.log(width,height,theme,'keep allies, correct own goals, six untouched blocks OK');
+   return;
+  }
   await p.locator('#sheet-cancel').tap();
   await p.locator('#sheet-edit').waitFor();
   assert.equal(store.read().revision,initial+1);
@@ -104,8 +114,46 @@ async function check(browser,width,height,theme){
   server.closeAllConnections();server.close();store.close();
  }
 }
+async function checkMixedChoice(p,store,initial,local){
+ const current=store.read().characterBiography;
+ const goals=p.locator('#hero-bio-input-goals');
+ assert.equal(await p.locator('#hero-bio-input-allies').getAttribute('aria-invalid'),null);
+ assert.equal(await p.locator('#hero-bio-input-allies-error').textContent(),'');
+ assert.equal(await goals.inputValue(),local);
+ const writes=[];
+ p.on('request',req=>{if(req.method()==='POST')writes.push(req.url())});
+ await p.locator('#hero-bio-compare-goals').tap();
+ assert.equal(await p.locator('#hero-block-goals blockquote').textContent(),current.goals);
+ await p.locator('#hero-replace-goals').press('Enter');
+ await p.locator('#hero-bio-overwrite-goals').press('Enter');
+ await settle(p);
+ const save=p.locator('#sheet-save');
+ await save.tap();
+ await settle(p);
+ assert.ok(await goals.evaluate(el=>el===document.activeElement));
+ assert.equal(await goals.getAttribute('aria-invalid'),'true');
+ assert.deepEqual(writes,[]);
+ assert.equal(store.read().revision,initial+1);
+ assert.deepEqual(store.read().characterBiography,current);
+ await goals.press('Control+End');
+ for(let i=0;i<5;i++)await goals.press('Shift+ArrowLeft');
+ await goals.press('Backspace');
+ assert.equal(await goals.getAttribute('aria-invalid'),null);
+ await save.tap();
+ await p.locator('#sheet-edit').waitFor();
+ assert.deepEqual(writes,['http://127.0.0.1:4337/api/character-biography']);
+ assert.equal(store.read().revision,initial+2);
+ const expected={...current,goals:local.slice(0,4000)};
+ assert.deepEqual(store.read().characterBiography,expected);
+ await p.reload();
+ await p.locator('#sheet-edit').tap();
+ for(const [id,value] of Object.entries(expected)){
+  assert.equal(await p.locator('#hero-bio-input-'+id).inputValue(),value);
+ }
+}
+
 const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),
- ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]});
+ ignoreDefaultArgs:['--hide-scrollbars'],args:large?['--blink-settings=minimumFontSize=24']:[]});
 try{
  for(const dimensions of [[320,568,'polar'],[360,800,'coal'],[390,844,'atlas'],[420,820,'polar'],[568,320,'coal'],[820,1180,'atlas'],[1180,820,'coal']])await check(browser,...dimensions);
 }finally{await browser.close()}
