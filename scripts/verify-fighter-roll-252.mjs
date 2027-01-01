@@ -9,9 +9,10 @@ import {createApp} from '../server/app.mjs';
 
 const [pkg,...flags]=process.argv.slice(2);
 const mode=flags.find(flag=>flag==='--large-type');
-const lost=flags.includes('--lost');
 const attempts=[],sheetAttempts=[];
-const sheetMode=flags.find(flag=>['--sheet-conflict','--sheet-save','--sheet-cancel','--sheet-correct'].includes(flag));
+const sheetMode=flags.find(flag=>['--sheet-conflict','--sheet-save','--sheet-cancel','--sheet-correct','--sheet-later'].includes(flag));
+const later=sheetMode==='--sheet-later';
+const lost=later||flags.includes('--lost');
 if(sheetMode&&!flags.includes('--split'))throw Error('Sheet checks require --split');
 const scenarios=flags.filter(flag=>flag!==sheetMode&&flag!=='--large-type'&&flag!=='--lost');
 const advancementCase=new Map([
@@ -25,7 +26,7 @@ const advancementCase=new Map([
  ['--replace',{endpoint:'multiclass-raise',card:/Следопыт/,writes:1,book:4}],
 ]).get(scenarios[0]);
 if(!pkg||scenarios.length>1||(!advancementCase&&(lost||scenarios.some(flag=>!['--bind','--conflict'].includes(flag))))){
- throw Error('Usage: node scripts/verify-fighter-roll-252.mjs PLAYWRIGHT_PACKAGE [--split [--sheet-save|--sheet-conflict|--sheet-cancel|--sheet-correct]|--manual-maximum|--artificer|--manual-feat|--feat|--replace|--wizard|--entry|--bind|--conflict] [--large-type] [--lost for --split, --manual-maximum, --artificer, --entry, --replace, --manual-feat, --feat or --wizard]');
+ throw Error('Usage: node scripts/verify-fighter-roll-252.mjs PLAYWRIGHT_PACKAGE [--split [--sheet-save|--sheet-conflict|--sheet-cancel|--sheet-correct|--sheet-later]|--manual-maximum|--artificer|--manual-feat|--feat|--replace|--wizard|--entry|--bind|--conflict] [--large-type] [--lost for --split, --manual-maximum, --artificer, --entry, --replace, --manual-feat, --feat or --wizard]');
 }
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
@@ -71,20 +72,7 @@ try{
  const product=await page.evaluate(()=>navigator.userAgent.includes('Edg/')?'Edge':'Chromium');
  console.log(product,browser.version());
  const l=sel=>page.locator(sel);
- await context.route(origin+'/api/**',async route=>{
-  const request=route.request(),headers=request.headers();
-  if(request.method()!=='POST'||headers.origin!==origin)return route.continue();
-  const response=await route.fetch({headers:{...headers,origin:'https://fixture.invalid'},maxRedirects:0});
-  if(lost&&sheetMode&&request.url()===origin+'/api/character-biography'){
-   sheetAttempts.push(request.postData());
-   if(sheetAttempts.length===1)return route.abort('failed');
-  }
-  if(lost&&request.url()===origin+'/api/class-advancement/'+advancementCase.endpoint){
-   attempts.push({body:request.postData(),status:response.status()});
-   if(attempts.length===1)return route.abort('failed');
-  }
-  await route.fulfill({response});
- });
+ await routeFixture(context,{dropReplies:lost});
  if(sheetMode)await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),sheetMode==='--sheet-save'?'polar':sheetMode==='--sheet-cancel'?'coal':'atlas');
  await page.goto(origin+'/#hero');await ready(page);
  const texts=[];
@@ -120,6 +108,23 @@ try{
  else await verifyRoll(page,host,before,l);
 }finally{await browser.close();if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok))}store.close()}
 
+function routeFixture(context,{dropReplies=false}={}){
+ return context.route(origin+'/api/**',async route=>{
+  const request=route.request(),headers=request.headers();
+  if(request.method()!=='POST'||headers.origin!==origin)return route.continue();
+  const response=await route.fetch({headers:{...headers,origin:'https://fixture.invalid'},maxRedirects:0});
+  if(dropReplies&&sheetMode&&!later&&request.url()===origin+'/api/character-biography'){
+   sheetAttempts.push(request.postData());
+   if(sheetAttempts.length===1)return route.abort('failed');
+  }
+  if(dropReplies&&request.url()===origin+'/api/class-advancement/'+advancementCase.endpoint){
+   attempts.push({body:request.postData(),status:response.status()});
+   if(attempts.length===1)return route.abort('failed');
+  }
+  await route.fulfill({response});
+ });
+}
+
 async function finishAdvancement(page,host,before){
  if(lost){
   const retry=host.getByRole('button',{name:'Повторить сохранение'});
@@ -129,9 +134,10 @@ async function finishAdvancement(page,host,before){
   assert.equal(applied.characterSheet.level,before.characterSheet.level+1);
   assert.equal(applied.spellbook.length,advancementCase.book);
   assert.deepEqual(attempts.map(row=>row.status),[200]);
+  if(later)await editAfterLevel(applied);
   await retry.tap();
   await page.locator('dialog[open]').waitFor({state:'hidden'});
-  assert.equal(view.read().revision,applied.revision);
+  assert.equal(view.read().revision,applied.revision+(later?1:0));
   assert.deepEqual(attempts.map(row=>row.status),[200,200]);
   assert.ok(attempts[0].body&&attempts[0].body===attempts[1].body);
   console.log('Lost receipt: exact replay without a second write');
@@ -191,6 +197,65 @@ async function verifyReviewWarning(page,host,before){
  }
 }
 
+// The first client did not receive the level receipt. A second session
+// edits the confirmed level before the first retries the same command.
+async function editAfterLevel(applied){
+ const other=await browser.newPage({viewport:{width:1180,height:820}});
+ other.setDefaultTimeout(5000);
+ try{
+  await routeFixture(other.context());
+  await other.goto(origin+'/#hero');await ready(other);
+  await other.locator('#sheet-edit').click();
+  await other.locator('#hero-number-int').fill('16');
+  await other.locator('#hero-bio-input-goals').fill('Вернуться в гавань');
+  await other.locator('#hero-bio-input-ideals').fill('Мир');
+  await other.locator('#sheet-save').click();
+  await other.locator('#sheet-edit').waitFor();
+  const newer=view.read();
+  assert.equal(newer.revision,applied.revision+1);
+  assert.equal(newer.characterStats.abilities.int,16);
+  assert.equal(newer.characterBiography.goals,'Вернуться в гавань');
+  assert.equal(newer.characterBiography.ideals,'Мир');
+ }finally{await other.close()}
+}
+
+async function verifyLaterSheet(page,applied,texts,checkFocus){
+ const l=selector=>page.locator(selector);
+ const save=l('#sheet-save');
+ for(const key of ['goals','ideals']){
+  await save.tap();
+  await checkFocus('#hero-compare-'+key);
+  await page.keyboard.press('Tab');
+  await checkFocus('#hero-replace-'+key);
+  if(key==='goals'){
+   await page.keyboard.press('Enter');
+   await l('#hero-bio-overwrite-goals').tap();
+  }else await l('#hero-bio-keep-ideals').tap();
+  assert.equal(view.read().revision,applied.revision);
+ }
+ await save.tap();
+ await l('#sheet-refresh-stats').waitFor();
+ await page.keyboard.press('Tab');
+ await checkFocus('#sheet-refresh-stats');
+ assert.match(await l('#dialog-content').innerText(),/Интеллект · в игре 16/);
+ await page.keyboard.press('Enter');
+ await checkFocus('#sheet-save');
+ assert.equal(await l('#hero-number-int').inputValue(),'16');
+ assert.equal(await l('#hero-number-wis').inputValue(),'15');
+ await save.tap();await l('#sheet-edit').waitFor();
+ await page.reload();await ready(page);
+ const final=view.read();
+ assert.equal(final.revision,applied.revision+1);
+ assert.equal(final.characterSheet.level,10);
+ assert.equal(final.state.hp,12);assert.equal(final.state.maxHp,37);
+ assert.deepEqual(final.characterStats.abilities,{...applied.characterStats.abilities,wis:15});
+ assert.deepEqual(final.multiclassProfile,applied.multiclassProfile);
+ assert.deepEqual(final.spellbook,applied.spellbook);
+ await l('#sheet-edit').tap();
+ for(const {id,draft} of texts)assert.equal(await l('#'+id).inputValue(),id.endsWith('-ideals')?'Мир':draft,id);
+ console.log('Later revision, mixed text choices, stats and reload OK');
+}
+
 async function verifySheetLevel(page,host,before,texts){
  const l=selector=>page.locator(selector);
  const goals=l('#hero-bio-input-goals'),wis=l('#hero-number-wis'),intel=l('#hero-number-int'),con=l('#hero-number-con');
@@ -218,12 +283,13 @@ async function verifySheetLevel(page,host,before,texts){
  await checkFocus('#advance-class');
  const size=sheetMode==='--sheet-save'?[320,568]:sheetMode==='--sheet-cancel'?[1180,820]:[568,320];
  await page.setViewportSize({width:size[0],height:size[1]});await frame(page);
- assert.equal(applied.revision,before.revision+1);
+ assert.equal(applied.revision,before.revision+(later?2:1));
  assert.equal(applied.characterSheet.level,10);
  assert.deepEqual(applied.multiclassProfile.classes.map(c=>[c.classId,c.level]),[['artificer',4],['wizard',6]]);
  assert.deepEqual(applied.spellbook,before.spellbook);
  assert.deepEqual(applied.multiclassProfile.spellSources,before.multiclassProfile.spellSources);
  assert.equal(applied.state.hp,12);assert.equal(applied.state.maxHp,37);
+ if(later)return verifyLaterSheet(page,applied,texts,checkFocus);
  if(sheetMode==='--sheet-conflict'){
   assert.equal(await con.inputValue(),'18');
   await con.fill('15');
