@@ -83,7 +83,7 @@ async function checkNarrowName(page,theme){
      return el===document.activeElement&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
     }),theme+' HP after name');
     await hp.tap();
-    await page.locator('#dialog').waitFor();
+    await page.locator('#hp-value').waitFor();
     await page.keyboard.press('Escape');
     await page.locator('#dialog').waitFor({state:'hidden'});
     await hp.focus();
