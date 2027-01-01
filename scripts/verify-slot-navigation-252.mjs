@@ -137,18 +137,22 @@ async function fillSheet(page,from,width,height){
 
 async function checkReloadAndCancel(page,draft,saved){
  await page.reload();
- await page.locator('#sheet-edit').tap();
+ const edit=page.locator('#sheet-edit');
  const number=page.locator('[data-sheet-number=initiative]');
- assert.equal(await number.inputValue(),draft.initiative);
- for(const [id,value] of draft.texts){
-  const field=page.locator('#'+id);
-  assert.equal(await field.inputValue(),value);
-  await field.fill('Не сохранять');
+ // Reopen without a reload to detect any local draft left behind by Cancel.
+ for(const change of [true,false]){
+  await edit.tap();
+  assert.equal(await number.inputValue(),draft.initiative);
+  for(const [id,value] of draft.texts){
+   const field=page.locator('#'+id);
+   assert.equal(await field.inputValue(),value);
+   if(change)await field.fill('Не сохранять');
+  }
+  if(change)await number.fill('0');
+  await page.locator('#sheet-cancel').tap();
+  await edit.waitFor();
+  assert.equal(await page.locator('[data-sheet-action],[data-biography-action]').count(),1);
  }
- await number.fill('0');
- await page.locator('#sheet-cancel').tap();
- await page.locator('#sheet-edit').waitFor();
- assert.equal(await page.locator('[data-sheet-action],[data-biography-action]').count(),1);
  assert.deepEqual(await workspace(),saved);
 }
 
