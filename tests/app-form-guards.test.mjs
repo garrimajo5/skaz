@@ -1400,7 +1400,7 @@ test('a hidden circle picker hands focus only to the selected circle of the same
  assert.deepEqual(JSON.parse(result),[{preventScroll:true}]);
 });
 
-test('legacy casting controls use the action column at both layout thresholds',()=>{
+test('legacy casting controls stay compact without hiding facts on narrow screens',()=>{
  const result=harness({hash:'#play'}).run(`(()=>{
   const active=new Set();
   function resize(width){
@@ -1411,7 +1411,7 @@ test('legacy casting controls use the action column at both layout thresholds',(
   }
   return JSON.stringify([411,410,350,349.75,720].map(resize));
  })()`);
- assert.deepEqual(JSON.parse(result),[[],['cast-compact'],['cast-compact'],['cast-compact','cast-short'],[]]);
+ assert.deepEqual(JSON.parse(result),[[],['cast-compact'],['cast-compact'],['cast-compact'],[]]);
 });
 
 test('rotating a focused circle keeps the spell name in view unless the reader scrolled away',()=>{

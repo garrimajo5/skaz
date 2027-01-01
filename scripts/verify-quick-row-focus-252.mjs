@@ -205,7 +205,7 @@ async function checkSpellWords(theme){
    });
    const before=await measure();
    assert.ok(before.overflow<=1,JSON.stringify({width,before}));
-   if(width>=430)assert.deepEqual(before.words,[1,1],JSON.stringify({width,before}));
+   assert.deepEqual(before.words,[1,1],JSON.stringify({width,before}));
    if(width===1512)assert.ok(before.right&&before.y<before.height/2);
    const picker=row.locator('select');
    const level=await picker.inputValue()==='1'?'2':'1';

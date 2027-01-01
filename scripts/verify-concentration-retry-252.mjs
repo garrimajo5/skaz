@@ -76,11 +76,9 @@ async function check(browser,width,height,theme,mode,buffer=15){
       geometry:[box.height,button.x-box.x,button.y-box.y,button.width,button.height]
      };
     });
-    if(width===1512)assert.ok(layout.visible);
-    if(layout.visible){
-     assert.ok(layout.width>=layout.room-1,JSON.stringify(layout));
-     assert.equal(layout.overflow,false,JSON.stringify(layout));
-    }
+    assert.ok(layout.visible,JSON.stringify({width,height,active,layout}));
+    assert.ok(layout.width>=layout.room-1,JSON.stringify(layout));
+    assert.equal(layout.overflow,false,JSON.stringify(layout));
     assert.ok(await original.evaluate(node=>node.isConnected&&getComputedStyle(node).visibility==='visible'));
     if(!fallback)return layout.geometry;
     const icon=await row.evaluate(el=>{

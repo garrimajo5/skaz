@@ -506,17 +506,7 @@ body[data-theme="polar"] .play-effects {
   .play-layout .play-concentration-marker { display: grid; }
   .play-layout .play-cast { min-width: 44px; padding: 2px 5px; }
 }
-@container (width < 350px) {
-  .play-layout .play-spell-copy small {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
-/* Older webviews get the same thresholds from the measured action column. */
+/* Older webviews get the same threshold from the measured action column. */
 .play-layout .cast-compact .play-spell-action { padding: 0 2px 0 3px; gap: 4px; --focus-school-align: flex-start; --focus-school-size: 18px; }
 .play-layout .cast-compact .play-spell-action > .play-spell-row {
   gap: 4px;
@@ -529,14 +519,6 @@ body[data-theme="polar"] .play-effects {
 .play-layout .cast-compact .play-cast { min-width: 44px; padding: 2px 5px; }
 @container (max-width: 190px) {
   .play-layout .play-casting-controls .play-cast { padding-inline: 1px; }
-}
-.play-layout .cast-short .play-spell-copy small {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 @container (min-width: 460px) {
   .play-layout :is(.play-casting-controls, .play-consumables .play-item) > .play-action-command {
