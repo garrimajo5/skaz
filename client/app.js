@@ -3297,8 +3297,9 @@ function revealPlayDialogTrigger(target){
  }
 }
 function workspaceFocusMargin(target){
- // Form launchers can have a wider keyboard outline than the usual 4px.
- if(target.id==='book-add-spell'||target.matches?.('#campaign-people-toolbar [data-campaign-action="create"]')){
+ // Form launchers and sheet comparisons can have a wider outline than 4px.
+ if(target.id==='book-add-spell'||target.matches?.('#campaign-people-toolbar [data-campaign-action="create"]')||
+    target.matches?.('.hero-comparison :is(button,summary)')){
   return Math.max(4,focusOutlineExtent(target));
  }
  return target.id==='play-summon-stat-block'?6:4;
