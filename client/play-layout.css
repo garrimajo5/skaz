@@ -2931,6 +2931,10 @@ body[data-page="play"] .play-row .skaz-art:not(.skaz-art-loaded) .skaz-art-fallb
     inset-block-start: var(--workspace-brand-top);
     z-index: 22;
   }
+  /* The sheet reserves a crest-sized gap at the start of its sticky toolbar. */
+  body:has(#main .hero-toolbar) .sync-status {
+    inset-block-start: max(var(--workspace-brand-top), calc(var(--hero-viewport-top, 0px) + 2px));
+  }
   .workspace-brand {
     justify-content: center;
     background: var(--workspace-sidebar-bg, var(--panel));

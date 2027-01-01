@@ -11,6 +11,26 @@ const browser=await chromium.launch({
  ...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),
  ignoreDefaultArgs:['--hide-scrollbars'],args:large?['--blink-settings=minimumFontSize=24']:[]
 });
+async function checkPannedMenu(page){
+ const trigger=page.locator('#session-menu-trigger');
+ const initial=await trigger.boundingBox();
+ await resizeVisibleArea(page,180,24);
+ const button=await trigger.boundingBox();
+ assert.ok(button.y>=24&&button.height>=44&&button.width>=44,JSON.stringify(button));
+ await trigger.tap();
+ const panel=page.locator('#session-menu[open] .session-menu-panel');
+ await panel.waitFor();
+ for(const offset of [24,28]){
+  await resizeVisibleArea(page,180,offset,'scroll');
+  const box=await panel.boundingBox(),crest=await trigger.boundingBox();
+  assert.ok(box.y>=crest.y+crest.height&&box.height>=44&&box.y+box.height<=offset+180,
+   JSON.stringify({offset,box,crest}));
+ }
+ await page.keyboard.press('Escape');
+ await panel.waitFor({state:'hidden'});
+ await resizeVisibleArea(page,null,null);
+ assert.deepEqual(await trigger.boundingBox(),initial);
+}
 async function checkPannedField(page,id,height){
  const numeric=id==='initiative';
  const field=page.locator(numeric?'[data-sheet-number=initiative]':'#hero-bio-input-'+id);
@@ -112,6 +132,7 @@ async function check(classAdvancement){
      assert.ok(state.top>=0&&state.bottom<=180&&state.hit,JSON.stringify({width,height,id,state}));
     }
     await resizeVisibleArea(page,null,null);
+    await checkPannedMenu(page);
     for(const id of ['goals','backstory','initiative'])await checkPannedField(page,id,height);
     await page.locator('#sheet-cancel').tap();
     await edit.waitFor();

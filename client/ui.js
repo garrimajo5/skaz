@@ -212,7 +212,9 @@ const SkazUI = (()=>{
  function updateSessionMenuViewport(menu,viewport,layoutHeight){
   const panel=menu?.querySelector('.session-menu-panel');
   if(!panel)return;
-  if(!menu.open||!keyboardReducesViewport(viewport,layoutHeight)||!panel.offsetParent){
+  // A panned viewport can clip the panel even before the keyboard threshold.
+  const panned=viewport?.scale===1&&viewport.offsetTop>0&&viewport.height<layoutHeight;
+  if(!menu.open||(!panned&&!keyboardReducesViewport(viewport,layoutHeight))||!panel.offsetParent){
    panel.style.removeProperty('--menu-visible-top');
    panel.style.removeProperty('--menu-visible-bottom');
    return;
