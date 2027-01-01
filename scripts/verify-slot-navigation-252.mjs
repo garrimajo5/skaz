@@ -6,8 +6,9 @@ import {frame,resizeVisibleArea} from './summon-viewport-252.mjs';
 
 const [pkg,...flags]=process.argv.slice(2);
 const large=flags.includes('--large-type'),sheet=flags.includes('--last-counter');
-const hero=flags.includes('--hero-link');
-if(!pkg||flags.length!==Number(large)+Number(sheet)+Number(hero))throw Error('Usage: node scripts/verify-slot-navigation-252.mjs PLAYWRIGHT_PACKAGE [--large-type] [--last-counter] [--hero-link]');
+const onSheet=flags.includes('--sheet-undo');
+const hero=onSheet||flags.includes('--hero-link');
+if(!pkg||flags.length!==Number(large)+Number(sheet)+Number(hero))throw Error('Usage: node scripts/verify-slot-navigation-252.mjs PLAYWRIGHT_PACKAGE [--large-type] [--last-counter] [--hero-link|--sheet-undo]');
 const key=sheet?'slot-first-111':'slot1';
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
@@ -116,6 +117,60 @@ async function retryViaHero(page,{gate,problem,retry}){
  assert.equal(await story.inputValue(),'Северный порт');
 }
 
+async function undoOnSheet(page,{problem,retry,width,height,from,before}){
+ const field=page.locator('#hero-bio-input-backstory');
+ const save=page.locator('#sheet-save');
+ const undo=page.locator('#toast.show #undo');
+ await undo.waitFor();
+ await frame(page);
+ async function usable(current,stage){
+  await frame(page);
+  for(const control of [current,save,page.locator('#sheet-cancel')]){
+   const covered=await control.evaluate(el=>{
+    const b=el.getBoundingClientRect(),v=visualViewport;
+    const hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);
+    return b.top<v.offsetTop-1||b.bottom>v.height+v.offsetTop+1?'keyboard':el.contains(hit)?null:hit?.id||hit?.className||'outside';
+   });
+   assert.equal(covered,null,[width,from,stage,await control.getAttribute('id')].join(' '));
+  }
+ }
+ await usable(field,'before undo');
+ const goal=from+' '+width;
+ const point=await undo.boundingBox();
+ await page.touchscreen.tap(point.x+point.width/2,point.y+point.height/2);
+ await problem();
+ assert.equal(await field.inputValue(),'Северный порт');
+ await page.locator('#hero-jump-goals').press('Enter');
+ await page.keyboard.press('Tab');
+ const input=page.locator('#hero-bio-input-goals');
+ await page.keyboard.press('Control+A');
+ await page.keyboard.insertText(goal);
+ await page.setViewportSize({width:height,height:width});
+ await resizeVisibleArea(page,Math.max(180,Math.floor(width*.6)),32);
+ await usable(input,'pending');
+ await retry();
+ await usable(input,'settled');
+ assert.equal(await input.inputValue(),goal);
+ assert.ok(await input.evaluate(el=>document.activeElement===el));
+ await page.keyboard.insertText('!');
+ await resizeVisibleArea(page,null,null);
+ await page.setViewportSize({width,height});
+ await frame(page);
+ const restored=await workspace();
+ assert.equal(restored.revision,before.revision+2);
+ assert.deepEqual(restored.state,before.state);
+ assert.deepEqual(restored.characterSheet,before.characterSheet);
+ await save.tap();
+ await page.locator('#sheet-edit').waitFor();
+ const saved=await workspace();
+ assert.equal(saved.revision,restored.revision+1);
+ assert.equal(saved.characterBiography.goals,goal+'!');
+ assert.equal(saved.characterBiography.backstory,'Северный порт');
+ assert.deepEqual(saved.state.slots,before.state.slots);
+ if(sheet)assert.deepEqual(saved.characterSheet.counters,before.characterSheet.counters);
+ console.log(width,height,from,'undo on sheet and save OK');
+}
+
 async function retryViaPeople(page,{width,height,gate,problem,retry}){
  const nav=page.locator('.sidebar nav:visible,.bottomnav:visible');
  const shortcut=nav.locator('[data-campaign-people-shortcut]');
@@ -206,6 +261,16 @@ async function check(browser,width,height,theme,from,via='direct'){
   await Promise.all([page.waitForRequest(endpoint),first.tap()]);
   if(hero){
    await retryViaHero(page,{gate,problem,retry});
+   if(onSheet){
+    await undoOnSheet(page,{problem,retry,width,height,from,before});
+    assert.equal(commands.length,4);
+    assert.ok(commands[0].mutationId);
+    assert.equal(commands[2].targetMutationId,commands[0].mutationId);
+    assert.notEqual(commands[0].mutationId,commands[2].mutationId);
+    assert.deepEqual(commands[0],commands[1]);
+    assert.deepEqual(commands[2],commands[3]);
+    return;
+   }
    await navigate(to);
   }else if(viaPeople){
    await retryViaPeople(page,{width,height,gate,problem,retry});
@@ -282,6 +347,7 @@ try{
    }
   }
   const sizes=[[320,568,'polar'],[568,320,'atlas'],[820,1180,'coal'],[1180,820,'polar']];
+  if(onSheet)sizes.push([320,212,'coal'],[540,300,'polar']);
   if(hero)sizes.push([390,844,'coal']);
   for(const [w,h,theme] of sizes){
    for(const from of ['play','spells'])await check(browser,w,h,theme,from);

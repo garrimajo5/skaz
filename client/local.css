@@ -955,6 +955,9 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 .hero-text-limit:empty { display:none; }
 /* The editor and its error count share a side gutter for Undo, even when
    there is only one visible line above the dock. */
+@media (max-height:599px) {
+ .hero-biography-block textarea { max-width:calc(100% - 48px); }
+}
 .hero-biography-block textarea[aria-invalid=true],
 .hero-biography-block .hero-text-limit:not(:empty) { max-width:calc(100% - 48px); }
 .hero-biography-block .hero-text-limit:not(:empty) { width:fit-content; }
