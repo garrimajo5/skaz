@@ -36,7 +36,8 @@ async function checkNumberErrors(browser,width,height,theme){
       const v=visualViewport,box=el.getBoundingClientRect();
       const notice=document.querySelector('#toast'),r=notice.getBoundingClientRect();
       return {focus:document.activeElement===el,visible:r.top>=v.offsetTop&&r.bottom<=box.top+1&&
-       box.bottom<=v.offsetTop+v.height+1&&notice.contains(document.elementFromPoint(r.left+8,r.top+r.height/2)),
+       box.bottom<=v.offsetTop+v.height+1&&el===document.elementFromPoint(box.left+box.width/2,box.top+box.height/2)&&
+       notice.contains(document.elementFromPoint(r.left+8,r.top+r.height/2)),
        top:r.top,pan:v.offsetTop};
      });
      if(key==='str'&&offset===48&&process.env.SKAZ_QA_CAPTURE){
