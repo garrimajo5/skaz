@@ -308,6 +308,64 @@ async function checkTextLimit(page,store,writes){
  assert.equal(store.read().characterBiography.backstory,limitText);
  console.log(page.viewportSize(),'text limit, correction, one save, reload, cancel OK');
 }
+async function checkTabOrder(page,store,writes){
+ const {width,height}=page.viewportSize();
+ const revision=store.read().revision;
+ const edit=page.locator('#sheet-edit');
+ await edit.press('Enter');
+ const fields=page.locator('[data-sheet-number], .hero-biography textarea');
+ const ids=await fields.evaluateAll(nodes=>nodes.map(el=>el.id));
+ assert.equal(new Set(ids).size,17);
+ const values=new Map();
+ // Start from the common toolbar. Don't refocus fields with locator.press or fill.
+ const active=()=>page.evaluate(()=>document.activeElement.id);
+ assert.equal(await active(),'sheet-save');
+ for(const key of ['Tab','Shift+Tab']){
+  const forward=key==='Tab',order=forward?ids:ids.slice().reverse();
+  let index=0;
+  for(let steps=0;steps<60&&index<order.length;steps++){
+   if(forward||steps)await page.keyboard.press(key);
+   await frame(page);
+   const id=await active();
+   if(!ids.includes(id))continue;
+   assert.equal(id,order[index++],width+' '+key);
+   const input=page.locator('#'+id);
+   if(forward){
+    const value=id.startsWith('hero-bio-input-')
+     ?Array.from({length:18},(_,i)=>'Мост '+width+' '+index+' '+i).join('\n')
+     :await input.inputValue()==='14'?'15':'14';
+    await page.keyboard.press('Control+a');
+    await page.keyboard.insertText(value);
+    values.set(id,value);
+   }
+   assert.equal(await input.inputValue(),values.get(id));
+   await page.keyboard.press(forward?'Control+End':'Control+Home');
+   await frame(page);
+   const visible=await input.evaluate((el,end)=>{
+    const box=el.getBoundingClientRect(),style=getComputedStyle(el);
+    const y=el.tagName==='INPUT'?box.top+box.height/2:
+     box.top+el.clientTop-el.scrollTop+(end
+      ?el.scrollHeight-parseFloat(style.paddingBottom)-parseFloat(style.lineHeight)/2
+      :parseFloat(style.paddingTop)+parseFloat(style.lineHeight)/2);
+    return document.activeElement===el&&document.elementFromPoint(box.left+15,y)===el;
+   },forward);
+   assert.ok(visible,[width,height,key,id].join(' '));
+  }
+  assert.equal(index,17);
+ }
+ assert.deepEqual(writes,[]);
+ for(let i=0;i<20&&await active()!=='sheet-save';i++)await page.keyboard.press('Shift+Tab');
+ assert.equal(await active(),'sheet-save');
+ await page.keyboard.press('Enter');
+ await edit.waitFor();
+ assert.deepEqual(writes,[sheetEndpoint]);
+ assert.equal(store.read().revision,revision+1);
+ await page.reload();
+ await edit.press('Enter');
+ for(const [id,value] of values)assert.equal(await page.locator('#'+id).inputValue(),value);
+ console.log(width,height,'17 fields, Tab and Shift+Tab, one save and reload OK');
+}
+
 async function checkAllBlocks(page,store,writes,retry){
  const {width,height}=page.viewportSize();
  const edit=page.locator('#sheet-edit'),save=page.locator('#sheet-save');
@@ -717,10 +775,12 @@ const away=process.argv[3]==='--away';
 const delayed=away||process.argv[3]==='--delayed';
 const retryBlocks=process.argv[3]==='--retry-blocks';
 const textLimit=process.argv[3]==='--text-limit';
-const toolbar=sectionTurn||process.argv[3]==='--sheet-toolbar';
+const tabOrder=process.argv[3]==='--tab-order';
+const toolbar=tabOrder||sectionTurn||process.argv[3]==='--sheet-toolbar';
 const allBlocks=toolbar||textLimit||retryBlocks||process.argv[3]==='--all-blocks';
 const large=process.argv[(delayed||allBlocks)?4:3]==='--large-type';
-const sizes=sectionTurn?[[320,568,'coal'],[390,844,'polar'],[800,1280,'atlas'],[1280,800,'coal']]
+const sizes=tabOrder?[[520,300,'coal'],[320,568,'polar'],[820,1180,'atlas'],[1180,820,'polar'],[1512,982,'coal']]
+ :sectionTurn?[[320,568,'coal'],[390,844,'polar'],[800,1280,'atlas'],[1280,800,'coal']]
  :toolbar?[[1861,889,'coal'],[1280,800,'polar'],[800,1280,'atlas']]
  :[...(textLimit?[[320,212,'polar'],[568,320,'coal']]:[]),[320,568,'polar'],[820,1180,'coal'],[1180,820,'atlas'],[1512,982,'polar']];
 const store=createFieldFixture({classAdvancement:toolbar});
@@ -745,7 +805,8 @@ try{
   await edit.waitFor();
   await page.evaluate(()=>document.fonts.ready);
   if(delayed||allBlocks){
-   if(sectionTurn)await checkSectionTurn(page,store,writes);
+   if(tabOrder)await checkTabOrder(page,store,writes);
+   else if(sectionTurn)await checkSectionTurn(page,store,writes);
    else if(textLimit)await checkTextLimit(page,store,writes);
    else if(allBlocks){
     // Exercise both delivery outcomes with and without a reload.
