@@ -89,7 +89,10 @@ async function check(width,height,theme){
   assert.equal(await number.inputValue(),next);
   assert.equal(await goals.inputValue(),'Защитить мост');
   assert.deepEqual(await goals.evaluate(el=>[el.selectionStart,el.selectionEnd,el.selectionDirection]),[9,13,'backward']);
-  await goals.focus();
+  await tap('#hero-jump-goals');
+  await page.keyboard.press('Tab');
+  await frame(page);
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'hero-bio-input-goals');
   await page.keyboard.insertText('замок');
   await tap('#sheet-save');
   await l('#sheet-edit').waitFor();
@@ -132,6 +135,9 @@ async function check(width,height,theme){
    await nav(via);
    await nav('hero');
    assert.ok(await hit(),'return from '+via);
+   await charisma.tap();
+   await frame(page);
+   assert.ok(await charisma.evaluate(el=>document.activeElement===el),'touch after '+via);
    assert.equal(await charisma.inputValue(),via==='play'?'17':'16');
   }
   // A manual scroll away from the last number takes precedence.
