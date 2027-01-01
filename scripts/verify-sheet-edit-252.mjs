@@ -775,12 +775,108 @@ const away=process.argv[3]==='--away';
 const delayed=away||process.argv[3]==='--delayed';
 const retryBlocks=process.argv[3]==='--retry-blocks';
 const textLimit=process.argv[3]==='--text-limit';
+// Drive Chromium's editor rather than synthesizing DOM input events.
+// This covers IME composition, not the physical Android keyboard.
+async function checkComposition(page,store,writes){
+ const before=store.read(),{width,height}=page.viewportSize();
+ const edit=page.locator('#sheet-edit'),goals=page.locator('#hero-bio-input-goals');
+ const number=page.locator('[data-sheet-number=initiative]');
+ const cdp=await page.context().newCDPSession(page);
+ const compose=text=>cdp.send('Input.imeSetComposition',{text,selectionStart:text.length,selectionEnd:text.length});
+ const prefix='Найти ',suffix=' до ночи';
+ const selectWord=async()=>{
+  await goals.fill(prefix+'мост'+suffix);
+  await goals.evaluate((el,start)=>el.setSelectionRange(start,start+4),prefix.length);
+  await compose('ма');
+  await compose('мая');
+  assert.equal(await goals.inputValue(),prefix+'мая'+suffix);
+ };
+ try{
+  await edit.tap();
+  const next=await number.inputValue()==='14'?'12':'14';
+  await number.fill(next);
+  await selectWord();
+  await compose('');
+  assert.equal(await goals.inputValue(),prefix+suffix);
+  await page.locator('#sheet-cancel').tap();
+  await edit.waitFor();
+  assert.deepEqual(store.read(),before);
+  await edit.tap();
+  await number.fill(next);
+  await selectWord();
+  await page.setViewportSize({width:height,height:width});
+  await frame(page);
+  assert.ok(await goals.evaluate(el=>el===document.activeElement));
+  const word='маяк '+width;
+  await cdp.send('Input.insertText',{text:word});
+  const result=prefix+word+suffix;
+  assert.equal(await goals.inputValue(),result);
+  assert.deepEqual(await goals.evaluate(el=>[el.selectionStart,el.selectionEnd]),Array(2).fill((prefix+word).length));
+  await page.keyboard.press('Control+z');
+  assert.equal(await goals.inputValue(),prefix+'мост'+suffix);
+  await page.keyboard.press('Control+y');
+  assert.equal(await goals.inputValue(),result);
+  assert.equal(writes.length,0);
+  await page.locator('#sheet-save').tap();
+  await edit.waitFor();
+  assert.equal(store.read().revision,before.revision+1);
+  await page.reload();
+  await edit.tap();
+  assert.equal(await goals.inputValue(),result);
+  assert.equal(await number.inputValue(),next);
+  assert.equal(writes.length,1);
+  // Deliver an earlier save while a replacement candidate is still active.
+  const endpoint='http://127.0.0.1:4337/api/character-biography';
+  const save=page.locator('#sheet-save');
+  await number.fill(next);
+  const sent=prefix+'мост'+suffix;
+  await goals.fill(sent);
+  const gate=Promise.withResolvers();
+  await page.route(endpoint,async route=>{
+   const response=await route.fetch();
+   await gate.promise;
+   await route.fulfill({response});
+  },{times:1});
+  try{
+   await Promise.all([page.waitForRequest(endpoint),save.tap()]);
+   await goals.tap();
+   await goals.evaluate((el,start)=>el.setSelectionRange(start,start+4),prefix.length);
+   await compose('мост');
+   const done=page.waitForResponse(endpoint);
+   gate.resolve();
+   await done;
+   await page.locator('#sheet-edit, #sheet-save:not([aria-disabled=true])').first().waitFor();
+   await frame(page);
+   if(width===320&&process.env.SKAZ_QA_CAPTURE){
+    await page.screenshot({path:resolve(process.env.SKAZ_QA_CAPTURE,'sheet-ime.png')});
+   }
+   assert.ok(await save.isVisible(),'An identical candidate must not close the editor');
+   assert.equal(store.read().characterBiography.goals,sent);
+   assert.equal(await goals.inputValue(),sent);
+   assert.equal(await save.getAttribute('aria-description'),null);
+   assert.equal(await page.locator('#toast.show[data-biography-status=unsent]').count(),0);
+   assert.ok(await goals.evaluate(el=>el===document.activeElement));
+   await cdp.send('Input.insertText',{text:'башню'});
+   const newer=prefix+'башню'+suffix;
+   assert.equal(await goals.inputValue(),newer);
+   assert.equal(await save.getAttribute('aria-description'),'Есть несохранённые изменения');
+   assert.equal(writes.length,2);
+   await save.tap();
+   await edit.waitFor();
+   assert.equal(store.read().characterBiography.goals,newer);
+   assert.equal(store.read().revision,before.revision+3);
+   assert.equal(writes.length,3);
+  }finally{gate.resolve()}
+  console.log(width,height,'IME cancel, rotate, undo, redo, reload and delayed receipt OK');
+ }finally{await cdp.detach()}
+}
+const ime=process.argv[3]==='--ime';
 const tabOrder=process.argv[3]==='--tab-order';
-const toolbar=tabOrder||sectionTurn||process.argv[3]==='--sheet-toolbar';
+const toolbar=ime||tabOrder||sectionTurn||process.argv[3]==='--sheet-toolbar';
 const allBlocks=toolbar||textLimit||retryBlocks||process.argv[3]==='--all-blocks';
 const large=process.argv[(delayed||allBlocks)?4:3]==='--large-type';
 const sizes=tabOrder?[[520,300,'coal'],[320,568,'polar'],[820,1180,'atlas'],[1180,820,'polar'],[1512,982,'coal']]
- :sectionTurn?[[320,568,'coal'],[390,844,'polar'],[800,1280,'atlas'],[1280,800,'coal']]
+ :ime||sectionTurn?[[320,568,'coal'],[390,844,'polar'],[800,1280,'atlas'],[1280,800,'coal']]
  :toolbar?[[1861,889,'coal'],[1280,800,'polar'],[800,1280,'atlas']]
  :[...(textLimit?[[320,212,'polar'],[568,320,'coal']]:[]),[320,568,'polar'],[820,1180,'coal'],[1180,820,'atlas'],[1512,982,'polar']];
 const store=createFieldFixture({classAdvancement:toolbar});
@@ -805,7 +901,8 @@ try{
   await edit.waitFor();
   await page.evaluate(()=>document.fonts.ready);
   if(delayed||allBlocks){
-   if(tabOrder)await checkTabOrder(page,store,writes);
+   if(ime)await checkComposition(page,store,writes);
+   else if(tabOrder)await checkTabOrder(page,store,writes);
    else if(sectionTurn)await checkSectionTurn(page,store,writes);
    else if(textLimit)await checkTextLimit(page,store,writes);
    else if(allBlocks){

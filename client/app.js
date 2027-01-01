@@ -409,7 +409,8 @@ async function sheetAction(action,approved){
   await SkazStorage.saveBiography(changes,stats);
   if(scope!==biographyForScope()||sheetEdit!==edit)return;
   delete edit.reviewChoices;
-  if(before!==JSON.stringify(edit.values)||[...sent].some(([key,value])=>biographyDrafts.get(key)?.value!==value)){
+  // A provisional IME candidate can match the sent word before the player commits it.
+  if(composingSheetFields.has(document.activeElement)||before!==JSON.stringify(edit.values)||[...sent].some(([key,value])=>biographyDrafts.get(key)?.value!==value)){
    if(stats)edit.base=SkazStorage.stats();
    for(const [id,draft] of biographyDrafts){
     if(Object.hasOwn(changes,id))draft.base=changes[id];
@@ -5384,6 +5385,13 @@ $('#main')?.addEventListener('scroll',event=>{
  if(!heroFocusView)return;
  if(event.target===heroFocusView.field||event.target.matches?.('.hero-toolbar .profile-sections'))rememberHeroFocusView();
 },{capture:true,passive:true});
+const composingSheetFields=new WeakSet();
+$('#main')?.addEventListener('compositionstart',event=>{
+ if(sheetEdit&&event.target.matches?.('textarea[id^="hero-bio-input-"],input[data-sheet-number]')){
+  composingSheetFields.add(event.target);
+ }
+});
+$('#main')?.addEventListener('compositionend',event=>composingSheetFields.delete(event.target));
 $('#main')?.addEventListener('input',revealHeroEditorOnInput);
 $('#main')?.addEventListener('keyup',revealHeroEditorOnInput);
 document.addEventListener('focusout',clearWorkspaceResizeFocus);
