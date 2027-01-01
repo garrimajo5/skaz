@@ -303,9 +303,9 @@ async function sheetAction(action,approved){
       const conflict=local!==value&&local!==(edit.base.abilities[key]??edit.base[key]);
       return '<li>'+esc(title)+' · в игре '+value+(conflict?' · у тебя '+local:'')+'</li>';
      });
-     modal('<h2>Характеристики изменились</h2>'+(differences.length?'<ul>'+differences.join('')+'</ul>':'')
+     modal('<h2 id="sheet-conflict-title">Характеристики изменились</h2>'+(differences.length?'<ul>'+differences.join('')+'</ul>':'')
       +'<p>Принять изменения и согласования из игры? '
-      +'Остальные числа и текст останутся в черновике.</p><div class="dialog-actions"><button id="sheet-refresh-stats" class="primary">Принять изменения из игры</button><button id="sheet-keep-draft">Вернуться к правкам</button></div>');
+      +'Остальные числа и текст останутся в черновике.</p><div class="dialog-actions"><button id="sheet-refresh-stats" class="primary">Принять изменения из игры</button><button id="sheet-keep-draft">Вернуться к правкам</button></div>',{revealFocusOnResize:true});
      $('#sheet-keep-draft').onclick=closeModal;
      $('#sheet-refresh-stats').onclick=()=>{
       closeModal();
