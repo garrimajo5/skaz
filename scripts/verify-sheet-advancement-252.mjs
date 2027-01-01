@@ -26,7 +26,8 @@ async function check(width,height,theme,defaults){
   const edit=page.locator('#sheet-edit'),save=page.locator('#sheet-save');
   await edit.waitFor();
   await page.evaluate(()=>document.fonts.ready);
-  let start=store.read().revision;
+  let start=store.read().revision,originalName;
+  const undoProfile=process.argv.includes('--undo-profile');
   const advance=page.locator('#advance-class');
   const fill=page.getByRole('button',{name:'Заполнить характеристики',exact:true});
   const first=page.locator('#hero-number-str');
@@ -69,6 +70,7 @@ async function check(width,height,theme,defaults){
    for(const id of ['edit-hero-health','edit-sheet','edit-profile']){
     await page.locator('#'+id).tap();
     if(id==='edit-profile'){
+     originalName=await page.locator('#profile-name').inputValue();
      await page.locator('#profile-name').fill('Лис');
      await page.locator('#save-profile').tap();
     }else if(id==='edit-hero-health'){
@@ -92,7 +94,7 @@ async function check(width,height,theme,defaults){
    writes.length=0;
   }
   const story=page.locator('#hero-bio-input-backstory');
-  const long=process.argv.includes('--long');
+  const long=undoProfile||process.argv.includes('--long');
   const extra=id=>id.padEnd(3998,'я')+'🔥Север';
   if(long){
    await goals.fill(extra('Цели'));
@@ -124,6 +126,19 @@ async function check(width,height,theme,defaults){
     }
     assert.deepEqual(writes,[]);
     assert.equal(store.read().revision,start);
+    if(undoProfile&&!defaults&&id==='goals'){
+     const changed=page.waitForResponse(r=>r.request().method()==='PUT'&&new URL(r.url()).pathname==='/api/workspace');
+     await page.locator('#undo').tap();
+     assert.ok((await changed).ok());
+     await page.locator('#toast.show #undo').waitFor({state:'hidden'});
+     assert.deepEqual(writes,['/api/workspace']);
+     writes.length=0;
+     start++;
+     assert.equal(store.read().revision,start);
+     assert.equal(await initiative.inputValue(),number);
+     assert.equal(await goals.inputValue(),extra('Цели'));
+     assert.equal(await story.inputValue(),extra('История'));
+    }
     await field.fill(text);
     assert.equal(await field.getAttribute('aria-invalid'),null);
    }
@@ -142,7 +157,9 @@ async function check(width,height,theme,defaults){
   else{
    await page.locator('#dialog').waitFor();
    await dialog.getByText('Следующая глава твоей истории',{exact:true}).waitFor();
-   assert.match(await dialog.innerText(),/Лис\s+Уровень 1 → 2/);
+   const title=await dialog.innerText();
+   assert.ok(title.includes(undoProfile?originalName:'Лис'));
+   assert.match(title,/Уровень 1 → 2/);
   }
   assert.equal(await fill.count(),0);
   await page.keyboard.press('Escape');
@@ -151,13 +168,18 @@ async function check(width,height,theme,defaults){
   assert.equal(await initiative.inputValue(),number);
   if(long)assert.equal(await story.inputValue(),'Остров');
   assert.deepEqual(errors,[]);
-  console.log(width,height,theme,{defaults,long},'standalone, cancel, focus, save and reload OK');
+  console.log(width,height,theme,{defaults,long,undoProfile},'standalone, cancel, focus, save and reload OK');
  }finally{
   await page.close();
   server.closeAllConnections();server.close();store.close();
  }
 }
 try{
+ if(process.argv.includes('--undo-profile')){
+  await check(320,212,'coal',false);
+  await check(480,320,'atlas',false);
+  await check(540,300,'polar',false);
+ }
  await check(390,844,'polar',false);
  await check(320,568,'coal',true);
  await check(568,320,'atlas',false);
