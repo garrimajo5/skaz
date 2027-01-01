@@ -1184,6 +1184,9 @@ nav i[hidden]{display:none}
  .concentration-question button { padding: 0 8px; flex: 1 0 auto; }
  .concentration-question > .concentration-fold { display: inline-flex; }
 }
+@media (min-width:520px) and (max-width:567px) and (min-height:300px) and (max-height:320px) {
+ body[data-page="hero"] .concentration-question .concentration-copy { line-height:1; }
+}
 @media (min-width: 520px) and (max-height: 500px) and (orientation: landscape) {
  /* The check can cover the actor switcher even below 300px in landscape. */
  body:has(.play-actor-tools, #catalog-return-to-summons) .concentration-question:not([data-folded]) {

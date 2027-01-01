@@ -2113,6 +2113,22 @@ test('campaign return restores the chosen strip position without re-selecting an
  assert.deepEqual(JSON.parse(result),[183,[25]]);
 });
 
+test('sheet return reflows when a concentration question moves the sticky toolbar without rotation',()=>{
+ const result=harness({hash:'#hero'}).run(`(()=>{
+  const saved={width:window.innerWidth,height:window.innerHeight,toolbarTop:'0px'};
+  let top='0px';
+  getComputedStyle=el=>{if(el!==$('#main .hero-toolbar'))throw Error('wrong toolbar');return {top}};
+  const stable=sheetViewportChanged(saved);
+  top='106px';
+  const damage=sheetViewportChanged(saved);
+  saved.toolbarTop=top;
+  const repeated=sheetViewportChanged(saved);
+  top='0px';
+  return [stable,damage,repeated,sheetViewportChanged(saved)].join(',');
+ })()`);
+ assert.equal(result,'false,true,false,true');
+});
+
 test('sheet return notices visual-only keyboard changes but ignores zoom and browser chrome',()=>{
  const result=harness({hash:'#hero'}).run(`(()=>{
   window.innerHeight=640;

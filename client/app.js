@@ -2540,7 +2540,7 @@ function captureSheetReturn(){
  const block=anchor&&document.getElementById(anchor.id);
  return {scrollLeft:rail.scrollLeft,anchor,jumpId:block&&visibleHeroJump(block)?.id,
   passage:block&&capturePassage(block),width:window.innerWidth,height:window.innerHeight,
-  keyboardHeight:sheetKeyboardHeight()};
+  toolbarTop:getComputedStyle($('#main .hero-toolbar')).top,keyboardHeight:sheetKeyboardHeight()};
 }
 function sameSheetComparison(block,anchor){
  return anchor.comparison===undefined||
@@ -2582,7 +2582,10 @@ function restoreSheetReturn(saved){
  const end=bounds.bottom;
  const height=block.getBoundingClientRect().height;
  if(field&&height>end-start-8){
-  revealHeroEditor({field,top:start+4,bottom:end-4});
+  // A wrapped concentration check can leave only one line. Spend the
+  // spare space on the field first, then on its usual focus outline.
+  const gap=Math.min(4,Math.max(0,Math.floor((end-start-44)/2)));
+  revealHeroEditor({field,top:start+gap,bottom:end-gap});
   // The remounted editor now has its final height between the toolbar and the dock.
   const id=field.id.slice('hero-bio-input-'.length);
   resizeIdleBiography(biographyDrafts.get(id),id);
@@ -2725,6 +2728,8 @@ function sheetEditorConstrained(){
  return sheetKeyboardHeight()!=null||sheetViewportPan()>0;
 }
 function sheetViewportChanged(saved){
+ // A concentration question can move the sticky toolbar without a resize.
+ if(saved.toolbarTop!==undefined&&saved.toolbarTop!==getComputedStyle($('#main .hero-toolbar')).top)return true;
  if(saved.width!==window.innerWidth||saved.height!==window.innerHeight)return true;
  return window.visualViewport?.scale===1&&(saved.keyboardHeight??null)!==sheetKeyboardHeight();
 }
