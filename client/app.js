@@ -2693,6 +2693,13 @@ function sheetKeyboardHeight(){
  const view=window.visualViewport;
  return view&&SkazUI.keyboardReducesViewport(view,window.innerHeight)?view.height:null;
 }
+function sheetViewportPan(){
+ const view=window.visualViewport;
+ return view?.scale===1&&view.offsetTop>0?Math.ceil(view.offsetTop):0;
+}
+function sheetEditorConstrained(){
+ return sheetKeyboardHeight()!=null||sheetViewportPan()>0;
+}
 function sheetViewportChanged(saved){
  if(saved.width!==window.innerWidth||saved.height!==window.innerHeight)return true;
  return window.visualViewport?.scale===1&&(saved.keyboardHeight??null)!==sheetKeyboardHeight();
@@ -2940,7 +2947,7 @@ function syncHeroKeyboardSpace(){
  const keyboardHeight=sheetKeyboardHeight();
  const keyboardOpen=keyboardHeight!=null&&!!blocks.querySelector('textarea');
  // Small pans also move the visible edge before the keyboard threshold is met.
- const pan=viewport.scale===1?Math.ceil(viewport.offsetTop):0;
+ const pan=sheetViewportPan();
  // The numeric error is fixed outside the toolbar, but shares its visible edge.
  for(const node of [toolbar,$('#toast')]){
   if(pan>0)node?.style.setProperty('--hero-viewport-top',pan+'px');
@@ -3029,7 +3036,7 @@ function revealHeroEditor(view){
  const editorBottom=bottom-(bottom-top>=reserve+32?reserve:0);
  const space=Math.floor(editorBottom-top);
  if(space<32)return;
- if(sheetKeyboardHeight()!=null){
+ if(sheetEditorConstrained()){
   if(!keyboardSizedEditors.has(field))keyboardSizedEditors.set(field,{
    limit:field.style.getPropertyValue('--hero-editor-space'),width:window.innerWidth,height:window.innerHeight
   });
@@ -5401,21 +5408,23 @@ function revealWorkspaceAfterResize(){
  rememberDialogReadingFocus($('#dialog-content'));
  revealCharacterTabsAtTop();
  revealCatalogSearch({layout:true});
+ syncHeroViewport(true);
+}
+function syncHeroViewport(resized){
+ if(page!=='hero')return;
+ // A small pan can end with scroll alone after the player left the editor.
  // Grow idle fields before shrinking the scrollable space below them.
- if(page==='hero'&&window.visualViewport?.scale===1&&sheetKeyboardHeight()==null){
-  biographyDrafts.forEach(releaseHeroKeyboardSpace);
- }
+ const released=window.visualViewport?.scale===1&&!sheetEditorConstrained();
+ if(released)biographyDrafts.forEach(releaseHeroKeyboardSpace);
  syncHeroKeyboardSpace();
- if(page==='hero')biographyDrafts.forEach(resizeIdleBiography);
+ if(resized||released)biographyDrafts.forEach(resizeIdleBiography);
  restoreHeroFocusAfterResize();
 }
 window.addEventListener('resize',revealWorkspaceAfterResize);
 window.visualViewport?.addEventListener('resize',revealWorkspaceAfterResize);
 window.visualViewport?.addEventListener('scroll',revealCatalogSearch);
 window.visualViewport?.addEventListener('scroll',()=>{
- if(page!=='hero'||window.visualViewport.scale!==1)return;
- syncHeroKeyboardSpace();
- if(sheetKeyboardHeight()!=null)restoreHeroFocusAfterResize();
+ if(window.visualViewport.scale===1)syncHeroViewport(false);
 });
 window.visualViewport?.addEventListener('scroll',syncSessionMenuViewport);
 window.addEventListener('scroll',rememberHeroFocusView,{passive:true});
