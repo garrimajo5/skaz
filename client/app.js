@@ -87,6 +87,18 @@ function canEditBlocks(){
  return location.protocol!=='file:'&&SkazStorage.can('character')&&SkazStorage.profileEditorsAvailable?.()!==false;
 }
 const sheetDraftNotice='Есть новые правки. Сохрани их отдельно.';
+function biographyLengthError(value){
+ const limit=SkazCharacterBiography.limit;
+ return value.length>limit?value.length+' из '+limit:'';
+}
+function syncBiographyLength(field){
+ const hint=document.getElementById(field.id+'-error');
+ if(!hint)return;
+ const error=biographyLengthError(field.value);
+ if(hint.textContent!==error)hint.textContent=error;
+ if(error)field.setAttribute('aria-invalid','true');
+ else field.removeAttribute('aria-invalid');
+}
 function changedSheetText(id,draft){
  if(draft.value===draft.base)return false;
  if(draft.value.length>SkazCharacterBiography.limit)return true;
@@ -315,6 +327,12 @@ async function sheetAction(action,approved){
   for(const [id,draft] of biographyDrafts){
    const value=current[id]??'';
    reconcileBiographyDraft(id,draft,value);
+   const error=biographyLengthError(draft.value);
+   if(error){
+    const field=document.getElementById('hero-bio-input-'+id);
+    field.focus();
+    return;
+   }
    const next=SkazCharacterBiography.validate(id,draft.value);
    if(next===draft.base||next===value)continue;
    if(draft.base!==value){
@@ -479,8 +497,12 @@ function biographySection(id,label){
   +biographyButton(id,'cancel','close','Отменить изменения: '+label,pending)
   :'';
  // HTML drops the first LF after <textarea>. Supply our own so a blank first line survives.
- const body=draft?'<textarea id="hero-bio-input-'+id+'" aria-labelledby="hero-'+id+'-heading" rows="4" maxlength="'
-  +SkazCharacterBiography.limit+'">\n'+esc(draft.value)+'</textarea>'
+ const error=draft&&sheetEdit?biographyLengthError(draft.value):'';
+ const hintId='hero-bio-input-'+id+'-error';
+ const body=draft?'<textarea id="hero-bio-input-'+id+'" aria-labelledby="hero-'+id+'-heading" rows="4" '
+  +(sheetEdit?'aria-describedby="'+hintId+'"'+(error?' aria-invalid="true"':''):'maxlength="'+SkazCharacterBiography.limit+'"')
+  +'>\n'+esc(draft.value)+'</textarea>'
+  +(sheetEdit?'<div class="hero-text-limit small" aria-live="polite" id="'+hintId+'">'+error+'</div>':'')
   :'<p class="hero-biography-value'+(value?'':' small')+'">'+esc(value||'Пока не заполнено')+'</p>';
  return '<section id="hero-block-'+id+'" class="panel hero-biography-block" aria-labelledby="hero-'+id+'-heading">'
   +'<div class="panel-title hero-block-header"><h2 tabindex="-1" id="hero-'+id+'-heading">'+label+'</h2>'
@@ -2949,7 +2971,11 @@ function revealHeroEditor(view){
  // even if focus leaves the editor before the player zooms out.
  if((window.visualViewport?.scale??1)!==1)return;
  const {field,top,bottom}=view;
- const space=Math.floor(bottom-top);
+ // Keep the correction hint above the workspace dock alongside one editable line.
+ const hint=field.getAttribute('aria-invalid')==='true'?document.getElementById(field.id+'-error'):null;
+ const reserve=hint?Math.ceil(hint.getBoundingClientRect().bottom-field.getBoundingClientRect().bottom):0;
+ const editorBottom=bottom-(bottom-top>=reserve+32?reserve:0);
+ const space=Math.floor(editorBottom-top);
  if(space<32)return;
  if(sheetKeyboardHeight()!=null){
   if(!keyboardSizedEditors.has(field))keyboardSizedEditors.set(field,{
@@ -2958,7 +2984,7 @@ function revealHeroEditor(view){
  }else keyboardSizedEditors.delete(field);
  field.style.setProperty('--hero-editor-space',space+'px');
  const bounds=field.getBoundingClientRect();
- const shift=bounds.top<top?Math.floor(bounds.top-top):Math.max(0,Math.ceil(bounds.bottom-bottom));
+ const shift=bounds.top<top?Math.floor(bounds.top-top):Math.max(0,Math.ceil(bounds.bottom-editorBottom));
  if(shift)window.scrollBy({top:shift,behavior:'instant'});
 }
 function restoreHeroFocusAfterResize(){
@@ -4431,6 +4457,7 @@ document.addEventListener('input',e=>{
   const id=e.target.id.slice('hero-bio-input-'.length),draft=biographyDrafts.get(id);
   if(draft){
    draft.value=e.target.value;
+   if(sheetEdit)syncBiographyLength(e.target);
    if(draft.unsent&&!changedSheetText(id,draft)){
     draft.unsent=false;
     e.target.closest('.hero-biography-block')?.querySelector('[role=status]')?.remove();
