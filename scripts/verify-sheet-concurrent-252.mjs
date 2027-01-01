@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
-import {resizeVisibleArea} from './summon-viewport-252.mjs';
+import {frame,resizeVisibleArea} from './summon-viewport-252.mjs';
 import {createFieldFixture} from './field-fixture.mjs';
 import {createApp} from '../server/app.mjs';
 
@@ -9,6 +9,21 @@ const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const origin='http://127.0.0.1:4337';
 const endpoint=origin+'/api/character-biography';
 const large=process.argv.includes('--large-type');
+const viaMagic=process.argv.includes('--via-magic');
+
+async function bandLayout(page){
+ await page.evaluate(()=>document.fonts.ready);
+ await frame(page);
+ return page.evaluate(()=>{
+  // Compare document coordinates for the band and viewport coordinates for the fixed menu.
+  const box=(selector,fixed=false)=>{
+   const b=document.querySelector(selector).getBoundingClientRect();
+   return [b.left,b.top+(fixed?0:scrollY),b.width,b.height].map(Math.round);
+  };
+  return {band:box('.play-hero-band'),name:box('#workspace-hero-link'),
+   hp:box('#workspace-health'),menu:box('#session-menu-trigger',true)};
+ });
+}
 
 async function checkChoice(page,id,width,height){
  await page.setViewportSize({width,height});
@@ -44,6 +59,7 @@ async function check(browser,width,height,theme,reset,overlap){
   const number=page.locator('#hero-number-initiative'),armor=page.locator('#hero-number-armorClass');
   const speed=page.locator('#hero-number-speed'),goals=page.locator('#hero-bio-input-goals');
   const revision=store.read().revision;
+  const baseline=viaMagic?await bandLayout(page):null;
   await edit.tap();
   const original=await goals.inputValue();
   const localGoal=reset?original:'Вернуться в гавань';
@@ -67,6 +83,16 @@ async function check(browser,width,height,theme,reset,overlap){
   await number.fill(localNumber);
   await armor.fill(nextArmor);
 
+  const search=page.locator('#personal-spell-search input[name=q]');
+  if(viaMagic){
+   assert.deepEqual(await bandLayout(page),baseline);
+   await page.locator('nav:visible [data-page=spells]:visible').tap();
+   await page.locator('body[data-page=spells]').waitFor();
+   if(!await search.isVisible())await page.locator('.book-filters summary').tap();
+   assert.deepEqual(await bandLayout(page),baseline);
+   assert.equal(await page.locator('#toast.show').filter({hasText:'Нет связи'}).count(),1);
+   await search.fill('Щит');
+  }
   // The other profile sees the committed version before the first receives its receipt.
   await other.goto(origin+'/#hero');
   await other.locator('#sheet-edit').click();
@@ -79,6 +105,17 @@ async function check(browser,width,height,theme,reset,overlap){
   await page.locator('#sync-retry').tap();
   await page.locator('#sync-status[data-status=ready]').waitFor();
   await page.keyboard.press('Escape');
+  if(viaMagic){
+   assert.deepEqual(await bandLayout(page),baseline);
+   assert.equal(await page.locator('#toast.show').filter({hasText:'Нет связи'}).count(),0,'stale error in Magic');
+   assert.equal(await search.inputValue(),'Щит');
+   await page.locator('#workspace-hero-link').tap();
+   await save.waitFor();
+   assert.deepEqual(await bandLayout(page),baseline);
+   assert.equal(await goals.inputValue(),localGoal);
+   assert.equal(await number.inputValue(),localNumber);
+   assert.equal(await armor.inputValue(),nextArmor);
+  }
   assert.deepEqual(attempts,[attempts[0],attempts[0]]);
   assert.equal(store.read().revision,revision+2);
 
@@ -139,7 +176,7 @@ async function check(browser,width,height,theme,reset,overlap){
   assert.equal(attempts.length,3);
   assert.equal(store.read().revision,revision+3);
   assert.deepEqual(errors,[]);
-  console.log(width,height,theme,{reset,overlap},'comparison, return, accept and reload OK');
+  console.log(width,height,theme,{reset,overlap,viaMagic},'comparison, return, accept and reload OK');
  }finally{
   await page.close();
   await other.close();

@@ -484,10 +484,6 @@ function biographySection(id,label){
  const draft=biographyDrafts.get(id);
  const value=SkazStorage.biography?.()?.[id]??'';
  const allowed=canEditBlocks();
- if(allowed&&dismissBiographyConflict){
-  dismissBiographyConflict();
-  dismissBiographyConflict=null;
- }
  reconcileBiographyDraft(id,draft,value);
  const pending=draft?.saving===true;
  const changed=draft&&draft.base!==value;
@@ -1977,6 +1973,11 @@ function focusPrivateRouteHeading(){
  return heading;
 }
 function render(change,{resourceSettled=false,resourceQueueChanged=false,removedItemId,acknowledgedResources}={}){
+ // A sheet retry can finish on any tab. A newer toast owns its own dismissal.
+ if(dismissBiographyConflict&&canEditBlocks()){
+  dismissBiographyConflict();
+  dismissBiographyConflict=null;
+ }
  if(acknowledgedResources?.size)confirmResourceNotice(acknowledgedResources);
  const main=$('#main'), quick=$('#quick-state'), home=$('#quick-state-home');
  const workspaceSummary=$('.workspace-summary');

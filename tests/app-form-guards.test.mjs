@@ -864,7 +864,7 @@ test('short landscape reveals obscured character tabs only from the page top',()
 });
 
 test('resolving a biography conflict dismisses only its own error when writable',async()=>{
- for(const newer of [false,true])for(const cancel of [false,true]){
+ for(const destination of ['hero','spells','inventory'])for(const newer of [false,true])for(const cancel of [false,true]){
   const h=harness({hash:'#hero'});
   const result=await h.run(`(async()=>{
    const notice=$('#toast'),classes=new Set();
@@ -874,12 +874,14 @@ test('resolving a biography conflict dismisses only its own error when writable'
    SkazStorage.saveBiography=async()=>{throw Object.assign(new Error('Конфликт'),{status:409})};
    await biographyAction({dataset:{biographyField:'goals',biographyAction:'save'},parentElement:{querySelectorAll:()=>[]}});
    SkazStorage.can=()=>false;
-   biographySection('goals','Цели');
+   render('refresh');
    if(${cancel})await biographyAction({dataset:{biographyField:'goals',biographyAction:'cancel'}});
    const pending=classes.has('show');
    if(${newer})toast('Другая ошибка',undefined,{error:true});
+   SkazStorage.inventory=()=>{};
+   page="${destination}";
    SkazStorage.can=()=>true;
-   biographySection('goals','Цели');
+   render('refresh');
    return JSON.stringify([pending,classes.has('show')]);
   })()`);
   assert.deepEqual(JSON.parse(result),[true,newer]);
