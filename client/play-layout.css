@@ -1578,7 +1578,7 @@ body[data-page="hero"] > #toast.show[data-number-error] > span { max-block-size:
 /* Leave a full hit target between the check and Undo, including at 24px type. */
 @media (max-width: 650px) and (min-height: 300px) and (max-height: 360px) and (orientation: landscape) {
   /* Leave room for 999 / 999 plus the gap without forcing the name into a sliver. */
-  .play-hero-band:has(.play-hero-link) .play-hero-name { flex-basis: clamp(74px, 100% - 132px, 250px); }
+  .play-hero-band:has(.play-hero-link) .play-hero-name { flex-basis: clamp(min(100%, 10ch), 100% - 132px, 250px); }
   .play-hero-band:has(.play-hero-link) .play-hp-summary {
     display: flex;
     flex-direction: column;

@@ -4351,7 +4351,7 @@ document.addEventListener('click',e=>{
   if(target){
    target.focus({preventScroll:true});
    target.scrollIntoView({block:'start',behavior:'instant'});
-   revealBelowHeroToolbar(target);
+   revealBelowHeroToolbar(target,true);
    rememberHeroFocusView();
   }
   return;

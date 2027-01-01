@@ -63,6 +63,47 @@ async function checkNarrowName(page,theme){
   assert.equal(await page.evaluate(()=>document.activeElement.id),'workspace-health');
   assert.equal(await goals.inputValue(),draft);
  }
+ // A safe-area inset and the logo leave less room beside HP. Exercise the
+ // link at its left edge and make sure neither the menu nor the dock wins.
+ const session=await page.context().newCDPSession(page);
+ try{
+  await page.setViewportSize({width:320,height:300});
+  for(const [left,right] of [[44,0],[0,44]]){
+   await session.send('Emulation.setSafeAreaInsetsOverride',{insets:{left,right,top:0,bottom:0}});
+   for(const key of ['play','spells']){
+    await page.locator('nav:visible button[data-page="'+key+'"]').tap();
+    await page.locator('body[data-page="'+key+'"] #workspace-health').focus();
+    await page.keyboard.press('Shift+Tab');
+    await frame(page);
+    await page.keyboard.press('Tab');
+    await frame(page);
+    const hp=page.locator('#workspace-health');
+    assert.ok(await hp.evaluate(el=>{
+     const r=el.getBoundingClientRect();
+     return el===document.activeElement&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+    }),theme+' HP after name');
+    await hp.tap();
+    await page.locator('#hp-value').waitFor();
+    await page.keyboard.press('Escape');
+    await page.locator('#dialog').waitFor({state:'hidden'});
+    await hp.focus();
+    await page.keyboard.press('Shift+Tab');
+    await frame(page);
+    const link=page.locator('#workspace-hero-link');
+    const point=await link.evaluate(el=>{
+     const box=el.getBoundingClientRect(),x=box.left+2;
+     const visible=[box.top+2,box.bottom-2].every(y=>el.contains(document.elementFromPoint(x,y)));
+     return {x,y:box.top+6,visible,focused:document.activeElement===el};
+    });
+    assert.ok(point.visible&&point.focused,JSON.stringify({theme,mode,key,left,right,point}));
+    await page.touchscreen.tap(point.x,point.y);
+    await page.locator('body[data-page=hero]').waitFor();
+    assert.equal(await goals.inputValue(),draft);
+   }
+  }
+ }finally{
+  await session.detach();
+ }
 }
 
 const fixture=createQuickAccessFixture({campaignPeople:true});
