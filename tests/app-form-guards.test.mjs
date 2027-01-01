@@ -3498,6 +3498,16 @@ test('a remote biography change offers comparison before any replacement is arme
  assert.equal(views[2],views[0]);
 });
 
+test('sheet comparison choices clear the keyboard with their entire focus outline',()=>{
+ const h=harness({hash:'#hero'});
+ const margins=h.run(`(()=>{
+  getComputedStyle=el=>({outlineWidth:el.width,outlineOffset:'2px'});
+  const margin=(width,inside)=>workspaceFocusMargin({width,matches:s=>inside&&s==='.hero-comparison :is(button,summary)'});
+  return [margin('3px',true),margin('1px',true),margin('3px',false)].join(',');
+ })()`);
+ assert.equal(margins,'5,4,4');
+});
+
 test('a level updates only unedited numbers while keeping real conflicts and incomplete input',()=>{
  const h=harness({hash:'#hero'});
  const rows=h.run(`(()=>{
