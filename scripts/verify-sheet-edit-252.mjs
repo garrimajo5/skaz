@@ -332,7 +332,9 @@ async function checkAllBlocks(page,store,writes,retry){
   if(toolbar){
    // A tap alone can scroll an obscured control into view.
    for(const action of ['advance-class','sheet-save','sheet-cancel']){
-    assert.ok(await page.locator('#'+action).evaluate(el=>{
+    const button=page.locator('#'+action);
+    assert.ok(await button.isEnabled(),id+' disabled '+action);
+    assert.ok(await button.evaluate(el=>{
      const b=el.getBoundingClientRect();
      return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
     }),id+' '+action);
