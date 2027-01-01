@@ -936,7 +936,7 @@ body[data-theme="polar"] .play-effects {
 }
 
 /* The crest, level button and editor share one row above the keyboard. */
-.hero-toolbar .profile-sections .section-short { display:none; }
+.hero-toolbar .profile-sections .section-short { display:none; position:relative; }
 .hero-toolbar .profile-sections button span { pointer-events:none; }
 @media (max-width:699px) {
  .hero-toolbar .profile-sections { container:hero-sections / inline-size; }

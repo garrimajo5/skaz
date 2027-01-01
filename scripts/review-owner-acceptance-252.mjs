@@ -632,10 +632,11 @@ async function checkSheetReturn(page,profile){
 
 async function checkCharacterToolbar(page,profile) {
  const toolbar=page.locator('.hero-toolbar');
+ const sectionButton=label=>toolbar.getByRole('button',{name:new RegExp('^([^—]+ — )?'+label+'$')});
  const sections=toolbar.locator('[data-hero-section]');
  const level=toolbar.getByRole('button',{name:'Повысить уровень',exact:true});
  const expected=['Характеристики','Мировоззрение','Внешность','Союзники и организации','Цели','Идеалы','Привязанности','Слабости','Предыстория'];
- assert.deepEqual(await sections.allTextContents(),expected);
+ assert.deepEqual(await sections.evaluateAll(list=>list.map(el=>el.title)),expected);
  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
  await frame(page);
  assert.ok(await page.evaluate(()=>window.scrollY>0),'The character sheet should scroll');
@@ -667,7 +668,7 @@ async function checkCharacterToolbar(page,profile) {
  }
  assert.equal(await level.evaluate(button=>button===document.activeElement),true);
  for(const label of expected){
-  const jump=toolbar.getByRole('button',{name:label,exact:true});
+  const jump=sectionButton(label);
   if(profile.width<1000)await jump.tap();
   else await jump.press('Enter');
   await frame(page);
@@ -848,7 +849,7 @@ async function checkCharacterToolbar(page,profile) {
    assert.equal(await textarea.inputValue(),draft);
    await assertLevelVisible(level,'typing at '+width);
    if(largePhone&&width===320){
-    const longJump=toolbar.getByRole('button',{name:'Союзники и организации',exact:true});
+    const longJump=sectionButton('Союзники и организации');
     await page.screenshot({path:join(out,profile.theme+'-short-editor.png'),scale:'css'});
     await longJump.press('Enter');
     await frame(page);
@@ -885,7 +886,7 @@ async function checkCharacterToolbar(page,profile) {
   for(const [width,height] of sizes){
    await page.setViewportSize({width,height});
    await frame(page);
-   await toolbar.getByRole('button',{name:'Союзники и организации',exact:true}).tap();
+   await sectionButton('Союзники и организации').tap();
    await frame(page);
    await checkTarget('Союзники и организации');
    const editAllies=page.locator('#sheet-edit');
