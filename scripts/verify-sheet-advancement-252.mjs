@@ -3,6 +3,7 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
+import {templateStats} from '../server/character-stats.mjs';
 
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const large=process.argv.includes('--large-type');
@@ -175,7 +176,85 @@ async function check(width,height,theme,defaults){
   server.closeAllConnections();server.close();store.close();
  }
 }
+// The standalone fixture does not expose the individual multiclass route.
+// Use one synthetic owner in memory. Opening the wizard must never save a draft.
+async function checkDraftSource(){
+ const options={classAdvancement:true,multiclassRead:true,multiclassWrites:true};
+ const store=openStore(':memory:',options);
+ const userId='sheet-level-test';
+ const sessions={authenticate:()=>userId,check:()=>userId,login(){throw Error('No login in fixture');},logout(){}};
+ const server=createApp(store,{classAdvancement:true,sessions,individualWrites:true,publicOrigin:'https://fixture.invalid'});
+ try{
+  store.catalog.installBundled({version:store.catalog.previewBundled().version});
+  const {campaignId,characterId}=store.read().context;
+  const command=data=>({characterId,expectedRevision:store.read().revision,mutationId:crypto.randomUUID(),...data});
+  store.saveCharacterStats(command({stats:structuredClone(templateStats)}));
+  store.saveCharacterSheet(command({sheet:{ruleset:'5e-2014',ancestry:'',className:'Изобретатель 3 / Волшебник 6',subclass:'',level:9,counters:[]}}));
+  store.access.apply({action:'bootstrap-owner',userId,displayName:'Тестовый герой',campaignId,characterId});
+  store.forUser(userId,'sheet-level-view',{write:true}).confirmMulticlass(command({
+   version:1,classes:[{classId:'artificer',level:3},{classId:'wizard',level:6}],firstClassId:'artificer'
+  }));
+  const start=store.read().revision;
+  await new Promise((ok,fail)=>server.once('error',fail).listen(4337,'127.0.0.1',ok));
+  for(const [width,height,theme] of [[320,568,'coal'],[568,320,'atlas'],[820,1180,'polar'],[1180,820,'coal'],[1512,982,'polar']]){
+   const page=await browser.newPage({hasTouch:true,viewport:{width,height}});
+   page.setDefaultTimeout(5000);
+   try{
+    const writes=[],errors=[];
+    page.on('request',req=>{if(!['GET','HEAD'].includes(req.method()))writes.push(new URL(req.url()).pathname);});
+    page.on('pageerror',err=>errors.push(err.message));
+    await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
+    await page.goto('http://127.0.0.1:4337/#hero');
+    await page.locator('#sheet-edit').tap();
+    const dialog=page.locator('#dialog'),advance=page.locator('#advance-class');
+    const goals=page.locator('#hero-bio-input-goals'),wis=page.locator('#hero-number-wis');
+    const original=await wis.inputValue();
+    const cards=dialog.locator('.advancement-class-card'),note=dialog.locator('#advancement-sheet-draft');
+    const open=async dirty=>{
+     await advance.tap();
+     await cards.first().waitFor();
+     assert.equal(await cards.count(),13);
+     assert.equal(await note.count(),Number(dirty));
+     if(dirty){
+      assert.match(await note.innerText(),/сохранённым характеристикам/);
+      assert.ok(await note.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      if(!large&&width===568)assert.ok(await note.evaluate(el=>{
+       const box=el.getBoundingClientRect();
+       return [box.top+2,box.bottom-2].every(y=>el.contains(document.elementFromPoint(box.left+8,y)));
+      }),'draft source visible in landscape');
+     }
+    };
+    const close=async()=>{
+     await page.keyboard.press('Escape');
+     await page.locator('#advance-class:focus').waitFor();
+     assert.equal(await goals.inputValue(),'Путь на север');
+    };
+    await goals.fill('Путь на север');
+    await open(false);await close();
+    await wis.fill('15');
+    await open(true);
+    assert.match(await cards.filter({hasText:'Жрец'}).innerText(),/МДР\s*13\s*!/);
+    await cards.filter({hasText:'Волшебник'}).tap();
+    await dialog.getByRole('button',{name:/^Далее/}).tap();
+    await dialog.getByText(/Волшебник · 6\s*→\s*7/).first().waitFor();
+    assert.equal(await note.count(),1);
+    await dialog.getByRole('button',{name:'Назад',exact:true}).last().tap();
+    await cards.first().waitFor();
+    assert.equal(await note.count(),1);
+    await close();
+    assert.equal(await wis.inputValue(),'15');
+    await wis.fill(original);
+    await open(false);await close();
+    assert.deepEqual(errors,[]);
+    assert.deepEqual(writes,[]);
+    assert.equal(store.read().revision,start);
+    console.log(width,height,theme,'multiclass draft source and return OK');
+   }finally{await page.close();}
+  }
+ }finally{server.closeAllConnections();server.close();store.close();}
+}
 try{
+ await checkDraftSource();
  if(process.argv.includes('--undo-profile')){
   await check(320,212,'coal',false);
   await check(375,260,'coal',false);

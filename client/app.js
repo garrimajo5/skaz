@@ -112,12 +112,16 @@ const initialStatsHint='Сверь значения перед повышени�
 function needsInitialStats(edit){
  return edit.confirmInitialStats&&!SkazStorage.manualStats();
 }
-function hasSheetChanges(edit){
- if(needsInitialStats(edit)||edit.reviewChoices?.size)return true;
+function hasSheetNumberChanges(edit=sheetEdit){
+ if(!edit)return false;
  for(const [key] of SkazStorage.statsFields){
   const raw=edit.values[key].trim();
   if(sheetInteger(raw)!==(edit.base.abilities[key]??edit.base[key]))return true;
  }
+ return false;
+}
+function hasSheetChanges(edit){
+ if(needsInitialStats(edit)||edit.reviewChoices?.size||hasSheetNumberChanges(edit))return true;
  for(const [id,draft] of biographyDrafts)if(changedSheetText(id,draft))return true;
  return false;
 }
