@@ -14,6 +14,15 @@ const SkazClassAdvancementShell=(()=>{
   if(!captured)return toast('Повышение сейчас недоступно. Сначала сохрани изменения героя.');
   modal('<p id="class-advancement-overline" class="overline" hidden>Развитие персонажа · D&D 2014</p><h2 id="class-advancement-title">Повышение уровня · 2014</h2><div id="class-advancement-host" data-fit-dialog-viewport data-close-on-route-change></div>');
   const root=document.getElementById('class-advancement-host');
+  let draftNotice;
+  if(typeof hasSheetNumberChanges==='function'&&hasSheetNumberChanges()){
+   draftNotice=document.createElement('p');
+   draftNotice.id='advancement-sheet-draft';
+   draftNotice.className='small';
+   draftNotice.setAttribute('role','status');
+   draftNotice.textContent='Расчёт по сохранённым характеристикам. Чтобы учесть черновик, закрой окно и сохрани лист.';
+   root.before(draftNotice);
+  }
   const status=document.createElement('p');
   status.setAttribute('role','status');
   status.className='advancement-picker-status';
@@ -131,15 +140,17 @@ const SkazClassAdvancementShell=(()=>{
    root.replaceChildren(summary,steps,host);
    steps.hidden=false;
    editor=SkazMulticlassAdvancement.mount(host,{
-    info,preferredEntry,transport:{classes:()=>transport.classes(),multiclassPlan:(...args)=>transport.multiclassPlan(...args),
+    info,preferredEntry,draftNotice,transport:{classes:()=>transport.classes(),multiclassPlan:(...args)=>transport.multiclassPlan(...args),
      sendMulticlass:(...args)=>sendReceipt(()=>transport.sendMulticlass(...args))},
     onStep:(step,currentLevel)=>{
+     if(draftNotice&&step!=='class'&&root.contains(draftNotice))root.before(draftNotice);
      showStep(step);
      level.textContent=Number.isInteger(currentLevel)?'Уровень '+currentLevel+' → '+(currentLevel+1):'';
     },isCurrent:()=>!closed&&currentScope(),
     onManual:manualAvailable()?()=>SkazCharacterSheet.edit({focusLevel:true}):null,
     onPlanError:(message,dialogAction)=>toast(message,undefined,{error:true,inDialog:true,dialogTop:true,dialogAction}),
     onSingle:({restorePicker=false}={})=>{
+     if(draftNotice)root.before(draftNotice);
      editor?.destroy();
      editor=null;
      title.textContent='Повышение уровня · 2014';

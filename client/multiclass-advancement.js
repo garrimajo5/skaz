@@ -221,7 +221,7 @@ const SkazMulticlassAdvancement=(()=>{
   marker.setAttribute('aria-hidden','true');
   return radio;
  }
- function mount(root,{info,preferredEntry=null,transport,onStep,onManual,onSingle,onAccepted,onPlanError,onWriteSettled=()=>{},onStepFocus=()=>{},focusInitialStep=true,isCurrent}){
+ function mount(root,{info,preferredEntry=null,draftNotice=null,transport,onStep,onManual,onSingle,onAccepted,onPlanError,onWriteSettled=()=>{},onStepFocus=()=>{},focusInitialStep=true,isCurrent}){
   const wizardViewport=root.closest('#dialog-content');
   let current=info,step=null,closed=false,busy=false,pending=null,unconfirmed=false;
   let target=null,plan=null,draft=null,checked=null,reviewedSelection=null,clearPlanError=null,recoveryNote=null;
@@ -335,6 +335,8 @@ const SkazMulticlassAdvancement=(()=>{
    const data=current.multiclass;
    const reconcile=data.requiresLevelReview===true;
    const title=heading(reconcile?'Сверка уровней классов':data.rows.length?'В каком классе получить уровень?':'Сверка классов персонажа');
+   // On short screens the dialog scrolls directly to this heading.
+   if(draftNotice)body.append(draftNotice);
    if(!data.rows.length||reconcile){
     if(preferredEntry)el(body,'p','Новый класс — '+name(preferredEntry)+'. Сначала подтверди только текущие уровни. Требования появятся после сверки.');
     if(data.classLabel)el(body,'p','Сейчас в листе: '+data.classLabel);
@@ -490,7 +492,7 @@ const SkazMulticlassAdvancement=(()=>{
     if(onManual)action(actions,'Изменить уровни вручную',onManual);
     return title;
    }
-   el(body,'p','Общий уровень и уровень класса — разные значения. Мультикласс не сбрасывает прежние уровни.');
+   if(!draftNotice)el(body,'p','Общий уровень и уровень класса — разные значения. Мультикласс не сбрасывает прежние уровни.');
    const options=[];
    for(const row of data.rows){
     if(!row.confirmed||!row.classId||!Number.isInteger(row.level))continue;
