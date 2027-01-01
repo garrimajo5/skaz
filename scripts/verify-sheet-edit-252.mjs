@@ -199,6 +199,14 @@ async function retrySheet(page,store,revision,{delivered,reload}){
  }finally{await page.unroute(sheetEndpoint,interrupt)}
 }
 
+async function assertVisibleJump(page,id){
+ const button=page.locator('#hero-jump-'+id);
+ assert.ok(await button.evaluate(el=>{
+  const r=el.getBoundingClientRect(),rail=el.parentElement.getBoundingClientRect();
+  return r.left>=rail.left-1&&r.right<=rail.right+1&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+ }),'visible section for '+id);
+}
+
 async function assertVisibleLimit(hint){
  assert.ok(await hint.evaluate(el=>{
   const r=el.getBoundingClientRect(),v=window.visualViewport;
@@ -241,6 +249,7 @@ async function checkTextLimit(page,store,writes){
  await save.tap();
  await frame(page);
  await assertSheetFocus(goals,'first overlong block');
+ await assertVisibleJump(page,'goals');
  assert.equal(writes.length,0);
  await goals.fill(goal);
  await save.tap();
@@ -248,6 +257,7 @@ async function checkTextLimit(page,store,writes){
  assert.equal(writes.length,0);
  assert.equal(store.read().revision,revision);
  await assertSheetFocus(story,'overlong backstory');
+ await assertVisibleJump(page,'backstory');
  await assertVisibleLimit(hint);
  assert.equal(await goals.inputValue(),goal);
  assert.equal(await number.inputValue(),next);
