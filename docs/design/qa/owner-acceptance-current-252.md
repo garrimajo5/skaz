@@ -1,5 +1,11 @@
 # Текущие экраны для приёмки #252
 
+## Исправление числа
+
+[bbdd5493](https://github.com/garrimajo5/skaz/pull/3465#issuecomment-8288209061) · [До](owner-sheet-252/number-pan-before.png) · [После](owner-sheet-252/number-pan-after.png)
+
+На вымышленном герое начни общую правку и заполни «Цели». Оставь инициативу пустой и нажми «Сохранить». Когда откроется клавиатура, проверь, что видны пояснение и поле, а фокус остался в нём. Коснись подсказки, исправь число и проверь черновик целей. Отмени правку. На Xiaomi Pad 6 повтори в обеих ориентациях.
+
 ## Правка листа при повторе команды
 
 [Отмена ввода · f3647da8](https://github.com/garrimajo5/skaz/pull/3462#issuecomment-8287528237) · [Положение поля · c0e2fd9e](https://github.com/garrimajo5/skaz/pull/3463#issuecomment-8287766103) · [До](owner-sheet-252/initiative-before.png) · [После](owner-sheet-252/initiative-after.png)
