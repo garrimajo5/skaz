@@ -828,46 +828,54 @@ async function checkComposition(page,store,writes){
   // Deliver an earlier save while a replacement candidate is still active.
   const endpoint='http://127.0.0.1:4337/api/character-biography';
   const save=page.locator('#sheet-save');
-  await number.fill(next);
   const sent=prefix+'мост'+suffix;
-  await goals.fill(sent);
-  const gate=Promise.withResolvers();
-  await page.route(endpoint,async route=>{
-   const response=await route.fetch();
-   await gate.promise;
-   await route.fulfill({response});
-  },{times:1});
-  try{
-   await Promise.all([page.waitForRequest(endpoint),save.tap()]);
-   await goals.tap();
-   await goals.evaluate((el,start)=>el.setSelectionRange(start,start+4),prefix.length);
-   await compose('мост');
-   const done=page.waitForResponse(endpoint);
-   gate.resolve();
-   await done;
-   await page.locator('#sheet-edit, #sheet-save:not([aria-disabled=true])').first().waitFor();
-   await frame(page);
-   if(width===320&&process.env.SKAZ_QA_CAPTURE){
-    await page.screenshot({path:resolve(process.env.SKAZ_QA_CAPTURE,'sheet-ime.png')});
-   }
-   assert.ok(await save.isVisible(),'An identical candidate must not close the editor');
-   assert.equal(store.read().characterBiography.goals,sent);
-   assert.equal(await goals.inputValue(),sent);
-   assert.equal(await save.getAttribute('aria-description'),null);
-   assert.equal(await page.locator('#toast.show[data-biography-status=unsent]').count(),0);
-   assert.ok(await goals.evaluate(el=>el===document.activeElement));
-   await cdp.send('Input.insertText',{text:'башню'});
-   const newer=prefix+'башню'+suffix;
-   assert.equal(await goals.inputValue(),newer);
-   assert.equal(await save.getAttribute('aria-description'),'Есть несохранённые изменения');
-   assert.equal(writes.length,2);
-   await save.tap();
-   await edit.waitFor();
-   assert.equal(store.read().characterBiography.goals,newer);
-   assert.equal(store.read().revision,before.revision+3);
-   assert.equal(writes.length,3);
-  }finally{gate.resolve()}
-  console.log(width,height,'IME cancel, rotate, undo, redo, reload and delayed receipt OK');
+  for(const field of [goals,number]){
+   const numeric=field===number;
+   if(numeric){
+    await edit.tap();
+    await number.fill('13');
+   }else await goals.fill(sent);
+   const writesBefore=writes.length;
+   const gate=Promise.withResolvers();
+   await page.route(endpoint,async route=>{
+    const response=await route.fetch();
+    await gate.promise;
+    await route.fulfill({response});
+   },{times:1});
+   try{
+    await Promise.all([page.waitForRequest(endpoint),save.tap()]);
+    await field.tap();
+    if(numeric)await page.keyboard.press('Control+a');
+    else await goals.evaluate((el,start)=>el.setSelectionRange(start,start+4),prefix.length);
+    await compose(numeric?'13':'мост');
+    const done=page.waitForResponse(endpoint);
+    gate.resolve();
+    await done;
+    await page.locator('#sheet-edit, #sheet-save:not([aria-disabled=true])').first().waitFor();
+    await frame(page);
+    if(width===320&&process.env.SKAZ_QA_CAPTURE){
+     await page.screenshot({path:resolve(process.env.SKAZ_QA_CAPTURE,numeric?'sheet-ime-number.png':'sheet-ime.png')});
+    }
+    assert.ok(await save.isVisible(),'An identical candidate must not close the editor');
+    assert.equal(store.read().characterBiography.goals,numeric?prefix+'башню'+suffix:sent);
+    assert.equal(store.read().characterStats.initiative,numeric?13:Number(next));
+    assert.equal(await field.inputValue(),numeric?'13':sent);
+    assert.equal(await save.getAttribute('aria-description'),null);
+    assert.equal(await page.locator('#toast.show[data-biography-status=unsent]').count(),0);
+    assert.ok(await field.evaluate(el=>el===document.activeElement));
+    await cdp.send('Input.insertText',{text:numeric?'-2':'башню'});
+    assert.equal(await field.inputValue(),numeric?'-2':prefix+'башню'+suffix);
+    assert.equal(await save.getAttribute('aria-description'),'Есть несохранённые изменения');
+    assert.equal(writes.length,writesBefore+1);
+    await save.tap();
+    await edit.waitFor();
+    assert.equal(store.read().characterBiography.goals,prefix+'башню'+suffix);
+    assert.equal(store.read().characterStats.initiative,numeric?-2:Number(next));
+    assert.equal(writes.length,writesBefore+2);
+    assert.equal(store.read().revision,before.revision+writes.length);
+   }finally{gate.resolve()}
+  }
+  console.log(width,height,'IME cancel, rotate, undo, redo, reload and delayed text and number receipts OK');
  }finally{await cdp.detach()}
 }
 const ime=process.argv[3]==='--ime';
