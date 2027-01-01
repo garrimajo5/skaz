@@ -10,7 +10,7 @@ import {createApp} from '../server/app.mjs';
 const [pkg,...flags]=process.argv.slice(2);
 const mode=flags.find(flag=>flag==='--large-type');
 const lost=flags.includes('--lost');
-const attempts=[];
+const attempts=[],sheetAttempts=[];
 const sheetMode=flags.find(flag=>['--sheet-conflict','--sheet-save','--sheet-cancel','--sheet-correct'].includes(flag));
 if(sheetMode&&!flags.includes('--split'))throw Error('Sheet checks require --split');
 const scenarios=flags.filter(flag=>flag!==sheetMode&&flag!=='--large-type'&&flag!=='--lost');
@@ -53,7 +53,10 @@ if(feat||artificer)store.catalog.importEntries({schemaVersion:1,entries:reviewed
 const replacement=replacing||feat?prepareRanger(feat?3:4):null;
 const sessions={authenticate:()=>userId,check:()=>userId,login:()=>{throw Error('no login')},logout:()=>{}};
 const server=createApp(store,{classAdvancement:true,individualWrites:true,publicOrigin:'https://fixture.invalid',sessions});
-const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[]});
+const browser=await chromium.launch({
+ ...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),
+ args:mode?['--blink-settings=minimumFontSize=24']:[],
+});
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 const hit=el=>{
  const r=el.getBoundingClientRect();
@@ -65,11 +68,17 @@ try{
  const context=await browser.newContext({viewport:{width:820,height:1180},hasTouch:true});
  const page=await context.newPage();
  page.setDefaultTimeout(5000);
+ const product=await page.evaluate(()=>navigator.userAgent.includes('Edg/')?'Edge':'Chromium');
+ console.log(product,browser.version());
  const l=sel=>page.locator(sel);
  await context.route(origin+'/api/**',async route=>{
   const request=route.request(),headers=request.headers();
   if(request.method()!=='POST'||headers.origin!==origin)return route.continue();
   const response=await route.fetch({headers:{...headers,origin:'https://fixture.invalid'},maxRedirects:0});
+  if(lost&&sheetMode&&request.url()===origin+'/api/character-biography'){
+   sheetAttempts.push(request.postData());
+   if(sheetAttempts.length===1)return route.abort('failed');
+  }
   if(lost&&request.url()===origin+'/api/class-advancement/'+advancementCase.endpoint){
    attempts.push({body:request.postData(),status:response.status()});
    if(attempts.length===1)return route.abort('failed');
@@ -78,9 +87,18 @@ try{
  });
  if(sheetMode)await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),sheetMode==='--sheet-save'?'polar':sheetMode==='--sheet-cancel'?'coal':'atlas');
  await page.goto(origin+'/#hero');await ready(page);
+ const texts=[];
  if(sheetMode){
   await l('#sheet-edit').tap();
-  await l('#hero-bio-input-goals').fill('Найти маяк');
+  const fields=l('textarea[id^=hero-bio-input-]');
+  assert.equal(await fields.count(),8);
+  for(const field of await fields.all()){
+   const id=await field.getAttribute('id');
+   const original=await field.inputValue();
+   const draft=id.endsWith('-goals')?'Найти маяк':id.endsWith('-backstory')?'Рассказ про башню. '.repeat(85)+'Финал.':'Заметка '+id;
+   texts.push({id,original,draft});
+   await field.fill(draft);
+  }
   await l('#hero-number-wis').fill('15');
   if(sheetMode==='--sheet-conflict'){
    await l('#hero-number-int').fill('17');
@@ -92,7 +110,7 @@ try{
  await l('#advance-class').tap();await host.waitFor();await host.getByRole('radio',{name:advancementCase?.card??/Воин/}).waitFor();await frame(page);
  const before=view.read();
  assert.equal(before.characterSheet.level,replacing?10:(feat||artificer)?9:4);
- if(sheetMode)await verifySheetLevel(page,host,before);
+ if(sheetMode)await verifySheetLevel(page,host,before,texts);
  else if(split)await verifySplit(page,host,before);
  else if(artificer)await verifyArtificer(page,host,before);
  else if(feat)await verifyFeat(page,host,before);
@@ -173,7 +191,7 @@ async function verifyReviewWarning(page,host,before){
  }
 }
 
-async function verifySheetLevel(page,host,before){
+async function verifySheetLevel(page,host,before,texts){
  const l=selector=>page.locator(selector);
  const goals=l('#hero-bio-input-goals'),wis=l('#hero-number-wis'),intel=l('#hero-number-int'),con=l('#hero-number-con');
  await host.getByRole('radio',{name:/Изобретатель · Текущий класс/}).locator('..').tap();
@@ -192,6 +210,12 @@ async function verifySheetLevel(page,host,before){
  await finishAdvancement(page,host,before);
  await frame(page);
  const applied=view.read();
+ const checkFocus=async selector=>{
+  await frame(page);
+  assert.ok(await l(selector).evaluate(hit),selector+' must have visible focus');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow');
+ };
+ await checkFocus('#advance-class');
  const size=sheetMode==='--sheet-save'?[320,568]:sheetMode==='--sheet-cancel'?[1180,820]:[568,320];
  await page.setViewportSize({width:size[0],height:size[1]});await frame(page);
  assert.equal(applied.revision,before.revision+1);
@@ -219,28 +243,57 @@ async function verifySheetLevel(page,host,before){
   const review=await l('#dialog-content').innerText();
   assert.match(review,/Интеллект/);
   assert.doesNotMatch(review,/Телосложение|Мудрость/);
-  await l('#sheet-keep-draft').tap();
+  await l('#sheet-keep-draft').tap();await checkFocus('#sheet-save');
   assert.equal(await intel.inputValue(),'17');
   assert.equal(view.read().revision,applied.revision);
   await l('#sheet-save').tap();
-  await l('#sheet-refresh-stats').tap();
+  await l('#sheet-refresh-stats').tap();await checkFocus('#sheet-save');
   assert.equal(await intel.inputValue(),'13');
   assert.equal(await wis.inputValue(),'15');
   assert.equal(await goals.inputValue(),'Найти маяк');
  }
  const cancel=sheetMode==='--sheet-cancel';
  await l(cancel?'#sheet-cancel':'#sheet-save').tap();
- await l('#sheet-edit').waitFor();
+ if(lost&&!cancel){
+  // New edits made while the receipt is missing must survive the exact replay.
+  await l('#sync-status[data-status=pending]').waitFor();
+  const written=view.read();
+  assert.equal(written.characterBiography.goals,'Найти маяк');
+  assert.equal(written.characterStats.abilities.wis,15);
+  await goals.fill('Зажечь маяк');
+  await wis.fill('16');
+  assert.equal(written.revision,applied.revision+1);
+  assert.equal(written.characterSheet.level,10);
+  await l('#session-menu-trigger').tap();
+  await l('#sync-retry').tap();
+  await l('#sync-status[data-status=ready]').waitFor();
+  await page.keyboard.press('Escape');
+  await frame(page);
+  assert.ok(sheetAttempts.length===2&&sheetAttempts[0]&&sheetAttempts[0]===sheetAttempts[1]);
+  assert.equal(view.read().revision,written.revision);
+  await checkFocus('#session-menu-trigger');
+  await l('#sheet-save').waitFor();
+  assert.equal(await goals.inputValue(),'Зажечь маяк');
+  assert.equal(await intel.inputValue(),'13');
+  assert.equal(await wis.inputValue(),'16');
+  await l('#sheet-save').tap();
+  texts.find(t=>t.id.endsWith('-goals')).draft='Зажечь маяк';
+ }
+ await l('#sheet-edit').waitFor();await checkFocus('#sheet-edit');
+ if(lost&&!cancel){
+  assert.equal(sheetAttempts.length,3);
+  assert.notEqual(JSON.parse(sheetAttempts[1]).mutationId,JSON.parse(sheetAttempts[2]).mutationId);
+ }
  await page.reload();await ready(page);
  const saved=view.read();
- assert.equal(saved.revision,applied.revision+(cancel?0:1));
+ assert.equal(saved.revision,applied.revision+(cancel?0:lost?2:1));
  assert.equal(saved.characterSheet.level,10);
- assert.deepEqual(saved.characterStats.abilities,{...before.characterStats.abilities,int:13,con:15,...(cancel?{}:{wis:15})});
+ assert.deepEqual(saved.characterStats.abilities,{...before.characterStats.abilities,int:13,con:15,...(cancel?{}:{wis:lost?16:15})});
  assert.deepEqual(saved.multiclassProfile,applied.multiclassProfile);
  assert.deepEqual(saved.spellbook,applied.spellbook);
  assert.equal(saved.state.hp,12);assert.equal(saved.state.maxHp,37);
  await l('#sheet-edit').tap();
- assert.equal((await goals.inputValue())==='Найти маяк',!cancel);
+ for(const {id,original,draft} of texts)assert.equal(await l('#'+id).inputValue(),cancel?original:draft,id);
  console.log(sheetMode,'draft, level and reload OK');
 }
 
