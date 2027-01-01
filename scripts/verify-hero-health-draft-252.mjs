@@ -1,7 +1,7 @@
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
-import {frame,resizeVisibleArea} from './summon-viewport-252.mjs';
+import {assertEditorFocus,frame,resizeVisibleArea} from './summon-viewport-252.mjs';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 const origin='http://127.0.0.1:4337';
 const [pkg,...flags]=process.argv.slice(2);
@@ -9,7 +9,7 @@ const large=flags.at(-1)==='--large-type';
 if(large)flags.pop();
 const [mode,...extra]=flags;
 const viaMagic=mode==='--damage-magic',retry=mode==='--damage-retry'||viaMagic;
-if(!pkg||extra.length||mode&&!['--rotate','--damage','--damage-retry','--damage-magic'].includes(mode))throw Error('Usage: node scripts/verify-hero-health-draft-252.mjs PLAYWRIGHT_PACKAGE_JSON [--rotate|--damage|--damage-retry|--damage-magic] [--large-type]');
+if(!pkg||extra.length||mode&&!['--keyboard','--rotate','--damage','--damage-retry','--damage-magic'].includes(mode))throw Error('Usage: node scripts/verify-hero-health-draft-252.mjs PLAYWRIGHT_PACKAGE_JSON [--keyboard|--rotate|--damage|--damage-retry|--damage-magic] [--large-type]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const engine=process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'};
 const browser=await chromium.launch({...engine,...(large?{args:['--blink-settings=minimumFontSize=24'],ignoreDefaultArgs:['--hide-scrollbars']}:{})});
@@ -30,6 +30,11 @@ try{
    await p.addInitScript(t=>localStorage.setItem('skaz-theme',t),t);
    await p.goto(origin+'/#hero');
    const l=s=>p.locator(s);
+   if(mode==='--keyboard'){
+    await checkKeyboardDamage(p,l,w,h,read,post,start);
+    assert.deepEqual(errors,[]);
+    continue;
+   }
    if(mode==='--damage'||retry){
     const outcomes=['undo','cancel','save'];
     if(retry)outcomes.push('cancel-pending');
@@ -103,6 +108,81 @@ try{
   }finally{clearTimeout(timer);hold.resolve();await p.close()}
  }
 }finally{await browser.close();if(fixture.server.listening)await fixture.stop()}
+async function checkKeyboardDamage(p,l,w,h,read,post,start){
+ const story='Смотрители разожгли огонь маяка. '.repeat(24).trim();
+ const allies='Союз смотрителей '+w;
+ const backstory=l('#hero-bio-input-backstory'),field=l('#hero-bio-input-allies');
+ const keyboard=height=>resizeVisibleArea(p,Math.max(168,Math.floor(height*.56)),24);
+ const closeKeyboard=()=>resizeVisibleArea(p,null,null);
+ await l('#sheet-edit').tap();
+ await l('#hero-jump-backstory').press('Enter');
+ await p.keyboard.press('Tab');
+ await backstory.fill(story);
+ await keyboard(h);
+ await l('#hero-jump-allies').press('Enter');
+ await frame(p);
+ await assertEditorFocus(l('#hero-allies-heading'));
+ await p.keyboard.press('Tab');
+ await assertEditorFocus(field);
+ await field.fill(allies);
+ await p.setViewportSize({width:h,height:w});
+ await keyboard(w);
+ await assertEditorFocus(field);
+ await closeKeyboard();
+ await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+ await frame(p);
+ const hp=l('#workspace-health');
+ await hp.tap();
+ const amount=l('#hp-value'),apply=l('#apply-hp');
+ await amount.fill('1');
+ await keyboard(w);
+ await assertEditorFocus(amount);
+ // Check the whole keyboard route, including the numeric keypad.
+ const controls=await l('#dialog button').count();
+ for(let i=0;i<controls;i++){
+  await p.keyboard.press('Tab');
+  await frame(p);
+  await assertEditorFocus(l('#dialog :focus'));
+  if(await apply.evaluate(el=>el===document.activeElement))break;
+ }
+ await assertEditorFocus(apply);
+ assert.deepEqual(post,[]);
+ const change=origin+'/api/resources/change';
+ const [damage]=await Promise.all([p.waitForResponse(change),apply.tap()]);
+ assert.equal(damage.status(),200);
+ await l('dialog[open]').waitFor({state:'hidden'});
+ await resizeVisibleArea(p,Math.floor(w*.77),12);
+ await closeKeyboard();
+ await assertEditorFocus(hp);
+ const after=await read();
+ assert.equal(after.state.hp,start.state.hp-1);
+ assert.equal(after.revision,start.revision+1);
+ assert.deepEqual(after.characterBiography,start.characterBiography);
+ await p.keyboard.press('Shift+Tab');
+ await frame(p);
+ await assertEditorFocus(l('#workspace-hero-link'));
+ await p.keyboard.press('Enter');
+ await p.setViewportSize({width:w,height:h});
+ await frame(p);
+ await l('#hero-jump-allies').press('Enter');
+ assert.equal(await backstory.inputValue(),story);
+ assert.equal(await field.inputValue(),allies);
+ await l('#sheet-save').tap();
+ await l('#sheet-edit').waitFor();
+ await p.reload();
+ await l('#sheet-edit').waitFor();
+ const end=await read();
+ assert.deepEqual(end.state,after.state);
+ assert.deepEqual(end.context,start.context);
+ assert.deepEqual(end.characterBiography,{...start.characterBiography,backstory:story,allies});
+ assert.equal(end.revision,start.revision+2);
+ await l('#sheet-edit').tap();
+ assert.equal(await backstory.inputValue(),story);
+ assert.equal(await field.inputValue(),allies);
+ assert.deepEqual(post,[change,origin+'/api/character-biography']);
+ console.log(w,h,'keyboard, damage, name and joint save OK');
+}
+
 async function checkDamage(p,l,w,h,read,post,outcome){
  const start=await read();
  await l('#sheet-edit').click();
