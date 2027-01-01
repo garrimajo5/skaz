@@ -5392,6 +5392,8 @@ function revealWorkspaceAfterResize(){
  if(page==='campaign')syncWorkspaceNavigation();
  restoreWorkspaceResizeFocus();
  if(page==='hero'&&!$('#dialog')?.open)revealHeroSectionButton(document.activeElement);
+ // Measure an open menu only after its fixed anchor has followed the sheet.
+ syncHeroViewport(true);
  syncSessionMenuViewport();
  if(page==='play')SkazPlay.revealSpellScopeAfterResize($('#main'));
  revealDeferredCrest();
@@ -5408,7 +5410,6 @@ function revealWorkspaceAfterResize(){
  rememberDialogReadingFocus($('#dialog-content'));
  revealCharacterTabsAtTop();
  revealCatalogSearch({layout:true});
- syncHeroViewport(true);
 }
 function syncHeroViewport(resized){
  if(page!=='hero')return;

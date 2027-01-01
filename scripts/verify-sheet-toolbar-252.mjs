@@ -30,6 +30,19 @@ async function checkPannedMenu(page){
  await panel.waitFor({state:'hidden'});
  await resizeVisibleArea(page,null,null);
  assert.deepEqual(await trigger.boundingBox(),initial);
+ // When the menu is already open a single resize must use the new crest position.
+ await trigger.tap();
+ await panel.waitFor();
+ await resizeVisibleArea(page,180,0);
+ const overflow=await panel.evaluate(el=>{
+  Object.defineProperty(visualViewport,'offsetTop',{value:24,configurable:true});
+  visualViewport.dispatchEvent(new Event('resize'));
+  return el.getBoundingClientRect().bottom-(visualViewport.offsetTop+visualViewport.height);
+ });
+ assert.ok(overflow<=0,'open menu overflows after resize by '+overflow);
+ await page.keyboard.press('Escape');
+ await panel.waitFor({state:'hidden'});
+ await resizeVisibleArea(page,null,null);
 }
 async function checkPannedField(page,id,height){
  const numeric=id==='initiative';
