@@ -814,6 +814,30 @@ async function checkCharacterToolbar(page,profile) {
  }
  const edit=page.locator('#sheet-edit');
  await edit.press('Enter');
+ if(profile.width===1512){
+  // Capture the same pinned editor at both ends of a single unsaved draft.
+  assert.equal(await page.locator('.hero-biography textarea').count(),8);
+  assert.equal(await page.locator('[data-biography-action]').count(),0);
+  await page.evaluate(()=>window.scrollTo(0,0));
+  await frame(page);
+  await page.screenshot({path:join(out,'sheet-batch-edit.png'),scale:'css'});
+  const positions=()=>toolbar.locator('[data-sheet-action]').evaluateAll(list=>list.map(el=>{
+   const r=el.getBoundingClientRect();
+   return [el.id,Math.round(r.left),Math.round(r.width),el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))];
+  }));
+  const scrollStart=await page.evaluate(()=>window.scrollY);
+  const before=await positions();
+  assert.deepEqual(before.map(([id,,,hit])=>[id,hit]),[['sheet-save',true],['sheet-cancel',true]]);
+  await page.locator('#hero-bio-input-appearance').fill('Серый плащ с медной застёжкой. На левой ладони шрам.');
+  await page.locator('#hero-bio-input-allies').fill('Смотрительница маяка и братство лодочников.');
+  await page.locator('#hero-bio-input-goals').fill('До заката вернуть огонь на северный маяк.');
+  await sectionButton('Внешность').press('Enter');
+  await frame(page);
+  await checkTarget('Внешность');
+  assert.ok(await page.evaluate(()=>window.scrollY)>scrollStart,'The draft must scroll before comparing the pinned actions');
+  assert.deepEqual(await positions(),before,'Pinned save and cancel must remain aligned and reachable');
+  await page.screenshot({path:join(out,'sheet-batch-blocks.png'),scale:'css'});
+ }
  const textarea=page.getByRole('textbox',{name:'Предыстория',exact:true});
  await page.locator('#hero-jump-backstory').press('Enter');
  await page.keyboard.press('Tab');await frame(page);
