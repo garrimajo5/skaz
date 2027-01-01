@@ -96,6 +96,14 @@ dialog:has(#spell-inventory){max-width:760px}
 /* The whole row is now the button; old catalog action columns must not place it in column 3. */
 .entry-row>.entry-primary{grid-column:1/-1;grid-row:auto;min-width:0}
 .entry-primary .entry-name{display:flex;flex-direction:column;min-width:0}
+.catalog-row .entry-name :is(strong,small){white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+@media(max-height:300px){
+ /* Keep wrapped names clear of the fixed menu when a title fills the viewport. */
+ .play-screen .catalog .catalog-view-cards .catalog-row{padding-inline:0}
+ .play-screen .catalog-view-cards .catalog-row .entry-primary{padding-inline:var(--catalog-control-inset) 2px}
+}
+.catalog-row .entry-primary .entry-name{flex:2 1 14rem}
+.catalog-row .entry-primary .entry-metadata{flex:1 1 8rem}
 .entry-primary .entry-metadata{flex:1;min-width:0;overflow-wrap:anywhere}
 .entry-primary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .entry-primary>.catalog-excerpt{order:3;flex-basis:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;margin:4px 0 0}

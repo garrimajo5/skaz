@@ -342,7 +342,7 @@ test('mechanic section filters retain drafts, page requests and display safe sec
  h.draft('mechanicCategory','spellcasting');assert.match(h.view(),/value="spellcasting" selected/);
  h.submit('',{kind:'mechanic',mechanicCategory:'spellcasting'});assert.match(h.requests[0].url,/mechanicCategory=spellcasting/);
  respond(h.requests[0],{entries:[{...entry,mechanic:{category:'spellcasting',effects:['Rule']}}],total:25});respond(h.requests[1],coverage);await settle();
- h.detail();assert.match(h.dialog(),/Накладывание заклинаний/);h.click('catalog-next');assert.match(h.requests[2].url,/offset=20/);assert.match(h.requests[2].url,/mechanicCategory=spellcasting/);
+ h.detail();assert.match(h.dialog(),/catalog-reader-edition">Механики · D&D 2014/);assert.match(h.dialog(),/Накладывание заклинаний/);h.click('catalog-next');assert.match(h.requests[2].url,/offset=20/);assert.match(h.requests[2].url,/mechanicCategory=spellcasting/);
  h.changeKind('item');assert.doesNotMatch(h.view(),/name="mechanicCategory"/);h.submit('',{kind:'item',itemType:'ring'});assert.doesNotMatch(h.requests[4].url,/mechanicCategory/);
 });
 
@@ -929,6 +929,7 @@ test('a saved feat uses the verified reader with sheet-specific success and fail
  assert.match(h.dialog(),/К листу персонажа/);
  assert.match(h.requests[0].url,/[?&]reviewed=1(?:&|$)/);
  respond(h.requests[0],{entry:feat,related:[]});await opening;
+ assert.match(h.dialog(),/catalog-reader-edition">Черты · D&D 2014/);
  assert.match(h.dialog(),/К листу персонажа/);
  assert.doesNotMatch(h.dialog(),/catalog-add-(?:spell|inventory)/);
  h.click('catalog-reference-back');assert.equal(returned,1);
