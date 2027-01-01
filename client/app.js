@@ -238,6 +238,24 @@ function resumeSheetStats(){
  focusSheetNumberAfterDialog(sheetEdit,'str',{initial:true});
  return true;
 }
+function applyLevelToSheetDraft(edit,previous,current){
+ // Only values read before this level are safe to update. Leave other
+ // versions and changes to agreements for the existing comparison dialog.
+ if(!edit||edit.pending||edit.unconfirmedStats||edit.confirmInitialStats||edit.reviewChoices?.size||
+    !sameSheetStats(edit.base,previous)||
+    JSON.stringify(previous.ruleAcknowledgements??[])!==JSON.stringify(current.ruleAcknowledgements??[]))return;
+ const base=structuredClone(edit.base);
+ for(const [key] of SkazStorage.statsFields){
+  const old=previous.abilities[key]??previous[key],next=current.abilities[key]??current[key];
+  if(old===next)continue;
+  const local=sheetInteger(edit.values[key].trim());
+  if(local!==old&&local!==next)continue;
+  if(local===old)edit.values[key]=String(next);
+  if(Object.hasOwn(base.abilities,key))base.abilities[key]=next;
+  else base[key]=next;
+ }
+ edit.base=base;
+}
 function sameSheetStats(left,right){
  // A server snapshot can include an empty acknowledgement list and reorder object keys.
  return SkazStorage.statsFields.every(([key])=>
@@ -2023,7 +2041,11 @@ function focusPrivateRouteHeading(){
  heading.focus({preventScroll:true});
  return heading;
 }
-function render(change,{resourceSettled=false,resourceQueueChanged=false,removedItemId,acknowledgedResources}={}){
+function render(change,{resourceSettled=false,resourceQueueChanged=false,removedItemId,acknowledgedResources,levelFrom}={}){
+ if(levelFrom&&sheetEdit){
+  biographyForScope();
+  if(canEditBlocks())applyLevelToSheetDraft(sheetEdit,levelFrom,SkazStorage.stats());
+ }
  // A sheet retry can finish on any tab. A newer toast owns its own dismissal.
  if(dismissBiographyConflict&&canEditBlocks()){
   dismissBiographyConflict();

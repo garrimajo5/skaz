@@ -11,7 +11,9 @@ const [pkg,...flags]=process.argv.slice(2);
 const mode=flags.find(flag=>flag==='--large-type');
 const lost=flags.includes('--lost');
 const attempts=[];
-const scenarios=flags.filter(flag=>flag!=='--large-type'&&flag!=='--lost');
+const sheetMode=flags.find(flag=>['--sheet-conflict','--sheet-save','--sheet-cancel'].includes(flag));
+if(sheetMode&&!flags.includes('--split'))throw Error('Sheet checks require --split');
+const scenarios=flags.filter(flag=>flag!==sheetMode&&flag!=='--large-type'&&flag!=='--lost');
 const advancementCase=new Map([
  ['--wizard',{endpoint:'apply',card:/Волшебник/,writes:1,book:2}],
  ['--entry',{endpoint:'multiclass-enter',card:/Воин/,writes:2,book:9}],
@@ -23,7 +25,7 @@ const advancementCase=new Map([
  ['--replace',{endpoint:'multiclass-raise',card:/Следопыт/,writes:1,book:4}],
 ]).get(scenarios[0]);
 if(!pkg||scenarios.length>1||(!advancementCase&&(lost||scenarios.some(flag=>!['--bind','--conflict'].includes(flag))))){
- throw Error('Usage: node scripts/verify-fighter-roll-252.mjs PLAYWRIGHT_PACKAGE [--split|--manual-maximum|--artificer|--manual-feat|--feat|--replace|--wizard|--entry|--bind|--conflict] [--large-type] [--lost for --split, --manual-maximum, --artificer, --entry, --replace, --manual-feat, --feat or --wizard]');
+ throw Error('Usage: node scripts/verify-fighter-roll-252.mjs PLAYWRIGHT_PACKAGE [--split [--sheet-save|--sheet-conflict|--sheet-cancel]|--manual-maximum|--artificer|--manual-feat|--feat|--replace|--wizard|--entry|--bind|--conflict] [--large-type] [--lost for --split, --manual-maximum, --artificer, --entry, --replace, --manual-feat, --feat or --wizard]');
 }
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
@@ -74,12 +76,20 @@ try{
   }
   await route.fulfill({response});
  });
+ if(sheetMode)await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),sheetMode==='--sheet-save'?'polar':sheetMode==='--sheet-cancel'?'coal':'atlas');
  await page.goto(origin+'/#hero');await ready(page);
+ if(sheetMode){
+  await l('#sheet-edit').tap();
+  await l('#hero-bio-input-goals').fill('Найти маяк');
+  await l('#hero-number-wis').fill('15');
+  if(sheetMode==='--sheet-conflict')await l('#hero-number-int').fill('17');
+ }
  const host=l('#class-advancement-host');
  await l('#advance-class').tap();await host.waitFor();await host.getByRole('radio',{name:advancementCase?.card??/Воин/}).waitFor();await frame(page);
  const before=view.read();
  assert.equal(before.characterSheet.level,replacing?10:(feat||artificer)?9:4);
- if(split)await verifySplit(page,host,before);
+ if(sheetMode)await verifySheetLevel(page,host,before);
+ else if(split)await verifySplit(page,host,before);
  else if(artificer)await verifyArtificer(page,host,before);
  else if(feat)await verifyFeat(page,host,before);
  else if(replacing)await verifyReplacement(page,host,before,replacement);
@@ -157,6 +167,68 @@ async function verifyReviewWarning(page,host,before){
   assert.equal(view.read().revision,before.revision);
   await review.uncheck();
  }
+}
+
+async function verifySheetLevel(page,host,before){
+ const l=selector=>page.locator(selector);
+ const goals=l('#hero-bio-input-goals'),wis=l('#hero-number-wis'),intel=l('#hero-number-int'),con=l('#hero-number-con');
+ await host.getByRole('radio',{name:/Изобретатель · Текущий класс/}).locator('..').tap();
+ const next=host.getByRole('button',{name:'Далее →'});
+ await next.tap();
+ await host.getByText('Хиты за новую ступень').waitFor();
+ await next.tap();
+ await host.getByText('Подготовка заклинаний по классам').waitFor();
+ await next.tap();
+ await host.getByRole('combobox',{name:'Что получить'}).selectOption('abilities');
+ await host.getByRole('spinbutton',{name:'Телосложение'}).fill('1');
+ await host.getByRole('spinbutton',{name:'Интеллект'}).fill('1');
+ await host.getByRole('checkbox',{name:/Остальные классовые/}).check();
+ await host.getByRole('button',{name:'Проверить повышение'}).tap();
+ await host.getByRole('button',{name:'Подтвердить повышение'}).tap();
+ await finishAdvancement(page,host,before);
+ await frame(page);
+ const applied=view.read();
+ const size=sheetMode==='--sheet-save'?[320,568]:sheetMode==='--sheet-cancel'?[1180,820]:[568,320];
+ await page.setViewportSize({width:size[0],height:size[1]});await frame(page);
+ assert.equal(applied.revision,before.revision+1);
+ assert.equal(applied.characterSheet.level,10);
+ assert.deepEqual(applied.multiclassProfile.classes.map(c=>[c.classId,c.level]),[['artificer',4],['wizard',6]]);
+ assert.deepEqual(applied.spellbook,before.spellbook);
+ assert.deepEqual(applied.multiclassProfile.spellSources,before.multiclassProfile.spellSources);
+ assert.equal(applied.state.hp,12);assert.equal(applied.state.maxHp,37);
+ assert.equal(await con.inputValue(),'15');
+ assert.equal(await intel.inputValue(),sheetMode==='--sheet-conflict'?'17':'13');
+ assert.equal(await wis.inputValue(),'15');
+ assert.equal(await goals.inputValue(),'Найти маяк');
+ if(sheetMode==='--sheet-conflict'){
+  await l('#sheet-save').tap();
+  await l('#sheet-keep-draft').waitFor();
+  const review=await l('#dialog-content').innerText();
+  assert.match(review,/Интеллект/);
+  assert.doesNotMatch(review,/Телосложение|Мудрость/);
+  await l('#sheet-keep-draft').tap();
+  assert.equal(await intel.inputValue(),'17');
+  assert.equal(view.read().revision,applied.revision);
+  await l('#sheet-save').tap();
+  await l('#sheet-refresh-stats').tap();
+  assert.equal(await intel.inputValue(),'13');
+  assert.equal(await wis.inputValue(),'15');
+  assert.equal(await goals.inputValue(),'Найти маяк');
+ }
+ const cancel=sheetMode==='--sheet-cancel';
+ await l(cancel?'#sheet-cancel':'#sheet-save').tap();
+ await l('#sheet-edit').waitFor();
+ await page.reload();await ready(page);
+ const saved=view.read();
+ assert.equal(saved.revision,applied.revision+(cancel?0:1));
+ assert.equal(saved.characterSheet.level,10);
+ assert.deepEqual(saved.characterStats.abilities,{...before.characterStats.abilities,int:13,con:15,...(cancel?{}:{wis:15})});
+ assert.deepEqual(saved.multiclassProfile,applied.multiclassProfile);
+ assert.deepEqual(saved.spellbook,applied.spellbook);
+ assert.equal(saved.state.hp,12);assert.equal(saved.state.maxHp,37);
+ await l('#sheet-edit').tap();
+ assert.equal((await goals.inputValue())==='Найти маяк',!cancel);
+ console.log(sheetMode,'draft, level and reload OK');
 }
 
 async function verifySplit(page,host,before){
