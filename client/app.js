@@ -2936,8 +2936,11 @@ function syncHeroKeyboardSpace(){
  const keyboardHeight=sheetKeyboardHeight();
  const keyboardOpen=keyboardHeight!=null&&!!blocks.querySelector('textarea');
  const pan=keyboardHeight!=null?Math.ceil(viewport.offsetTop):0;
- if(pan>0)toolbar?.style.setProperty('--hero-viewport-top',pan+'px');
- else toolbar?.style.removeProperty('--hero-viewport-top');
+ // The numeric error is fixed outside the toolbar, but shares its visible edge.
+ for(const node of [toolbar,$('#toast')]){
+  if(pan>0)node?.style.setProperty('--hero-viewport-top',pan+'px');
+  else node?.style.removeProperty('--hero-viewport-top');
+ }
  // A software keyboard may leave the CSS layout viewport at its full height.
  if(viewport.scale===1){
   toolbar?.classList.toggle('short-keyboard',

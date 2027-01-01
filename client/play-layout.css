@@ -842,6 +842,9 @@ body[data-theme="polar"] .play-effects {
  /* Reserve the cancel slot so tapping Edit again cannot land on Cancel. */
  .hero-toolbar .workspace-actions:has(#sheet-edit)::after { content:""; flex:0 0 44px; }
 }
+@media (min-width:320px) and (max-width:359px) and (min-height:350px) {
+ .hero-toolbar #advance-class { padding-inline:2px; }
+}
 @media (max-width:319px), (min-width:540px) and (max-width:699px) {
  .hero-toolbar #advance-class { flex:none; min-width:44px; width:44px; padding:0; }
  .hero-toolbar .heading-action-icon { display:inline-flex; }
@@ -955,7 +958,7 @@ body[data-theme="polar"] .play-effects {
 body[data-page="hero"] > #toast.show[data-number-error] {
  --number-start:calc(var(--brand-inset, 8px) + var(--touch, 44px) + 6px);
  --number-end:max(6px, env(safe-area-inset-right, 0px));
- inset:max(2px, env(safe-area-inset-top, 0px)) var(--number-end) auto var(--number-start);
+ inset:max(calc(var(--hero-viewport-top, 0px) + 2px), env(safe-area-inset-top, 0px)) var(--number-end) auto var(--number-start);
  margin-inline:auto;
  transform:none;
  width:fit-content;

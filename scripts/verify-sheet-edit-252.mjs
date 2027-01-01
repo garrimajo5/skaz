@@ -28,6 +28,24 @@ async function checkNumberErrors(browser,width,height,theme){
    await p.locator('#sheet-save').tap();
    const toast=p.locator('#toast.show[data-number-error="'+key+'"]');
    await toast.waitFor();
+   if(width===320&&height===568){
+    // A keyboard may pan after focusing the rejected field, without a layout resize.
+    for(const [height,offset,event] of [[288,24,'resize'],[288,48,'scroll'],[null,null,'resize']]){
+     await resizeVisibleArea(p,height,offset,event);
+     const state=await field.evaluate(el=>{
+      const v=visualViewport,box=el.getBoundingClientRect();
+      const notice=document.querySelector('#toast'),r=notice.getBoundingClientRect();
+      return {focus:document.activeElement===el,visible:r.top>=v.offsetTop&&r.bottom<=box.top+1&&
+       box.bottom<=v.offsetTop+v.height+1&&el===document.elementFromPoint(box.left+box.width/2,box.top+box.height/2)&&
+       notice.contains(document.elementFromPoint(r.left+8,r.top+r.height/2)),
+       top:r.top,pan:v.offsetTop};
+     });
+     if(key==='str'&&offset===48&&process.env.SKAZ_QA_CAPTURE){
+      await p.screenshot({path:resolve(process.env.SKAZ_QA_CAPTURE,'panned-strength-error.png'),clip:{x:0,y:48,width,height:288}});
+     }
+     assert.ok(state.focus&&state.visible&&state.top<=state.pan+3,key+' '+JSON.stringify(state));
+    }
+   }
    const hit=await field.evaluate(async el=>{
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
     const box=el.getBoundingClientRect();
