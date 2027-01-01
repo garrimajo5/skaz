@@ -329,6 +329,7 @@ async function sheetAction(action,approved){
    reconcileBiographyDraft(id,draft,value);
    const error=biographyLengthError(draft.value);
    if(error){
+    revealHeroSectionButton(document.getElementById('hero-jump-'+id));
     const field=document.getElementById('hero-bio-input-'+id);
     field.focus();
     return;
