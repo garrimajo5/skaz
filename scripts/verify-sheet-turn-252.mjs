@@ -224,12 +224,22 @@ async function check(width,height,theme){
    assert.equal(store.read().state.concentrationChecks.length,1);
    await nav('hero');
    await capture('damage');
+   const visibleLine=()=>goals.evaluate(field=>{
+    const rect=field.getBoundingClientRect(),style=getComputedStyle(field);
+    const top=rect.top+parseFloat(style.paddingTop)+parseFloat(style.borderTopWidth)-field.scrollTop;
+    const bottom=top+parseFloat(style.lineHeight),x=rect.left+30;
+    return {top,bottom,visible:[top+1,bottom-1].every(y=>document.elementFromPoint(x,y)===field)};
+   });
+   const firstLine=await visibleLine();
+   assert.ok(firstLine.visible,JSON.stringify({width,height,firstLine}));
    const point=await undoPoint(page);
    await page.touchscreen.tap(point.x,point.y);
    await frame(page);
    await pending();
    assert.equal(store.read().state.hp,start.state.hp);
    await resend();
+   const afterUndo=await visibleLine();
+   assert.ok(afterUndo.visible,JSON.stringify({width,height,afterUndo}));
    verifiedReplays(4);
    const damage=JSON.parse(attempts[4]),undo=JSON.parse(attempts[6]);
    assert.equal(damage.resource.operation,'damage');
@@ -262,5 +272,6 @@ async function check(width,height,theme){
  }
 }
 try{
+ if(lost)await check(300,520,'coal');
  for(const args of [[320,568,'coal'],[390,844,'polar'],[1512,982,'polar'],[820,1180,'atlas'],[1180,820,'polar']])await check(...args);
 }finally{await browser.close()}
