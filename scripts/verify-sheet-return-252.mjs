@@ -195,7 +195,7 @@ async function checkReading(theme,route){
   const field=page.locator('#hero-bio-input-backstory');
   await page.locator('#hero-jump-backstory').press('Enter');
   await page.locator('#sheet-edit').press('Enter');
-  const text='Маяк над бухтой, путники прошли мимо большой башни, а потом поднялись к воротам. '.repeat(24);
+  let text='Маяк над бухтой, путники прошли мимо большой башни, а потом поднялись к воротам. '.repeat(24);
   await field.fill(text);
   await field.press('Control+Home');
   // Move just beyond the narrow editor, but still inside the first wide screen.
@@ -212,7 +212,7 @@ async function checkReading(theme,route){
    await page.keyboard.press('Tab');
    assert.ok(await page.locator('#hero-bio-input-goals').evaluate(el=>el===document.activeElement));
   }
-  async function roundTrip(offset,position){
+  async function roundTrip(offset,position,fits=false){
    for(const size of [wide,narrow]){
     if(route==='magic')await page.locator('nav:visible [data-page=spells]:visible').tap();
     await page.setViewportSize(size);
@@ -223,6 +223,7 @@ async function checkReading(theme,route){
     assert.equal(await field.inputValue(),text);
     assert.equal(await field.evaluate(el=>el.selectionStart),position);
     if(size===narrow||!offset)assert.equal(await scroll(),offset,route+' '+size.width);
+    else if(fits)assert.ok(await field.evaluate(el=>el.scrollHeight===el.clientHeight));
     else assert.ok(await field.evaluate(el=>el.scrollTop>0&&el.scrollTop<el.scrollHeight-el.clientHeight));
    }
   }
@@ -253,6 +254,31 @@ async function checkReading(theme,route){
    assert.equal(await field.inputValue(),text.slice(0,caret)+'!'+text.slice(caret));
    assert.ok(await scroll()>0,'resume caret tracking');
   }
+  // Fit the whole draft only in landscape. Measure the actual font instead
+  // of relying on a fixed number of characters per line.
+  await page.setViewportSize(wide);
+  await frame(page);
+  await field.focus();
+  let length=text.length;
+  while(await field.evaluate(el=>el.scrollHeight>el.clientHeight)){
+   length=Math.floor(length*.8);
+   assert.ok(length>0);
+   await field.fill(text.slice(0,length));
+  }
+  text=text.slice(0,length);
+  await field.fill(text);
+  await field.press('Control+End');
+  await page.setViewportSize(narrow);
+  await frame(page);
+  await field.evaluate(el=>el.scrollTop=Math.round((el.scrollHeight-el.clientHeight)/2));
+  await frame(page);
+  const middle=await scroll();
+  assert.ok(middle>0);
+  if(route!=='focused'){
+   await page.locator('#hero-jump-goals').press('Enter');
+   await page.keyboard.press('Tab');
+  }
+  await roundTrip(middle,text.length,true);
   assert.equal(store.read().revision,revision);
   console.log(theme,route,'read and rotate OK');
  }finally{await page.close()}

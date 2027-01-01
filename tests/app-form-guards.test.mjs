@@ -3583,6 +3583,23 @@ test('manual reading follows only the matching biography draft, caret and scroll
  assert.deepEqual(JSON.parse(result),[2,12,[null,null,null,null,null,null],2]);
 });
 
+test('a fully visible landscape draft does not convert reading into following the last line',()=>{
+ const h=harness({hash:'#hero'});
+ const result=h.run(`
+  getComputedStyle=()=>({paddingLeft:'0',paddingRight:'0',paddingTop:'0',lineHeight:'20'});
+  const el={value:'Гавань',selectionStart:6,selectionEnd:6,selectionDirection:'forward',
+   clientWidth:300,clientHeight:100,scrollHeight:300,scrollTop:80};
+  const portrait=biographyCursor(el);
+  Object.assign(el,{clientWidth:750,scrollHeight:100,scrollTop:0});
+  restoreBiographyScroll(el,portrait);
+  const landscape=biographyCursor(el);
+  Object.assign(el,{clientWidth:300,scrollHeight:300});
+  restoreBiographyScroll(el,landscape);
+  el.scrollTop;
+ `);
+ assert.equal(result,80);
+});
+
 test('resize restores a blurred line only once for the same unchanged editor',()=>{
  const h=harness({hash:'#hero'});
  const effects=h.run(`

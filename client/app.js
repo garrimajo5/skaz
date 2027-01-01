@@ -761,9 +761,12 @@ function restoreBiographyLine(field,before){
 function biographyCursor(field){
  if(!field)return null;
  const {selectionStart,selectionEnd,selectionDirection,scrollTop}=field;
- const endGap=field.value&&editingTextareaEnd(field)?textareaEndGap(field):null;
+ // Zero remaining space can mean the entire text fits. An existing reading
+ // position takes precedence over following the caret at the end.
+ const reading=readingBiographyAt(field);
+ const endGap=!reading&&field.value&&editingTextareaEnd(field)?textareaEndGap(field):null;
  const layout=field.clientWidth&&field.value&&endGap==null?textareaLayout(field):null;
- return {selectionStart,selectionEnd,selectionDirection,scrollTop,endGap,layout,reading:readingBiographyAt(field)};
+ return {selectionStart,selectionEnd,selectionDirection,scrollTop,endGap,layout,reading};
 }
 // Positions belong to the current in-memory draft, never to a field name alone.
 function rememberBiographyPosition(draft,id){
