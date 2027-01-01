@@ -9,7 +9,8 @@ const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const origin='http://127.0.0.1:4337';
 const endpoint=origin+'/api/character-biography';
 const large=process.argv.includes('--large-type');
-const viaMagic=process.argv.includes('--via-magic');
+const keyboardRetry=process.argv.includes('--keyboard-retry');
+const viaMagic=keyboardRetry||process.argv.includes('--via-magic');
 
 async function bandLayout(page){
  await page.evaluate(()=>document.fonts.ready);
@@ -23,6 +24,16 @@ async function bandLayout(page){
   return {band:box('.play-hero-band'),name:box('#workspace-hero-link'),
    hp:box('#workspace-health'),menu:box('#session-menu-trigger',true)};
  });
+}
+
+async function checkMenuFocus(page,id,open){
+ await frame(page);
+ const current=await page.evaluate(()=>{
+  const el=document.activeElement,box=el.getBoundingClientRect();
+  const hit=document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);
+  return {id:el.id,open:document.querySelector('#session-menu').open,visible:el.contains(hit)};
+ });
+ assert.deepEqual(current,{id,open,visible:true});
 }
 
 async function checkChoice(page,id,width,height){
@@ -47,6 +58,8 @@ async function check(browser,width,height,theme,reset,overlap){
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  const other=await browser.newPage();
  const errors=[],attempts=[];
+ // Keep the touch run and exercise keyboard repeat while the acknowledgement is delayed.
+ const gate=keyboardRetry?Promise.withResolvers():null;
  for(const p of [page,other]){
   p.setDefaultTimeout(5000);
   p.on('pageerror',error=>errors.push(error.message));
@@ -70,6 +83,7 @@ async function check(browser,width,height,theme,reset,overlap){
   let receipt;
   await page.route(endpoint,async route=>{
    attempts.push(route.request().postData());
+   if(gate&&attempts.length===2)await gate.promise;
    if(attempts.length>1)return route.continue();
    receipt=(await route.fetch()).status();
    await route.abort('failed');
@@ -102,9 +116,23 @@ async function check(browser,width,height,theme,reset,overlap){
   await other.locator('#sheet-save').click();
   await other.locator('#sheet-edit').waitFor();
   await page.locator('#session-menu-trigger').tap();
-  await page.locator('#sync-retry').tap();
+  if(gate){
+   const retry=page.locator('#sync-retry');
+   for(let i=0;i<10&&!await retry.evaluate(el=>el===document.activeElement);i++)await page.keyboard.press('Tab');
+   await checkMenuFocus(page,'sync-retry',true);
+   const initial=await retry.boundingBox();
+   await page.keyboard.press('Enter');
+   await page.locator('#sync-retry[aria-disabled=true]').waitFor();
+   await checkMenuFocus(page,'sync-retry',true);
+   assert.ok(Math.abs((await retry.boundingBox()).y-initial.y)<=1,'retry moved');
+   await page.keyboard.press('Enter');
+   await checkMenuFocus(page,'sync-retry',true);
+   gate.resolve();
+  }else await page.locator('#sync-retry').tap();
   await page.locator('#sync-status[data-status=ready]').waitFor();
+  if(gate)await checkMenuFocus(page,'session-menu-trigger',true);
   await page.keyboard.press('Escape');
+  if(gate)await checkMenuFocus(page,'session-menu-trigger',false);
   if(viaMagic){
    assert.deepEqual(await bandLayout(page),baseline);
    assert.equal(await page.locator('#toast.show').filter({hasText:'Нет связи'}).count(),0,'stale error in Magic');
@@ -176,8 +204,9 @@ async function check(browser,width,height,theme,reset,overlap){
   assert.equal(attempts.length,3);
   assert.equal(store.read().revision,revision+3);
   assert.deepEqual(errors,[]);
-  console.log(width,height,theme,{reset,overlap,viaMagic},'comparison, return, accept and reload OK');
+  console.log(width,height,theme,{reset,overlap,viaMagic,keyboardRetry},'comparison, return, accept and reload OK');
  }finally{
+  gate?.resolve();
   await page.close();
   await other.close();
   if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok))}

@@ -69,10 +69,12 @@ const response = data => ({ ok: true, json: async () => data });
 test('only the confirmed sheet POST advances its receipt, even when the response includes a newer change',async()=>{
  for(const outcome of ['confirmed','discard','other-context','old-revision']){
   const requests=[];
+  const gate=Promise.withResolvers();
   const h=harness(memory(),memory(),async(url,options)=>{
    if(!options?.body)return response(payload(requests.length?3:1));
    requests.push(JSON.parse(options.body));
    if(requests.length===1)throw Error('offline');
+   await gate.promise;
    const context=outcome==='other-context'?'second':'first';
    return response({...payload(outcome==='old-revision'?1:3,context),
     characterStats:{...requests[0].stats,speed:45}});
@@ -90,7 +92,14 @@ test('only the confirmed sheet POST advances its receipt, even when the response
    await h.get('#discard-draft').onclick();
    assert.equal(requests.length,1);
   }else{
-   await h.click('sync-retry');
+   const first=h.click('sync-retry');
+   try{
+    h.api.paint();
+    assert.match(h.get('session-menu-content').innerHTML,/id="sync-retry" aria-disabled="true" aria-describedby="session-menu-state"/);
+    await h.click('sync-retry');
+    assert.equal(receipt.confirmed,false);
+   }finally{gate.resolve()}
+   await first;
    assert.equal(requests.length,2);
    assert.deepEqual(requests[0],requests[1]);
   }
