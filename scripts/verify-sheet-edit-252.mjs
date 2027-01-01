@@ -199,6 +199,14 @@ async function retrySheet(page,store,revision,{delivered,reload}){
  }finally{await page.unroute(sheetEndpoint,interrupt)}
 }
 
+async function assertVisibleLimit(hint){
+ assert.ok(await hint.evaluate(el=>{
+  const r=el.getBoundingClientRect(),v=window.visualViewport;
+  return r.height>0&&r.top>=v.offsetTop-1&&r.bottom<=v.offsetTop+v.height+1
+   &&el.contains(document.elementFromPoint(r.left+4,r.bottom-2));
+ }),'text limit above keyboard and navigation');
+}
+
 async function checkTextLimit(page,store,writes){
  const edit=page.locator('#sheet-edit'),save=page.locator('#sheet-save');
  const story=page.locator('#hero-bio-input-backstory');
@@ -240,14 +248,19 @@ async function checkTextLimit(page,store,writes){
  assert.equal(writes.length,0);
  assert.equal(store.read().revision,revision);
  await assertSheetFocus(story,'overlong backstory');
- assert.ok(await hint.evaluate(el=>{
-  const r=el.getBoundingClientRect();
-  return el.contains(document.elementFromPoint(r.left+4,r.bottom-2));
- }),'hint above navigation');
+ await assertVisibleLimit(hint);
  assert.equal(await goals.inputValue(),goal);
  assert.equal(await number.inputValue(),next);
  await page.keyboard.press('Control+End');
- for(let i=0;i<5;i++)await page.keyboard.press('Backspace');
+ for(let i=0;i<5;i++)await page.keyboard.press('Shift+ArrowLeft');
+ const checkSelection=async()=>{
+  assert.deepEqual(await story.evaluate(el=>[el.selectionStart,el.selectionEnd]),[4000,4005]);
+  await assertVisibleLimit(hint);
+ };
+ await checkSelection();
+ // The short cases already represent the area above the keyboard.
+ if(page.viewportSize().height>=568)await checkPannedKeyboard(page,story,checkSelection);
+ await page.keyboard.press('Backspace');
  assert.equal(await story.inputValue(),limitText);
  assert.equal(await story.getAttribute('aria-invalid'),null);
  assert.equal(await hint.textContent(),'');
@@ -284,7 +297,11 @@ async function checkAllBlocks(page,store,writes,retry){
  const number=page.locator('[data-sheet-number=initiative]');
  const next=(await number.inputValue())==='14'?'15':'14';
  await number.fill(next);
- const text=id=>'Северный остров '+width+' '+id+'\nПутеводный огонь';
+ // Use a full sheet for both receipt outcomes. Keep short values for --all-blocks.
+ const text=id=>{
+  const value='Северный остров '+width+' '+id+'\nПутеводный огонь';
+  return retry?(value+'\n\n').padEnd(3998,'я')+'🔥':value;
+ };
  for(const [i,id] of ids.entries()){
   const jump=page.locator('#hero-jump-'+id);
   if(i%2)await jump.tap();else await jump.press('Enter');
@@ -338,7 +355,7 @@ async function checkAllBlocks(page,store,writes,retry){
  console.log(width,height,'eight blocks and initiative, two rotations, revisions OK',retry??'');
 }
 
-async function checkPannedKeyboard(page,field){
+async function checkPannedKeyboard(page,field,checkSelection){
  const initial=page.viewportSize();
  const draft=await field.inputValue();
  async function check(offset,event){
@@ -346,9 +363,10 @@ async function checkPannedKeyboard(page,field){
   await resizeVisibleArea(page,height,offset,event);
   await frame(page);
   await assertSheetFocus(field,JSON.stringify({size:page.viewportSize(),offset,event}));
-  assert.equal(await field.inputValue(),draft,'numeric draft after '+event+' '+offset);
+  assert.equal(await field.inputValue(),draft,'draft after '+event+' '+offset);
+  if(checkSelection)await checkSelection();
  }
- await field.tap();
+ if(!checkSelection)await field.tap();
  await check(0,'resize');
  await check(44,'scroll');
  await page.setViewportSize({width:initial.height,height:initial.width});
