@@ -263,7 +263,7 @@ function reviewSheetNumbers(edit,warnings,stats,scope){
   const prior=edit.reviewChoices?.get(item.key);
   return prior?.facts===item.facts?{...item,acknowledged:prior.checked,note:prior.note}:item;
  });
- modal('<h2>Проверить характеристики</h2><div class="stats-review" data-close-on-route-change>'+SkazProfileRules.render(choices,true,{stats})+'<div class="dialog-actions"><button id="sheet-confirm" class="primary">Сохранить всё</button><button id="sheet-correct">Исправить</button></div></div>');
+ modal('<h2 id="sheet-numbers-review-title">Проверить характеристики</h2><div class="stats-review" data-fit-dialog-viewport data-close-on-route-change>'+SkazProfileRules.render(choices,true,{stats})+'<div class="dialog-actions"><button id="sheet-confirm" class="primary">Сохранить всё</button><button id="sheet-correct">Исправить</button></div></div>',{revealFocusOnResize:true});
  const root=$('#dialog .stats-review');
  SkazProfileRules.bindAgreementNotes(root,warnings);
  const captureChoices=()=>{
@@ -334,7 +334,7 @@ async function sheetAction(action,approved){
       return '<li>'+esc(title)+' · в игре '+value+(conflict?' · у тебя '+local:'')+'</li>';
      });
      const agreements=sheetAgreementChanges(edit,stats,latest);
-     modal('<h2 id="sheet-conflict-title">Характеристики изменились</h2>'+(differences.length?'<ul>'+differences.join('')+'</ul>':'')
+     modal('<h2 id="sheet-conflict-title" data-fit-dialog-viewport>Характеристики изменились</h2>'+(differences.length?'<ul>'+differences.join('')+'</ul>':'')
       +sheetAgreementList(agreements)+'<p>Принять изменения из игры с учётом выбора? '
       +'Остальные числа и текст останутся в черновике.</p><div class="dialog-actions"><button id="sheet-refresh-stats" class="primary">Принять изменения из игры</button><button id="sheet-keep-draft">Вернуться к правкам</button></div>',{revealFocusOnResize:true});
      $('#sheet-keep-draft').onclick=closeModal;
@@ -2671,7 +2671,10 @@ function syncDialogViewport(){
  if(viewport){
   const dialog=$('#dialog');
   SkazUI.updateDialogViewport(dialog,viewport,globalThis.innerHeight);
-  if(dialog?.getAttribute('data-dialog-viewport')==='form')revealWorkspaceDialogControl();
+  if(dialog?.getAttribute('data-dialog-viewport')==='form'){
+   const resized=dialog.getAttribute('aria-labelledby')==='sheet-numbers-review-title';
+   revealWorkspaceDialogControl({resized});
+  }
  }
  positionDialogNotice();
 }
@@ -4442,8 +4445,11 @@ for(const type of ['focusin','input','scroll']){
 $('#dialog-content').addEventListener('focusin',event=>{
  const actions=event.target.closest?.('.catalog-reader-actions');
  if(actions)SkazUI.revealInlineControl(actions,event.target,{includeOutline:true});
- rememberDialogReadingFocus(event.currentTarget);
  const field=event.target;
+ // A keyboard resize may arrive before the first animation frame. Record the
+ // revealed note, not the off-screen position from before focus navigation.
+ if(field.matches('#dialog[aria-labelledby="sheet-numbers-review-title"] [data-rule-note]'))revealWorkspaceDialogControl();
+ rememberDialogReadingFocus(event.currentTarget);
  // Native Tab scrolling can miss a collapsing hint or a sticky health action.
  const revealOnTab=(isEntryControl(field)&&field.matches(':focus-visible'))||field.matches('[data-play-select-summon]:focus-visible, .campaign-form :is(input,textarea,select,button):focus-visible, .catalog-write-controls :is(input,select,button):focus-visible');
  if(revealOnTab||field.matches('.advancement-class-choice input:focus-visible')||editorFieldLabel(field)||isNoteControl(field)||isAgreementControl(field)||isKeyboardAdvancementField(field)||questStepForDescription(field))requestAnimationFrame(()=>{

@@ -3,6 +3,46 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
+import {frame,resizeVisibleArea} from './summon-viewport-252.mjs';
+
+async function visibleFocus(control){
+ await frame(control.page());
+ const status=await control.evaluate(el=>{
+  const box=el.getBoundingClientRect(),v=visualViewport;
+  const close=document.querySelector('#dialog .dialog-close').getBoundingClientRect();
+  const clear=box.right<=close.left||box.left>=close.right||box.bottom<=close.top||box.top>=close.bottom;
+  const hit=[box.left+8,box.right-8].every(x=>[box.top+3,box.bottom-3].every(y=>el.contains(document.elementFromPoint(x,y))));
+  return {focus:document.activeElement===el,clear,hit,aboveKeyboard:box.top>=v.offsetTop-1&&box.bottom<=v.offsetTop+v.height+1};
+ });
+ assert.deepEqual(status,{focus:true,clear:true,hit:true,aboveKeyboard:true},control.toString()+' '+JSON.stringify(status));
+}
+
+async function checkReviewKeyboard(page,field,width,height){
+ const confirm=page.locator('#sheet-confirm'),correct=page.locator('#sheet-correct');
+ await field.focus();
+ await page.setViewportSize({width:320,height:212});
+ await visibleFocus(field);
+ await confirm.focus();
+ await visibleFocus(confirm);
+ await page.setViewportSize({width,height:Math.max(height,640)});
+ await resizeVisibleArea(page,212,42);
+ await visibleFocus(confirm);
+ await page.keyboard.press('Tab');
+ await visibleFocus(correct);
+ await resizeVisibleArea(page,212,0,'scroll');
+ await visibleFocus(correct);
+ await field.focus();
+ await visibleFocus(field);
+ // Scrolling away to read the warning must not snap back to the focused note.
+ const content=page.locator('#dialog-content');
+ await content.evaluate(el=>{el.scrollTop=0});
+ await frame(page);
+ assert.ok(await field.evaluate(el=>el.getBoundingClientRect().top>visualViewport.height));
+ await resizeVisibleArea(page,224,0);
+ assert.equal(await content.evaluate(el=>el.scrollTop),0);
+ await resizeVisibleArea(page,null,null);
+ await page.setViewportSize({width,height});
+}
 
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const large=process.argv.includes('--large-type');
@@ -58,6 +98,8 @@ async function check(width,height,theme,changeValue){
   await review.waitFor();
   assert.equal(await agree.count(),1);
   assert.ok(await agree.isChecked());
+  assert.equal(await note.inputValue(),'Благословение');
+  await checkReviewKeyboard(page,note,width,height);
   assert.equal(await note.inputValue(),'Благословение');
   assert.equal(store.read().revision,start);
   assert.deepEqual(writes,[]);
