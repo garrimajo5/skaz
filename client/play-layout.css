@@ -542,6 +542,18 @@ body[data-theme="polar"] .play-effects {
   max-inline-size: 100%;
   padding-inline: 0 8px;
 }
+/* Keep the price, action and concentration notice above the bottom dock.
+   Allow enough width for the manual alternative without reducing type. */
+@media (max-height: 280px) {
+  .play-layout .play-spell-action > .play-casting-controls { align-self: flex-start; }
+  .play-layout .play-spell-action .play-casting-controls > .play-cast {
+    inline-size: 15ch;
+    min-inline-size: 0;
+    --play-command-line-height: 1.16;
+    padding: 1px;
+  }
+  .play-layout .play-spell-action .play-cast > .play-cost[data-alternate] { max-inline-size: none; }
+}
 .play-layout .play-consumables .play-item > .play-action-command {
   max-inline-size: 100%;
   margin-inline-start: auto;
