@@ -712,7 +712,7 @@ const SkazStorage = (() => {
   const advancementCampaignPages=['map','quests','journal'];
   // Only an acknowledged POST confirms the old draft, never a refresh or discard.
   const sheetReceipts=new WeakMap();
-  function apply(payload,{retainPages=[],submitted}={}) {
+  function apply(payload,{retainPages=[],submitted,levelFrom}={}) {
     requireWorkspaceSnapshot(payload);
     ++remoteCheckSerial;checkingRemote=false;if(resourceQueue)resourceGeneration++;
     if((pending?.operation==='character-stats'||pending?.operation==='import-active'&&pending.file?.schemaVersion>=8)&&!Object.hasOwn(payload,'characterStats'))throw new Error('Сервер не подтвердил характеристики');
@@ -753,7 +753,9 @@ const SkazStorage = (() => {
     revision = payload.revision;
     state = { ...payload.state, theme: state.theme };
     pending = null; message = confirmedTime(payload); status = 'ready'; rememberDraft(); hydrateResources(payload);
-    if(refreshResources)render('resources',{resourceSettled:true,removedItemId});
+    const levelUpdate=levelFrom&&nextStats?{levelFrom}:undefined;
+    if(refreshResources)render('resources',{resourceSettled:true,removedItemId,...levelUpdate});
+    else if(levelUpdate)render(undefined,levelUpdate);
     else render();
   }
   function acceptAdvancement(payload) {
@@ -765,7 +767,11 @@ const SkazStorage = (() => {
       // Reconciliation or a later revision can also include unrelated campaign writes.
       const retainPages=payload.revision===revision+1&&!payload.replayed
         ?[...advancementPages,...advancementCampaignPages]:advancementPages;
-      apply(payload,{retainPages});
+      // A retry can carry a newer snapshot with unrelated edits. Only pass
+      // the old stats when the next revision is exactly one level up.
+      const levelFrom=payload.revision===revision+1&&payload.characterSheet?.level===characterSheet?.level+1
+        ?characterStats:null;
+      apply(payload,{retainPages,levelFrom});
     }
     return true;
   }

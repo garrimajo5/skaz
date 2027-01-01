@@ -3498,6 +3498,50 @@ test('a remote biography change offers comparison before any replacement is arme
  assert.equal(views[2],views[0]);
 });
 
+test('a level updates only unedited numbers while keeping real conflicts and incomplete input',()=>{
+ const h=harness({hash:'#hero'});
+ const rows=h.run(`(()=>{
+  SkazStorage.statsFields=[['con'],['int'],['wis'],['initiative']];
+  const previous={abilities:{con:14,int:12,wis:10},initiative:2};
+  const current={abilities:{con:15,int:13,wis:10},initiative:2};
+  const make=()=>({base:previous,values:{con:'14',int:'12',wis:'15',initiative:'-1'}});
+  const result=[];
+  for(const raw of ['12','13','17','','-']){
+   const edit=make();
+   edit.values.int=raw;
+   applyLevelToSheetDraft(edit,previous,current);
+   result.push([edit.values.con,edit.values.int,edit.values.wis,edit.values.initiative,edit.base.abilities.int,sameSheetStats(edit.base,current)]);
+  }
+  return JSON.stringify([result,previous.abilities,current.abilities]);
+ })()`);
+ assert.deepEqual(JSON.parse(rows),[[
+  ['15','13','15','-1',13,true],
+  ['15','13','15','-1',13,true],
+  ['15','17','15','-1',12,false],
+  ['15','','15','-1',12,false],
+  ['15','-','15','-1',12,false],
+ ],{con:14,int:12,wis:10},{con:15,int:13,wis:10}]);
+});
+
+test('a level never rebases a pending sheet, an older draft or a changed agreement',()=>{
+ const h=harness({hash:'#hero'});
+ const unchanged=h.run(`(()=>{
+  SkazStorage.statsFields=[['con'],['int']];
+  const previous={abilities:{con:14,int:12}};
+  const current={abilities:{con:15,int:13}};
+  const note={ruleAcknowledgements:[{key:'ability:int',note:'Мастер'}]};
+  return [{pending:true},{unconfirmedStats:previous},{confirmInitialStats:true},
+   {reviewChoices:new Map([['ability:int',{}]])},{base:{abilities:{con:14,int:9}}},
+   {base:{...previous,...note}},{}].every((extra,i)=>{
+    const edit={base:previous,values:{con:'14',int:'12'},...extra};
+    const base=edit.base;
+    applyLevelToSheetDraft(edit,previous,i===6?{...current,...note}:current);
+    return edit.base===base&&edit.values.con==='14'&&edit.values.int==='12';
+   });
+ })()`);
+ assert.equal(unchanged,true);
+});
+
 test('a lost sheet reply only advances the base for identical stats including agreements',()=>{
  const h=harness({hash:'#hero'});
  const result=h.run(`(()=>{

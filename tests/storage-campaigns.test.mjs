@@ -2205,6 +2205,26 @@ test('a confirmed advancement updates the active sheet without reading again or 
  assert.equal(h.api.acceptAdvancement({...saved,revision:12}),false);
  assert.equal(h.api.pendingCount(),1);
 });
+test('only an adjacent level passes previous stats to the draft without remounting other screens',async()=>{
+ for(const page of ['hero','spells']){
+  for(const [revision,level,replayed,expected] of [[11,2,false,true],[11,2,true,true],[11,1,false,false],[12,2,true,false],[11,3,false,false]]){
+   const initial={...payload(10),characterSheet:ownSheet(),characterStats:manualStats()};
+   const h=harness(memory(),memory(),async()=>response(initial));
+   h.advancementEnabled();
+   h.document.body.dataset.page=page;
+   await h.api.boot();
+   const old=h.api.stats(),renders=[];
+   h.setRender((change,options)=>renders.push([change,options?.levelFrom]));
+   const stats=manualStats();
+   stats.abilities.int++;
+   assert.equal(h.api.acceptAdvancement({...initial,revision,replayed,
+    characterSheet:{...initial.characterSheet,level},characterStats:stats}),true);
+   assert.deepEqual(renders,[[page==='hero'?undefined:'resources',expected?old:undefined]]);
+   assert.equal(h.api.stats().abilities.int,10);
+  }
+ }
+});
+
 test('advancement updates compatible screens in place after confirmation and reconciliation',async()=>{
  for(const page of ['library','play','spells','inventory','hero']){
   const initial={...payload(10),characterSheet:ownSheet()};
