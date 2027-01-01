@@ -19,7 +19,7 @@ const extraItems=[
  'staff-of-charming','staff-of-frost','staff-of-healing','staff-of-power','staff-of-striking',
  'staff-of-swarming-insects','staff-of-the-magi','staff-of-the-woodlands','staff-of-withering'
 ].map(id=>'srd51:2014:item:'+id);
-const fixture=createQuickAccessFixture({chargedItem:true,extraItems:items?extraItems:[],extraSpells:[...(words?['protection-from-evil-and-good']:[]),'light','fly','resistance','fire-bolt','ray-of-frost','mage-hand']});
+const fixture=createQuickAccessFixture({chargedItem:true,extraItems:items?extraItems:[],extraSpells:[...(words?['protection-from-evil-and-good','hypnotic-pattern']:[]),'light','fly','resistance','fire-bolt','ray-of-frost','mage-hand']});
 const browser=await chromium.launch({
  channel:'msedge',
  ignoreDefaultArgs:scrollbars?['--hide-scrollbars']:[],
@@ -179,6 +179,10 @@ async function checkSpellWords(theme){
     await frame(page);
     assert.ok(await acid.evaluate(el=>document.activeElement===el));
    }
+   const longEffect=page.locator('.play-spell-row[data-id$=":hypnotic-pattern"] .play-focus-summary');
+   assert.match(await longEffect.innerText(),/недееспособность/);
+   assert.ok(await longEffect.evaluate(el=>el.clientWidth>1&&el.scrollWidth<=el.clientWidth+1),
+    'Hypnotic Pattern summary clipped at '+width);
    const measure=()=>row.evaluate(el=>{
     const rect=node=>node.getBoundingClientRect();
     const text=el.querySelector('.play-spell-copy strong + small');
