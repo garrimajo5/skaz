@@ -199,6 +199,60 @@ async function retrySheet(page,store,revision,{delivered,reload}){
  }finally{await page.unroute(sheetEndpoint,interrupt)}
 }
 
+async function checkTextLimit(page,store,writes){
+ const edit=page.locator('#sheet-edit'),save=page.locator('#sheet-save');
+ const story=page.locator('#hero-bio-input-backstory');
+ const goals=page.locator('#hero-bio-input-goals');
+ const number=page.locator('[data-sheet-number=initiative]');
+ const revision=store.read().revision;
+ await edit.tap();
+ const next=(await number.inputValue())==='14'?'15':'14';
+ await number.fill(next);
+ const goal='Вернуть меч '+page.viewportSize().width;
+ await goals.fill(goal);
+ await page.locator('#hero-jump-backstory').tap();
+ await story.focus();
+ await page.keyboard.press('Control+A');
+ const limitText='Начало\n\n'+'я'.repeat(3990)+'🔥';
+ assert.equal(limitText.length,4000);
+ await page.keyboard.insertText(limitText+'Конец');
+ assert.equal(await story.inputValue(),limitText+'Конец');
+ assert.equal(await story.getAttribute('aria-invalid'),'true');
+ const hint=page.locator('#hero-bio-input-backstory-error');
+ assert.match(await hint.textContent(),/4005 из 4000/);
+ await page.locator('#hero-jump-stats').tap();
+ await save.tap();
+ await frame(page);
+ assert.equal(writes.length,0);
+ assert.equal(store.read().revision,revision);
+ await assertSheetFocus(story,'overlong backstory');
+ assert.ok(await hint.evaluate(el=>{
+  const r=el.getBoundingClientRect();
+  return el.contains(document.elementFromPoint(r.left+4,r.bottom-2));
+ }),'hint above navigation');
+ assert.equal(await goals.inputValue(),goal);
+ assert.equal(await number.inputValue(),next);
+ await page.keyboard.press('Control+End');
+ for(let i=0;i<5;i++)await page.keyboard.press('Backspace');
+ assert.equal(await story.inputValue(),limitText);
+ assert.equal(await story.getAttribute('aria-invalid'),null);
+ assert.equal(await hint.textContent(),'');
+ await save.tap();
+ await edit.waitFor();
+ assert.equal(store.read().revision,revision+1);
+ assert.equal(writes.length,1);
+ await page.reload();
+ await edit.tap();
+ assert.equal(await story.inputValue(),limitText);
+ assert.equal(await goals.inputValue(),goal);
+ assert.equal(await number.inputValue(),next);
+ await story.fill(limitText+'!');
+ await page.locator('#sheet-cancel').tap();
+ await edit.waitFor();
+ assert.equal(writes.length,1);
+ assert.equal(store.read().characterBiography.backstory,limitText);
+ console.log(page.viewportSize(),'text limit, correction, one save, reload, cancel OK');
+}
 async function checkAllBlocks(page,store,writes,retry){
  const {width,height}=page.viewportSize();
  const edit=page.locator('#sheet-edit'),save=page.locator('#sheet-save');
@@ -512,7 +566,8 @@ async function checkDelayedSave(page,store,width,writes){
 const away=process.argv[3]==='--away';
 const delayed=away||process.argv[3]==='--delayed';
 const retryBlocks=process.argv[3]==='--retry-blocks';
-const allBlocks=retryBlocks||process.argv[3]==='--all-blocks';
+const textLimit=process.argv[3]==='--text-limit';
+const allBlocks=textLimit||retryBlocks||process.argv[3]==='--all-blocks';
 const large=process.argv[(delayed||allBlocks)?4:3]==='--large-type';
 const store=createFieldFixture();
 const server=createApp(store);
@@ -523,7 +578,7 @@ try{
   for(const [width,height,theme] of [[320,212,'polar'],[375,260,'atlas'],[568,320,'coal'],[420,420,'atlas'],[320,568,'polar']]){
    await checkNumberErrors(browser,width,height,theme);
   }
- }else for(const [width,height,theme] of [[320,568,'polar'],[820,1180,'coal'],[1180,820,'atlas'],[1512,982,'polar']]){
+ }else for(const [width,height,theme] of [...(textLimit?[[320,212,'polar'],[568,320,'coal']]:[]),[320,568,'polar'],[820,1180,'coal'],[1180,820,'atlas'],[1512,982,'polar']]){
   const page=await browser.newPage({viewport:{width,height},hasTouch:true});
   page.setDefaultTimeout(5000);
   const errors=[],writes=[];
@@ -536,7 +591,8 @@ try{
   await edit.waitFor();
   await page.evaluate(()=>document.fonts.ready);
   if(delayed||allBlocks){
-   if(allBlocks){
+   if(textLimit)await checkTextLimit(page,store,writes);
+   else if(allBlocks){
     // Exercise both delivery outcomes with and without a reload.
     const retry=retryBlocks?{delivered:width===320||width===1512,reload:width===820||width===1512}:null;
     await checkAllBlocks(page,store,writes,retry);
