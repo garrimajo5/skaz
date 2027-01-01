@@ -36,6 +36,33 @@ async function checkNarrowName(page,theme){
   });
   assert.ok(state.lines===1&&state.overflow<=1&&(state.gap===null||state.gap>=4),JSON.stringify({theme,width,state}));
  }
+ // Return from HP after the bottom dock and the fixed crest have taken their space.
+ await page.locator('#sheet-edit').tap();
+ const goals=page.locator('#hero-bio-input-goals');
+ const draft='Вернуть потерянное письмо';
+ await goals.fill(draft);
+ for(const width of [320,412]){
+  await page.setViewportSize({width,height:212});
+  await frame(page);
+  await page.locator('#workspace-health').focus();
+  await page.keyboard.press('Shift+Tab');
+  for(const height of [212,568,300,212]){
+   await page.setViewportSize({width,height});
+   await frame(page);
+   await frame(page);
+   const visible=await name.evaluate(el=>{
+    const link=el.closest('a'),box=link.getBoundingClientRect();
+    const x=box.left+box.width/2;
+    return document.activeElement===link&&el.scrollWidth<=el.clientWidth+1&&
+     [box.top+2,box.bottom-2].every(y=>link.contains(document.elementFromPoint(x,y)));
+   });
+   assert.ok(visible,JSON.stringify({theme,mode,width,height,line}));
+   assert.equal(await name.textContent(),line);
+  }
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'workspace-health');
+  assert.equal(await goals.inputValue(),draft);
+ }
 }
 
 const fixture=createQuickAccessFixture({campaignPeople:true});
