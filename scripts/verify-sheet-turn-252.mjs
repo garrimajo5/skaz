@@ -16,7 +16,8 @@ const browser=await chromium.launch({
  ignoreDefaultArgs:['--hide-scrollbars'],
  args:process.argv.includes('--large-type')?['--blink-settings=minimumFontSize=24']:[]
 });
-const delayed=process.argv.includes('--delayed');
+const lost=process.argv.includes('--lost');
+const delayed=lost||process.argv.includes('--delayed');
 async function check(width,height,theme){
  const store=openStore(':memory:',{campaignPeople:true,classAdvancement:true,coinWalletWrites:true});
  const server=createApp(store,{classAdvancement:true,artLibrary});
@@ -41,12 +42,41 @@ async function check(width,height,theme){
    store.setSpell({...command('srd51:2014:spell:'+key),status:'prepared'});
   }
   store.addInventory({...command('srd51:2014:item:potion-of-healing'),quantity:3});
+  if(lost){
+   const {revision,state}=store.read();
+   store.update({mutationId:randomUUID(),expectedRevision:revision,label:'Подготовка',
+    state:{...state,concentration:'Сопротивление',concentrationChecks:[],slots:{...state.slots,1:2}}});
+  }
   await new Promise((ok,fail)=>server.once('error',fail).listen(4337,'127.0.0.1',ok));
   await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
+  // Deliver every command to the server. Drop only the first successful
+  // response for each mutation, including the inverse of the damage.
+  const receipts=new Set(),attempts=[];
+  const verifiedReplays=count=>{
+   assert.equal(receipts.size,count);
+   assert.equal(attempts.length,2*count);
+   for(let i=0;i<attempts.length;i+=2)assert.equal(attempts[i],attempts[i+1]);
+  };
+  const pending=()=>l('#sync-status[data-status=resource-pending][data-state=problem]').waitFor();
+  const resend=async()=>{
+   await tap('#session-menu-trigger');
+   await tap('#resource-send');
+   await ready();
+   await page.keyboard.press('Escape');
+   await frame(page);
+  };
   if(delayed)await page.route('**/api/resources/change',async route=>{
+   const body=route.request().postData();
+   const {mutationId}=JSON.parse(body);
+   attempts.push(body);
+   if(lost&&receipts.has(mutationId))return route.continue();
    const response=await route.fetch();
    received.resolve();
    await gate.promise;
+   if(lost&&response.ok()){
+    receipts.add(mutationId);
+    return route.abort('failed');
+   }
    await route.fulfill({response});
   });
   await page.goto('http://127.0.0.1:4337/#hero');
@@ -78,7 +108,12 @@ async function check(width,height,theme){
   await frame(page);
   if(delayed){
    gate.resolve();
-   await ready();
+   if(lost){
+    await pending();
+    await resend();
+    verifiedReplays(1);
+    assert.equal(store.read().revision,start.revision+1);
+   }else await ready();
   }
   await capture('return');
   const visible=await goals.evaluate(el=>{
@@ -108,7 +143,8 @@ async function check(width,height,theme){
   await l('#play-battle-toggle').waitFor();
   assert.equal(store.read().state.slots[1],slot-1);
   assert.equal(store.read().revision,start.revision+2);
-  assert.deepEqual(writes,['/api/resources/change','/api/character-biography']);
+  const resource='/api/resources/change';
+  assert.deepEqual(writes,[resource,...(lost?[resource]:[]),'/api/character-biography']);
   // A visit through a third tab must not resurrect the old scroll position.
   await nav('hero');
   await tap('#sheet-edit');
@@ -158,8 +194,58 @@ async function check(width,height,theme){
   await l('#sheet-edit').waitFor();
   assert.equal(store.read().revision,start.revision+2);
   assert.equal(store.read().characterBiography.goals,'Защитить замок');
+  if(lost){
+   // Exhaust the last slot and reload after commit but before the receipt.
+   await nav('play');
+   await tap('[data-play-cast$=":magic-missile"]');
+   await pending();
+   assert.equal(store.read().state.slots[1],0);
+   await page.reload();
+   await ready();
+   verifiedReplays(2);
+   const end=store.read();
+   assert.equal(end.revision,start.revision+3);
+   assert.equal(end.state.slots[1],0);
+   assert.deepEqual(end.context,start.context);
+   await nav('hero');
+   await tap('#sheet-edit');
+   assert.equal(await number.inputValue(),next);
+   assert.equal(await goals.inputValue(),'Защитить замок');
+   await tap('#hero-jump-goals');
+   await goals.fill('Держать ворота');
+   await nav('play');
+   await tap('#workspace-health');
+   await tap('#hp-damage');
+   await l('#hp-value').fill('3');
+   await l('#hp-value').press('Enter');
+   await pending();
+   assert.equal(store.read().state.hp,start.state.hp-3);
+   assert.equal(store.read().state.concentrationChecks.length,1);
+   await nav('hero');
+   await tap('#toast.show #undo');
+   await pending();
+   assert.equal(store.read().state.hp,start.state.hp);
+   await resend();
+   verifiedReplays(4);
+   assert.equal(store.read().revision,start.revision+5);
+   assert.equal(store.read().state.concentration,start.state.concentration);
+   assert.deepEqual(store.read().state.concentrationChecks,[]);
+   assert.equal(await l('[data-concentration-answer]:visible').count(),0);
+   assert.equal(store.read().state.slots[1],0);
+   assert.equal(await goals.inputValue(),'Держать ворота');
+   await tap('#sheet-cancel');
+   await l('#sheet-edit').waitFor();
+   const final=store.read();
+   assert.deepEqual(final.context,start.context);
+   assert.equal(final.sessionNumber,start.sessionNumber);
+   assert.deepEqual(final.session,start.session);
+   assert.equal(final.characterBiography.goals,'Защитить замок');
+   assert.equal(final.state.hp,start.state.hp);
+   assert.equal(final.revision,start.revision+5);
+   assert.equal(writes.length,9);
+  }
   assert.deepEqual(errors,[]);
-  console.log(width,height,theme,{delayed},'turn, draft selection, round and indirect return OK');
+  console.log(width,height,theme,{delayed,lost},'turn, draft selection, round and indirect return OK');
  }finally{
   gate.resolve();
   await page.close();
