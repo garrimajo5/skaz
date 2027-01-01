@@ -3363,7 +3363,7 @@ function readingFocusGroup(target){
  }
  if(target.dataset?.campaignAction==='reload')return target.closest('#campaign-notice');
  if(target.matches?.(catalogDisplayControls))return target.closest('.catalog-kinds, .catalog-display-controls');
- if(target.id==='campaign-query'||target.id==='campaign-transfer-file'||target.matches?.(':is(#personal-quest-search, #personal-spell-search, #inventory-page .inventory-search) :is(input,select), [data-personal-step]'))return target.closest('label');
+ if(target.id==='campaign-query'||target.id==='campaign-transfer-file'||target.matches?.(':is(#personal-quest-search, #personal-spell-search, #inventory-page .inventory-search) :is(input,select), #catalog-search input[name=q], [data-personal-step]'))return target.closest('label');
  if(target.matches?.('#campaign-card-history-entries summary, #personal-quest-results summary'))return target.closest('details[open]');
  if(target.matches?.('#personal-quest-results h3[tabindex]'))return target.closest('.quest-card-heading');
  if(target.dataset?.campaignAction==='person-open')return target.closest('article');

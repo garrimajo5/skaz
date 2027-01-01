@@ -4,7 +4,8 @@ import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
 const [pkg,mode,...extra]=process.argv.slice(2);
-if(!pkg||extra.length||mode&&!['--large-type','--draft','--queued','--queued-large'].includes(mode))throw Error('Usage: node scripts/verify-magic-keys-252.mjs PLAYWRIGHT_PACKAGE [--large-type|--draft|--queued|--queued-large]');
+if(!pkg||extra.length||mode&&!['--large-type','--draft','--queued','--queued-large','--ime','--ime-large'].includes(mode))throw Error('Usage: node scripts/verify-magic-keys-252.mjs PLAYWRIGHT_PACKAGE [--large-type|--draft|--queued|--queued-large|--ime|--ime-large]');
+const ime=mode==='--ime'||mode==='--ime-large';
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const change=origin+'/api/resources/change';
@@ -142,6 +143,7 @@ async function checkDraft(browser,width,height,theme,{lost,filter,queued=false,m
   const value=await control.inputValue();
   if(filter)assert.notEqual(value,'');
   else assert.equal(value,'Тишина');
+  let composing=false;
   const inspect=async stage=>{
    await frame(p);
    const report=await control.evaluate(el=>{
@@ -154,7 +156,7 @@ async function checkDraft(browser,width,height,theme,{lost,filter,queued=false,m
     return {clear,edit:[document.activeElement===el,visible,el.value,el.selectionStart,el.selectionEnd,el.selectionDirection],
      position:[scrollY,r.top,r.bottom]};
    });
-   assert.deepEqual(report.edit,[true,true,value,...(filter?[undefined,undefined,undefined]:[5,6,'backward'])],stage);
+   assert.deepEqual(report.edit,[true,true,value,...(filter?[undefined,undefined,undefined]:composing?[6,6,'forward']:[5,6,'backward'])],stage);
    assert.ok(report.clear,stage+' first caption covered');
    return report.position;
   };
@@ -180,6 +182,12 @@ async function checkDraft(browser,width,height,theme,{lost,filter,queued=false,m
    await undo.tap();
    assert.deepEqual(await inspect('queued'),position);
    assert.equal(commands.length,1,'inverse sent before acknowledgement');
+  }
+  const cdp=ime?await p.context().newCDPSession(p):null;
+  if(cdp){
+   await cdp.send('Input.imeSetComposition',{text:'а',selectionStart:1,selectionEnd:1});
+   composing=true;
+   assert.deepEqual(await inspect('candidate'),position,'IME moved the search field');
   }
   release();
   if(lost){
@@ -211,7 +219,16 @@ async function checkDraft(browser,width,height,theme,{lost,filter,queued=false,m
    });
    assert.equal(covered,false,'slot receipt hides a filter caption');
   }
-  if(filter){
+  if(cdp){
+   await cdp.send('Input.insertText',{text:'ы'});
+   assert.equal(await q.inputValue(),'Тишины');
+   await frame(p);
+   assert.deepEqual(await q.evaluate(el=>{
+    const rect=el.getBoundingClientRect();
+    return [scrollY,rect.top,rect.bottom];
+   }),position,'Committing a suggestion moved the search field');
+   await cdp.detach();
+  }else if(filter){
    await p.keyboard.press('ArrowUp');
    assert.notEqual(await control.inputValue(),value);
    assert.equal(await q.inputValue(),'Тишина');
@@ -239,10 +256,12 @@ async function checkDraft(browser,width,height,theme,{lost,filter,queued=false,m
  }
 }
 
-const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),ignoreDefaultArgs:['--hide-scrollbars'],args:mode==='--large-type'||mode==='--queued-large'?['--blink-settings=minimumFontSize=24']:[]});
+const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),ignoreDefaultArgs:['--hide-scrollbars'],args:mode==='--large-type'||mode==='--queued-large'||mode==='--ime-large'?['--blink-settings=minimumFontSize=24']:[]});
 try{
  for(const [w,h,t] of [[320,568,'polar'],[568,320,'atlas'],[390,844,'coal'],[744,1133,'atlas'],[1133,744,'coal'],[1512,982,'polar']]){
-  if(mode?.startsWith('--queued')){
+  if(ime){
+   for(const lost of [0,1,2])await checkDraft(browser,w,h,t,{queued:true,lost});
+  }else if(mode?.startsWith('--queued')){
    for(const manual of [false,true]){
     for(const lost of [0,1,2])await checkDraft(browser,w,h,t,{queued:true,manual,lost});
    }

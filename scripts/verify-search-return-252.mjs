@@ -4,12 +4,13 @@ import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {frame,resizeVisibleArea} from './summon-viewport-252.mjs';
 
-const [pkg,mode]=process.argv.slice(2);
-if(!pkg||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-search-return-252.mjs PLAYWRIGHT_PACKAGE [--large-type]');
+const [pkg,...args]=process.argv.slice(2);
+const ime=args.includes('--ime');
+if(!pkg||args.some(a=>!['--large-type','--ime'].includes(a)))throw Error('Usage: node scripts/verify-search-return-252.mjs PLAYWRIGHT_PACKAGE [--ime] [--large-type]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const engine=process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'};
-const browser=await chromium.launch({...engine,ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]});
+const browser=await chromium.launch({...engine,ignoreDefaultArgs:['--hide-scrollbars'],args:args.includes('--large-type')?['--blink-settings=minimumFontSize=24']:[]});
 
 async function selectWord(input,text){
  await input.fill(text);
@@ -26,6 +27,32 @@ async function tabTo(page,input,text){
  assert.equal(await active(),true);
  await frame(page);
  await checkWord(input,text);
+}
+async function verifyCandidate(page,field,name){
+ const cdp=await page.context().newCDPSession(page);
+ const inspect=()=>field.evaluate(el=>{
+  const b=el.getBoundingClientRect();
+  const hit=(x,y)=>document.elementFromPoint(x,y)===el;
+  const label=el.closest('label');
+  const range=document.createRange();
+  range.selectNodeContents(label.firstChild);
+  const title=range.getBoundingClientRect();
+  return {focus:el===document.activeElement,
+   clear:hit(b.left+6,b.top+6)&&hit(b.right-6,b.bottom-6),
+   title:label.contains(document.elementFromPoint(title.left+4,title.top+title.height/2)),
+   position:[scrollY,b.top,b.bottom]};
+ });
+ try{
+  const before=await inspect();
+  assert.ok(before.focus&&before.clear&&before.title,name+' '+JSON.stringify(before));
+  await cdp.send('Input.imeSetComposition',{text:'огня',selectionStart:4,selectionEnd:4});
+  await frame(page);
+  assert.deepEqual(await inspect(),before,name+' candidate');
+  await cdp.send('Input.insertText',{text:'света'});
+  await frame(page);
+  assert.equal(await field.inputValue(),'Луч света');
+  assert.deepEqual(await inspect(),before,name+' commit');
+ }finally{await cdp.detach()}
 }
 async function verify(theme,width,height,returnWidth,returnHeight){
  const game=createQuickAccessFixture({campaignPeople:true,quests:[{title:'Встреча у реки',description:'',status:'active',steps:[]}],secondBook:{name:'Лира',spells:['light']}});
@@ -59,6 +86,28 @@ async function verify(theme,width,height,returnWidth,returnHeight){
   await page.goto(origin+'/#play');
   await l('#sync-status[data-state=ready]').waitFor();
   const before=await (await fetch(origin+'/api/workspace')).json();
+  if(ime){
+   const targets=[
+    ['magic',magic,book],
+    ['people',async()=>{await roster();await waitList()},people],
+    ['quests',()=>nav.locator('[data-page=quests]').tap(),l('#personal-quest-search input[name=q]')],
+    ['library',()=>nav.locator('[data-page=library]').tap(),l('#catalog-search input[name=q]')],
+    ['inventory',()=>nav.locator('[data-page=inventory]').tap(),l('#inventory-query')]
+   ];
+   for(const [name,open,field] of targets){
+    await page.setViewportSize({width,height});await frame(page);
+    await open();await field.waitFor();
+    await field.tap();
+    await selectWord(field,'Луч огня');
+    await frame(page);
+    await page.setViewportSize({width:returnWidth,height:returnHeight});await frame(page);
+    await verifyCandidate(page,field,name);
+   }
+   assert.deepEqual(errors,[]);
+   assert.equal((await (await fetch(origin+'/api/workspace')).json()).revision,before.revision);
+   console.log(theme,width,height,returnWidth,returnHeight,'5 searches IME OK');
+   return;
+  }
   await magic();
   await selectWord(book,'Луч огня');
   await page.setViewportSize({width,height});await frame(page);
