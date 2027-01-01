@@ -3560,6 +3560,29 @@ test('biography replacement captures the scroll offset before detaching the edit
  assert.deepEqual(JSON.parse(restored),[[320,335,'backward'],310]);
 });
 
+test('manual reading follows only the matching biography draft, caret and scroll',()=>{
+ const h=harness({hash:'#hero'});
+ const result=h.run(`
+  const field={value:'Гавань',scrollTop:12,selectionStart:2,selectionEnd:4,selectionDirection:'backward'};
+  restoreBiographyLine(field,{readingAt:2});
+  const cursor=biographyCursor(field);
+  const next={...field,scrollTop:0};
+  restoreBiographyScroll(next,cursor);
+  const initialReading=readingBiographyAt(next);
+  const cleared=[];
+  for(const change of [{selectionDirection:'forward'},{value:'Другой'},{scrollTop:5}]){
+   const el={...field};
+   restoreBiographyLine(el,cursor);
+   Object.assign(el,change);
+   cleared.push(readingBiographyAt(el));
+   Object.assign(el,field);
+   cleared.push(readingBiographyAt(el));
+  }
+  JSON.stringify([initialReading,next.scrollTop,cleared,readingBiographyAt(field)]);
+ `);
+ assert.deepEqual(JSON.parse(result),[2,12,[null,null,null,null,null,null],2]);
+});
+
 test('resize restores a blurred line only once for the same unchanged editor',()=>{
  const h=harness({hash:'#hero'});
  const effects=h.run(`

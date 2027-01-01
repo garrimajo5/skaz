@@ -144,6 +144,12 @@ async function checkDamage(p,l,w,h,read,post,outcome){
     el.contains(document.elementFromPoint(r.left+r.width/2,y));
   }),w+' damage target '+label);
  }
+ async function keyboardAt(width,height,field,label){
+  await p.setViewportSize({width,height});
+  await resizeVisibleArea(p,Math.max(168,Math.floor(height*.5)),24);
+  await checkTarget(field,label);
+  assert.ok(await field.evaluate(el=>document.activeElement===el),label);
+ }
  async function visitMagic(recover){
   await l('#hero-jump-goals').press('Enter');
   await p.keyboard.press('Tab');
@@ -161,8 +167,10 @@ async function checkDamage(p,l,w,h,read,post,outcome){
    const field=await search.elementHandle();
    await resizeVisibleArea(p,Math.max(190,Math.floor(w*.56)),32);
    await checkTarget(search,'search pending');
+   await keyboardAt(w,h,search,'search rotated');
    await recover();
    await checkTarget(search,'search ready');
+   await keyboardAt(h,w,search,'search returned');
    assert.deepEqual(await field.evaluate(el=>[el===document.activeElement,el.value,el.selectionStart,el.selectionEnd]),
     [true,'Луч огня',4,8]);
    await p.keyboard.insertText('холода');
@@ -177,6 +185,14 @@ async function checkDamage(p,l,w,h,read,post,outcome){
   assert.deepEqual(await goals.evaluate(el=>[el===document.activeElement,el.selectionStart,el.selectionEnd,el.selectionDirection]),
    [true,goal.length-3,goal.length,'backward']);
   await checkTarget(goals,'goals');
+  for(const [width,height] of [[h,w],[w,h],[h,w]]){
+   await keyboardAt(width,height,goals,'goals keyboard');
+   await checkTarget(l('#sheet-cancel'),'cancel keyboard');
+   await checkTarget(l('#sheet-save'),'save keyboard');
+   assert.deepEqual(await goals.evaluate(el=>[el.selectionStart,el.selectionEnd,el.selectionDirection]),
+    [goal.length-3,goal.length,'backward']);
+  }
+  await resizeVisibleArea(p,null,null);
   await assertDraft();
  }
  async function submit(action,undo=false){

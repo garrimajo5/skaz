@@ -703,6 +703,7 @@ function editingTextareaEnd(field){
  return caret>=field.value.length-1;
 }
 function revealTextareaLine(field,before){
+ if(before.readingAt!=null&&before.readingAt===textareaCaret(field))return before.readingAt;
  if(before.nearEnd&&editingTextareaEnd(field))field.scrollTop=field.scrollHeight;
  else return restoreTextareaLine(field,before.layout);
 }
@@ -725,16 +726,30 @@ function resizeDialogTextarea(){
  if(!previous||field.readOnly||field.disabled||(window.visualViewport?.scale??1)!==1)return;
  const layout=textareaLayout(field);
  if(previous.layout.width===layout.width&&previous.layout.height===layout.height)return;
- const readingAt=previous.readingAt===textareaCaret(field)?previous.readingAt:revealTextareaLine(field,previous);
+ const readingAt=revealTextareaLine(field,previous);
  dialogTextareaLayouts.set(field,{layout:textareaLayout(field),nearEnd:textareaEndGap(field)!=null,readingAt});
 }
 
+// A wider sheet can briefly expose the caret while the player is reading
+// another line. Keep that intent across rotations and remounts of this draft.
+const biographyReading=new WeakMap();
+function readingBiographyAt(field){
+ const saved=biographyReading.get(field);
+ if(!saved)return;
+ if(saved.caret===textareaCaret(field)&&saved.scroll===field.scrollTop&&saved.value===field.value)return saved.caret;
+ biographyReading.delete(field);
+}
+function restoreBiographyLine(field,before){
+ const caret=revealTextareaLine(field,before);
+ if(caret==null)biographyReading.delete(field);
+ else biographyReading.set(field,{caret,scroll:field.scrollTop,value:field.value});
+}
 function biographyCursor(field){
  if(!field)return null;
  const {selectionStart,selectionEnd,selectionDirection,scrollTop}=field;
  const endGap=field.value&&editingTextareaEnd(field)?textareaEndGap(field):null;
  const layout=field.clientWidth&&field.value&&!editingTextareaEnd(field)?textareaLayout(field):null;
- return {selectionStart,selectionEnd,selectionDirection,scrollTop,endGap,layout};
+ return {selectionStart,selectionEnd,selectionDirection,scrollTop,endGap,layout,readingAt:readingBiographyAt(field)};
 }
 // Positions belong to the current in-memory draft, never to a field name alone.
 function rememberBiographyPosition(draft,id){
@@ -775,7 +790,7 @@ function applyBiographyCursor(field,cursor){
 function restoreBiographyScroll(field,cursor){
  // Refocusing a restored draft must not scroll through its bottom padding.
  field.scrollTop=cursor.endGap==null?cursor.scrollTop:field.scrollHeight-field.clientHeight-cursor.endGap;
- restoreTextareaLine(field,cursor.layout);
+ restoreBiographyLine(field,cursor);
 }
 function focusBiographyField(field,cursor){
  if(!field||field.readOnly)return;
@@ -2957,7 +2972,7 @@ function rememberHeroFocusView(){
  const nearEnd=field.matches('textarea')&&textareaEndGap(field)!=null;
  const visible=rect.top<view.bottom&&rect.bottom>view.top;
  const layout=visible&&field.matches('textarea')?textareaLayout(field):null;
- heroFocusView={...view,visible,nearEnd,layout,jump:visible&&!view.toolbar?visibleHeroJump(field):null};
+ heroFocusView={...view,visible,nearEnd,layout,readingAt:readingBiographyAt(field),jump:visible&&!view.toolbar?visibleHeroJump(field):null};
 }
 // A blurred editor no longer receives the focused resize callback when
 // the keyboard closes. Release only limits imposed by that keyboard.
@@ -3007,7 +3022,7 @@ function restoreHeroFocusAfterResize(){
     const {field}=view;
     revealHeroEditor(view);
     // Wrapping changes the last line's offset. Keep it visible only while editing there.
-    revealTextareaLine(field,before);
+    restoreBiographyLine(field,before);
    }else if(view.toolbar){
     revealHeroSectionButton(view.field);
     // Keep both rows together when they fit above the bottom navigation.

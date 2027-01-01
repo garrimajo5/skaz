@@ -185,6 +185,56 @@ async function checkSheetInsets(theme,sizes){
   console.log(theme,sizes.length*3*9*2,'sheet insets OK');
  }finally{await page.close()}
 }
+async function checkReading(theme,route){
+ const narrow={width:390,height:844},wide={width:844,height:390};
+ const page=await browser.newPage({viewport:narrow,hasTouch:true});
+ page.setDefaultTimeout(5000);
+ const revision=store.read().revision;
+ try{
+  await openSheet(page,theme);
+  const field=page.locator('#hero-bio-input-backstory');
+  await page.locator('#hero-jump-backstory').press('Enter');
+  await page.locator('#sheet-edit').press('Enter');
+  const text='Маяк над бухтой, путники прошли мимо большой башни, а потом поднялись к воротам. '.repeat(24);
+  await field.fill(text);
+  await field.press('Control+Home');
+  // Move just beyond the narrow editor, but still inside the first wide screen.
+  const lines=await field.evaluate(el=>Math.floor(el.clientHeight/parseFloat(getComputedStyle(el).lineHeight))+1);
+  for(let i=0;i<lines;i++)await field.press('ArrowDown');
+  await frame(page);
+  const scroll=()=>field.evaluate(el=>el.scrollTop);
+  const caret=await field.evaluate(el=>el.selectionStart);
+  assert.ok(await scroll()>0);
+  await field.evaluate(el=>el.scrollTop=0);
+  await frame(page);
+  if(route!=='focused'){
+   await page.locator('#hero-jump-goals').press('Enter');
+   await page.keyboard.press('Tab');
+   assert.ok(await page.locator('#hero-bio-input-goals').evaluate(el=>el===document.activeElement));
+  }
+  for(const size of [wide,narrow]){
+   if(route==='magic')await page.locator('nav:visible [data-page=spells]:visible').tap();
+   await page.setViewportSize(size);
+   await frame(page);
+   if(route==='magic')await page.locator('#workspace-hero-link').tap();
+   await field.waitFor();
+   await frame(page);
+   assert.deepEqual(await field.evaluate(el=>[el.value,el.selectionStart,el.scrollTop]),[text,caret,0],route+' '+size.width);
+  }
+  if(route==='focused'){
+   await page.setViewportSize(wide);
+   await frame(page);
+   await page.keyboard.insertText('!');
+   await page.setViewportSize(narrow);
+   await frame(page);
+   assert.equal(await field.inputValue(),text.slice(0,caret)+'!'+text.slice(caret));
+   assert.ok(await scroll()>0,'resume caret tracking');
+  }
+  assert.equal(store.read().revision,revision);
+  console.log(theme,route,'read and rotate OK');
+ }finally{await page.close()}
+}
+
 async function check(theme,wrapped,manual){
  const page=await browser.newPage({viewport:{width:820,height:1180},hasTouch:true});
  page.setDefaultTimeout(5000);
@@ -232,6 +282,9 @@ async function check(theme,wrapped,manual){
 }
 try{
  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
+ await checkReading('polar','focused');
+ await checkReading('coal','idle');
+ await checkReading('atlas','magic');
  await check('polar',false,false);
  await check('atlas',true,false);
  await check('coal',true,true);
