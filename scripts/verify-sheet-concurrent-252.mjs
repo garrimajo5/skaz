@@ -9,6 +9,22 @@ const origin='http://127.0.0.1:4337';
 const endpoint=origin+'/api/character-biography';
 const large=process.argv.includes('--large-type');
 
+async function checkChoice(page,id,width,height){
+ await page.setViewportSize({width,height});
+ await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
+ const result=await page.locator('#'+id).evaluate(button=>{
+  const box=button.getBoundingClientRect(),content=button.closest('#dialog-content')??document.documentElement;
+  const bounds=content===document.documentElement?{top:document.querySelector('.hero-toolbar').getBoundingClientRect().bottom,bottom:innerHeight}:content.getBoundingClientRect();
+  const style=getComputedStyle(button);
+  const ring=Math.max(0,parseFloat(style.outlineWidth)+parseFloat(style.outlineOffset));
+  const visible=[box.top+2,box.bottom-2].every(y=>[box.left+8,box.right-8].every(x=>button.contains(document.elementFromPoint(x,y))));
+  return {focused:button===document.activeElement,visible,
+   fits:box.top-ring>=bounds.top-1&&box.bottom+ring<=bounds.bottom+1,
+   overflow:content.scrollWidth>content.clientWidth+1};
+ });
+ assert.deepEqual(result,{focused:true,visible:true,fits:true,overflow:false},id+' at '+width+'×'+height+' '+JSON.stringify(result));
+}
+
 async function check(browser,width,height,theme,reset,overlap){
  const store=createFieldFixture(),server=createApp(store);
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
@@ -68,6 +84,13 @@ async function check(browser,width,height,theme,reset,overlap){
   await page.locator('#hero-compare-goals').waitFor();
   assert.equal(await page.locator('#toast.show').filter({hasText:'Нет связи'}).count(),0);
   assert.equal(await goals.inputValue(),localGoal);
+  // Changing orientation while comparing text must not hide the focused choice behind the toolbar.
+  await page.keyboard.press('Tab');
+  await checkChoice(page,'hero-replace-goals',320,212);
+  await page.keyboard.press('Tab');
+  await checkChoice(page,'hero-bio-keep-goals',320,212);
+  await checkChoice(page,'hero-bio-keep-goals',height,width);
+  await checkChoice(page,'hero-bio-keep-goals',width,height);
   if(overlap){
    await page.locator('#hero-replace-goals').tap();
    await page.locator('#hero-bio-overwrite-goals').tap();
@@ -80,7 +103,16 @@ async function check(browser,width,height,theme,reset,overlap){
   assert.match(list,/Скорость/);
   assert.equal(list.includes('Инициатива'),overlap);
   if(overlap)assert.ok(list.includes('у тебя '+localNumber));
-  await page.locator('#sheet-keep-draft').tap();
+  // Tab before rotating. An automated tap would silently scroll a clipped choice back into view.
+  await page.keyboard.press('Tab');
+  await checkChoice(page,'sheet-refresh-stats',width,height);
+  await checkChoice(page,'sheet-refresh-stats',568,212);
+  await checkChoice(page,'sheet-refresh-stats',320,212);
+  await page.keyboard.press('Tab');
+  await checkChoice(page,'sheet-keep-draft',320,212);
+  await checkChoice(page,'sheet-keep-draft',height,width);
+  await checkChoice(page,'sheet-keep-draft',width,height);
+  await page.keyboard.press('Enter');
   await dialog.waitFor({state:'hidden'});
   assert.equal(await number.inputValue(),localNumber);
   await save.tap();
