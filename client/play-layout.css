@@ -935,14 +935,14 @@ body[data-theme="polar"] .play-effects {
  }
 }
 
-/* At minimum font size 24px, a four-line shortcut can leave less than
-   one editable line between the sticky toolbar and the bottom navigation. */
-@media (max-width: 420px) and (max-height: 349px) {
- .hero-toolbar .profile-sections button {
-  display:-webkit-box;
-  -webkit-box-orient:vertical;
-  -webkit-line-clamp:2;
-  overflow:hidden;
+/* The crest, level button and editor share one row above the keyboard. */
+.hero-toolbar .profile-sections .section-short { display:none; position:relative; }
+.hero-toolbar .profile-sections button span { pointer-events:none; }
+@media (max-width:699px) {
+ .hero-toolbar .profile-sections { container:hero-sections / inline-size; }
+ @container hero-sections (max-width:225px) {
+  .hero-toolbar .profile-sections .section-full { display:none; }
+  .hero-toolbar .profile-sections .section-short { display:inline; }
  }
 }
 

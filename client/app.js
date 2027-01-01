@@ -397,8 +397,12 @@ async function sheetAction(action,approved){
 }
 function heroSectionNavigation(){
  const sections=[['stats','Характеристики'],...Object.entries(SkazCharacterBiography.fields)];
- return '<nav class="profile-sections" aria-label="Блоки персонажа">'+sections.map(([id,label])=>
-  '<button type="button" id="hero-jump-'+id+'" aria-controls="hero-block-'+id+'" data-hero-section="'+id+'">'+label+'</button>').join('')+'</nav>';
+ const short={stats:'Хар-ки',alignment:'Миров.',appearance:'Облик',allies:'Союзы',bonds:'Связи',flaws:'Слаб.',backstory:'Истоки'};
+ return '<nav class="profile-sections" aria-label="Блоки персонажа">'+sections.map(([id,label])=>{
+  const text=short[id]?'<span class="section-full">'+label+'</span><span class="section-short">'+short[id]+'<span class="visually-hidden"> — '+label+'</span></span>':label;
+  return '<button type="button" id="hero-jump-'+id+'" aria-controls="hero-block-'+id+'" data-hero-section="'+id
+   +'" title="'+label+'">'+text+'</button>';
+ }).join('')+'</nav>';
 }
 function biographyButton(id,action,icon,label,disabled=false){
  return '<button type="button" id="hero-bio-'+action+'-'+id+'" data-biography-action="'+action+'" data-biography-field="'+id

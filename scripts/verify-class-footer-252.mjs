@@ -585,12 +585,26 @@ try{
   await frame();
   const split=await links.evaluateAll(list=>list.flatMap(button=>{
    const range=document.createRange();
-   range.selectNodeContents(button);
+   const variants=[...button.children].filter(el=>el.getClientRects().length);
+   const full=button.querySelector('.section-full')?.textContent??button.textContent;
+   if(button.title!==full||
+      (button.children.length&&variants.length!==1))return [full];
+   // Count the visible text lines, without the inline element's own rectangle.
+   const visible=variants[0]??button;
+   range.selectNodeContents(visible.firstChild);
    const lines=range.getClientRects().length;
-   const label=button.textContent.trim();
-   return lines>(label.includes(' ')?2:1)||button.scrollWidth>button.clientWidth+1?[label]:[];
+   const label=visible.firstChild.textContent.trim();
+   return !label||!lines||lines>(label.includes(' ')?2:1)||button.scrollWidth>button.clientWidth+1||
+    button.scrollHeight>button.clientHeight+1?[label]:[];
   }));
   assert.deepEqual(split,[],`section labels at ${width}×${height}`);
+  const names=await links.evaluateAll(list=>list.map(button=>{
+   const short=button.querySelector('.section-short');
+   return short?.getClientRects().length?short.firstChild.textContent+' — '+button.title:button.title;
+  }));
+  for(const name of names){
+   assert.equal(await page.getByRole('navigation',{name:'Блоки персонажа'}).getByRole('button',{name,exact:true}).count(),1,name);
+  }
   await links.last().press('Enter');
   await frame();
   assert.ok(await level.evaluate(hit),'pinned level control');
@@ -706,7 +720,7 @@ try{
  assert.equal((await position()).top,0,'one extra line must not pull the reader back down');
  await draft.fill('Вернуться к маяку');
  const sectionButtons=page.locator('.hero-toolbar button');
- assert.equal(await sectionButtons.count(),10);
+ assert.equal(await sectionButtons.count(),12);
  for(const action of await sectionButtons.all()){
   const id=await action.getAttribute('id');
   await resize(1512,982);
@@ -729,6 +743,9 @@ try{
   await resize(320,568);
   assert.equal(await page.evaluate(()=>document.activeElement.id),id);
  }
+ await level.focus();
+ await frame();
+ assert.ok(await level.evaluate(hit));
  await page.keyboard.press('Enter');
  await nav.waitFor();
  await page.keyboard.press('Escape');
