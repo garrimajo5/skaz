@@ -1,4 +1,4 @@
-import {resizeVisibleArea} from './summon-viewport-252.mjs';
+import {frame,resizeVisibleArea} from './summon-viewport-252.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
@@ -11,6 +11,38 @@ const browser=await chromium.launch({
  ...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),
  ignoreDefaultArgs:['--hide-scrollbars'],args:large?['--blink-settings=minimumFontSize=24']:[]
 });
+async function checkPannedField(page,id,height){
+ const numeric=id==='initiative';
+ const field=page.locator(numeric?'[data-sheet-number=initiative]':'#hero-bio-input-'+id);
+ if(numeric)await field.tap();
+ else await page.locator('#hero-jump-'+id).press('Enter');
+ const draft=numeric?'13':'Север';
+ await field.fill(draft);
+ await frame(page);
+ const size=()=>field.evaluate(el=>el.clientHeight);
+ const initial=await size();
+ await resizeVisibleArea(page,180,0);
+ await resizeVisibleArea(page,180,24,'scroll');
+ await frame(page);
+ const state=await field.evaluate(el=>{
+  const r=el.getBoundingClientRect(),v=visualViewport;
+  const top=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom;
+  const bottom=Math.min(v.offsetTop+v.height,document.querySelector('.bottomnav').getBoundingClientRect().top);
+  return {focus:el===document.activeElement,above:r.top-top,below:bottom-r.bottom};
+ });
+ // Scroll positions round to CSS pixels while DOMRects can be fractional.
+ assert.ok(state.focus&&state.above>-1&&state.below>-1,JSON.stringify({id,state,size:page.viewportSize()}));
+ assert.equal(await field.inputValue(),draft);
+ if(!numeric){
+  await page.keyboard.type('!');
+  assert.equal(await field.inputValue(),draft+'!');
+ }
+ await page.locator('#sheet-save').focus();
+ await resizeVisibleArea(page,180,0,'scroll');
+ if(!numeric&&height<=228)assert.equal(await size(),initial,'release on scroll '+id);
+ await resizeVisibleArea(page,null,null);
+ if(!numeric)assert.equal(await size(),initial,'release on resize '+id);
+}
 async function check(classAdvancement){
  const store=openStore(':memory:',{campaignPeople:true,classAdvancement,coinWalletWrites:true});
  const server=createApp(store,{classAdvancement});
@@ -80,6 +112,7 @@ async function check(classAdvancement){
      assert.ok(state.top>=0&&state.bottom<=180&&state.hit,JSON.stringify({width,height,id,state}));
     }
     await resizeVisibleArea(page,null,null);
+    for(const id of ['goals','backstory','initiative'])await checkPannedField(page,id,height);
     await page.locator('#sheet-cancel').tap();
     await edit.waitFor();
    }
