@@ -587,17 +587,24 @@ try{
    const range=document.createRange();
    const variants=[...button.children].filter(el=>el.getClientRects().length);
    const full=button.querySelector('.section-full')?.textContent??button.textContent;
-   if(button.getAttribute('aria-label')!==full||button.title!==full||
+   if(button.title!==full||
       (button.children.length&&variants.length!==1))return [full];
    // Count the visible text lines, without the inline element's own rectangle.
    const visible=variants[0]??button;
-   range.selectNodeContents(visible);
+   range.selectNodeContents(visible.firstChild);
    const lines=range.getClientRects().length;
-   const label=visible.textContent.trim();
+   const label=visible.firstChild.textContent.trim();
    return !label||!lines||lines>(label.includes(' ')?2:1)||button.scrollWidth>button.clientWidth+1||
     button.scrollHeight>button.clientHeight+1?[label]:[];
   }));
   assert.deepEqual(split,[],`section labels at ${width}×${height}`);
+  const names=await links.evaluateAll(list=>list.map(button=>{
+   const short=button.querySelector('.section-short');
+   return short?.getClientRects().length?short.firstChild.textContent+' — '+button.title:button.title;
+  }));
+  for(const name of names){
+   assert.equal(await page.getByRole('navigation',{name:'Блоки персонажа'}).getByRole('button',{name,exact:true}).count(),1,name);
+  }
   await links.last().press('Enter');
   await frame();
   assert.ok(await level.evaluate(hit),'pinned level control');
