@@ -538,7 +538,8 @@ function refreshAroundBiography(root,field,markup){
    }
    if(live.matches('.hero-biography')){
     shell.style.removeProperty('padding-block-end');
-    shell.classList.remove('compact-comparisons');
+    // Viewport-only state is recomputed by syncHeroKeyboardSpace.
+    shell.classList.remove('compact-comparisons','has-sheet-keyboard');
    }
    if(shell.getAttribute('style')==='')shell.removeAttribute('style');
    if(!shell.isEqualNode(next.cloneNode(false)))return false;

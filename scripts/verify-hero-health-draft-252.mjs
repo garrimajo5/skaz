@@ -305,6 +305,30 @@ async function checkDamage(p,l,w,h,read,post,outcome){
    await visitMagic(cancelledEarly?null:recover);
    if(!cancelledEarly)return;
   }
+  if(outcome==='save'){
+   // An acknowledgement may arrive while the player is still typing.
+   await l('#hero-jump-goals').press('Enter');
+   await p.keyboard.press('Tab');
+   await resizeVisibleArea(p,Math.max(190,Math.floor(w*.56)),24);
+   await goals.press('Control+End');
+   await p.keyboard.insertText(' завтра');
+   await goals.press('Control+Shift+ArrowLeft');
+   const editor=await goals.elementHandle();
+   const selection=()=>editor.evaluate(el=>[el===document.activeElement,el.selectionStart,el.selectionEnd,el.selectionDirection]);
+   const selected=[true,goal.length+1,goal.length+7,'backward'];
+   assert.deepEqual(await selection(),selected);
+   await recover();
+   await frame(p);
+   await checkTarget(goals,'goals after retry');
+   assert.deepEqual(await selection(),selected);
+   await p.keyboard.press('Control+z');
+   assert.equal(await goals.inputValue(),goal);
+   await p.keyboard.press('Control+y');
+   assert.equal(await goals.inputValue(),goal+' завтра');
+   await p.keyboard.press('Control+z');
+   await resizeVisibleArea(p,null,null);
+   return;
+  }
   if(cancelledEarly){
    await l('#hero-jump-backstory').press('Enter');
    await p.keyboard.press('Tab');
