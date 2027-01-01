@@ -91,6 +91,17 @@ async function check(width,height,theme,changeValue){
   const index=changeValue?1:0;
   await agree.nth(index).check();
   await note.nth(index).fill('Благословение');
+  // Closing a review is not the sheet's Cancel button.
+  if(changeValue)await page.locator('#dialog .dialog-close').tap();
+  else await page.keyboard.press('Escape');
+  await review.waitFor({state:'hidden'});
+  assert.equal(store.read().revision,start);
+  assert.deepEqual(writes,[]);
+  assert.equal(await goals.inputValue(),'Найти маяк');
+  await save.tap();
+  await review.waitFor();
+  assert.equal(await note.nth(index).inputValue(),'Благословение');
+  assert.equal(await agree.nth(index).isChecked(),true);
   await correct(changeValue?'str':'cha');
   const fixed=changeValue?str:cha,kept=changeValue?cha:str;
   await fixed.fill('16');
