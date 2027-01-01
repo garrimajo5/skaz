@@ -1789,7 +1789,8 @@ function syncKeyboardDock(){
  const active=document.activeElement;
  if(!keyboardDock||!viewport)return;
  const focused=keyboardDock.contains(active)&&(active.matches(':focus-visible')||keyboardDock.style.bottom);
- const inset=focused&&SkazUI.keyboardReducesViewport(viewport,window.innerHeight)
+ // Keep keyboard focus in view through the last few pixels of a keyboard transition.
+ const inset=focused&&viewport.scale===1
   ?Math.ceil(window.innerHeight-viewport.height-viewport.offsetTop):0;
  if(inset>0&&viewport.height>=keyboardDock.offsetHeight)keyboardDock.style.bottom=inset+'px';
  else keyboardDock.style.removeProperty('bottom');
