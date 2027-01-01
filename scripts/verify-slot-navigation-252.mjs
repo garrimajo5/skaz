@@ -135,7 +135,12 @@ async function undoOnSheet(page,{problem,retry,width,height,from,before}){
   }
  }
  await usable(field,'before undo');
- const goal=from+' '+width;
+ if(width===320&&height>=599){
+  // The keyboard narrows only the visual viewport on mobile.
+  await resizeVisibleArea(page,210,32);
+  await usable(field,'keyboard before undo');
+ }
+ const goal=from+' '+width+'x'+height;
  const point=await undo.boundingBox();
  await page.touchscreen.tap(point.x+point.width/2,point.y+point.height/2);
  await problem();
@@ -347,7 +352,7 @@ try{
    }
   }
   const sizes=[[320,568,'polar'],[568,320,'atlas'],[820,1180,'coal'],[1180,820,'polar']];
-  if(onSheet)sizes.push([320,212,'coal'],[540,300,'polar']);
+  if(onSheet)sizes.push([320,212,'coal'],[540,300,'polar'],[320,599,'atlas'],[320,600,'coal']);
   if(hero)sizes.push([390,844,'coal']);
   for(const [w,h,theme] of sizes){
    for(const from of ['play','spells'])await check(browser,w,h,theme,from);
