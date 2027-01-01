@@ -1,3 +1,4 @@
+import {resizeVisibleArea} from './summon-viewport-252.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
@@ -61,6 +62,27 @@ async function check(classAdvancement){
    await page.locator('#sheet-cancel').tap();
    await edit.waitFor();
    assert.deepEqual(await position(),before,context);
+  }
+  if(classAdvancement){
+   for(const [width,height] of [[320,212],[320,228],[568,228],[320,229]]){
+    await page.setViewportSize({width,height});
+    await edit.tap();
+    await save.waitFor();
+    await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+    await resizeVisibleArea(page,180,0);
+    await resizeVisibleArea(page,180,24,'scroll');
+    for(const id of ['advance-class','sheet-save','sheet-cancel']){
+     const state=await page.locator('#'+id).evaluate(el=>{
+      const r=el.getBoundingClientRect(),v=visualViewport;
+      return {top:r.top-v.offsetTop,bottom:r.bottom-v.offsetTop,
+       hit:el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))};
+     });
+     assert.ok(state.top>=0&&state.bottom<=180&&state.hit,JSON.stringify({width,height,id,state}));
+    }
+    await resizeVisibleArea(page,null,null);
+    await page.locator('#sheet-cancel').tap();
+    await edit.waitFor();
+   }
   }
   console.log('Toolbar geometry and hit targets OK',{classAdvancement,large});
  }finally{
