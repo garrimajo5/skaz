@@ -280,7 +280,9 @@ function reviewSheetNumbers(edit,warnings,stats,scope){
  };
  // Closing the review keeps the sheet open. Its Cancel action owns the draft.
  root.addEventListener('input',()=>{
-  if(sheetEdit===edit&&scope===biographyForScope()&&!edit.pending)captureChoices();
+  if(sheetEdit!==edit||scope!==biographyForScope()||edit.pending)return;
+  captureChoices();
+  syncSheetDraftMark();
  });
  $('#sheet-correct').onclick=()=>{
   const target=captureChoices();
