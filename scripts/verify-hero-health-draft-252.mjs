@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 const origin='http://127.0.0.1:4337';
 const [pkg,mode,...extra]=process.argv.slice(2);
-if(!pkg||extra.length||mode&&mode!=='--rotate')throw Error('Usage: node scripts/verify-hero-health-draft-252.mjs PLAYWRIGHT_PACKAGE_JSON [--rotate]');
+if(!pkg||extra.length||mode&&!['--rotate','--damage'].includes(mode))throw Error('Usage: node scripts/verify-hero-health-draft-252.mjs PLAYWRIGHT_PACKAGE_JSON [--rotate|--damage]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const browser=await chromium.launch(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'});
 const fixture=createQuickAccessFixture();
@@ -24,6 +24,15 @@ try{
    await p.addInitScript(t=>localStorage.setItem('skaz-theme',t),t);
    await p.goto(origin+'/#hero');
    const l=s=>p.locator(s);
+   if(mode==='--damage'){
+    for(const outcome of ['undo','cancel','save']){
+     await checkDamage(p,l,w,h,read,post,outcome);
+     post.length=0;
+     await p.setViewportSize({width:w,height:h});
+    }
+    assert.deepEqual(errors,[]);
+    continue;
+   }
    await l('#sheet-edit').click();
    const input=l('#hero-bio-input-backstory');
    const base='Найти порт';
@@ -86,3 +95,58 @@ try{
   }finally{clearTimeout(timer);hold.resolve();await p.close()}
  }
 }finally{await browser.close();if(fixture.server.listening)await fixture.stop()}
+async function checkDamage(p,l,w,h,read,post,outcome){
+ const start=await read();
+ await l('#sheet-edit').click();
+ const input=l('#hero-bio-input-backstory');
+ const goals=l('#hero-bio-input-goals');
+ const number=l('[data-sheet-number=initiative]');
+ const next=(await number.inputValue())==='14'?'15':'14';
+ await number.fill(next);
+ const goal='Доставить карту '+w;
+ await goals.fill(goal);
+ const story='На пристани\n\n'+'Я'.repeat(3990)+'🔥Конец';
+ await input.fill(story);
+ await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+ await l('#workspace-health').tap();
+ await l('#hp-value').fill('1');
+ await p.setViewportSize({width:h,height:w});
+ const response=p.waitForResponse(origin+'/api/resources/change');
+ await l('#hp-value').press('Enter');
+ assert.equal((await response).status(),200);
+ await l('dialog[open]').waitFor({state:'hidden'});
+ const after=await read();
+ assert.equal(after.revision,start.revision+1);
+ assert.ok(await input.inputValue()===story);
+ assert.equal(await number.inputValue(),next);
+ assert.equal(await goals.inputValue(),goal);
+ assert.equal(await input.getAttribute('aria-invalid'),'true');
+ assert.equal(after.state.hp,start.state.hp-1);
+ const fixed='На пристани '+w;
+ const save=outcome==='save',undo=outcome==='undo';
+ if(undo){
+  await l('#sheet-save').tap();
+  assert.ok(await input.evaluate(el=>document.activeElement===el));
+  const reply=p.waitForResponse(origin+'/api/resources/change');
+  await l('#toast.show #undo').tap();
+  assert.equal((await reply).status(),200);
+  assert.ok(await input.inputValue()===story);
+  assert.equal(await goals.inputValue(),goal);
+  assert.equal(await number.inputValue(),next);
+ }
+ if(save)await input.fill(fixed);
+ await l(save?'#sheet-save':'#sheet-cancel').tap();
+ await l('#sheet-edit').waitFor();
+ await p.reload();
+ await l('#sheet-edit').waitFor();
+ const end=await read();
+ assert.deepEqual(end.state,undo?{...after.state,hp:start.state.hp}:after.state);
+ assert.deepEqual(end.context,start.context);
+ assert.deepEqual(end.characterBiography,save?{...start.characterBiography,goals:goal,backstory:fixed}:start.characterBiography);
+ if(save)assert.equal(end.characterStats.initiative,Number(next));
+ else assert.deepEqual(end.characterStats,start.characterStats);
+ assert.equal(end.revision,start.revision+1+Number(save||undo));
+ const change=origin+'/api/resources/change';
+ assert.deepEqual(post,save?[change,origin+'/api/character-biography']:undo?[change,change]:[change]);
+ console.log(w,h,'health command during batch edit',outcome,'OK');
+}
