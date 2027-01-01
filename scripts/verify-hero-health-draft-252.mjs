@@ -305,6 +305,33 @@ async function checkDamage(p,l,w,h,read,post,outcome){
    await visitMagic(cancelledEarly?null:recover);
    if(!cancelledEarly)return;
   }
+  if(outcome==='cancel'){
+   await p.setViewportSize({width:w,height:h});
+   await number.focus();
+   await resizeVisibleArea(p,Math.floor(h*.56),24);
+   const layout=async()=>{
+    await frame(p);
+    await assertEditorFocus(number);
+    const state=await number.evaluate(el=>{
+     const v=visualViewport,box=el.getBoundingClientRect();
+     const rect=s=>document.querySelector(s).getBoundingClientRect();
+     const undo=document.querySelector('#undo'),button=undo.getBoundingClientRect();
+     const notice=rect('#toast');
+     const covered=['#session-menu-trigger','.hero-toolbar .profile-sections','#sheet-save','#sheet-cancel','#advance-class']
+      .filter(s=>document.querySelector(s)).map(rect).concat(box)
+      .some(r=>r.width&&r.left<notice.right&&r.right>notice.left&&r.top<notice.bottom&&r.bottom>notice.top);
+     return {top:box.top,covered,reachable:button.top>=v.offsetTop-1&&button.bottom<=v.offsetTop+v.height+1&&
+      undo.contains(document.elementFromPoint(button.left+button.width/2,button.top+button.height/2))};
+    });
+    assert.ok(!state.covered&&state.reachable,JSON.stringify({w,h,state}));
+    return state.top;
+   };
+   const top=await layout();
+   await recover();
+   assert.ok(Math.abs(await layout()-top)<=1,'initiative shifted on acknowledgement');
+   await resizeVisibleArea(p,null,null);
+   return;
+  }
   if(outcome==='save'){
    // An acknowledgement may arrive while the player is still typing.
    await l('#hero-jump-goals').press('Enter');

@@ -2035,6 +2035,8 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  const biographyField=page==='hero'&&document.activeElement?.matches?.('textarea[id^=hero-bio-input-]')?document.activeElement:null;
  const previousEdit=sectionNav&&page==='hero'?mountedPreparation.edit:null;
  const activeEditor=biographyField||(sectionNav&&document.activeElement?.matches?.('input[data-sheet-number]')?document.activeElement:null);
+ // A retained numeric field may move when Chromium reanchors after a receipt.
+ const numberTop=activeEditor&&!biographyField?activeEditor.getBoundingClientRect().top:null;
  // A pending save can also remount a different editor while the player types.
  const readingAnchor=(change==='refresh'||biographyField)&&sectionNav&&!sectionTarget&&page==='hero'
   ?visibleBiographyAnchor(main,biographyField):null;
@@ -2201,7 +2203,8 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
    if(sectionFocus&&document.activeElement===document.body)document.getElementById(sectionFocus.id)?.focus({preventScroll:true});
   }
  }
- if(readingAnchor){
+ if(numberTop!=null&&activeEditor===document.activeElement)restoreSectionTop(activeEditor,numberTop);
+ else if(readingAnchor){
   const block=document.getElementById(readingAnchor.id);
   if(block)restoreBiographyAnchor(block,readingAnchor);
  }
@@ -3119,7 +3122,8 @@ const workspaceNoticeControls={
  journal:'.workspace-actions button, .events-filter select, #proposal-results :is(button,summary)',
  inventory:'#inventory-page :is(input, select, button, summary, .inventory-group, .inventory-grid [role="status"], .inventory-search + p, #inventory-results > p), .workspace-actions button',
  map:'.workspace-actions button, #campaign-map :is(input, select, button), .demo-map-details :is(summary, button)',
- hero:characterNoticeControls+', .hero-biography :is(button,textarea,h2,.hero-text-limit:not(:empty)), .sheet-numbers label, .rule-warnings summary',
+ // Reserve the entire rail including its scrollbar.
+ hero:characterNoticeControls+', .hero-toolbar .profile-sections, .hero-biography :is(button,textarea,h2,.hero-text-limit:not(:empty)), .sheet-numbers label, .rule-warnings summary',
  spells:characterNoticeControls+
   ', .play-hero-band :is(.play-hero-name strong, .play-armor-summary strong, .play-effects > div > span, .play-gold strong)'+
   ', .magic-resources .panel-title, #magic-slot-balances :is(button, .tracker-empty, .spell-stat), '+bookToolbarControls+
@@ -3817,6 +3821,15 @@ function positionWorkspaceNotice(campaign=false){
    // On a full-height menu the only free space may be beside the logo.
    // Prefer the active menu and Undo over controls on the page behind it.
    if(shift===undefined&&topUndo&&$('#session-menu')?.open)shift=offset(0,menuBounds);
+   if(shift===undefined&&page==='hero'&&document.activeElement?.matches?.('[data-sheet-number], .hero-biography textarea')&&$('.hero-toolbar .profile-sections')){
+    const field=document.activeElement;
+    // Buttons scrolled out of the rail must not occupy the gap under the fixed menu.
+    const bar=$('.hero-toolbar').getBoundingClientRect();
+    const rail=$('.hero-toolbar .profile-sections').getBoundingClientRect();
+    const safe=[...menuBounds,(field.closest('label')||field).getBoundingClientRect(),
+     {left:rail.left,right:bar.right,top:bar.top,bottom:bar.bottom}];
+    shift=offset(0,controls,bounds.bottom)??offset(3,safe,bounds.bottom)??offset(0,safe,bounds.bottom);
+   }
    if(shift===undefined)message.classList.remove('workspace-notice-action-only','workspace-notice-icon-only');
   }
  }
