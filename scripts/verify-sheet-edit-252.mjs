@@ -220,7 +220,21 @@ async function checkTextLimit(page,store,writes){
  assert.equal(await story.getAttribute('aria-invalid'),'true');
  const hint=page.locator('#hero-bio-input-backstory-error');
  assert.match(await hint.textContent(),/4005 из 4000/);
+ // A route change remounts both textareas from the in-memory draft.
+ await goals.fill(goal+'а'.repeat(4000));
+ const nav=id=>page.locator(':is(.sidebar nav,.bottomnav) button[data-page='+id+']:visible').first();
+ await nav('inventory').click();
+ await nav('hero').click();
+ await story.waitFor();
+ assert.equal(await story.inputValue(),limitText+'Конец');
+ assert.equal(await goals.inputValue(),goal+'а'.repeat(4000));
+ assert.equal(await page.locator('textarea[aria-invalid=true]').count(),2);
  await page.locator('#hero-jump-stats').tap();
+ await save.tap();
+ await frame(page);
+ await assertSheetFocus(goals,'first overlong block');
+ assert.equal(writes.length,0);
+ await goals.fill(goal);
  await save.tap();
  await frame(page);
  assert.equal(writes.length,0);

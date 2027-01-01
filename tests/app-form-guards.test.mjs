@@ -2126,9 +2126,35 @@ test('sheet return notices visual-only keyboard changes but ignores zoom and bro
  assert.equal(result,'false,false,false,true,false,false,true,true');
 });
 
+test('a long biography reserves space for the hint and releases it after correction',()=>{
+ const result=harness({hash:'#hero'}).run(`(()=>{
+  const field=document.getElementById('hero-bio-input-goals');
+  field.id='hero-bio-input-goals';
+  const hint=document.getElementById(field.id+'-error');
+  let limit,invalid;
+  field.style={setProperty:(_,value)=>{limit=value}};
+  field.getAttribute=name=>name==='aria-invalid'?invalid:null;
+  field.setAttribute=(name,value)=>{if(name==='aria-invalid')invalid=value};
+  field.removeAttribute=name=>{if(name==='aria-invalid')invalid=null};
+  field.getBoundingClientRect=()=>({top:4,bottom:40});
+  hint.getBoundingClientRect=()=>({top:46,bottom:68});
+  window.visualViewport={scale:1,height:230};
+  const results=[];
+  for(const length of [4001,4000]){
+   field.value='а'.repeat(length);
+   syncBiographyLength(field);
+   revealHeroEditor({field,top:4,bottom:88});
+   results.push([invalid,hint.textContent,limit]);
+  }
+  return JSON.stringify(results);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[['true','4001 из 4000','56px'],[null,'','84px']]);
+});
+
 test('zooming an active editor keeps its pre-keyboard size until dismissal after blur',()=>{
  const result=harness({hash:'#hero'}).run(`(()=>{
   const field=document.getElementById('hero-bio-input-goals');
+  field.getAttribute=()=>null;
   let limit='105px';
   field.style={setProperty:(_,value)=>{limit=value},getPropertyValue:()=>limit,removeProperty:()=>{limit=''}};
   field.getBoundingClientRect=()=>({top:4,bottom:40});
@@ -2152,6 +2178,7 @@ test('campaign return adjusts a remounted draft after the toolbar reduces its he
  const result=harness({hash:'#hero'}).run(`(()=>{
   const block=document.getElementById('hero-block-goals');
   const field=document.getElementById('hero-bio-input-goals');
+  field.getAttribute=()=>null;
   block.querySelector=()=>field;
   block.getBoundingClientRect=()=>({height:300});
   // Before scrolling, the header puts the sticky toolbar below the viewport.
