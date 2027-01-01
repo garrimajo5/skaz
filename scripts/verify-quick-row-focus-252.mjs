@@ -219,6 +219,46 @@ async function checkSpellWords(theme){
    assert.equal(await picker.inputValue(),level);
    assert.deepEqual(await measure(),before,'circle moved the action at '+width);
   }
+  // After reading a spell taller than the viewport, Tab must expose both
+  // the slot price and the concentration note above the fixed navigation.
+  const spell=page.locator('.play-spell-row[data-id$=":hypnotic-pattern"]');
+  const cast=page.locator('[data-play-cast$=":hypnotic-pattern"]');
+  for(const [width,height] of [[320,212],[390,250],[520,250],[568,212],[640,250],[740,250]]){
+   await page.setViewportSize({width,height});
+   await frame(page);
+   await spell.focus();
+   await page.keyboard.press('Enter');
+   await page.locator('#dialog[open]').waitFor();
+   await page.keyboard.press('Escape');
+   await frame(page);
+   assert.ok(await spell.evaluate(el=>el===document.activeElement));
+   await page.keyboard.press('Tab');
+   await frame(page);
+   const visible=await cast.evaluate(el=>{
+    const rect=el.getBoundingClientRect();
+    const dock=document.querySelector('.bottomnav').getBoundingClientRect();
+    return el===document.activeElement&&rect.top>=0&&rect.bottom<=dock.top&&
+     rect.left>=0&&rect.right<=document.documentElement.clientWidth&&
+     ['.play-cost','.play-command-label','.play-cast-note'].every(selector=>{
+      const part=el.querySelector(selector);
+      const b=part.getBoundingClientRect();
+      return b.height>0&&part.scrollWidth<=part.clientWidth+1&&
+       el.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2));
+     });
+   });
+   if(width>=640)assert.ok(await spell.locator('strong').first().evaluate(title=>{
+    const rect=title.getBoundingClientRect();
+    return rect.top>=0&&rect.bottom<=document.querySelector('.bottomnav').getBoundingClientRect().top;
+   }),'Spell name beside price at '+width);
+   assert.ok(visible,'Price and concentration note must fit at '+width+'×'+height);
+   await page.keyboard.press('Shift+Tab');
+   await frame(page);
+   assert.ok(await spell.evaluate(el=>{
+    const title=el.querySelector('strong').getBoundingClientRect();
+    return el===document.activeElement&&el.contains(document.elementFromPoint(
+     title.left+title.width/2,title.top+title.height/2));
+   }),'Back to the spell title at '+width+'×'+height);
+  }
  }finally{await page.close()}
 }
 
