@@ -116,6 +116,12 @@ async function check(width,height,theme,defaults){
      const b=el.getBoundingClientRect();
      return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
     }),target+' after '+id);
+    if(!defaults&&id==='goals'){
+     const hint=await page.locator('#hero-bio-input-'+id+'-error').boundingBox();
+     const undo=await page.locator('#undo').boundingBox();
+     assert.ok(hint&&undo&&(hint.y+hint.height<=undo.y||undo.y+undo.height<=hint.y||
+      hint.x+hint.width<=undo.x||undo.x+undo.width<=hint.x),'Undo overlaps the character count');
+    }
     assert.deepEqual(writes,[]);
     assert.equal(store.read().revision,start);
     await field.fill(text);
