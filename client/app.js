@@ -238,23 +238,34 @@ function resumeSheetStats(){
  focusSheetNumberAfterDialog(sheetEdit,'str',{initial:true});
  return true;
 }
-function applyLevelToSheetDraft(edit,previous,current){
+function applyLevelToSheetDraft(edit,previous,current,{matchingOnly=false}={}){
  // Only values read before this level are safe to update. Leave other
  // versions and changes to agreements for the existing comparison dialog.
  if(!edit||edit.pending||edit.unconfirmedStats||edit.confirmInitialStats||edit.reviewChoices?.size||
     !sameSheetStats(edit.base,previous)||
     JSON.stringify(previous.ruleAcknowledgements??[])!==JSON.stringify(current.ruleAcknowledgements??[]))return;
+ delete edit.levelConflict;
  const base=structuredClone(edit.base);
  for(const [key] of SkazStorage.statsFields){
   const old=previous.abilities[key]??previous[key],next=current.abilities[key]??current[key];
   if(old===next)continue;
   const local=sheetInteger(edit.values[key].trim());
-  if(local!==old&&local!==next)continue;
+  if(local!==next&&(matchingOnly||local!==old)){
+   edit.levelConflict={base,result:current};
+   continue;
+  }
   if(local===old)edit.values[key]=String(next);
   if(Object.hasOwn(base.abilities,key))base.abilities[key]=next;
   else base[key]=next;
  }
  edit.base=base;
+}
+function acceptMatchingLevelInput(edit,latest){
+ // A player may finish typing after the wizard closes. Only accept an
+ // exact match against the same confirmed level, never a later snapshot.
+ const conflict=edit.levelConflict;
+ if(!conflict||edit.reviewChoices?.size||edit.base!==conflict.base||!sameSheetStats(conflict.result,latest))return;
+ applyLevelToSheetDraft(edit,edit.base,latest,{matchingOnly:true});
 }
 function sameSheetStats(left,right){
  // A server snapshot can include an empty acknowledgement list and reorder object keys.
@@ -366,7 +377,9 @@ async function sheetAction(action,approved){
    }
    changes[id]=next;
   }
-  reconcileSheetStats(edit,SkazStorage.stats());
+  const currentStats=SkazStorage.stats();
+  reconcileSheetStats(edit,currentStats);
+  acceptMatchingLevelInput(edit,currentStats);
   stats=readSheetNumbers(edit);
   if(stats){
    const latest=SkazStorage.stats();

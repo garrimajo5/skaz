@@ -3523,6 +3523,30 @@ test('a level updates only unedited numbers while keeping real conflicts and inc
  ],{con:14,int:12,wis:10},{con:15,int:13,wis:10}]);
 });
 
+test('finishing a number after a level accepts only an exact match against the original result',()=>{
+ const h=harness({hash:'#hero'});
+ const rows=h.run(`(()=>{
+  SkazStorage.statsFields=[['con'],['int'],['wis']];
+  const previous={abilities:{con:14,int:12,wis:10}};
+  const current={abilities:{con:15,int:13,wis:10}};
+  const results=[];
+  for(const mode of ['same','manual','changed','review','agreement','other-base','partial']){
+   const edit={base:previous,values:{con:'14',int:'',wis:'15'}};
+   applyLevelToSheetDraft(edit,previous,current);
+   edit.values.int=mode==='manual'?'17':mode==='partial'?'-':'13';
+   const incoming=structuredClone(current);
+   if(mode==='changed')incoming.abilities.wis=12;
+   if(mode==='agreement')incoming.ruleAcknowledgements=[{key:'ability:int'}];
+   if(mode==='review')edit.reviewChoices=new Map([['ability:int',{}]]);
+   if(mode==='other-base')edit.base=structuredClone(edit.base);
+   acceptMatchingLevelInput(edit,incoming);
+   results.push([edit.base.abilities.int,edit.values.int,edit.values.wis]);
+  }
+  return JSON.stringify(results);
+ })()`);
+ assert.deepEqual(JSON.parse(rows),[[13,'13','15'],[12,'17','15'],[12,'13','15'],[12,'13','15'],[12,'13','15'],[12,'13','15'],[12,'-','15']]);
+});
+
 test('a level never rebases a pending sheet, an older draft or a changed agreement',()=>{
  const h=harness({hash:'#hero'});
  const unchanged=h.run(`(()=>{
