@@ -75,6 +75,20 @@ async function checkNarrowName(page,theme){
     await page.locator('body[data-page="'+key+'"] #workspace-health').focus();
     await page.keyboard.press('Shift+Tab');
     await frame(page);
+    await page.keyboard.press('Tab');
+    await frame(page);
+    const hp=page.locator('#workspace-health');
+    assert.ok(await hp.evaluate(el=>{
+     const r=el.getBoundingClientRect();
+     return el===document.activeElement&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+    }),theme+' HP after name');
+    await hp.tap();
+    await page.locator('#dialog').waitFor();
+    await page.keyboard.press('Escape');
+    await page.locator('#dialog').waitFor({state:'hidden'});
+    await hp.focus();
+    await page.keyboard.press('Shift+Tab');
+    await frame(page);
     const link=page.locator('#workspace-hero-link');
     const point=await link.evaluate(el=>{
      const box=el.getBoundingClientRect(),x=box.left+2;
