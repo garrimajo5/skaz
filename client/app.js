@@ -228,7 +228,7 @@ function sameSheetStats(left,right){
   (left.abilities[key]??left[key])===(right.abilities[key]??right[key]))&&
   JSON.stringify(left.ruleAcknowledgements??[])===JSON.stringify(right.ruleAcknowledgements??[]);
 }
-function sheetAgreementChanges(edit,latest){
+function sheetAgreementChanges(edit,stats,latest){
  const changes=new Map();
  const incomingWarnings=SkazProfileRules.warnings({stats:latest});
  for(const [ability,title] of SkazStorage.statsFields){
@@ -239,7 +239,9 @@ function sheetAgreementChanges(edit,latest){
   const draft=edit.reviewChoices?.get(key);
   const warning=incomingWarnings.find(item=>item.key===key);
   const compatible=Boolean(warning&&draft?.facts===warning.facts);
-  changes.set(key,{title,incoming,draft,compatible});
+  // If the server changed only its note, accepting the update keeps our new score.
+  const independent=latest.abilities[ability]===edit.base.abilities[ability]&&stats.abilities[ability]!==latest.abilities[ability];
+  changes.set(key,{title,incoming,draft,compatible,independent,score:stats.abilities[ability],remote:latest.abilities[ability]});
  }
  return changes;
 }
@@ -248,11 +250,12 @@ function sheetAgreementList(changes){
  const describe=(checked,note)=>checked?'согласовано'+(note?' · '+esc(note):''):'без отметки';
  return '<div class="sheet-agreement-changes"><h3>Согласования с мастером</h3>'+Array.from(changes,([key,item])=>{
   const {title,incoming,draft,compatible}=item;
-  const choice=compatible&&(draft.checked!==Boolean(incoming)||draft.note!==(incoming?.note??''));
+  const choice=!item.independent&&compatible&&(draft.checked!==Boolean(incoming)||draft.note!==(incoming?.note??''));
   return '<section><strong>'+esc(title)+'</strong><p>В игре — '+describe(incoming,incoming?.note)+'</p>'
    +(draft?'<p>У тебя — '+describe(draft.checked,draft.note)+'</p>':'')
    +(choice?'<label><input type="checkbox" data-keep-agreement="'+esc(key)+'">Оставить мой вариант для «'+esc(title)+'»</label>':'')
-   +(draft&&!compatible?'<p>Число изменилось. Прежняя отметка к нему не относится.</p>':'')+'</section>';
+   +(item.independent?'<p>В игре '+item.remote+'. У тебя останется '+item.score+' со своей отметкой, если она есть.</p>':
+    draft&&!compatible?'<p>Число изменилось. Прежняя отметка к нему не относится.</p>':'')+'</section>';
  }).join('')+'</div>';
 }
 function reviewSheetNumbers(edit,warnings,stats,scope){
@@ -330,7 +333,7 @@ async function sheetAction(action,approved){
       const conflict=local!==value&&local!==(edit.base.abilities[key]??edit.base[key]);
       return '<li>'+esc(title)+' · в игре '+value+(conflict?' · у тебя '+local:'')+'</li>';
      });
-     const agreements=sheetAgreementChanges(edit,latest);
+     const agreements=sheetAgreementChanges(edit,stats,latest);
      modal('<h2 id="sheet-conflict-title">Характеристики изменились</h2>'+(differences.length?'<ul>'+differences.join('')+'</ul>':'')
       +sheetAgreementList(agreements)+'<p>Принять изменения из игры с учётом выбора? '
       +'Остальные числа и текст останутся в черновике.</p><div class="dialog-actions"><button id="sheet-refresh-stats" class="primary">Принять изменения из игры</button><button id="sheet-keep-draft">Вернуться к правкам</button></div>',{revealFocusOnResize:true});
@@ -347,7 +350,7 @@ async function sheetAction(action,approved){
       for(const key of edit.reviewChoices?.keys()??[]){
        const ability=key.slice('ability:'.length);
        const changed=agreements.get(key);
-       if(changed?.compatible&&keep.has(key))continue;
+       if(changed?.independent||(changed?.compatible&&keep.has(key)))continue;
        if(changed||(updatedFields.some(([id])=>id===ability)&&sheetInteger(edit.values[ability].trim())!==latest.abilities[ability]))
         edit.reviewChoices.delete(key);
       }

@@ -189,7 +189,65 @@ async function check(width,height,theme,changeValue){
   server.closeAllConnections();server.close();store.close();
  }
 }
+// A new agreement at the old score is independent of the draft at the new score.
+async function independentScore(){
+ const store=openStore(':memory:');
+ const server=createApp(store);
+ const origin='http://127.0.0.1:4337';
+ const a=await browser.newPage({viewport:{width:390,height:844}}),b=await browser.newPage();
+ for(const page of [a,b])page.setDefaultTimeout(5000);
+ try{
+  await new Promise((ok,fail)=>server.once('error',fail).listen(4337,'127.0.0.1',ok));
+  await a.goto(origin+'/#hero');
+  await a.locator('#sheet-edit').click();
+  const str=a.locator('#hero-number-str');
+  await str.fill('31');
+  await a.locator('#sheet-save').click();
+  await a.locator('#sheet-confirm').click();
+  await a.locator('#sheet-edit').click();
+  const start=store.read().revision;
+  await str.fill('32');
+  await a.locator('#sheet-save').click();
+  await a.locator('[data-rule-agree]').check();
+  await a.locator('[data-rule-note]').fill('Мой пояс для 32');
+  await b.goto(origin+'/#hero');
+  await b.locator('#sheet-edit').click();
+  await b.locator('#hero-number-speed').fill('40');
+  await b.locator('#sheet-save').click();
+  await b.locator('[data-rule-agree]').check();
+  await b.locator('[data-rule-note]').fill('Амулет для 31');
+  await b.locator('#sheet-confirm').click();
+  await b.locator('#sheet-edit').waitFor();
+  await a.locator('#sheet-confirm').click();
+  await a.locator('#sync-status[data-state=problem]').waitFor();
+  await a.locator('#session-menu-trigger').click();
+  await a.locator('#sync-current').click();
+  await a.locator('#discard-draft').click();
+  await a.locator('#sync-status[data-state=ready]').waitFor();
+  await a.keyboard.press('Escape');
+  await a.locator('#sheet-save').click();
+  await a.locator('#sheet-refresh-stats').waitFor();
+  assert.equal(await a.locator('[data-keep-agreement]').count(),0);
+  await a.locator('#sheet-refresh-stats').click();
+  assert.equal(await str.inputValue(),'32');
+  await a.locator('#sheet-save').click();
+  assert.equal(await a.locator('[data-rule-note]').inputValue(),'Мой пояс для 32');
+  assert.equal(store.read().revision,start+1);
+  await a.locator('#sheet-confirm').click();
+  await a.locator('#sheet-edit').waitFor();
+  const {characterStats,revision}=store.read();
+  assert.equal(revision,start+2);
+  assert.equal(characterStats.abilities.str,32);
+  assert.equal(characterStats.speed,40);
+  assert.equal(characterStats.ruleAcknowledgements[0].note,'Мой пояс для 32');
+  console.log('Independent note at a different score OK');
+ }finally{
+  await a.close();await b.close();
+  server.closeAllConnections();server.close();store.close();
+ }
+}
 try{
+ if(process.argv.includes('--agreements'))await independentScore();
  await check(390,844,'polar',false);
  await check(320,568,'coal',true);
  await check(568,320,'atlas',false);
