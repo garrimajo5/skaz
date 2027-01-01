@@ -4,10 +4,15 @@ import assert from 'node:assert/strict';
 import {frame,resizeVisibleArea} from './summon-viewport-252.mjs';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 const origin='http://127.0.0.1:4337';
-const [pkg,mode,...extra]=process.argv.slice(2);
-if(!pkg||extra.length||mode&&!['--rotate','--damage','--damage-retry'].includes(mode))throw Error('Usage: node scripts/verify-hero-health-draft-252.mjs PLAYWRIGHT_PACKAGE_JSON [--rotate|--damage|--damage-retry]');
+const [pkg,...flags]=process.argv.slice(2);
+const large=flags.at(-1)==='--large-type';
+if(large)flags.pop();
+const [mode,...extra]=flags;
+const viaMagic=mode==='--damage-magic',retry=mode==='--damage-retry'||viaMagic;
+if(!pkg||extra.length||mode&&!['--rotate','--damage','--damage-retry','--damage-magic'].includes(mode))throw Error('Usage: node scripts/verify-hero-health-draft-252.mjs PLAYWRIGHT_PACKAGE_JSON [--rotate|--damage|--damage-retry|--damage-magic] [--large-type]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
-const browser=await chromium.launch(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'});
+const engine=process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'};
+const browser=await chromium.launch({...engine,...(large?{args:['--blink-settings=minimumFontSize=24'],ignoreDefaultArgs:['--hide-scrollbars']}:{})});
 const fixture=createQuickAccessFixture();
 try{
  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
@@ -25,9 +30,9 @@ try{
    await p.addInitScript(t=>localStorage.setItem('skaz-theme',t),t);
    await p.goto(origin+'/#hero');
    const l=s=>p.locator(s);
-   if(mode==='--damage'||mode==='--damage-retry'){
+   if(mode==='--damage'||retry){
     const outcomes=['undo','cancel','save'];
-    if(mode==='--damage-retry')outcomes.push('cancel-pending');
+    if(retry)outcomes.push('cancel-pending');
     for(const outcome of outcomes){
      await checkDamage(p,l,w,h,read,post,outcome);
      post.length=0;
@@ -114,7 +119,6 @@ async function checkDamage(p,l,w,h,read,post,outcome){
  await l('#workspace-health').tap();
  await l('#hp-value').fill('1');
  await p.setViewportSize({width:h,height:w});
- const retry=mode==='--damage-retry';
  const cancelledEarly=outcome==='cancel-pending';
  const change=origin+'/api/resources/change';
  const commands=[];
@@ -130,6 +134,50 @@ async function checkDamage(p,l,w,h,read,post,outcome){
   assert.equal(await number.inputValue(),next);
   assert.equal(await input.inputValue(),story);
   assert.equal(await goals.inputValue(),goal);
+ }
+ async function checkTarget(target,label){
+  await frame(p);
+  assert.ok(await target.evaluate(el=>{
+   const r=el.getBoundingClientRect();
+   const y=r.top+r.height/2;
+   return y>=visualViewport.offsetTop&&y<visualViewport.offsetTop+visualViewport.height&&
+    el.contains(document.elementFromPoint(r.left+r.width/2,y));
+  }),w+' damage target '+label);
+ }
+ async function visitMagic(recover){
+  await l('#hero-jump-goals').press('Enter');
+  await p.keyboard.press('Tab');
+  assert.ok(await goals.evaluate(el=>el===document.activeElement));
+  await goals.press('End');
+  for(let i=0;i<3;i++)await goals.press('Shift+ArrowLeft');
+  await l('nav:visible [data-page=spells]:visible').tap();
+  await l('body[data-page=spells]').waitFor();
+  if(recover){
+   const search=l('#personal-spell-search input[name=q]');
+   if(!await search.isVisible())await l('.book-filters summary').tap();
+   await search.fill('Луч огня');
+   await search.press('End');
+   await search.press('Control+Shift+ArrowLeft');
+   const field=await search.elementHandle();
+   await resizeVisibleArea(p,Math.max(190,Math.floor(w*.56)),32);
+   await checkTarget(search,'search pending');
+   await recover();
+   await checkTarget(search,'search ready');
+   assert.deepEqual(await field.evaluate(el=>[el===document.activeElement,el.value,el.selectionStart,el.selectionEnd]),
+    [true,'Луч огня',4,8]);
+   await p.keyboard.insertText('холода');
+   assert.equal(await search.inputValue(),'Луч холода');
+   await resizeVisibleArea(p,null,null);
+  }
+  await l('#workspace-hero-link').tap();
+  await l('body[data-page=hero]').waitFor();
+  await l('#hero-jump-goals').press('Enter');
+  await p.keyboard.press('Tab');
+  await frame(p);
+  assert.deepEqual(await goals.evaluate(el=>[el===document.activeElement,el.selectionStart,el.selectionEnd,el.selectionDirection]),
+   [true,goal.length-3,goal.length,'backward']);
+  await checkTarget(goals,'goals');
+  await assertDraft();
  }
  async function submit(action,undo=false){
   if(!retry){
@@ -147,34 +195,35 @@ async function checkDamage(p,l,w,h,read,post,outcome){
   assert.deepEqual(committed.characterStats,start.characterStats);
   assert.ok(await l('#sheet-save').isDisabled());
   await assertDraft();
+  async function recover(){
+   assert.equal(commands.length,undo?3:1,'unexpected retry before online');
+   const resend=p.waitForResponse(change);
+   await p.evaluate(()=>window.dispatchEvent(new Event('online')));
+   assert.equal((await resend).status(),200);
+   await l('#sync-status[data-state=ready]').waitFor();
+   const [first,second]=commands.slice(-2);
+   assert.ok(first.mutationId);
+   assert.deepEqual(second,first);
+   assert.deepEqual(await read(),committed);
+  }
+  if(viaMagic){
+   await visitMagic(cancelledEarly?null:recover);
+   if(!cancelledEarly)return;
+  }
   if(cancelledEarly){
    await l('#hero-jump-backstory').press('Enter');
    await p.keyboard.press('Tab');
    assert.ok(await input.evaluate(el=>el===document.activeElement));
    await resizeVisibleArea(p,Math.max(190,Math.floor(w*.56)),32);
    await frame(p);
-   for(const target of [input,l('#sheet-cancel')]){
-    assert.ok(await target.evaluate(el=>{
-     const r=el.getBoundingClientRect();
-     const y=r.top+r.height/2;
-     return y>=visualViewport.offsetTop&&y<visualViewport.offsetTop+visualViewport.height&&
-      el.contains(document.elementFromPoint(r.left+r.width/2,y));
-    }),w+' pending damage target '+await target.getAttribute('id'));
-   }
+   await checkTarget(input,'backstory');
+   await checkTarget(l('#sheet-cancel'),'cancel');
    await l('#sheet-cancel').tap();
    await resizeVisibleArea(p,null,null);
    await l('#sheet-edit').waitFor();
    assert.ok(await l('#sheet-edit').isDisabled());
   }
-  assert.equal(commands.length,undo?3:1,'unexpected retry before online');
-  const resend=p.waitForResponse(change);
-  await p.evaluate(()=>window.dispatchEvent(new Event('online')));
-  assert.equal((await resend).status(),200);
-  await l('#sync-status[data-state=ready]').waitFor();
-  const [first,second]=commands.slice(-2);
-  assert.ok(first.mutationId);
-  assert.deepEqual(second,first);
-  assert.deepEqual(await read(),committed);
+  await recover();
  }
  await submit(()=>l('#hp-value').press('Enter'));
  await l('dialog[open]').waitFor({state:'hidden'});
@@ -223,5 +272,5 @@ async function checkDamage(p,l,w,h,read,post,outcome){
  const expected=Array((undo?2:1)*(retry?2:1)).fill(change);
  if(save)expected.push(origin+'/api/character-biography');
  assert.deepEqual(post,expected);
- console.log(w,h,'health command during batch edit',outcome,retry?'retry OK':'OK');
+ console.log(w,h,'health command during batch edit',outcome,mode,large?'large OK':'OK');
 }
