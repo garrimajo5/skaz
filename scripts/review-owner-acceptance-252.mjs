@@ -825,6 +825,7 @@ async function checkCharacterToolbar(page,profile) {
    const r=el.getBoundingClientRect();
    return [el.id,Math.round(r.left),Math.round(r.width),el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))];
   }));
+  const scrollStart=await page.evaluate(()=>window.scrollY);
   const before=await positions();
   assert.deepEqual(before.map(([id,,,hit])=>[id,hit]),[['sheet-save',true],['sheet-cancel',true]]);
   await page.locator('#hero-bio-input-appearance').fill('Серый плащ с медной застёжкой. На левой ладони шрам.');
@@ -833,6 +834,7 @@ async function checkCharacterToolbar(page,profile) {
   await sectionButton('Внешность').press('Enter');
   await frame(page);
   await checkTarget('Внешность');
+  assert.ok(await page.evaluate(()=>window.scrollY)>scrollStart,'The draft must scroll before comparing the pinned actions');
   assert.deepEqual(await positions(),before,'Pinned save and cancel must remain aligned and reachable');
   await page.screenshot({path:join(out,'sheet-batch-blocks.png'),scale:'css'});
  }
