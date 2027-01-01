@@ -295,11 +295,22 @@ async function checkAllBlocks(page,store,writes,retry){
  const edit=page.locator('#sheet-edit'),save=page.locator('#sheet-save');
  const field=id=>page.locator('#hero-bio-input-'+id);
  const revision=store.read().revision,offset=writes.length;
+ const capture=async state=>{
+  if(toolbar&&width===1861&&!large&&process.env.SKAZ_QA_CAPTURE){
+   await frame(page);
+   await page.screenshot({path:resolve(process.env.SKAZ_QA_CAPTURE,'sheet-'+state+'.png')});
+  }
+ };
+ if(toolbar){
+  await page.locator('#advance-class').waitFor();
+  await capture('view');
+ }
  const controls=()=>page.locator('[data-sheet-action],[data-biography-action]').evaluateAll(nodes=>
   nodes.map(node=>node.getAttribute('aria-label')));
  assert.deepEqual(await controls(),['Редактировать']);
  await edit.tap();
  assert.deepEqual(await controls(),['Сохранить','Отменить']);
+ await capture('editing');
  const ids=await page.locator('[data-hero-section]').evaluateAll(nodes=>
   nodes.map(node=>node.dataset.heroSection).filter(id=>id!=='stats'));
  assert.equal(new Set(ids).size,8);
@@ -309,6 +320,7 @@ async function checkAllBlocks(page,store,writes,retry){
  await number.fill(next);
  // Use a full sheet for both receipt outcomes. Keep short values for --all-blocks.
  const text=id=>{
+  if(toolbar)return 'Северный остров · запись '+(ids.indexOf(id)+1);
   const value='Северный остров '+width+' '+id+'\nПутеводный огонь';
   return retry?(value+'\n\n').padEnd(3998,'я')+'🔥':value;
  };
@@ -317,6 +329,16 @@ async function checkAllBlocks(page,store,writes,retry){
   if(i%2)await jump.tap();else await jump.press('Enter');
   await frame(page);
   await assertSheetFocus(page.locator('#hero-'+id+'-heading'),id+' jump');
+  if(toolbar){
+   // A tap alone can scroll an obscured control into view.
+   for(const action of ['advance-class','sheet-save','sheet-cancel']){
+    assert.ok(await page.locator('#'+action).evaluate(el=>{
+     const b=el.getBoundingClientRect();
+     return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+    }),id+' '+action);
+   }
+   if(id==='backstory')await capture('story');
+  }
   await page.keyboard.press('Tab');
   const input=field(id);
   assert.ok(await input.evaluate(el=>document.activeElement===el),id+' keyboard');
@@ -609,10 +631,11 @@ const away=process.argv[3]==='--away';
 const delayed=away||process.argv[3]==='--delayed';
 const retryBlocks=process.argv[3]==='--retry-blocks';
 const textLimit=process.argv[3]==='--text-limit';
-const allBlocks=textLimit||retryBlocks||process.argv[3]==='--all-blocks';
+const toolbar=process.argv[3]==='--sheet-toolbar';
+const allBlocks=toolbar||textLimit||retryBlocks||process.argv[3]==='--all-blocks';
 const large=process.argv[(delayed||allBlocks)?4:3]==='--large-type';
-const store=createFieldFixture();
-const server=createApp(store);
+const store=createFieldFixture({classAdvancement:toolbar});
+const server=createApp(store,{classAdvancement:toolbar});
 const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),ignoreDefaultArgs:['--hide-scrollbars'],args:large?['--blink-settings=minimumFontSize=24']:[]});
 try{
  await new Promise((ok,fail)=>server.once('error',fail).listen(4337,'127.0.0.1',ok));
@@ -620,7 +643,7 @@ try{
   for(const [width,height,theme] of [[320,212,'polar'],[375,260,'atlas'],[568,320,'coal'],[420,420,'atlas'],[320,568,'polar']]){
    await checkNumberErrors(browser,width,height,theme);
   }
- }else for(const [width,height,theme] of [...(textLimit?[[320,212,'polar'],[568,320,'coal']]:[]),[320,568,'polar'],[820,1180,'coal'],[1180,820,'atlas'],[1512,982,'polar']]){
+ }else for(const [width,height,theme] of toolbar?[[1861,889,'coal'],[1280,800,'polar'],[800,1280,'atlas']]:[...(textLimit?[[320,212,'polar'],[568,320,'coal']]:[]),[320,568,'polar'],[820,1180,'coal'],[1180,820,'atlas'],[1512,982,'polar']]){
   const page=await browser.newPage({viewport:{width,height},hasTouch:true});
   page.setDefaultTimeout(5000);
   const errors=[],writes=[];
