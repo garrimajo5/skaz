@@ -132,6 +132,7 @@ async function checkDamage(p,l,w,h,read,post,outcome){
   assert.equal((await reply).status(),200);
   assert.ok(await input.inputValue()===story);
   assert.equal(await goals.inputValue(),goal);
+  assert.equal(await number.inputValue(),next);
  }
  if(save)await input.fill(fixed);
  await l(save?'#sheet-save':'#sheet-cancel').tap();
