@@ -69,7 +69,7 @@ function resourceControls(filter){
  return '<section class="resource-controls" aria-label="Быстрые ресурсы">'+groups+'</section>';
 }
 const biographyDrafts=new Map();
-let biographyScope=null,magicDraftReturn=null;
+let biographyScope=null,sheetDraftReturn=null;
 // Cancelling the editor does not resolve a pending server conflict.
 let dismissBiographyConflict=null;
 function biographyForScope(){
@@ -77,7 +77,7 @@ function biographyForScope(){
  if(scope!==biographyScope){
   biographyDrafts.clear();
   sheetEdit=null;
-  magicDraftReturn=null;
+  sheetDraftReturn=null;
   biographyScope=scope;
  }
  return scope;
@@ -2442,7 +2442,7 @@ function go(p, campaignSection=null, {scrollTop=0,returnToSummons=null,focusDest
  else if(returnToSummons)summonCatalogReturn={context:SkazStorage.contextKey(),resume:returnToSummons};
  if(page!==p){
   routeVersion++;
-  magicDraftReturn=null;
+  sheetDraftReturn=null;
   castingOrigin=null;
   if(closesDialog)closeModal();
  }
@@ -2501,8 +2501,16 @@ function passageOffset(block,offset){
  const rect=range.getBoundingClientRect();
  return rect.height?rect.top-block.getBoundingClientRect().top:null;
 }
-function rememberMagicDraft(){
+function rememberSheetDraft(){
  if(!biographyDrafts.size)return null;
+ const number=lastSheetEditor();
+ if(sheetEdit&&number?.matches('input[data-sheet-number]')){
+  const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
+  const rect=number.getBoundingClientRect();
+  if(rect.bottom>Math.max(top,$('.hero-toolbar').getBoundingClientRect().bottom)&&rect.top<bottom){
+   return {number:number.id,top:rect.top,draft:sheetEdit,context:SkazStorage.contextKey()};
+  }
+ }
  const sheet=captureSheetReturn();
  const field=sheet?.anchor&&document.getElementById(sheet.anchor.id)?.querySelector('textarea');
  if(!field)return null;
@@ -2510,6 +2518,18 @@ function rememberMagicDraft(){
  return draft?{sheet,id,draft,context:SkazStorage.contextKey()}:null;
 }
 
+function resumeSheetDraft(saved){
+ if(saved.context!==SkazStorage.contextKey())return;
+ if(!saved.number){
+  if(biographyDrafts.get(saved.id)===saved.draft)restoreSheetReturn(saved.sheet);
+  return;
+ }
+ const field=document.getElementById(saved.number);
+ if(!field||saved.draft!==sheetEdit)return;
+ rememberSheetEditor(field);
+ restoreSectionTop(field,saved.top);
+ revealBelowHeroToolbar(field,true);
+}
 function captureSheetReturn(){
  const main=$('#main'),rail=main.querySelector('.hero-toolbar .profile-sections');
  if(!rail)return null;
@@ -4425,8 +4445,10 @@ document.addEventListener('click',e=>{
    }
    return;
   }
-  const returning=nav&&page==='spells'&&destination==='hero'&&magicDraftReturn?.route===routeVersion?magicDraftReturn:null;
-  const leaving=nav&&page==='hero'&&destination==='spells'?rememberMagicDraft():null;
+  // A direct round trip through combat or the spellbook keeps the visible draft.
+  // Any other route invalidates the bookmark in go().
+  const returning=nav&&destination==='hero'&&sheetDraftReturn?.route===routeVersion?sheetDraftReturn:null;
+  const leaving=nav&&page==='hero'&&(destination==='spells'||destination==='play')?rememberSheetDraft():null;
   // After a manual pan the active button may still have focus, so no focusin fires.
   if(nav?.matches('.bottomnav, .sidebar nav')&&b.getAttribute('aria-current')==='page'){
    revealNavigationButton(nav,b);
@@ -4447,9 +4469,8 @@ document.addEventListener('click',e=>{
     }
    }
   }
-  if(leaving&&page==='spells')magicDraftReturn={...leaving,route:routeVersion};
-  if(returning&&page==='hero'&&returning.context===SkazStorage.contextKey()&&
-     biographyDrafts.get(returning.id)===returning.draft)restoreSheetReturn(returning.sheet);
+  if(leaving&&opened===destination)sheetDraftReturn={...leaving,route:routeVersion};
+  if(returning&&page==='hero')resumeSheetDraft(returning);
   if(document.activeElement===b)rememberWorkspaceResizeFocus({target:b});
   return;
  }
@@ -5247,7 +5268,7 @@ $('#main')?.addEventListener('focusin',event=>{
  // remember its field instead of falling back to the first visible one.
  const section=page==='hero'&&event.target.matches('textarea,.hero-block-header h2')
   ?event.target.closest('.hero-biography-block'):null;
- rememberSheetEditor(section?.querySelector('textarea'));
+ rememberSheetEditor(event.target.matches('input[data-sheet-number]')?event.target:section?.querySelector('textarea'));
  if(document.body.dataset.concentrationQuestion==='true'&&event.target.matches?.(':is(button,a,summary):focus-visible')){
   requestAnimationFrame(()=>revealBelowCheck(event.target));
  }
