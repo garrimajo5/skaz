@@ -133,9 +133,11 @@ async function check(width,height,theme){
    });
    assert.ok(await hit(),'before '+via);
    await nav(via);
-   const view=page.viewportSize();
-   await page.setViewportSize({width:view.height,height:view.width});
-   await frame(page);
+   if(!process.argv.includes('--fixed-numbers')){
+    const view=page.viewportSize();
+    await page.setViewportSize({width:view.height,height:view.width});
+    await frame(page);
+   }
    await nav('hero');
    assert.ok(await hit(),'return from '+via);
    await charisma.tap();
