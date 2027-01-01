@@ -17,7 +17,8 @@ const browser=await chromium.launch({
  ignoreDefaultArgs:['--hide-scrollbars'],
  args:process.argv.includes('--large-type')?['--blink-settings=minimumFontSize=24']:[]
 });
-const lost=process.argv.includes('--lost');
+const answer=process.argv.includes('--pass')?'pass':process.argv.includes('--fail')?'fail':null;
+const lost=Boolean(answer)||process.argv.includes('--lost');
 const delayed=lost||process.argv.includes('--delayed');
 async function check(width,height,theme){
  const store=openStore(':memory:',{campaignPeople:true,classAdvancement:true,coinWalletWrites:true});
@@ -232,21 +233,28 @@ async function check(width,height,theme){
    });
    const firstLine=await visibleLine();
    assert.ok(firstLine.visible,JSON.stringify({width,height,firstLine}));
-   const point=await undoPoint(page);
-   await page.touchscreen.tap(point.x,point.y);
-   await frame(page);
+   if(answer){
+    await tap('[data-concentration-answer='+answer+']');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'hero-jump-goals');
+   }else{
+    const point=await undoPoint(page);
+    await page.touchscreen.tap(point.x,point.y);
+    await frame(page);
+   }
    await pending();
-   assert.equal(store.read().state.hp,start.state.hp);
+   const expectedHp=answer?start.state.hp-3:start.state.hp;
+   assert.equal(store.read().state.hp,expectedHp);
    await resend();
-   const afterUndo=await visibleLine();
-   assert.ok(afterUndo.visible,JSON.stringify({width,height,afterUndo}));
+   await capture(answer||'undone');
+   const after=await visibleLine();
+   assert.ok(after.visible,JSON.stringify({width,height,after}));
    verifiedReplays(4);
-   const damage=JSON.parse(attempts[4]),undo=JSON.parse(attempts[6]);
+   const damage=JSON.parse(attempts[4]),operation=JSON.parse(attempts[6]);
    assert.equal(damage.resource.operation,'damage');
-   assert.equal(undo.resource.operation,'restore');
-   assert.equal(undo.targetMutationId,damage.mutationId);
+   assert.equal(operation.resource.operation,answer||'restore');
+   if(!answer)assert.equal(operation.targetMutationId,damage.mutationId);
    assert.equal(store.read().revision,start.revision+5);
-   assert.equal(store.read().state.concentration,start.state.concentration);
+   assert.equal(store.read().state.concentration,answer==='fail'?null:start.state.concentration);
    assert.deepEqual(store.read().state.concentrationChecks,[]);
    assert.equal(await l('[data-concentration-answer]:visible').count(),0);
    assert.equal(store.read().state.slots[1],0);
@@ -258,12 +266,12 @@ async function check(width,height,theme){
    assert.equal(final.sessionNumber,start.sessionNumber);
    assert.deepEqual(final.session,start.session);
    assert.equal(final.characterBiography.goals,'Защитить замок');
-   assert.equal(final.state.hp,start.state.hp);
+   assert.equal(final.state.hp,expectedHp);
    assert.equal(final.revision,start.revision+5);
    assert.equal(writes.length,9);
   }
   assert.deepEqual(errors,[]);
-  console.log(width,height,theme,{delayed,lost},'turn, draft selection, round and indirect return OK');
+  console.log(width,height,theme,{delayed,lost,answer},'turn, draft selection, round and indirect return OK');
  }finally{
   gate.resolve();
   await page.close();
