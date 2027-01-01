@@ -3249,14 +3249,16 @@ test('closing the last check restores only the same sheet draft without scrollin
   revealQuickControl=()=>{};
   revealBelowFixedCrest=()=>{};
   const edit=sheetEdit={};
-  const previous={checkId:'check-1',answer:'pass',section:{edit,id:'goals'}};
+  const draft={};
+  resumeSheetDraft=saved=>focused.push(saved===draft?'draft':'wrong');
+  const previous={checkId:'check-1',answer:'pass',section:{edit,id:'goals',draft}};
   const host={querySelector:()=>null};
   document.activeElement=document.body;
   restoreConcentrationFocus(previous,host);
   sheetEdit={};
   restoreConcentrationFocus(previous,host);
  `);
- assert.equal(h.run('JSON.stringify(focused)'),JSON.stringify(['goals','reveal']));
+ assert.equal(h.run('JSON.stringify(focused)'),JSON.stringify(['draft','goals','reveal']));
 });
 
 test('a newly displayed concentration check only takes focus from covered health controls',()=>{

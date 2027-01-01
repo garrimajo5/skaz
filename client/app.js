@@ -1564,6 +1564,8 @@ function restoreConcentrationFocus(previous,host){
  if(!question&&previous.section&&previous.section.edit===sheetEdit){
   const jump=document.getElementById('hero-jump-'+previous.section.id);
   if(jump){
+   // Losing concentration also changes the height of the status strip.
+   resumeSheetDraft(previous.section.draft);
    jump.focus({preventScroll:true});
    revealHeroSectionButton(jump);
    return;
@@ -2079,7 +2081,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  const checkFocus=updateResources||sameCheckScope?concentrationFocus():null;
  if(checkFocus?.answer&&sectionNav&&sheetEdit&&page==='hero'){
   const draft=rememberSheetDraft();
-  if(draft)checkFocus.section={edit:sheetEdit,id:draft.number?'stats':draft.id};
+  if(draft)checkFocus.section={edit:sheetEdit,draft,id:draft.number?'stats':draft.id};
  }
  const healthMayBeCovered=document.activeElement?.id==='workspace-health'&&!$('.concentration-question');
  const updatePlayResources=updateResources&&page==='play';
