@@ -13,7 +13,11 @@ const frame=p=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAn
 async function check(browser,width,height,theme,mode,buffer=15){
  const picker=mode==='pickerSlot'||mode==='shared';
  const sharedHealth=mode==='sharedHealth';
- const fixture=createQuickAccessFixture(picker?{extraSpells:['resistance'],lastSlot:true,emptyThirdCircle:true}:{campaignPeople:sharedHealth,extraSpells:mode.endsWith('Slot')?['fly']:mode==='cantrip'||mode==='adjacent'||mode==='conflict'?['resistance']:[]});
+ const extraSpells=[];
+ if(picker||['cantrip','adjacent','conflict'].includes(mode))extraSpells.push('resistance');
+ else if(mode.endsWith('Slot'))extraSpells.push('fly');
+ else if(mode==='shortTouch')extraSpells.push('hypnotic-pattern');
+ const fixture=createQuickAccessFixture({extraSpells,campaignPeople:sharedHealth,lastSlot:picker,emptyThirdCircle:picker});
  let p;
  try{
   await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
@@ -29,7 +33,7 @@ async function check(browser,width,height,theme,mode,buffer=15){
    });
    assert.equal(updated.status,200);
   }
-  if(mode==='summary'&&process.env.SKAZ_QA_FOCUS_SUMMARY==='fallback')await p.route('**/api/art',route=>route.abort('failed'));
+  if((mode==='summary'||mode==='shortTouch')&&process.env.SKAZ_QA_FOCUS_SUMMARY==='fallback')await p.route('**/api/art',route=>route.abort('failed'));
   await p.goto(origin+'/#play');
   const ready=async()=>{await p.locator('#sync-status[data-state=ready]').waitFor();await frame(p)};
   await ready();
@@ -49,6 +53,42 @@ async function check(browser,width,height,theme,mode,buffer=15){
    await reply.dispose();
    await route.abort('failed');
   },{times:1});
+  if(mode==='shortTouch'){
+   const before=await read();
+   const title=p.locator('.play-spell-row[data-id$=":hypnotic-pattern"]');
+   await title.press('Enter');
+   await p.locator('#dialog[open]').waitFor();
+   await p.keyboard.press('Escape');
+   await frame(p);
+   await p.keyboard.press('Tab');
+   await frame(p);
+   assert.equal((await read()).revision,before.revision,'Reading must not spend a slot');
+   const button=cast('hypnotic-pattern');
+   assert.ok(await button.evaluate(el=>el===document.activeElement));
+   // Locator.tap would scroll the target into view and hide a dock overlap.
+   const tapVisible=async control=>{
+    const point=await control.evaluate(el=>{
+     const b=el.getBoundingClientRect();
+     const x=b.left+b.width/2,y=b.top+b.height/2;
+     return el.contains(document.elementFromPoint(x,y))?[x,y]:null;
+    });
+    assert.ok(point,'Touch target obscured at '+width+'×'+height);
+    const [reply]=await Promise.all([p.waitForResponse(change),p.touchscreen.tap(...point)]);
+    assert.equal(reply.status(),200);
+    await ready();
+   };
+   await tapVisible(button.locator('.play-cast-note'));
+   const used=await read();
+   assert.equal(used.revision,before.revision+1);
+   assert.equal(used.state.concentration,'Гипнотический узор');
+   assert.deepEqual(used.state.slots,{...before.state.slots,3:before.state.slots[3]-1});
+   await tapVisible(p.locator('#toast.show #undo'));
+   const restored=await read();
+   assert.equal(restored.revision,before.revision+2);
+   assert.equal(restored.state.concentration,before.state.concentration);
+   assert.deepEqual(restored.state.slots,before.state.slots);
+   return;
+  }
   if(mode==='summary'){
    const button=cast('detect-magic');
    const row=p.locator('.play-spell-row[data-id$=":detect-magic"]');
@@ -796,6 +836,10 @@ async function check(browser,width,height,theme,mode,buffer=15){
 const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args:option?['--blink-settings=minimumFontSize=24']:[]});
 async function suite(){
  if(['1','fallback'].includes(process.env.SKAZ_QA_FOCUS_SUMMARY)){
+  for(const [w,h,theme] of [[320,212,'polar'],[568,212,'coal'],[640,250,'atlas']]){
+   await check(browser,w,h,theme,'shortTouch');
+   console.log(w,h,theme,'concentration note touch and Undo OK');
+  }
   for(const [w,h,theme] of [
    [1512,982,'polar'],[1180,820,'atlas'],[1133,744,'coal'],[744,1133,'atlas'],
    [820,1180,'coal'],[1024,768,'polar'],[568,320,'polar'],[440,800,'atlas'],
