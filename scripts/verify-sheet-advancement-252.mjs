@@ -91,7 +91,43 @@ async function check(width,height,theme,defaults){
    assert.deepEqual(writes,['/api/workspace','/api/character-sheet','/api/workspace']);
    writes.length=0;
   }
+  const story=page.locator('#hero-bio-input-backstory');
+  const long=process.argv.includes('--long');
+  const extra=id=>id.padEnd(3998,'я')+'🔥Север';
+  if(long){
+   await goals.fill(extra('Цели'));
+   await story.fill(extra('История'));
+   await page.setViewportSize({width:height,height:width});
+  }
   await returnToSheet();
+  if(long){
+   assert.equal(await initiative.inputValue(),number);
+   assert.equal(await goals.inputValue(),extra('Цели'));
+   assert.equal(await story.inputValue(),extra('История'));
+   assert.equal(await page.locator('textarea[aria-invalid=true]').count(),2);
+   await page.setViewportSize({width,height});
+   for(const [id,field,text] of [['goals',goals,defaults?'':'Путь на север'],['backstory',story,'Остров']]){
+    await save.tap();
+    await page.locator('#hero-bio-input-'+id+':focus').waitFor();
+    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    const targets=['#hero-jump-'+id,'#sheet-save','#sheet-cancel','#hero-bio-input-'+id];
+    if(!defaults&&id==='goals')targets.push('#undo');
+    for(const target of targets)assert.ok(await page.locator(target).evaluate(el=>{
+     const b=el.getBoundingClientRect();
+     return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+    }),target+' after '+id);
+    if(!defaults&&id==='goals'){
+     const hint=await page.locator('#hero-bio-input-'+id+'-error').boundingBox();
+     const undo=await page.locator('#undo').boundingBox();
+     assert.ok(hint&&undo&&(hint.y+hint.height<=undo.y||undo.y+undo.height<=hint.y||
+      hint.x+hint.width<=undo.x||undo.x+undo.width<=hint.x),'Undo overlaps the character count');
+    }
+    assert.deepEqual(writes,[]);
+    assert.equal(store.read().revision,start);
+    await field.fill(text);
+    assert.equal(await field.getAttribute('aria-invalid'),null);
+   }
+  }
   assert.equal(await initiative.inputValue(),number);
   assert.equal(await goals.inputValue(),defaults?'':'Путь на север');
   assert.deepEqual(writes,[]);
@@ -113,8 +149,9 @@ async function check(width,height,theme,defaults){
   await edit.tap();
   assert.equal(await goals.inputValue(),defaults?'':'Путь на север');
   assert.equal(await initiative.inputValue(),number);
+  if(long)assert.equal(await story.inputValue(),'Остров');
   assert.deepEqual(errors,[]);
-  console.log(width,height,theme,{defaults},'standalone, cancel, focus, save and reload OK');
+  console.log(width,height,theme,{defaults,long},'standalone, cancel, focus, save and reload OK');
  }finally{
   await page.close();
   server.closeAllConnections();server.close();store.close();

@@ -3079,7 +3079,7 @@ const workspaceNoticeControls={
  journal:'.workspace-actions button, .events-filter select, #proposal-results :is(button,summary)',
  inventory:'#inventory-page :is(input, select, button, summary, .inventory-group, .inventory-grid [role="status"], .inventory-search + p, #inventory-results > p), .workspace-actions button',
  map:'.workspace-actions button, #campaign-map :is(input, select, button), .demo-map-details :is(summary, button)',
- hero:characterNoticeControls+', .hero-biography :is(button,textarea,h2), .sheet-numbers label, .rule-warnings summary',
+ hero:characterNoticeControls+', .hero-biography :is(button,textarea,h2,.hero-text-limit:not(:empty)), .sheet-numbers label, .rule-warnings summary',
  spells:characterNoticeControls+
   ', .play-hero-band :is(.play-hero-name strong, .play-armor-summary strong, .play-effects > div > span, .play-gold strong)'+
   ', .magic-resources .panel-title, #magic-slot-balances :is(button, .tracker-empty, .spell-stat), '+bookToolbarControls+
@@ -5453,6 +5453,9 @@ if(typeof ResizeObserver!=='undefined'){
   else if(entries.some(entry=>entry.target===nav||entry.target===heading))SkazCampaign.scheduleNotice();
  });
  if(nav)contentObserver.observe(nav);
+ // Sheet edits retain the screen wrapper and replace its heading in place.
+ // Watch just that child list as well as main, never the editor subtree.
+ const changes = main && typeof MutationObserver!=='undefined' ? new MutationObserver(()=>observeWorkspace()) : null;
  const observeWorkspace = () => {
   const nextBiography=main?.querySelector('.hero-biography')||null;
   if(nextBiography!==biography){
@@ -5468,6 +5471,11 @@ if(typeof ResizeObserver!=='undefined'){
   }
   const next = main?.querySelector('.play-heading') || null;
   if(next===heading)return;
+  if(changes){
+   changes.disconnect();
+   changes.observe(main,{childList:true});
+   if(next?.parentElement && next.parentElement!==main)changes.observe(next.parentElement,{childList:true});
+  }
   if(heading){
    observer.unobserve(heading);
    contentObserver.unobserve(heading);
@@ -5479,7 +5487,7 @@ if(typeof ResizeObserver!=='undefined'){
   }
   measure();
  };
- if(main && typeof MutationObserver!=='undefined')new MutationObserver(observeWorkspace).observe(main,{childList:true});
+ changes?.observe(main,{childList:true});
  window.addEventListener('resize',measure);
  window.addEventListener('scroll',scheduleWorkspaceNotice,{capture:true,passive:true});
  window.visualViewport?.addEventListener('resize',scheduleWorkspaceNotice);
