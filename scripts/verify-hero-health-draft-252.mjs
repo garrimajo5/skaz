@@ -1,6 +1,7 @@
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
+import {frame,resizeVisibleArea} from './summon-viewport-252.mjs';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 const origin='http://127.0.0.1:4337';
 const [pkg,mode,...extra]=process.argv.slice(2);
@@ -147,10 +148,25 @@ async function checkDamage(p,l,w,h,read,post,outcome){
   assert.ok(await l('#sheet-save').isDisabled());
   await assertDraft();
   if(cancelledEarly){
+   await l('#hero-jump-backstory').press('Enter');
+   await p.keyboard.press('Tab');
+   assert.ok(await input.evaluate(el=>el===document.activeElement));
+   await resizeVisibleArea(p,Math.max(190,Math.floor(w*.56)),32);
+   await frame(p);
+   for(const target of [input,l('#sheet-cancel')]){
+    assert.ok(await target.evaluate(el=>{
+     const r=el.getBoundingClientRect();
+     const y=r.top+r.height/2;
+     return y>=visualViewport.offsetTop&&y<visualViewport.offsetTop+visualViewport.height&&
+      el.contains(document.elementFromPoint(r.left+r.width/2,y));
+    }),w+' pending damage target '+await target.getAttribute('id'));
+   }
    await l('#sheet-cancel').tap();
+   await resizeVisibleArea(p,null,null);
    await l('#sheet-edit').waitFor();
    assert.ok(await l('#sheet-edit').isDisabled());
   }
+  assert.equal(commands.length,undo?3:1,'unexpected retry before online');
   const resend=p.waitForResponse(change);
   await p.evaluate(()=>window.dispatchEvent(new Event('online')));
   assert.equal((await resend).status(),200);
