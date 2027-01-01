@@ -819,7 +819,7 @@ async function suite(){
  }
  const slotMode=process.env.SKAZ_QA_LAST_SLOT;
  if(['1','manual','picker','shared'].includes(slotMode)){
-  for(const [w,h,theme] of [[320,568,'polar'],[568,320,'atlas'],[390,844,'coal'],[744,1133,'atlas'],[1133,744,'coal'],[1512,982,'polar']]){
+  for(const [w,h,theme] of [[320,212,'polar'],[568,212,'coal'],[320,568,'polar'],[568,320,'atlas'],[390,844,'coal'],[744,1133,'atlas'],[1133,744,'coal'],[1512,982,'polar']]){
    const modes=slotMode==='1'?['firstSlot','replaceSlot','retrySlot']:[slotMode==='shared'?'shared':slotMode+'Slot'];
    for(const mode of modes)await check(browser,w,h,theme,mode);
    console.log(w,h,theme,modes.join(', ')+' OK');

@@ -251,6 +251,13 @@ async function checkSpellWords(theme){
     return rect.top>=0&&rect.bottom<=document.querySelector('.bottomnav').getBoundingClientRect().top;
    }),'Spell name beside price at '+width);
    assert.ok(visible,'Price and concentration note must fit at '+width+'×'+height);
+   await page.keyboard.press('Shift+Tab');
+   await frame(page);
+   assert.ok(await spell.evaluate(el=>{
+    const title=el.querySelector('strong').getBoundingClientRect();
+    return el===document.activeElement&&el.contains(document.elementFromPoint(
+     title.left+title.width/2,title.top+title.height/2));
+   }),'Back to the spell title at '+width+'×'+height);
   }
  }finally{await page.close()}
 }
