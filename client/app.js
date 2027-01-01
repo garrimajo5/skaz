@@ -1559,6 +1559,18 @@ function restoreConcentrationFocus(previous,host){
   ?[...question.querySelectorAll('[data-concentration-answer]')]
     .find(button=>button.dataset.concentrationAnswer===previous.answer&&!button.disabled)
   :null;
+ // Keep the draft in view when the last question closes. The section
+ // shortcut is a keyboard target that doesn't reopen the soft keyboard.
+ if(!question&&previous.section&&previous.section.edit===sheetEdit){
+  const jump=document.getElementById('hero-jump-'+previous.section.id);
+  if(jump){
+   // Losing concentration also changes the height of the status strip.
+   resumeSheetDraft(previous.section.draft);
+   jump.focus({preventScroll:true});
+   revealHeroSectionButton(jump);
+   return;
+  }
+ }
  const target=sameAnswer||question?.querySelector('.concentration-copy')||$('#workspace-health:not(:disabled)')||$('#main');
  target?.focus({preventScroll:true});
  revealQuickControl(target);
@@ -2067,6 +2079,10 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  const resumeSearch=!sameCheckScope?null:page==='library'?SkazCatalog.captureSearchFocus?.():
   page==='quests'?SkazUI.captureSearchForm('personal-quest-search',{manual:true}):null;
  const checkFocus=updateResources||sameCheckScope?concentrationFocus():null;
+ if(checkFocus?.answer&&sectionNav&&sheetEdit&&page==='hero'){
+  const draft=rememberSheetDraft();
+  if(draft)checkFocus.section={edit:sheetEdit,draft,id:draft.number?'stats':draft.id};
+ }
  const healthMayBeCovered=document.activeElement?.id==='workspace-health'&&!$('.concentration-question');
  const updatePlayResources=updateResources&&page==='play';
  const updatePreparedResources=updateResources&&location.protocol!=='file:'&&Object.hasOwn(preparationResourceUpdates,page);

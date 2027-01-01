@@ -3239,6 +3239,28 @@ test('concentration focus preserves an unanswered control and moves safely after
  assert.equal(h.run('JSON.stringify(focused)'),JSON.stringify(['pass','next question']));
 });
 
+test('closing the last check restores only the same sheet draft without scrolling',()=>{
+ const h=harness({hash:'#hero'});
+ h.run(`
+  const focused=[];
+  const jump=document.getElementById('hero-jump-goals');
+  jump.focus=opts=>focused.push(opts.preventScroll?'goals':'scroll');
+  revealHeroSectionButton=button=>focused.push(button===jump?'reveal':'wrong');
+  revealQuickControl=()=>{};
+  revealBelowFixedCrest=()=>{};
+  const edit=sheetEdit={};
+  const draft={};
+  resumeSheetDraft=saved=>focused.push(saved===draft?'draft':'wrong');
+  const previous={checkId:'check-1',answer:'pass',section:{edit,id:'goals',draft}};
+  const host={querySelector:()=>null};
+  document.activeElement=document.body;
+  restoreConcentrationFocus(previous,host);
+  sheetEdit={};
+  restoreConcentrationFocus(previous,host);
+ `);
+ assert.equal(h.run('JSON.stringify(focused)'),JSON.stringify(['draft','goals','reveal']));
+});
+
 test('a newly displayed concentration check only takes focus from covered health controls',()=>{
  const h=harness();
  const result=h.run(`(()=>{
