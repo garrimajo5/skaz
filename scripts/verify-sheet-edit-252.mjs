@@ -629,13 +629,82 @@ async function checkDelayedSave(page,store,width,writes){
  console.log(width,'delayed save, selection, partial negative number and cancel OK');
 }
 
+async function checkSectionTurn(page,store,writes){
+ const {width,height}=page.viewportSize();
+ const edit=page.locator('#sheet-edit'),save=page.locator('#sheet-save');
+ const story=page.locator('#hero-bio-input-backstory'),goals=page.locator('#hero-bio-input-goals');
+ const start=store.read().revision;
+ const biography=('Дорога к северным огням.\n').repeat(24)+'Маяк '+width;
+ const goal='Вернуться к маяку '+width;
+ await edit.tap();
+ await page.locator('#hero-jump-backstory').tap();
+ await page.keyboard.press('Tab');
+ await page.keyboard.press('Control+A');
+ await page.keyboard.insertText(biography);
+ await page.keyboard.press('Control+End');
+ await resizeVisibleArea(page,Math.floor(height*.6),36);
+ await frame(page);
+ await assertSheetFocus(story,'story with keyboard '+width);
+ await page.setViewportSize({width:height,height:width});
+ await resizeVisibleArea(page,Math.max(180,Math.floor(width*.56)),40);
+ await frame(page);
+ await assertSheetFocus(story,'rotated story '+width);
+ await page.keyboard.press('Shift+Home');
+ const range=await story.evaluate(el=>[el.selectionStart,el.selectionEnd,el.selectionDirection]);
+ assert.ok(range[0]<range[1]&&range[1]===biography.length);
+ await page.locator('#hero-jump-goals').tap();
+ await frame(page);
+ const heading=page.locator('#hero-goals-heading');
+ await assertSheetFocus(heading,'goals before keyboard closes '+width);
+ await resizeVisibleArea(page,null,null);
+ await frame(page);
+ await assertSheetFocus(heading,'goals after keyboard closes '+width);
+ await page.keyboard.press('Tab');
+ await resizeVisibleArea(page,Math.max(180,Math.floor(width*.56)),40);
+ await page.keyboard.press('Control+A');
+ await page.keyboard.insertText(goal);
+ await frame(page);
+ await assertSheetFocus(goals,'goals with keyboard '+width);
+ await page.setViewportSize({width,height});
+ await resizeVisibleArea(page,null,null);
+ await frame(page);
+ await assertSheetFocus(goals,'return to goals '+width);
+ assert.equal(await story.inputValue(),biography);
+ assert.equal(await goals.inputValue(),goal);
+ await page.locator('#hero-jump-backstory').press('Enter');
+ await page.keyboard.press('Tab');
+ await frame(page);
+ await assertSheetFocus(story,'return to selection '+width);
+ assert.deepEqual(await story.evaluate(el=>[el.selectionStart,el.selectionEnd,el.selectionDirection]),range);
+ // Chromium may leave the bottom padding outside the textarea viewport.
+ assert.ok(await story.evaluate(el=>el.scrollHeight-el.scrollTop-el.clientHeight<=
+  parseFloat(getComputedStyle(el).paddingBottom)+1),'selected last line hidden '+width);
+ const corrected=biography.slice(0,range[0])+'Башня';
+ await page.keyboard.insertText('Башня');
+ assert.equal(await story.inputValue(),corrected);
+ assert.equal(writes.length,0);
+ await save.tap();
+ await edit.waitFor();
+ assert.equal(store.read().revision,start+1);
+ assert.deepEqual(writes,['http://127.0.0.1:4337/api/character-biography']);
+ await page.reload();
+ await edit.tap();
+ assert.equal(await story.inputValue(),corrected);
+ assert.equal(await goals.inputValue(),goal);
+ console.log(width,height,'backstory to goals, keyboard, one save and reload OK');
+}
+
+const sectionTurn=process.argv[3]==='--section-turn';
 const away=process.argv[3]==='--away';
 const delayed=away||process.argv[3]==='--delayed';
 const retryBlocks=process.argv[3]==='--retry-blocks';
 const textLimit=process.argv[3]==='--text-limit';
-const toolbar=process.argv[3]==='--sheet-toolbar';
+const toolbar=sectionTurn||process.argv[3]==='--sheet-toolbar';
 const allBlocks=toolbar||textLimit||retryBlocks||process.argv[3]==='--all-blocks';
 const large=process.argv[(delayed||allBlocks)?4:3]==='--large-type';
+const sizes=sectionTurn?[[320,568,'coal'],[390,844,'polar'],[800,1280,'atlas'],[1280,800,'coal']]
+ :toolbar?[[1861,889,'coal'],[1280,800,'polar'],[800,1280,'atlas']]
+ :[...(textLimit?[[320,212,'polar'],[568,320,'coal']]:[]),[320,568,'polar'],[820,1180,'coal'],[1180,820,'atlas'],[1512,982,'polar']];
 const store=createFieldFixture({classAdvancement:toolbar});
 const server=createApp(store,{classAdvancement:toolbar});
 const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),ignoreDefaultArgs:['--hide-scrollbars'],args:large?['--blink-settings=minimumFontSize=24']:[]});
@@ -645,7 +714,7 @@ try{
   for(const [width,height,theme] of [[320,212,'polar'],[375,260,'atlas'],[568,320,'coal'],[420,420,'atlas'],[320,568,'polar']]){
    await checkNumberErrors(browser,width,height,theme);
   }
- }else for(const [width,height,theme] of toolbar?[[1861,889,'coal'],[1280,800,'polar'],[800,1280,'atlas']]:[...(textLimit?[[320,212,'polar'],[568,320,'coal']]:[]),[320,568,'polar'],[820,1180,'coal'],[1180,820,'atlas'],[1512,982,'polar']]){
+ }else for(const [width,height,theme] of sizes){
   const page=await browser.newPage({viewport:{width,height},hasTouch:true});
   page.setDefaultTimeout(5000);
   const errors=[],writes=[];
@@ -658,7 +727,8 @@ try{
   await edit.waitFor();
   await page.evaluate(()=>document.fonts.ready);
   if(delayed||allBlocks){
-   if(textLimit)await checkTextLimit(page,store,writes);
+   if(sectionTurn)await checkSectionTurn(page,store,writes);
+   else if(textLimit)await checkTextLimit(page,store,writes);
    else if(allBlocks){
     // Exercise both delivery outcomes with and without a reload.
     const retry=retryBlocks?{delivered:width===320||width===1512,reload:width===820||width===1512}:null;
