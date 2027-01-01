@@ -845,7 +845,7 @@ body[data-theme="polar"] .play-effects {
  /* Reserve the cancel slot so tapping Edit again cannot land on Cancel. */
  .hero-toolbar .workspace-actions:has(#sheet-edit)::after { content:""; flex:0 0 44px; }
 }
-@media (min-width:540px) and (max-width:699px) {
+@media (max-width:319px), (min-width:540px) and (max-width:699px) {
  .hero-toolbar #advance-class { flex:none; min-width:44px; width:44px; padding:0; }
  .hero-toolbar .heading-action-icon { display:inline-flex; }
  .hero-toolbar .heading-action-label { display:none; }
