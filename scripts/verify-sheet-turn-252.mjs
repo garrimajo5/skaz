@@ -133,6 +133,9 @@ async function check(width,height,theme){
    });
    assert.ok(await hit(),'before '+via);
    await nav(via);
+   const view=page.viewportSize();
+   await page.setViewportSize({width:view.height,height:view.width});
+   await frame(page);
    await nav('hero');
    assert.ok(await hit(),'return from '+via);
    await charisma.tap();
@@ -163,5 +166,5 @@ async function check(width,height,theme){
  }
 }
 try{
- for(const args of [[320,568,'coal'],[1512,982,'polar'],[820,1180,'atlas'],[1180,820,'polar']])await check(...args);
+ for(const args of [[320,568,'coal'],[390,844,'polar'],[1512,982,'polar'],[820,1180,'atlas'],[1180,820,'polar']])await check(...args);
 }finally{await browser.close()}
