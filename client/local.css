@@ -844,6 +844,10 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 #dialog[data-reveal-focus-on-resize] :is(#sheet-refresh-stats,#sheet-keep-draft,#sheet-review-title,#sheet-confirm,#sheet-back,
  #sheet-form :is(input,select,button)),
 #sheet-form :is(.sheet-counter label,.sheet-counter button,#counter-add){scroll-margin-block:6px}
+.sheet-agreement-changes section { margin-block:12px; padding:10px; border:1px solid var(--line); border-radius:8px; overflow-wrap:anywhere; }
+.sheet-agreement-changes p { white-space:pre-wrap; margin-block:6px; }
+.sheet-agreement-changes label { display:flex; gap:8px; align-items:center; min-height:var(--touch); cursor:pointer; }
+.sheet-agreement-changes input { width:20px; height:20px; flex:none; }
 /* Keep scrolling rules and wizard controls clear of the fixed close button. */
 @media (max-width:420px) {
  #dialog[aria-labelledby="sheet-conflict-title"]:not([data-dialog-viewport]) > #dialog-content { padding-inline-start:12px; }
