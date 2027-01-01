@@ -650,7 +650,7 @@ function textareaLayout(field){
  const style=getComputedStyle(field);
  return {
   width:field.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),
-  height:field.clientHeight,scroll:field.scrollTop,padding:parseFloat(style.paddingTop),
+  height:field.clientHeight,scrollHeight:field.scrollHeight,scroll:field.scrollTop,padding:parseFloat(style.paddingTop),
   line:parseFloat(style.lineHeight),fontFamily:style.fontFamily,fontSize:style.fontSize,
   fontWeight:style.fontWeight,letterSpacing:style.letterSpacing,
  };
@@ -736,20 +736,34 @@ const biographyReading=new WeakMap();
 function readingBiographyAt(field){
  const saved=biographyReading.get(field);
  if(!saved)return;
- if(saved.caret===textareaCaret(field)&&saved.scroll===field.scrollTop&&saved.value===field.value)return saved.caret;
+ if(saved.caret===textareaCaret(field)&&saved.scroll===field.scrollTop&&saved.value===field.value)return saved;
  biographyReading.delete(field);
 }
 function restoreBiographyLine(field,before){
- const caret=revealTextareaLine(field,before);
- if(caret==null)biographyReading.delete(field);
- else biographyReading.set(field,{caret,scroll:field.scrollTop,value:field.value});
+ const {reading,layout}=before;
+ const previous=reading&&reading.value===field.value&&reading.caret===textareaCaret(field)?reading:null;
+ const awayFromEnd=layout&&!before.nearEnd&&before.endGap==null&&editingTextareaEnd(field);
+ const caret=previous||awayFromEnd?textareaCaret(field):revealTextareaLine(field,before);
+ if(caret==null){
+  biographyReading.delete(field);
+  return;
+ }
+ // Native scrollTop is clamped when a wider editor needs fewer lines.
+ // Retain the original fraction even if the whole draft briefly fits.
+ const range=layout?layout.scrollHeight-layout.height:0;
+ const fraction=previous?.fraction??(range>0?layout.scroll/range:null);
+ if(fraction!=null&&layout){
+  field.scrollTop=layout.width===textareaLayout(field).width?layout.scroll:
+   Math.round(fraction*(field.scrollHeight-field.clientHeight));
+ }
+ biographyReading.set(field,{caret,fraction,scroll:field.scrollTop,value:field.value});
 }
 function biographyCursor(field){
  if(!field)return null;
  const {selectionStart,selectionEnd,selectionDirection,scrollTop}=field;
  const endGap=field.value&&editingTextareaEnd(field)?textareaEndGap(field):null;
- const layout=field.clientWidth&&field.value&&!editingTextareaEnd(field)?textareaLayout(field):null;
- return {selectionStart,selectionEnd,selectionDirection,scrollTop,endGap,layout,readingAt:readingBiographyAt(field)};
+ const layout=field.clientWidth&&field.value&&endGap==null?textareaLayout(field):null;
+ return {selectionStart,selectionEnd,selectionDirection,scrollTop,endGap,layout,reading:readingBiographyAt(field)};
 }
 // Positions belong to the current in-memory draft, never to a field name alone.
 function rememberBiographyPosition(draft,id){
@@ -2972,7 +2986,7 @@ function rememberHeroFocusView(){
  const nearEnd=field.matches('textarea')&&textareaEndGap(field)!=null;
  const visible=rect.top<view.bottom&&rect.bottom>view.top;
  const layout=visible&&field.matches('textarea')?textareaLayout(field):null;
- heroFocusView={...view,visible,nearEnd,layout,readingAt:readingBiographyAt(field),jump:visible&&!view.toolbar?visibleHeroJump(field):null};
+ heroFocusView={...view,visible,nearEnd,layout,reading:readingBiographyAt(field),jump:visible&&!view.toolbar?visibleHeroJump(field):null};
 }
 // A blurred editor no longer receives the focused resize callback when
 // the keyboard closes. Release only limits imposed by that keyboard.

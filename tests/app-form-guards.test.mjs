@@ -3564,11 +3564,11 @@ test('manual reading follows only the matching biography draft, caret and scroll
  const h=harness({hash:'#hero'});
  const result=h.run(`
   const field={value:'Гавань',scrollTop:12,selectionStart:2,selectionEnd:4,selectionDirection:'backward'};
-  restoreBiographyLine(field,{readingAt:2});
+  restoreBiographyLine(field,{reading:{caret:2,value:field.value}});
   const cursor=biographyCursor(field);
   const next={...field,scrollTop:0};
   restoreBiographyScroll(next,cursor);
-  const initialReading=readingBiographyAt(next);
+  const initialReading=readingBiographyAt(next)?.caret;
   const cleared=[];
   for(const change of [{selectionDirection:'forward'},{value:'Другой'},{scrollTop:5}]){
    const el={...field};
@@ -3578,7 +3578,7 @@ test('manual reading follows only the matching biography draft, caret and scroll
    Object.assign(el,field);
    cleared.push(readingBiographyAt(el));
   }
-  JSON.stringify([initialReading,next.scrollTop,cleared,readingBiographyAt(field)]);
+  JSON.stringify([initialReading,next.scrollTop,cleared,readingBiographyAt(field)?.caret]);
  `);
  assert.deepEqual(JSON.parse(result),[2,12,[null,null,null,null,null,null],2]);
 });

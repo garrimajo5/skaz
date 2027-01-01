@@ -212,15 +212,38 @@ async function checkReading(theme,route){
    await page.keyboard.press('Tab');
    assert.ok(await page.locator('#hero-bio-input-goals').evaluate(el=>el===document.activeElement));
   }
-  for(const size of [wide,narrow]){
-   if(route==='magic')await page.locator('nav:visible [data-page=spells]:visible').tap();
-   await page.setViewportSize(size);
-   await frame(page);
-   if(route==='magic')await page.locator('#workspace-hero-link').tap();
-   await field.waitFor();
-   await frame(page);
-   assert.deepEqual(await field.evaluate(el=>[el.value,el.selectionStart,el.scrollTop]),[text,caret,0],route+' '+size.width);
+  async function roundTrip(offset,position){
+   for(const size of [wide,narrow]){
+    if(route==='magic')await page.locator('nav:visible [data-page=spells]:visible').tap();
+    await page.setViewportSize(size);
+    await frame(page);
+    if(route==='magic')await page.locator('#workspace-hero-link').tap();
+    await field.waitFor();
+    await frame(page);
+    assert.equal(await field.inputValue(),text);
+    assert.equal(await field.evaluate(el=>el.selectionStart),position);
+    if(size===narrow||!offset)assert.equal(await scroll(),offset,route+' '+size.width);
+    else assert.ok(await field.evaluate(el=>el.scrollTop>0&&el.scrollTop<el.scrollHeight-el.clientHeight));
+   }
   }
+  await roundTrip(0,caret);
+  for(const position of [caret,text.length]){
+   await field.focus();
+   await field.evaluate((el,pos)=>{
+    el.setSelectionRange(pos,pos);
+    el.scrollTop=Math.round((el.scrollHeight-el.clientHeight)*.62);
+   },position);
+   await frame(page);
+   if(route!=='focused'){
+    await page.locator('#hero-jump-goals').press('Enter');
+    await page.keyboard.press('Tab');
+   }
+   const offset=await scroll();
+   assert.ok(offset>0);
+   await roundTrip(offset,position);
+  }
+  await field.evaluate((el,pos)=>{el.setSelectionRange(pos,pos);el.scrollTop=0},caret);
+  await frame(page);
   if(route==='focused'){
    await page.setViewportSize(wide);
    await frame(page);
