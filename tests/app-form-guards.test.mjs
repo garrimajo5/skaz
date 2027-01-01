@@ -3335,7 +3335,13 @@ test('only an open biography editor reserves the lost keyboard height, never zoo
   blocks.style={removeProperty(name){if(name==='padding-block-end')delete this.paddingBlockEnd;}};
   window.innerHeight=568;
   window.visualViewport={scale:1,height:312,offsetTop:43.5};
-  const probe=()=>{syncHeroKeyboardSpace();return blocks.style.paddingBlockEnd??null;};
+  let gutter=false;
+  blocks.classList.toggle=(key,on)=>{if(key==='has-sheet-keyboard')gutter=on;};
+  const probe=()=>{
+   syncHeroKeyboardSpace();
+   if(gutter!==!!blocks.style.paddingBlockEnd)throw Error('keyboard gutter and keyboard inset disagree');
+   return blocks.style.paddingBlockEnd??null;
+  };
   const values=[probe()];
   if(toolbar.style['--hero-viewport-top']!=='44px')throw Error('missing sticky offset');
   window.visualViewport.scale=1.5;values.push(probe());

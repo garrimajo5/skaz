@@ -959,7 +959,7 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
  .hero-biography-block textarea { max-width:calc(100% - 48px); }
 }
 /* A keyboard can leave the layout viewport tall while only one line fits. */
-.hero-toolbar.short-keyboard ~ .hero-biography .hero-biography-block textarea,
+.hero-biography.has-sheet-keyboard .hero-biography-block textarea,
 .hero-biography-block textarea[aria-invalid=true],
 .hero-biography-block .hero-text-limit:not(:empty) { max-width:calc(100% - 48px); }
 .hero-biography-block .hero-text-limit:not(:empty) { width:fit-content; }

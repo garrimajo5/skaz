@@ -2893,13 +2893,15 @@ function syncHeroKeyboardSpace(){
  if(!blocks)return;
  // A keyboard can pan the visual viewport without moving the CSS sticky edge.
  const toolbar=$('#main .hero-toolbar');
- const pan=sheetKeyboardHeight()!=null?Math.ceil(viewport.offsetTop):0;
+ const keyboardHeight=sheetKeyboardHeight();
+ const keyboardOpen=keyboardHeight!=null&&!!blocks.querySelector('textarea');
+ const pan=keyboardHeight!=null?Math.ceil(viewport.offsetTop):0;
  if(pan>0)toolbar?.style.setProperty('--hero-viewport-top',pan+'px');
  else toolbar?.style.removeProperty('--hero-viewport-top');
  // A software keyboard may leave the CSS layout viewport at its full height.
  if(viewport.scale===1){
   toolbar?.classList.toggle('short-keyboard',
-   viewport.height<=260&&sheetKeyboardHeight()!=null&&!!blocks.querySelector('textarea'));
+   viewport.height<=260&&keyboardOpen);
  }
  const comparison=blocks.querySelector('.hero-comparison p');
  if(comparison&&viewport.scale===1){
@@ -2910,7 +2912,8 @@ function syncHeroKeyboardSpace(){
   blocks.classList.toggle('compact-comparisons',bounds.bottom-start<needed);
  }
  // A visual-only keyboard leaves the document at its original scroll limit.
- if(SkazUI.keyboardReducesViewport(viewport,window.innerHeight)&&blocks.querySelector('textarea')){
+ blocks.classList.toggle('has-sheet-keyboard',keyboardOpen);
+ if(keyboardOpen){
   blocks.style.paddingBlockEnd=Math.ceil(window.innerHeight-viewport.height)+'px';
  }else blocks.style.removeProperty('padding-block-end');
 }
