@@ -3217,10 +3217,12 @@ const SkazStorage = (() => {
     const reconnect=id==='sync-retry'&&!pending&&loaded&&status==='error';
     if(id==='sync-retry'&&!reconnect){
       if(status==='saving')return;
-      const retryCommand=selectionStatus()||sheetSaveStatus()?pending:null;
+      const dismissOnSuccess=selectionStatus()||sheetSaveStatus();
+      // Keep the shared sheet retry in place too, without changing how its menu closes.
+      const retryCommand=dismissOnSuccess||pending?.operation==='character-biography'?pending:null;
       if(retryCommand)retryingMenuCommand=retryCommand;
       try{
-        if(retryCommand)await runMenuRequest(sendPending);
+        if(dismissOnSuccess)await runMenuRequest(sendPending);
         else if(pending)await sendPending();
         else await load();
       }catch{}
