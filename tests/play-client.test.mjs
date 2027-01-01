@@ -1549,6 +1549,9 @@ test('session menu fits the panned keyboard viewport relative to its containing 
  sync();
  assert.equal(properties.get('--menu-visible-top'),'77px');
  assert.equal(properties.get('--menu-visible-bottom'),'291px');
+ ui.updateSessionMenuViewport(menu,{scale:1,offsetTop:24,height:180},228);
+ assert.equal(properties.get('--menu-visible-top'),'16px');
+ assert.equal(properties.get('--menu-visible-bottom'),'196px');
  view.offsetTop=0;sync();
  assert.equal(properties.get('--menu-visible-top'),'-8px');
  assert.equal(properties.get('--menu-visible-bottom'),'207px');

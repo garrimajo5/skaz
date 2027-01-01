@@ -2169,7 +2169,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
      });
     }
    }
-   if(sheetEdit||biographyField||main.querySelector('.hero-comparison'))syncHeroKeyboardSpace();
+   syncHeroKeyboardSpace();
    // A new server value hides the comparison. Never expand a different draft.
    for(const [id,draft] of openComparisons){
     if(draft&&biographyDrafts.get(id)===draft&&draft.conflict===(SkazStorage.biography?.()?.[id]??'')){
@@ -2949,7 +2949,7 @@ function syncHeroKeyboardSpace(){
  // Small pans also move the visible edge before the keyboard threshold is met.
  const pan=sheetViewportPan();
  // The numeric error is fixed outside the toolbar, but shares its visible edge.
- for(const node of [toolbar,$('#toast')]){
+ for(const node of [toolbar,$('#toast'),$('#sync-status')]){
   if(pan>0)node?.style.setProperty('--hero-viewport-top',pan+'px');
   else node?.style.removeProperty('--hero-viewport-top');
  }
@@ -5392,6 +5392,8 @@ function revealWorkspaceAfterResize(){
  if(page==='campaign')syncWorkspaceNavigation();
  restoreWorkspaceResizeFocus();
  if(page==='hero'&&!$('#dialog')?.open)revealHeroSectionButton(document.activeElement);
+ // Measure an open menu only after its fixed anchor has followed the sheet.
+ syncHeroViewport(true);
  syncSessionMenuViewport();
  if(page==='play')SkazPlay.revealSpellScopeAfterResize($('#main'));
  revealDeferredCrest();
@@ -5408,7 +5410,6 @@ function revealWorkspaceAfterResize(){
  rememberDialogReadingFocus($('#dialog-content'));
  revealCharacterTabsAtTop();
  revealCatalogSearch({layout:true});
- syncHeroViewport(true);
 }
 function syncHeroViewport(resized){
  if(page!=='hero')return;

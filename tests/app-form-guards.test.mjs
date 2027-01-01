@@ -3312,6 +3312,7 @@ test('comparison switches at the available text height without treating zoom as 
   blocks.classList.toggle=(name,value)=>{if(name==='compact-comparisons')compact=value};
   toolbar.style={removeProperty(){}};
   $('#toast').style={removeProperty(){}};
+  $('#sync-status').style={removeProperty(){}};
   toolbar.getBoundingClientRect=()=>({height:80});
   getComputedStyle=el=>el===toolbar?{top:'12px'}:{lineHeight:'24px'};
   window.innerHeight=640;
@@ -3335,6 +3336,8 @@ test('only an open biography editor reserves the lost keyboard height, never zoo
   toolbar.style={setProperty(k,v){this[k]=v},removeProperty(k){delete this[k]}};
   const notice=$('#toast');
   notice.style={...toolbar.style};
+  const crest=$('#sync-status');
+  crest.style={...toolbar.style};
   let editing=true;
   blocks.querySelector=s=>s==='textarea'&&editing;
   blocks.style={removeProperty(name){if(name==='padding-block-end')delete this.paddingBlockEnd;}};
@@ -3344,6 +3347,7 @@ test('only an open biography editor reserves the lost keyboard height, never zoo
   blocks.classList.toggle=(key,on)=>{if(key==='has-sheet-keyboard')gutter=on;};
   const probe=()=>{
    syncHeroKeyboardSpace();
+   if(toolbar.style['--hero-viewport-top']!==crest.style['--hero-viewport-top'])throw Error('crest and toolbar disagree');
    if(toolbar.style['--hero-viewport-top']!==notice.style['--hero-viewport-top'])throw Error('number error and toolbar disagree');
    if(gutter!==!!blocks.style.paddingBlockEnd)throw Error('keyboard gutter and keyboard inset disagree');
    return blocks.style.paddingBlockEnd??null;
