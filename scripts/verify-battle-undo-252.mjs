@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {undoPoint} from './undo-viewport-252.mjs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
@@ -8,23 +9,6 @@ if(!pkg)throw Error('Usage: node scripts/verify-battle-undo-252.mjs PLAYWRIGHT_P
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const engine=process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'};
-
-// The scrollbar gutter may be included in clientWidth. Test the actual hit area,
-// not just the centre, without Playwright scrolling the undo button into view.
-async function undoPoint(page){
- const hit=await page.locator('#toast.show #undo').evaluate(async button=>{
-  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  const root=document.documentElement.getBoundingClientRect();
-  const notice=button.closest('#toast').getBoundingClientRect();
-  const r=button.getBoundingClientRect(),y=r.top+r.height/2;
-  const reachable=[r.left+1,r.right-1].every(x=>button.contains(document.elementFromPoint(x,y)));
-  return {x:r.right-1,y,reachable,width:r.width,height:r.height,
-   left:notice.left-root.left,right:root.right-notice.right,
-   screenLeft:notice.left,screenRight:innerWidth-notice.right,top:notice.top};
- });
- assert.ok(hit.reachable&&hit.width>=44&&hit.height>=44&&hit.left>=-1&&hit.right>=-1,JSON.stringify(hit));
- return hit;
-}
 
 async function checkPhoneUndo(page,read,ready,width,height){
  const before=await read();
