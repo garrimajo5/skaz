@@ -117,7 +117,46 @@ async function retryViaHero(page,{gate,problem,retry}){
  assert.equal(await story.inputValue(),'Северный порт');
 }
 
-async function undoOnSheet(page,{problem,retry,width,height,from,before}){
+async function fillSheet(page,from,width,height){
+ const controls=page.locator('[data-sheet-action],[data-biography-action]');
+ assert.deepEqual(await controls.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label'))),['Сохранить','Отменить']);
+ const fields=page.locator('.hero-biography textarea');
+ assert.equal(await fields.count(),8);
+ const initiative=from==='play'?'10':'11';
+ await page.locator('[data-sheet-number=initiative]').fill(initiative);
+ const texts=new Map();
+ for(const field of await fields.all()){
+  const id=await field.getAttribute('id');
+  const value='Остров '+width+'×'+height+' '+from+' '+id;
+  texts.set(id,value);
+  await field.fill(value);
+ }
+ assert.equal(texts.size,8);
+ return {texts,initiative};
+}
+
+async function checkReloadAndCancel(page,draft,saved){
+ await page.reload();
+ const edit=page.locator('#sheet-edit');
+ const number=page.locator('[data-sheet-number=initiative]');
+ // Reopen without a reload to detect any local draft left behind by Cancel.
+ for(const change of [true,false]){
+  await edit.tap();
+  assert.equal(await number.inputValue(),draft.initiative);
+  for(const [id,value] of draft.texts){
+   const field=page.locator('#'+id);
+   assert.equal(await field.inputValue(),value);
+   if(change)await field.fill('Не сохранять');
+  }
+  if(change)await number.fill('0');
+  await page.locator('#sheet-cancel').tap();
+  await edit.waitFor();
+  assert.equal(await page.locator('[data-sheet-action],[data-biography-action]').count(),1);
+ }
+ assert.deepEqual(await workspace(),saved);
+}
+
+async function undoOnSheet(page,{problem,retry,width,height,from,before,draft}){
  const field=page.locator('#hero-bio-input-backstory');
  const save=page.locator('#sheet-save');
  const undo=page.locator('#toast.show #undo');
@@ -175,7 +214,10 @@ async function undoOnSheet(page,{problem,retry,width,height,from,before}){
  assert.equal(saved.characterBiography.backstory,'Северный порт');
  assert.deepEqual(saved.state.slots,before.state.slots);
  if(sheet)assert.deepEqual(saved.characterSheet.counters,before.characterSheet.counters);
- console.log(width,height,from,'undo on sheet and save OK');
+ draft.texts.set('hero-bio-input-goals',goal+'!');
+ draft.texts.set('hero-bio-input-backstory','Северный порт');
+ await checkReloadAndCancel(page,draft,saved);
+ console.log(width,height,from,'slot undo, full sheet, one save, reload and cancel OK');
 }
 
 async function retryViaPeople(page,{width,height,gate,problem,retry}){
@@ -218,7 +260,11 @@ async function check(browser,width,height,theme,from,via='direct'){
  const to=from==='play'?'spells':'play';
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  page.setDefaultTimeout(6000);
- const commands=[];
+ let draft;
+ const commands=[],writes=[];
+ if(onSheet)page.on('request',req=>{
+  if(req.method()==='POST'&&req.url()!==endpoint)writes.push(req.url());
+ });
  const gate=Promise.withResolvers();
  const ready=()=>page.locator('#sync-status[data-state=ready]').waitFor();
  const problem=()=>page.locator('#sync-status[data-state=problem]').waitFor();
@@ -247,6 +293,7 @@ async function check(browser,width,height,theme,from,via='direct'){
    await page.locator('#hero-jump-backstory').press('Enter');
    await page.locator('#sheet-edit').press('Enter');
    const story=page.locator('#hero-bio-input-backstory');
+   if(onSheet)draft=await fillSheet(page,from,width,height);
    await story.fill('Северный маяк');
    await story.press('End');
    for(const letter of 'маяк')await story.press('Shift+ArrowLeft');
@@ -269,7 +316,9 @@ async function check(browser,width,height,theme,from,via='direct'){
   if(hero){
    await retryViaHero(page,{gate,problem,retry});
    if(onSheet){
-    await undoOnSheet(page,{problem,retry,width,height,from,before});
+    assert.deepEqual(writes,[]);
+    await undoOnSheet(page,{problem,retry,width,height,from,before,draft});
+    assert.deepEqual(writes,[origin+'/api/character-biography']);
     assert.equal(commands.length,4);
     assert.ok(commands[0].mutationId);
     assert.equal(commands[2].targetMutationId,commands[0].mutationId);
