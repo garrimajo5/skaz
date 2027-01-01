@@ -82,6 +82,7 @@ async function check(width,height,theme,changeValue){
   };
   const goals=page.locator('#hero-bio-input-goals');
   await edit.tap();
+  const initialGoal=await goals.inputValue();
   await goals.fill('Найти маяк');
   await str.fill('31');
   await cha.fill('32');
@@ -91,8 +92,21 @@ async function check(width,height,theme,changeValue){
   const index=changeValue?1:0;
   await agree.nth(index).check();
   await note.nth(index).fill('Благословение');
+  // Closing a review is not the sheet's Cancel button.
+  if(changeValue)await page.locator('#dialog .dialog-close').tap();
+  else await page.keyboard.press('Escape');
+  await review.waitFor({state:'hidden'});
+  assert.equal(store.read().revision,start);
+  assert.deepEqual(writes,[]);
+  assert.equal(await goals.inputValue(),'Найти маяк');
+  await save.tap();
+  await review.waitFor();
+  assert.equal(await note.nth(index).inputValue(),'Благословение');
+  assert.equal(await agree.nth(index).isChecked(),true);
   await correct(changeValue?'str':'cha');
   const fixed=changeValue?str:cha,kept=changeValue?cha:str;
+  const resetLastNote=width===1180&&process.argv.includes('--agreements')&&process.argv.includes('--concurrent');
+  if(resetLastNote)await goals.fill(initialGoal);
   await fixed.fill('16');
   await save.tap();
   await review.waitFor();
@@ -159,6 +173,18 @@ async function check(width,height,theme,changeValue){
     assert.equal(store.read().revision,start+1);
     assert.ok(await agree.isChecked());
     assert.equal(await note.inputValue(),'Благословение');
+    if(resetLastNote){
+     assert.ok(await save.getAttribute('aria-description'));
+     await note.fill(remoteNote);
+     await page.keyboard.press('Escape');
+     await review.waitFor({state:'hidden'});
+     assert.equal(await save.getAttribute('aria-description'),null);
+     assert.equal(store.read().revision,start+1);
+     assert.equal(store.read().characterStats.ruleAcknowledgements[0].note,remoteNote);
+     assert.deepEqual(errors,[]);
+     console.log(width,height,'last note reset, no draft marker or extra write');
+     return;
+    }
     await review.locator('#sheet-confirm').tap();
    }
    await edit.waitFor();

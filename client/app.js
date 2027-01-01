@@ -278,6 +278,12 @@ function reviewSheetNumbers(edit,warnings,stats,scope){
   });
   return first||warnings.find(item=>!item.acknowledged)||warnings[0];
  };
+ // Closing the review keeps the sheet open. Its Cancel action owns the draft.
+ root.addEventListener('input',()=>{
+  if(sheetEdit!==edit||scope!==biographyForScope()||edit.pending)return;
+  captureChoices();
+  syncSheetDraftMark();
+ });
  $('#sheet-correct').onclick=()=>{
   const target=captureChoices();
   focusSheetNumberAfterDialog(edit,target.key.slice('ability:'.length));
