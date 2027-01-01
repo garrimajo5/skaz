@@ -1,10 +1,11 @@
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
+import {frame,resizeVisibleArea} from './summon-viewport-252.mjs';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 const origin='http://127.0.0.1:4337';
 const [pkg,mode,...extra]=process.argv.slice(2);
-if(!pkg||extra.length||mode&&!['--rotate','--damage'].includes(mode))throw Error('Usage: node scripts/verify-hero-health-draft-252.mjs PLAYWRIGHT_PACKAGE_JSON [--rotate|--damage]');
+if(!pkg||extra.length||mode&&!['--rotate','--damage','--damage-retry'].includes(mode))throw Error('Usage: node scripts/verify-hero-health-draft-252.mjs PLAYWRIGHT_PACKAGE_JSON [--rotate|--damage|--damage-retry]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const browser=await chromium.launch(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'});
 const fixture=createQuickAccessFixture();
@@ -24,8 +25,10 @@ try{
    await p.addInitScript(t=>localStorage.setItem('skaz-theme',t),t);
    await p.goto(origin+'/#hero');
    const l=s=>p.locator(s);
-   if(mode==='--damage'){
-    for(const outcome of ['undo','cancel','save']){
+   if(mode==='--damage'||mode==='--damage-retry'){
+    const outcomes=['undo','cancel','save'];
+    if(mode==='--damage-retry')outcomes.push('cancel-pending');
+    for(const outcome of outcomes){
      await checkDamage(p,l,w,h,read,post,outcome);
      post.length=0;
      await p.setViewportSize({width:w,height:h});
@@ -103,7 +106,7 @@ async function checkDamage(p,l,w,h,read,post,outcome){
  const number=l('[data-sheet-number=initiative]');
  const next=(await number.inputValue())==='14'?'15':'14';
  await number.fill(next);
- const goal='Доставить карту '+w;
+ const goal='Доставить карту '+w+' '+start.revision;
  await goals.fill(goal);
  const story='На пристани\n\n'+'Я'.repeat(3990)+'🔥Конец';
  await input.fill(story);
@@ -111,31 +114,94 @@ async function checkDamage(p,l,w,h,read,post,outcome){
  await l('#workspace-health').tap();
  await l('#hp-value').fill('1');
  await p.setViewportSize({width:h,height:w});
- const response=p.waitForResponse(origin+'/api/resources/change');
- await l('#hp-value').press('Enter');
- assert.equal((await response).status(),200);
+ const retry=mode==='--damage-retry';
+ const cancelledEarly=outcome==='cancel-pending';
+ const change=origin+'/api/resources/change';
+ const commands=[];
+ const intercept=async route=>{
+  commands.push(route.request().postDataJSON());
+  const response=await route.fetch();
+  // Damage returns truncated JSON. Undo loses the connection after commit.
+  if(commands.length===3)return route.abort('connectionclosed');
+  await route.fulfill(commands.length===1?{response,body:'{'}:{response});
+ };
+ if(retry)await p.route(change,intercept);
+ async function assertDraft(){
+  assert.equal(await number.inputValue(),next);
+  assert.equal(await input.inputValue(),story);
+  assert.equal(await goals.inputValue(),goal);
+ }
+ async function submit(action,undo=false){
+  if(!retry){
+   const response=p.waitForResponse(change);
+   await action();
+   assert.equal((await response).status(),200);
+   return;
+  }
+  await action();
+  await l('#sync-status[data-state=problem]').waitFor();
+  const committed=await read();
+  assert.equal(committed.revision,start.revision+(undo?2:1));
+  assert.equal(committed.state.hp,start.state.hp-(undo?0:1));
+  assert.deepEqual(committed.characterBiography,start.characterBiography);
+  assert.deepEqual(committed.characterStats,start.characterStats);
+  assert.ok(await l('#sheet-save').isDisabled());
+  await assertDraft();
+  if(cancelledEarly){
+   await l('#hero-jump-backstory').press('Enter');
+   await p.keyboard.press('Tab');
+   assert.ok(await input.evaluate(el=>el===document.activeElement));
+   await resizeVisibleArea(p,Math.max(190,Math.floor(w*.56)),32);
+   await frame(p);
+   for(const target of [input,l('#sheet-cancel')]){
+    assert.ok(await target.evaluate(el=>{
+     const r=el.getBoundingClientRect();
+     const y=r.top+r.height/2;
+     return y>=visualViewport.offsetTop&&y<visualViewport.offsetTop+visualViewport.height&&
+      el.contains(document.elementFromPoint(r.left+r.width/2,y));
+    }),w+' pending damage target '+await target.getAttribute('id'));
+   }
+   await l('#sheet-cancel').tap();
+   await resizeVisibleArea(p,null,null);
+   await l('#sheet-edit').waitFor();
+   assert.ok(await l('#sheet-edit').isDisabled());
+  }
+  assert.equal(commands.length,undo?3:1,'unexpected retry before online');
+  const resend=p.waitForResponse(change);
+  await p.evaluate(()=>window.dispatchEvent(new Event('online')));
+  assert.equal((await resend).status(),200);
+  await l('#sync-status[data-state=ready]').waitFor();
+  const [first,second]=commands.slice(-2);
+  assert.ok(first.mutationId);
+  assert.deepEqual(second,first);
+  assert.deepEqual(await read(),committed);
+ }
+ await submit(()=>l('#hp-value').press('Enter'));
  await l('dialog[open]').waitFor({state:'hidden'});
  const after=await read();
  assert.equal(after.revision,start.revision+1);
- assert.ok(await input.inputValue()===story);
- assert.equal(await number.inputValue(),next);
- assert.equal(await goals.inputValue(),goal);
- assert.equal(await input.getAttribute('aria-invalid'),'true');
  assert.equal(after.state.hp,start.state.hp-1);
  const fixed='На пристани '+w;
  const save=outcome==='save',undo=outcome==='undo';
- if(undo){
-  await l('#sheet-save').tap();
-  assert.ok(await input.evaluate(el=>document.activeElement===el));
-  const reply=p.waitForResponse(origin+'/api/resources/change');
-  await l('#toast.show #undo').tap();
-  assert.equal((await reply).status(),200);
-  assert.ok(await input.inputValue()===story);
-  assert.equal(await goals.inputValue(),goal);
-  assert.equal(await number.inputValue(),next);
+ if(cancelledEarly){
+  // A retry must not resurrect the discarded draft.
+  await l('#sheet-edit').tap();
+  assert.equal(await number.inputValue(),String(start.characterStats.initiative));
+  assert.equal(await input.inputValue(),start.characterBiography.backstory??'');
+  assert.equal(await goals.inputValue(),start.characterBiography.goals??'');
+  await l('#sheet-cancel').tap();
+ }else{
+  await assertDraft();
+  assert.equal(await input.getAttribute('aria-invalid'),'true');
+  if(undo){
+   await l('#sheet-save').tap();
+   assert.ok(await input.evaluate(el=>document.activeElement===el));
+   await submit(()=>l('#toast.show #undo').tap(),true);
+   await assertDraft();
+  }
+  if(save)await input.fill(fixed);
+  await l(save?'#sheet-save':'#sheet-cancel').tap();
  }
- if(save)await input.fill(fixed);
- await l(save?'#sheet-save':'#sheet-cancel').tap();
  await l('#sheet-edit').waitFor();
  await p.reload();
  await l('#sheet-edit').waitFor();
@@ -146,7 +212,16 @@ async function checkDamage(p,l,w,h,read,post,outcome){
  if(save)assert.equal(end.characterStats.initiative,Number(next));
  else assert.deepEqual(end.characterStats,start.characterStats);
  assert.equal(end.revision,start.revision+1+Number(save||undo));
- const change=origin+'/api/resources/change';
- assert.deepEqual(post,save?[change,origin+'/api/character-biography']:undo?[change,change]:[change]);
- console.log(w,h,'health command during batch edit',outcome,'OK');
+ if(retry){
+  await p.unroute(change,intercept);
+  assert.equal(commands.length,undo?4:2);
+  if(undo){
+   assert.equal(commands[2].targetMutationId,commands[0].mutationId);
+   assert.notEqual(commands[2].mutationId,commands[0].mutationId);
+  }
+ }
+ const expected=Array((undo?2:1)*(retry?2:1)).fill(change);
+ if(save)expected.push(origin+'/api/character-biography');
+ assert.deepEqual(post,expected);
+ console.log(w,h,'health command during batch edit',outcome,retry?'retry OK':'OK');
 }
