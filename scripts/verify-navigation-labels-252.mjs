@@ -88,6 +88,9 @@ async function verifyKeyboardDock(page,session,size){
  await input.press('Enter');await settle(page);
  await page.locator('#personal-spell-results [data-personal-spell]').first().waitFor({state:'hidden'});
  assert.equal(await bounds(),844);
+ await resizeVisibleArea(page,796,24);
+ assert.equal(await bounds(),844,'typing must not lift the dock');
+ await resizeVisibleArea(page,270,0);
  for(let i=0;i<16&&!await buttons.first().evaluate(b=>b===document.activeElement);i++){
   await page.keyboard.press('Tab');await settle(page);
  }
@@ -105,6 +108,12 @@ async function verifyKeyboardDock(page,session,size){
  const last=await buttons.count()-1;
  await resizeVisibleArea(page,270,42,'scroll');await check(last);
  assert.equal(await bounds(),312);
+ // Closing the keyboard can leave a small, still clipped visual viewport.
+ for(const loss of [49,48,32]){
+  await resizeVisibleArea(page,844-loss,24);
+  await check(last);
+  assert.equal(await bounds(),844-loss+24);
+ }
  for(const [width,height,available,offset] of [[844,390,180,25],[320,568,235,0],[820,1180,380,30],[390,844,270,0]]){
   await page.setViewportSize({width,height});await settle(page);
   await resizeVisibleArea(page,available,offset);
