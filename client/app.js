@@ -5236,7 +5236,6 @@ function syncCastLayout(column){
  if(!column)return;
  const width=column.getBoundingClientRect().width;
  column.classList.toggle('cast-compact',width<=410);
- column.classList.toggle('cast-short',width<350);
 }
 function syncPlayReadingOrder(){
  if(page!=='play')return;

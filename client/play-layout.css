@@ -378,8 +378,9 @@ body[data-theme="polar"] .play-effects {
 /* Let visible summary words participate in min-content before controls wrap. */
 .play-layout .play-spell-copy > :is(strong, small) { line-height: 1.25; overflow-wrap: break-word; }
 .play-layout .play-spell-copy > .play-action-kind { contain: inline-size; }
-/* Reserve both line wraps so starting concentration doesn't move the controls below. */
-.play-focus-summary { display: grid; }
+/* Overlay both labels to reserve height. A percentage track contributes its intrinsic
+   word width during flex layout, then fits the card even for a longer word. */
+.play-focus-summary { display: grid; grid-template-columns: 100%; }
 /* These are alternate labels in the same column, not two side-by-side row values. */
 .play-spell-copy .play-focus-summary,
 .play-spell-copy .play-focus-summary > span {
@@ -506,17 +507,7 @@ body[data-theme="polar"] .play-effects {
   .play-layout .play-concentration-marker { display: grid; }
   .play-layout .play-cast { min-width: 44px; padding: 2px 5px; }
 }
-@container (width < 350px) {
-  .play-layout .play-spell-copy small {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
-/* Older webviews get the same thresholds from the measured action column. */
+/* Older webviews get the same threshold from the measured action column. */
 .play-layout .cast-compact .play-spell-action { padding: 0 2px 0 3px; gap: 4px; --focus-school-align: flex-start; --focus-school-size: 18px; }
 .play-layout .cast-compact .play-spell-action > .play-spell-row {
   gap: 4px;
@@ -529,14 +520,6 @@ body[data-theme="polar"] .play-effects {
 .play-layout .cast-compact .play-cast { min-width: 44px; padding: 2px 5px; }
 @container (max-width: 190px) {
   .play-layout .play-casting-controls .play-cast { padding-inline: 1px; }
-}
-.play-layout .cast-short .play-spell-copy small {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 @container (min-width: 460px) {
   .play-layout :is(.play-casting-controls, .play-consumables .play-item) > .play-action-command {
@@ -2886,6 +2869,11 @@ body[data-page="play"] .play-row .skaz-art:not(.skaz-art-loaded) .skaz-art-fallb
      borders leave room for the first slot's focus ring beside the crest. */
   .magic-resources .resource-controls {
     margin-inline-start: max(0px, var(--play-crest-offset) - 20px);
+  }
+  /* Spell titles already clear the fixed menu horizontally. Keep the safe
+     top inset without scrolling a visible title down on Shift+Tab. */
+  body[data-page="play"] .play-list .play-spell-row {
+    scroll-margin-block-start: calc(var(--workspace-brand-top) - var(--workspace-scroll-padding-start));
   }
   /* Align with the slot labels above, including both 1px borders. */
   body[data-page="spells"] .workspace-actions,
