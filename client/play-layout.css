@@ -1372,7 +1372,8 @@ body[data-page="hero"] > #toast.show[data-number-error] > span { max-block-size:
   }
   /* Match the search field clearance in revealReadingFocus so the browser
      doesn't scroll the caret a second time when committing a suggestion. */
-  html:has(body[data-workspace-shell="shared"] #personal-spell-search input[name="q"]:focus) {
+  html:has(body[data-workspace-shell="shared"] #main input[type="search"]:focus) {
+    scroll-padding-block-start: max(4px, env(safe-area-inset-top, 0px));
     scroll-padding-block-end: clamp(var(--workspace-dock-size), calc(100dvh - 64px), calc(var(--workspace-dock-size) + 4px));
   }
   body[data-workspace-shell="shared"] .shell { display: block; }
