@@ -2939,7 +2939,8 @@ function syncHeroKeyboardSpace(){
  const toolbar=$('#main .hero-toolbar');
  const keyboardHeight=sheetKeyboardHeight();
  const keyboardOpen=keyboardHeight!=null&&!!blocks.querySelector('textarea');
- const pan=keyboardHeight!=null?Math.ceil(viewport.offsetTop):0;
+ // Small pans also move the visible edge before the keyboard threshold is met.
+ const pan=viewport.scale===1?Math.ceil(viewport.offsetTop):0;
  // The numeric error is fixed outside the toolbar, but shares its visible edge.
  for(const node of [toolbar,$('#toast')]){
   if(pan>0)node?.style.setProperty('--hero-viewport-top',pan+'px');
@@ -5412,9 +5413,9 @@ window.addEventListener('resize',revealWorkspaceAfterResize);
 window.visualViewport?.addEventListener('resize',revealWorkspaceAfterResize);
 window.visualViewport?.addEventListener('scroll',revealCatalogSearch);
 window.visualViewport?.addEventListener('scroll',()=>{
- if(page!=='hero'||sheetKeyboardHeight()==null)return;
+ if(page!=='hero'||window.visualViewport.scale!==1)return;
  syncHeroKeyboardSpace();
- restoreHeroFocusAfterResize();
+ if(sheetKeyboardHeight()!=null)restoreHeroFocusAfterResize();
 });
 window.visualViewport?.addEventListener('scroll',syncSessionMenuViewport);
 window.addEventListener('scroll',rememberHeroFocusView,{passive:true});

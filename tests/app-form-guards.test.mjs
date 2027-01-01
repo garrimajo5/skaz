@@ -3350,6 +3350,11 @@ test('only an open biography editor reserves the lost keyboard height, never zoo
   };
   const values=[probe()];
   if(toolbar.style['--hero-viewport-top']!=='44px')throw Error('missing sticky offset');
+  window.visualViewport.height=520;
+  if(probe()!==null||toolbar.style['--hero-viewport-top']!=='44px')throw Error('small pan needs an offset without keyboard padding');
+  window.visualViewport.offsetTop=0;probe();
+  if(toolbar.style['--hero-viewport-top'])throw Error('stale pan');
+  Object.assign(window.visualViewport,{height:312,offsetTop:43.5});
   window.visualViewport.scale=1.5;values.push(probe());
   if(toolbar.style['--hero-viewport-top'])throw Error('offset during zoom');
   window.visualViewport.scale=1;values.push(probe());
