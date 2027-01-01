@@ -109,7 +109,7 @@ try{
  }
 }finally{await browser.close();if(fixture.server.listening)await fixture.stop()}
 async function checkKeyboardDamage(p,l,w,h,read,post,start){
- const story='Смотрители разожгли огонь маяка. '.repeat(24).trim();
+ const story='Смена '+start.revision+'. '+'Смотрители разожгли огонь маяка. '.repeat(24).trim();
  const allies='Союз смотрителей '+w;
  const backstory=l('#hero-bio-input-backstory'),field=l('#hero-bio-input-allies');
  const keyboard=height=>resizeVisibleArea(p,Math.max(168,Math.floor(height*.56)),24);
@@ -138,14 +138,13 @@ async function checkKeyboardDamage(p,l,w,h,read,post,start){
  await keyboard(w);
  await assertEditorFocus(amount);
  // Check the whole keyboard route, including the numeric keypad.
- const controls=await l('#dialog button').count();
- for(let i=0;i<controls;i++){
+ const route=['#hp-half','#hp-double',...Array.from('123456789⌫0',key=>'[data-hp-key="'+key+'"]'),
+  '[data-hp-key="+5"]','#apply-hp'];
+ for(const selector of route){
   await p.keyboard.press('Tab');
   await frame(p);
-  await assertEditorFocus(l('#dialog :focus'));
-  if(await apply.evaluate(el=>el===document.activeElement))break;
+  await assertEditorFocus(l(selector));
  }
- await assertEditorFocus(apply);
  assert.deepEqual(post,[]);
  const change=origin+'/api/resources/change';
  const [damage]=await Promise.all([p.waitForResponse(change),apply.tap()]);
