@@ -41,6 +41,15 @@ async function check(classAdvancement){
    await save.waitFor();
    const after=await position();
    const context=JSON.stringify({w,h,classAdvancement,before,after});
+   if(classAdvancement&&w===320&&h===568){
+    const advance=page.getByRole('button',{name:'Повысить уровень',exact:true});
+    const lines=await advance.locator('.heading-action-label').evaluate(label=>{
+     const range=document.createRange();
+     range.selectNodeContents(label);
+     return range.getClientRects().length;
+    });
+    assert.ok(lines>=1&&lines<=2,'level action must fit in two lines '+context);
+   }
    // On wide screens the two text labels have different widths.
    assert.equal(before[0][0],after[0][0],context);
    assert.deepEqual(before[1],after[1],context);
