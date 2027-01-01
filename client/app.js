@@ -2702,9 +2702,12 @@ function restoreHistorySheet(){
  historySheetReturn=null;
  if(!previous||page!=='hero'||previous.route!==routeVersion||previous.context!==SkazStorage.contextKey())return;
  const {sheet}=previous;
- // A round trip through landscape can clamp the shortcut rail even at the original size.
+ // Rotation can clamp either scroll axis behind the modal. The window and
+ // shortcut rail may both return to their old size while the draft moves.
+ const anchor=document.getElementById(sheet.anchor.id);
+ const shifted=anchor&&Math.abs(anchor.getBoundingClientRect().top-sheet.anchor.top)>1;
  const rail=$('#main .hero-toolbar .profile-sections');
- if(sheetViewportChanged(sheet)||
+ if(shifted||sheetViewportChanged(sheet)||
     (rail&&Math.abs(sheet.scrollLeft-rail.scrollLeft)>1))restoreSheetReturn(sheet);
 }
 let deferredCrestReveal = null;
