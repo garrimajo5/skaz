@@ -158,8 +158,9 @@ async function check(width,height,theme,defaults){
    await page.locator('#dialog').waitFor();
    await dialog.getByText('Следующая глава твоей истории',{exact:true}).waitFor();
    const title=await dialog.innerText();
-   assert.ok(title.includes(undoProfile?originalName:'Лис'));
-   assert.match(title,/Уровень 1 → 2/);
+   const expected=undoProfile?originalName:'Лис';
+   assert.ok(expected.trim());
+   assert.ok(title.replace(/\s+/g,' ').includes(expected+' Уровень 1 → 2'));
   }
   assert.equal(await fill.count(),0);
   await page.keyboard.press('Escape');
@@ -177,7 +178,9 @@ async function check(width,height,theme,defaults){
 try{
  if(process.argv.includes('--undo-profile')){
   await check(320,212,'coal',false);
+  await check(375,260,'coal',false);
   await check(480,320,'atlas',false);
+  await check(600,421,'atlas',false);
   await check(540,300,'polar',false);
  }
  await check(390,844,'polar',false);
