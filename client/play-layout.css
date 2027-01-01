@@ -2870,6 +2870,11 @@ body[data-page="play"] .play-row .skaz-art:not(.skaz-art-loaded) .skaz-art-fallb
   .magic-resources .resource-controls {
     margin-inline-start: max(0px, var(--play-crest-offset) - 20px);
   }
+  /* Spell titles already clear the fixed menu horizontally. Keep the safe
+     top inset without scrolling a visible title down on Shift+Tab. */
+  body[data-page="play"] .play-list .play-spell-row {
+    scroll-margin-block-start: calc(var(--workspace-brand-top) - var(--workspace-scroll-padding-start));
+  }
   /* Align with the slot labels above, including both 1px borders. */
   body[data-page="spells"] .workspace-actions,
   .personal-book .book-toolbar,
