@@ -228,6 +228,36 @@ function sameSheetStats(left,right){
   (left.abilities[key]??left[key])===(right.abilities[key]??right[key]))&&
   JSON.stringify(left.ruleAcknowledgements??[])===JSON.stringify(right.ruleAcknowledgements??[]);
 }
+function sheetAgreementChanges(edit,stats,latest){
+ const changes=new Map();
+ const incomingWarnings=SkazProfileRules.warnings({stats:latest});
+ for(const [ability,title] of SkazStorage.statsFields){
+  const key='ability:'+ability;
+  const before=edit.base.ruleAcknowledgements?.find(row=>row.key===key);
+  const incoming=latest.ruleAcknowledgements?.find(row=>row.key===key);
+  if(before?.facts===incoming?.facts&&before?.note===incoming?.note)continue;
+  const draft=edit.reviewChoices?.get(key);
+  const warning=incomingWarnings.find(item=>item.key===key);
+  const compatible=Boolean(warning&&draft?.facts===warning.facts);
+  // If the server changed only its note, accepting the update keeps our new score.
+  const independent=latest.abilities[ability]===edit.base.abilities[ability]&&stats.abilities[ability]!==latest.abilities[ability];
+  changes.set(key,{title,incoming,draft,compatible,independent,score:stats.abilities[ability],remote:latest.abilities[ability]});
+ }
+ return changes;
+}
+function sheetAgreementList(changes){
+ if(!changes.size)return '';
+ const describe=(checked,note)=>checked?'согласовано'+(note?' · '+esc(note):''):'без отметки';
+ return '<div class="sheet-agreement-changes"><h3>Согласования с мастером</h3>'+Array.from(changes,([key,item])=>{
+  const {title,incoming,draft,compatible}=item;
+  const choice=!item.independent&&compatible&&(draft.checked!==Boolean(incoming)||draft.note!==(incoming?.note??''));
+  return '<section><strong>'+esc(title)+'</strong><p>В игре — '+describe(incoming,incoming?.note)+'</p>'
+   +(draft?'<p>У тебя — '+describe(draft.checked,draft.note)+'</p>':'')
+   +(choice?'<label><input type="checkbox" data-keep-agreement="'+esc(key)+'">Оставить мой вариант для «'+esc(title)+'»</label>':'')
+   +(item.independent?'<p>В игре '+item.remote+'. У тебя останется '+item.score+' со своей отметкой, если она есть.</p>':
+    draft&&!compatible?'<p>Число изменилось. Прежняя отметка к нему не относится.</p>':'')+'</section>';
+ }).join('')+'</div>';
+}
 function reviewSheetNumbers(edit,warnings,stats,scope){
  const choices=warnings.map(item=>{
   const prior=edit.reviewChoices?.get(item.key);
@@ -303,11 +333,13 @@ async function sheetAction(action,approved){
       const conflict=local!==value&&local!==(edit.base.abilities[key]??edit.base[key]);
       return '<li>'+esc(title)+' · в игре '+value+(conflict?' · у тебя '+local:'')+'</li>';
      });
+     const agreements=sheetAgreementChanges(edit,stats,latest);
      modal('<h2 id="sheet-conflict-title">Характеристики изменились</h2>'+(differences.length?'<ul>'+differences.join('')+'</ul>':'')
-      +'<p>Принять изменения и согласования из игры? '
+      +sheetAgreementList(agreements)+'<p>Принять изменения из игры с учётом выбора? '
       +'Остальные числа и текст останутся в черновике.</p><div class="dialog-actions"><button id="sheet-refresh-stats" class="primary">Принять изменения из игры</button><button id="sheet-keep-draft">Вернуться к правкам</button></div>',{revealFocusOnResize:true});
      $('#sheet-keep-draft').onclick=closeModal;
      $('#sheet-refresh-stats').onclick=()=>{
+      const keep=new Set(Array.from(document.querySelectorAll('#dialog [data-keep-agreement]:checked'),el=>el.dataset.keepAgreement));
       closeModal();
       if(sheetEdit!==edit||scope!==biographyForScope()||!canEditBlocks())return;
       if(JSON.stringify(latest)!==JSON.stringify(SkazStorage.stats())){
@@ -317,10 +349,10 @@ async function sheetAction(action,approved){
       // Accept changed numbers and saved agreements, retaining independent drafts.
       for(const key of edit.reviewChoices?.keys()??[]){
        const ability=key.slice('ability:'.length);
-       const previous=edit.base.ruleAcknowledgements?.find(row=>row.key===key);
-       const incoming=latest.ruleAcknowledgements?.find(row=>row.key===key);
-       if((updatedFields.some(([id])=>id===ability)&&sheetInteger(edit.values[ability].trim())!==latest.abilities[ability])||
-          JSON.stringify(previous)!==JSON.stringify(incoming))edit.reviewChoices.delete(key);
+       const changed=agreements.get(key);
+       if(changed?.independent||(changed?.compatible&&keep.has(key)))continue;
+       if(changed||(updatedFields.some(([id])=>id===ability)&&sheetInteger(edit.values[ability].trim())!==latest.abilities[ability]))
+        edit.reviewChoices.delete(key);
       }
       edit.base=latest;
       for(const [key] of updatedFields)edit.values[key]=String(latest.abilities[key]??latest[key]);
