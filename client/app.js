@@ -3573,6 +3573,7 @@ function positionWorkspaceNotice(campaign=false){
  const sheetReceipt=biography||sheetPage&&message.dataset.bookSaved==='true';
  const chargeFocused=page==='play'&&document.activeElement?.dataset?.playCharges;
  let combatBar,summonBand,focusedBookCard;
+ const numberLabels=new Map();
  const itemDetails=[],spellDetails=new Map(),pickers=new Set(),sheetHeadings=[],menuBounds=[];
  const controls=$$((biography==='unsent'?'.play-heading, .play-hero-band, ':'')+headingControls+'.concentration-question, .sidebar, #session-menu-trigger, #session-menu[open] .session-menu-panel, #workspace-health, #workspace-wallet, .play-hero-link, '+pageControls).flatMap(control=>{
   if(control.matches?.('details:not([open]) > :not(summary), details:not([open]) > :not(summary) *'))return [];
@@ -3590,6 +3591,7 @@ function positionWorkspaceNotice(campaign=false){
   if(page==='play'&&control.matches?.('.play-combat-bar'))combatBar={control,rect};
   if(page==='spells'&&control===document.activeElement&&control.matches?.('[data-personal-spell]'))focusedBookCard=rect;
   if(page==='hero'&&control.matches?.('.hero-biography h2'))sheetHeadings.push(rect);
+  if(page==='hero'&&control.matches?.('.sheet-numbers label')&&control.control)numberLabels.set(rect,control);
   if(chargeFocused&&control.matches?.('[data-play-read="item"]'))itemDetails.push(rect);
   if(page==='play'){
    if(control!==document.activeElement&&control.matches?.('[data-play-read="spell"]'))spellDetails.set(rect,control);
@@ -3868,6 +3870,19 @@ function positionWorkspaceNotice(campaign=false){
     }
     for(const image of card.querySelectorAll('img,svg'))occupied.push(image.getBoundingClientRect());
     shift=offset(4,occupied)??offset(0,occupied);
+   }
+   // A check can leave just one numeric row. Try the empty gap between
+   // the caption and its input only after the whole label failed to fit.
+   if(shift===undefined&&numberLabels.size&&document.createRange){
+    const range=document.createRange();
+    const occupied=controls.flatMap(rect=>{
+     const label=numberLabels.get(rect);
+     if(!label)return [rect];
+     range.selectNodeContents(label);
+     range.setEndBefore(label.control);
+     return [...range.getClientRects(),label.control.getBoundingClientRect()];
+    });
+    shift=offset(0,occupied,bounds.bottom);
    }
    // A narrow journal or a campaign under a pending check may have no full gap.
    // Keep the focused action, menu and the centre of other commands accessible.

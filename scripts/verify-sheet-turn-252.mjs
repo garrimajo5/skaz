@@ -18,7 +18,8 @@ const browser=await chromium.launch({
  args:process.argv.includes('--large-type')?['--blink-settings=minimumFontSize=24']:[]
 });
 const answer=process.argv.includes('--pass')?'pass':process.argv.includes('--fail')?'fail':null;
-const lost=Boolean(answer)||process.argv.includes('--lost');
+const numeric=process.argv.includes('--number');
+const lost=numeric||Boolean(answer)||process.argv.includes('--lost');
 const delayed=lost||process.argv.includes('--delayed');
 async function check(width,height,theme){
  const store=openStore(':memory:',{campaignPeople:true,classAdvancement:true,coinWalletWrites:true});
@@ -215,6 +216,10 @@ async function check(width,height,theme){
    assert.equal(await goals.inputValue(),'Защитить замок');
    await tap('#hero-jump-goals');
    await goals.fill('Держать ворота');
+   if(numeric){
+    await tap('#hero-jump-stats');
+    await number.fill('16');
+   }
    await nav('play');
    await tap('#workspace-health');
    await tap('#hp-damage');
@@ -225,7 +230,11 @@ async function check(width,height,theme){
    assert.equal(store.read().state.concentrationChecks.length,1);
    await nav('hero');
    await capture('damage');
-   const visibleLine=()=>goals.evaluate(field=>{
+   const visibleLine=()=>numeric?number.evaluate(field=>{
+    const rect=field.getBoundingClientRect();
+    const y=rect.top+rect.height/2;
+    return {top:rect.top,visible:[rect.left+2,rect.right-2].every(x=>document.elementFromPoint(x,y)===field)};
+   }):goals.evaluate(field=>{
     const rect=field.getBoundingClientRect(),style=getComputedStyle(field);
     const top=rect.top+parseFloat(style.paddingTop)+parseFloat(style.borderTopWidth)-field.scrollTop;
     const bottom=top+parseFloat(style.lineHeight),x=rect.left+30;
@@ -235,7 +244,7 @@ async function check(width,height,theme){
    assert.ok(firstLine.visible,JSON.stringify({width,height,firstLine}));
    if(answer){
     await tap('[data-concentration-answer='+answer+']');
-    assert.equal(await page.evaluate(()=>document.activeElement.id),'hero-jump-goals');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),numeric?'hero-jump-stats':'hero-jump-goals');
    }else{
     const point=await undoPoint(page);
     await page.touchscreen.tap(point.x,point.y);
@@ -259,6 +268,7 @@ async function check(width,height,theme){
    assert.equal(await l('[data-concentration-answer]:visible').count(),0);
    assert.equal(store.read().state.slots[1],0);
    assert.equal(await goals.inputValue(),'Держать ворота');
+   if(numeric)assert.equal(await number.inputValue(),'16');
    await tap('#sheet-cancel');
    await l('#sheet-edit').waitFor();
    const final=store.read();
@@ -271,7 +281,7 @@ async function check(width,height,theme){
    assert.equal(writes.length,9);
   }
   assert.deepEqual(errors,[]);
-  console.log(width,height,theme,{delayed,lost,answer},'turn, draft selection, round and indirect return OK');
+  console.log(width,height,theme,{delayed,lost,answer,numeric},'turn, draft selection, round and indirect return OK');
  }finally{
   gate.resolve();
   await page.close();
