@@ -2527,7 +2527,10 @@ function resumeSheetDraft(saved){
  const field=document.getElementById(saved.number);
  if(!field||saved.draft!==sheetEdit)return;
  rememberSheetEditor(field);
- restoreSectionTop(field,saved.top);
+ // A portrait offset can exceed the new landscape height. Bring the
+ // toolbar into its sticky position before measuring the usable space.
+ const bottom=workspaceVerticalBounds(window.visualViewport).bottom;
+ restoreSectionTop(field,Math.min(saved.top,bottom-field.getBoundingClientRect().height));
  revealBelowHeroToolbar(field,true);
 }
 function captureSheetReturn(){
