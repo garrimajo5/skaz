@@ -177,16 +177,47 @@ async function check(width,height,theme,defaults){
   server.closeAllConnections();server.close();store.close();
  }
 }
+async function routeSpellbookWrites(page){
+ await page.route('http://127.0.0.1:4337/api/spellbook',async route=>{
+  const response=await route.fetch({headers:{...route.request().headers(),origin:'https://fixture.invalid'}});
+  await route.fulfill({response});
+ });
+}
+async function checkReady(page,dialog,store){
+ const before=store.read();
+ const book=page.locator('.personal-book');
+ await routeSpellbookWrites(page);
+ await book.locator('[data-personal-spell]').filter({hasText:'Изгнание'}).press('Enter');
+ await page.locator('#spellbook-status').selectOption('prepared');
+ await page.locator('#spellbook-save').tap();
+ await dialog.waitFor({state:'hidden'});
+ await book.getByText('Магический глаз',{exact:true}).waitFor();
+ const after=store.read();
+ assert.equal(after.revision,before.revision+1);
+ assert.deepEqual(after.state.slots,before.state.slots);
+ assert.deepEqual(after.characterSheet.counters,before.characterSheet.counters);
+ const status=id=>after.spellbook.find(row=>row.catalogId==='srd51:2014:spell:'+id)?.status;
+ assert.equal(status('arcane-eye'),'known');
+ assert.equal(status('banishment'),'prepared');
+ await book.locator('[data-book-scope="prepared"]').tap();
+ await book.getByText('Изгнание',{exact:true}).waitFor();
+ await book.locator('.book-cast-link').tap();
+ for(const reload of [false,true]){
+  if(reload)await page.reload();
+  const spells=page.locator('[data-play-read="spell"]');
+  await spells.filter({hasText:'Изгнание'}).waitFor();
+  assert.equal(await spells.count(),1);
+  assert.equal(await spells.first().getAttribute('data-id'),'srd51:2014:spell:banishment');
+  assert.match(await spells.first().locator('..').innerText(),/Записать вручную/);
+  assert.equal(store.read().revision,after.revision);
+ }
+}
 async function checkPreparationCycle(page,dialog,store){
  const book=page.locator('.personal-book');
  const cards=book.locator('[data-personal-spell]');
  const empty=book.locator('[data-book-empty]');
  const before=store.read();
- const path='/api/spellbook';
- await page.route('http://127.0.0.1:4337'+path,async route=>{
-  const response=await route.fetch({headers:{...route.request().headers(),origin:'https://fixture.invalid'}});
-  await route.fulfill({response});
- });
+ await routeSpellbookWrites(page);
  async function markBoth(status,label){
   for(let i=0;i<2;i++){
    await cards.first().press('Enter');
@@ -294,6 +325,7 @@ async function checkRaisedHeroAndSummon(page,{name,hits,max}){
 // Use one synthetic owner in memory. Opening the wizard must never save a draft.
 async function checkDraftSource(composition=null,scenario=''){
  const retry=scenario==='--composition-retry',conflict=scenario==='--composition-conflict',cancel=scenario==='--composition-cancel';
+ const ready=scenario==='--composition-ready';
  const otherWindow=scenario==='--composition-other-window';
  const saveFeat=scenario==='--composition-feat',readback=otherWindow||scenario==='--composition-readback';
  const wizardFirst=scenario==='--composition-first',reversed=scenario==='--composition-reversed';
@@ -329,6 +361,12 @@ async function checkDraftSource(composition=null,scenario=''){
     await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
     await page.goto('http://127.0.0.1:4337/#hero');
     if(composition){
+     const go=key=>page.locator('[data-page="'+key+'"]:visible').first().tap();
+     if(ready){
+      await go('spells');
+      await page.locator('.personal-book [data-book-empty]').waitFor();
+      await go('hero');
+     }
      // Model the HTTPS reverse proxy only for this in-memory fixture.
      const attempts=new Map();
      // Hold the first reply until the second physical tap, independent of server speed.
@@ -572,7 +610,7 @@ async function checkDraftSource(composition=null,scenario=''){
      };
      const priorSlots=structuredClone(store.read().state.slots);
      const priorBook=store.read().spellbook.map(row=>row.catalogId);
-     const additions=(retry||cancel||saveFeat||wizardFirst||reversed||readback)?['srd51:2014:spell:arcane-eye','srd51:2014:spell:banishment']:[];
+     const additions=(ready||retry||cancel||saveFeat||wizardFirst||reversed||readback)?['srd51:2014:spell:arcane-eye','srd51:2014:spell:banishment']:[];
      await dialog.getByRole('button',{name:/^Далее/}).tap();
      await checkCircles();
      assert.equal(await dialog.locator('input[aria-label$="· 5 круг"]').count(),0);
@@ -679,7 +717,7 @@ async function checkDraftSource(composition=null,scenario=''){
      if(retry)await repeat(raise,start+2);
      await dialog.waitFor({state:'hidden'});
      assert.equal(store.read().revision,start+2);
-     await page.reload();
+     if(!ready)await page.reload();
      await page.locator('#advance-class').waitFor();
      const heroName=page.locator('.play-hero-name').first();
      assert.match(await heroName.innerText(),wizardFirst||reversed?/Волшебник 7 \/ Изобретатель 3 · 10 уровень/:/Изобретатель 3 \/ Волшебник 7 · 10 уровень/);
@@ -756,7 +794,8 @@ async function checkDraftSource(composition=null,scenario=''){
      assert.deepEqual(saved.map(row=>row.catalogId).sort(),[...priorBook,...additions].sort());
      for(const id of additions)assert.equal(saved.find(row=>row.catalogId===id).status,'known');
      if(additions.length){
-      await page.goto('http://127.0.0.1:4337/#spells');
+      if(ready)await go('spells');
+      else await page.goto('http://127.0.0.1:4337/#spells');
       const book=page.locator('.personal-book');
       await book.locator('[data-book-empty]').waitFor();
       assert.equal(await book.locator('[data-book-scope="prepared"]').getAttribute('aria-pressed'),'true');
@@ -782,6 +821,12 @@ async function checkDraftSource(composition=null,scenario=''){
       const offset=writes.length;
       await checkPreparationCycle(page,dialog,store);
       assert.deepEqual(writes.slice(offset),Array(4).fill('/api/spellbook'));
+      assert.deepEqual(errors,[]);
+     }
+     if(ready){
+      const offset=writes.length;
+      await checkReady(page,dialog,store);
+      assert.deepEqual(writes.slice(offset),['/api/spellbook']);
       assert.deepEqual(errors,[]);
      }
      console.log(width,scenario,saveFeat?'wizard 6→7→8, total 11, feat and book OK':'wizard 6→7 and total 9→10 after reload OK');
@@ -839,7 +884,7 @@ try{
  const scenario=process.argv.find(arg=>arg.startsWith('--composition'));
  if(scenario){
   if(process.argv.includes('--keyboard'))assert.ok(['--composition','--composition-reversed'].includes(scenario));
-  assert.ok(['--composition','--composition-retry','--composition-conflict','--composition-cancel','--composition-feat','--composition-first','--composition-reversed','--composition-readback','--composition-other-window'].includes(scenario));
+  assert.ok(['--composition','--composition-retry','--composition-conflict','--composition-cancel','--composition-feat','--composition-first','--composition-reversed','--composition-readback','--composition-other-window','--composition-ready'].includes(scenario));
   for(const size of [[820,1180,'polar'],[412,915,'polar']])await checkDraftSource(size,scenario);
  }else await checkAll();
 }finally{await browser.close()}
