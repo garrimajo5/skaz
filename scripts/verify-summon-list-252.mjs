@@ -13,13 +13,14 @@ const retry=process.argv[4]==='--hero-retry';
 const keyboard=process.argv[4]==='--undo-navigation';
 const itemCheck=process.argv[4]==='--item-check';
 const itemReceipt=itemCheck||process.argv[4]==='--item-receipt';
-const sheetMode=process.argv[4]==='--sheet-draft';
+const sheetRetry=process.argv[4]==='--sheet-retry';
+const sheetMode=sheetRetry||process.argv[4]==='--sheet-draft';
 const onlyReceipt=sheetMode||itemReceipt||keyboard||retry||process.argv[4]==='--hero-receipt';
 const [pkg,dir]=process.argv.slice(2);
 const rotation=process.argv[4]==='--editor-rotation';
 const onlyTurn=process.argv[4]==='--turn-identity';
 const mode=process.argv[onlyReceipt||onlyTurn||rotation?5:4];
-if(!pkg||!dir||mode&&mode!=='--large-type')throw new Error('Usage: node scripts/verify-summon-list-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--sheet-draft|--item-check|--item-receipt|--hero-receipt|--hero-retry|--undo-navigation|--turn-identity|--editor-rotation] [--large-type]');
+if(!pkg||!dir||mode&&mode!=='--large-type')throw new Error('Usage: node scripts/verify-summon-list-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--sheet-draft|--sheet-retry|--item-check|--item-receipt|--hero-receipt|--hero-retry|--undo-navigation|--turn-identity|--editor-rotation] [--large-type]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const themeAudit=readFileSync(new URL('./browser-theme-audit.js',import.meta.url),'utf8');
 const origin='http://127.0.0.1:4337';
@@ -895,6 +896,7 @@ async function checkOpenSheet({page,l,id,tap,add},theme,width,height){
   await tap(l('#play-turn-form button[type=submit]'));
  };
  const goals=l('#hero-bio-input-goals'),wis=l('#hero-number-wis');
+ const gate=Promise.withResolvers(),commands=[],endpoint=origin+'/api/resources/change';
  try{
   const start=await read();
   await page.setViewportSize({width,height});await frame(page);
@@ -904,16 +906,58 @@ async function checkOpenSheet({page,l,id,tap,add},theme,width,height){
   await nav('play');
   await tap(l('#play-battle-toggle'));
   await mark('action');await counts('1011');
-  await tap(l('[data-play-cast$=":magic-missile"]'));await ready();
+  if(sheetRetry)await page.route(endpoint,async route=>{
+   commands.push(route.request().postDataJSON());
+   const attempt=commands.length,response=await route.fetch();
+   await gate.promise;
+   await route.fulfill(attempt===1||attempt===3?{response,body:'{'}:{response});
+  });
+  await tap(l('[data-play-cast$=":magic-missile"]'));
+  if(!sheetRetry)await ready();
   const first=await add(1,'Ворон сумеречной долины');
   assert.ok(first);await mark('reaction');await counts('1110');
   assert.equal(await id(),first);
-  await tap(l('#toast.show #undo'));await ready();
-  assert.equal((await read()).state.slots[1],3);
+  if(!sheetRetry){
+   await tap(l('#toast.show #undo'));await ready();
+   assert.equal((await read()).state.slots[1],start.state.slots[1]);
+  }
   await tap(l('#play-next-round'));await counts('1111');
   await mark('bonus');await counts('1101');
   await page.setViewportSize({width:height,height:width});await frame(page);
   await nav('hero');await frame(page);
+  if(sheetRetry){
+   gate.resolve();
+   await l('#sync-status[data-state=problem]').waitFor();
+   const spent=await read();
+   assert.equal(spent.state.slots[1],start.state.slots[1]-1);
+   const reply=page.waitForResponse(r=>r.url()===endpoint&&r.request().postDataJSON().targetMutationId===commands[0].mutationId);
+   await Promise.all([reply,tap(l('#toast.show #undo'))]);
+   await l('#sync-status[data-state=problem]').waitFor();
+   const checkReceipt=async status=>{
+    const notice=l('#toast.show[data-resource-notice='+status+']');
+    await notice.waitFor();await frame(page);
+    const covered=await notice.evaluate(el=>{
+     const box=el.getBoundingClientRect();
+     return [...document.querySelectorAll('#session-menu-trigger,.hero-toolbar button,textarea[id^=hero-bio-input-],input[data-sheet-number]')].filter(node=>{
+      const r=node.getBoundingClientRect();
+      return Math.min(box.right,r.right)-Math.max(box.left,r.left)>0.01&&Math.min(box.bottom,r.bottom)-Math.max(box.top,r.top)>0.01;
+     }).map(node=>node.id);
+    });
+    assert.deepEqual(covered,[],status+' obscures sheet controls: '+covered);
+    assert.equal(await notice.locator('#undo').count(),0);
+    await page.screenshot({path:dir+'/sheet-'+status+'-'+width+'.png'});
+   };
+   await checkReceipt('pending');
+   await Promise.all([page.waitForRequest(endpoint),page.evaluate(()=>window.dispatchEvent(new Event('online')))]);
+   await ready();await checkReceipt('saved');
+   assert.equal(commands.length,4);
+   assert.deepEqual(commands[0],commands[1]);
+   assert.deepEqual(commands[2],commands[3]);
+   assert.equal(commands[2].targetMutationId,commands[0].mutationId);
+   const restored=await read();
+   assert.equal(restored.revision,start.revision+2);
+   assert.equal(restored.state.slots[1],start.state.slots[1]);
+  }
   assert.deepEqual(await goals.evaluate(el=>{
    const r=el.getBoundingClientRect();
    return [el.selectionStart,el.selectionEnd,el.selectionDirection,el===document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)];
@@ -936,6 +980,6 @@ async function checkOpenSheet({page,l,id,tap,add},theme,width,height){
   await tap(l('#sheet-edit'));
   assert.equal(await wis.inputValue(),'15');
   assert.equal(await goals.inputValue(),'Найти башню');
-  console.log('sheet-draft',theme,width,height,'OK');
- }finally{await page.close()}
+  console.log(sheetRetry?'sheet-retry':'sheet-draft',theme,width,height,'OK');
+ }finally{gate.resolve();await page.close()}
 }

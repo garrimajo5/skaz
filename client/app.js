@@ -3672,7 +3672,7 @@ function positionWorkspaceNotice(campaign=false){
  // On crowded screens keep the existing priority for controls over labels.
  // The passive receipt follows the same header as the Undo action. Prefer
  // leaving the title visible, without taking space from interactive controls.
- const undoReceipt=(page==='play'||page==='spells')&&message.querySelector('.undo-status');
+ const undoReceipt=(page==='play'||sheetPage)&&message.querySelector('.undo-status');
  const title=undoReceipt&&$('.play-heading h1')?.getBoundingClientRect();
  let withTitle=title?.width?[...withLabels,title]:(filter||captions.length?upper:withLabels);
  // A passive review receipt should also spare the session caption and hero
