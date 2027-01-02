@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
-import {verifyIndividualDeployment} from '../scripts/verify-individual-deployment.mjs';
+import {deploymentMode,verifyIndividualDeployment} from '../scripts/verify-individual-deployment.mjs';
 const origin='https://deployment.example',outerLogin={username:'synthetic-basic',password:'synthetic outer password'},account={login:'owner',password:'synthetic personal password'};
 const basic='Basic '+Buffer.from(outerLogin.username+':'+outerLogin.password).toString('base64');
-async function fixture(t,transform,{classAdvancement=false,reviewedCatalog}={}){
- const store=openStore(':memory:',{classAdvancement}),first=store.read();
+async function fixture(t,transform,{classAdvancement=false,multiclass=false,reviewedCatalog}={}){
+ const store=openStore(':memory:',{classAdvancement,multiclassRead:multiclass,multiclassWrites:multiclass}),first=store.read();
  store.catalog.installBundled({version:store.catalog.previewBundled().version});
  if(reviewedCatalog)store.catalog.importEntries(reviewedCatalog,{apply:true,withBundledLinks:true});
  store.access.apply({action:'bootstrap-owner',userId:'deployment-owner',displayName:'Synthetic',campaignId:first.context.campaignId,characterId:first.context.characterId});
@@ -100,5 +100,59 @@ test('missing target, missing link, and changed text fail the package check and 
   await assert.rejects(work,/карточка|переходы/iu);
   assert.equal(f.auth.check(f.token()),null);
   assert.deepEqual(f.store.read(),before);
+ }
+});
+
+test('multiclass smoke reads protected v17 and the two distinct class lists without changing the hero',async t=>{
+ const f=await fixture(t,null,{classAdvancement:true,multiclass:true});
+ const before=f.store.read(),history=f.store.history();
+ const result=await verifyIndividualDeployment({origin,outerLogin,account,...deploymentMode('--multiclass'),fetchImpl:f.fetchImpl});
+ assert.ok(result.checks.some(x=>x.includes('v17')));
+ assert.equal(f.calls.filter(c=>c.url.endsWith('/api/export/active-v17')).length,2);
+ assert.ok(!f.calls.some(c=>c.url.endsWith('/api/export/active-v13')));
+ assert.deepEqual(f.store.read(),before);
+ assert.deepEqual(f.store.history(),history);
+ assert.equal(f.auth.check(f.token()),null);
+});
+
+for(const fault of ['legacy','flat','duplicate','missing','artificer','hero','revision']){
+ test('multiclass smoke rejects '+fault+' and revokes its session',async t=>{
+  const f=await fixture(t,async(route,response)=>{
+   if(response.status!==200)return response;
+   if(route==='/api/export/active-v17'&&fault==='legacy'){
+    const file=await response.json();file.schemaVersion=13;return Response.json(file);
+   }
+   if(route!=='/api/class-advancement/classes')return response;
+   const data=await response.json();
+   if(fault==='flat')data.classes=data.multiclass.classes;
+   if(fault==='duplicate')data.classes[0]=data.classes[1];
+   if(fault==='missing')delete data.multiclass;
+   if(fault==='artificer'){
+    const list=data.multiclass.classes;
+    list[list.findIndex(c=>c.slug==='artificer')]=data.classes[0];
+   }
+   if(fault==='hero')data.multiclass.characterId='other';
+   if(fault==='revision')data.multiclass.revision++;
+   return Response.json(data);
+  },{classAdvancement:true,multiclass:true});
+  const before=f.store.read();
+  const work=verifyIndividualDeployment({origin,outerLogin,account,...deploymentMode('--multiclass'),fetchImpl:f.fetchImpl});
+  await assert.rejects(work,fault==='legacy'?/сохранность экспорта/:fault==='flat'?/доступ к повышению/:/для мультикласса/,fault);
+  assert.equal(f.auth.check(f.token()),null,fault);
+  assert.deepEqual(f.store.read(),before);
+ });
+}
+
+test('deployment CLI keeps both older modes and rejects misspelled flags',()=>{
+ assert.deepEqual(deploymentMode(),{classAdvancement:false,multiclass:false});
+ assert.deepEqual(deploymentMode('--advancement'),{classAdvancement:true,multiclass:false});
+ assert.throws(()=>deploymentMode('--multiclas'),/Неизвестный режим/);
+});
+
+test('ambiguous multiclass settings stop before any credential is sent',async()=>{
+ for(const mode of [{multiclass:true},{multiclass:'false',classAdvancement:true}]){
+  let sent=false;
+  await assert.rejects(verifyIndividualDeployment({origin,outerLogin,account,...mode,fetchImpl:()=>{sent=true;}}),/режим мультикласса/);
+  assert.equal(sent,false);
  }
 });
