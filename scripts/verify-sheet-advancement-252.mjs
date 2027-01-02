@@ -490,7 +490,7 @@ async function checkRaisedHeroAndSummon(page,{name,hits,max}){
 // The standalone fixture does not expose the individual multiclass route.
 // Use one synthetic owner in memory. Opening the wizard must never save a draft.
 async function checkDraftSource(composition=null,scenario=''){
- const retry=scenario==='--composition-retry',conflict=scenario==='--composition-conflict',cancel=scenario==='--composition-cancel';
+ const retry=scenario==='--composition-retry'||process.argv.includes('--retry-manual'),conflict=scenario==='--composition-conflict',cancel=scenario==='--composition-cancel';
  const ready=scenario==='--composition-ready',unknown=scenario==='--composition-unknown';
  const otherWindow=scenario==='--composition-other-window';
  const saveFeat=scenario==='--composition-feat',readback=otherWindow||scenario==='--composition-readback';
@@ -569,11 +569,18 @@ async function checkDraftSource(composition=null,scenario=''){
       await route.fulfill({response});
      });
      const expected=path=>retry?[path,path]:[path];
+     function assertRetries(){
+      for(const path of dropResponses){
+       const bodies=attempts.get(path);
+       assert.equal(bodies.length,2);
+       assert.ok(bodies[0]?.length&&bodies[0].equals(bodies[1]),'retry changed request: '+path);
+      }
+     }
      async function repeat(path,revision){
       const button=dialog.getByRole('button',{name:'Повторить сохранение'});
       await button.waitFor();
       assert.equal(store.read().revision,revision);
-      if(width>600)await page.setViewportSize(path===confirm?{width:height,height:width}:{width,height});
+      if(width>600&&!unknown)await page.setViewportSize(path===confirm?{width:height,height:width}:{width,height});
       await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
       assert.ok(await button.evaluate(el=>{
        const r=el.getBoundingClientRect();
@@ -631,8 +638,9 @@ async function checkDraftSource(composition=null,scenario=''){
       assert.equal(await error.isVisible(),false);
       assert.deepEqual(writes,[]);
       await page.keyboard.press('Enter');
+      if(retry)await repeat(confirm,start+1);
       await dialog.locator('.advancement-class-card').first().waitFor();
-      assert.deepEqual(writes,[confirm]);
+      assert.deepEqual(writes,expected(confirm));
       assert.equal(store.read().revision,start+1);
       assert.equal(store.read().characterSheet.level,9);
       assert.deepEqual(errors,[]);
@@ -649,7 +657,7 @@ async function checkDraftSource(composition=null,scenario=''){
       await page.locator('#advance-class').tap();
       await dialog.locator('.advancement-class-card').first().waitFor();
       assert.equal(await dialog.getByRole('radio',{name:/^Волшебник.*6\s*→\s*7/}).count(),1);
-      assert.deepEqual(writes,[confirm]);
+      assert.deepEqual(writes,expected(confirm));
       assert.equal(store.read().characterSheet.level,9);
       assert.deepEqual(errors,[]);
       const assertHealth=async maximum=>{
@@ -681,20 +689,22 @@ async function checkDraftSource(composition=null,scenario=''){
        const apply=dialog.getByRole('button',{name:'Подтвердить повышение'});
        await apply.waitFor();
        assert.ok((await dialog.innerText()).includes(summary));
-       assert.deepEqual(writes,[confirm]);
+       assert.deepEqual(writes,expected(confirm));
        await assertHealth(38);
        await apply.tap();
+       if(retry)await repeat(raise,start+2);
        await dialog.waitFor({state:'hidden'});
        await page.reload();
        await page.locator('#advance-class').waitFor();
        assert.match(await page.locator('.play-hero-name').first().innerText(),/Изобретатель 3 \/ Волшебник 7 · 10 уровень/);
        await assertHealth(maximum);
        assert.equal(store.read().characterSheet.level,10);
-       assert.deepEqual(writes,[confirm,raise]);
+       assert.deepEqual(writes,[...expected(confirm),...expected(raise)]);
+       assertRetries();
        assert.equal(store.read().revision,start+2);
        assert.deepEqual(store.read().characterSheet.counters,manualSlots);
        assert.deepEqual(errors,[]);
-       console.log(width,'resumed 3/7, HP 28/'+maximum+' after reload OK');
+       console.log(width,'resumed 3/7, HP 28/'+maximum+' after reload OK',retry?'both replies lost and replayed':'');
       }
       console.log(width,'unknown class split · 10/9 corrected 3/6, one confirmation, cancel and reload OK');
       continue;
@@ -1198,11 +1208,7 @@ async function checkDraftSource(composition=null,scenario=''){
      assert.deepEqual(store.read().state.slots,priorSlots);
      assert.deepEqual(store.read().characterSheet.counters,[{id:'slot-four',name:'Ячейки 4 круга',current:0,max:2}]);
      assert.deepEqual(writes,[...expected(confirm),...(boundFourth?[binding]:[]),...expected(raise),...(saveFeat?[raise,raise]:[])]);
-     for(const path of dropResponses){
-      const bodies=attempts.get(path);
-      assert.equal(bodies.length,2);
-      assert.ok(bodies[0]?.length&&bodies[0].equals(bodies[1]),'retry changed request: '+path);
-     }
+     assertRetries();
      assert.deepEqual(errors,[]);
      if(retry){
       const offset=writes.length;
@@ -1359,6 +1365,10 @@ try{
  if(process.argv.includes('--transfer-fourth'))assert.ok(process.argv.includes('--bound-fourth')&&!process.argv.includes('--manual-fourth'));
  if(fourthVariants.length)assert.ok(process.argv.includes('--bound-fourth'),'These variants require --bound-fourth');
  if(process.argv.includes('--bound-fourth'))assert.equal(scenario,'--composition-ready');
+ if(process.argv.includes('--retry-manual')){
+  assert.equal(scenario,'--composition-unknown');
+  assert.ok(!process.argv.includes('--typed-correction'));
+ }
  if(process.argv.includes('--typed-correction'))assert.equal(scenario,'--composition-unknown');
  if(scenario){
   if(process.argv.includes('--keyboard'))assert.ok(['--composition','--composition-reversed','--composition-ready','--composition-unknown'].includes(scenario));
