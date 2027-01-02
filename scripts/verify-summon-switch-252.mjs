@@ -192,12 +192,6 @@ async function check([width,height,theme]){
    });
   });
   const baseline=await commandPosition();
-  // These two tablet profiles put the single button beside the title.
-  // The first summon adds a separate switcher. Its row stays put until
-  // the last removal restores the original heading (Figma 288:3).
-  const inline=width===700||width===820;
-  if(inline)assert.equal(await l('.play-actions > .play-actor-tools').evaluate(el=>getComputedStyle(el).gridColumnStart),'2');
-  const rosterPosition=baseline.map(([x,y,w])=>[x,y+(inline?32:0),w]);
   const first=await add(8);
   await edits(0,3);
   const second=await add(12);
@@ -219,7 +213,7 @@ async function check([width,height,theme]){
    await page.touchscreen.tap(x,y);await frame(page);
    assert.equal(await current(),id,'same touch position');
    assert.equal(await actions(),count,'independent turn');
-   if(id===null)assert.deepEqual(await commandPosition(),rosterPosition,'hero actions with two summons');
+   if(id===null)assert.deepEqual(await commandPosition(),baseline,'hero actions with two summons');
    assert.ok(await next.evaluate(hit),'arrow stays focused');
    const box=await next.boundingBox();
    assert.ok(Math.abs(box.y-r.y)<=1&&Math.abs(box.x-r.x)<=1,'stable arrows');
@@ -324,7 +318,7 @@ async function check([width,height,theme]){
   await click('#play-remove-active-summon');
   await click('#play-confirm-remove-summon');
   assert.equal(await current(),null);
-  assert.deepEqual(await commandPosition(),rosterPosition,'one and two summons must place actions identically');
+  assert.deepEqual(await commandPosition(),baseline,'one and two summons must place actions identically');
   await manager.tap();
   assert.equal(await list.count(),2,'hero and one survivor');
   assert.equal(await list.nth(1).getAttribute('data-play-select-summon'),second);

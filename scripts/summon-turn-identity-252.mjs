@@ -82,9 +82,9 @@ async function checkActorNavigation(page,manager,tap,frame,verify){
 // Uses a fresh browser context from verify-summon-list-252.mjs.
 // A tap that opened the empty roster must not hit a cycling arrow once
 // the first creature exists. Use the same screen coordinates, not a locator.
-async function rosterTargets(page,manager,frame,previous){
+async function rosterTargets(page,manager,frame,previous,sizes=[[1000,720],[1180,820],[1512,982]]){
  const viewport=page.viewportSize(),targets=[];
- for(const [width,height] of [[1000,720],[1180,820],[1512,982]]){
+ for(const [width,height] of sizes){
   await page.setViewportSize({width,height});
   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await frame(page);
   const box=await manager.boundingBox();
@@ -100,6 +100,23 @@ async function rosterTargets(page,manager,frame,previous){
  }
  await page.setViewportSize(viewport);await frame(page);
  return targets;
+}
+
+// Representative phone and tablet viewports. Rotation changes the roster parent.
+export async function checkRoster({page,l,manager,tap,add,id},frame){
+ const sizes=[[412,915],[820,1180],[1180,820]];
+ await tap(l('#play-battle-toggle'));
+ const before=await rosterTargets(page,manager,frame,null,sizes);
+ const first=await add(1,'Страж');
+ assert.ok(first);
+ await rosterTargets(page,manager,frame,before,sizes);
+ assert.equal(await id(),first);
+ await tap(l('#play-remove-active-summon'));
+ await tap(l('#play-confirm-remove-summon'));
+ assert.equal(await id(),null);
+ await rosterTargets(page,manager,frame,before,sizes);
+ console.log('Polar: roster targets, rotation, removal and focus OK');
+ await page.close();
 }
 
 // Compare document positions even when a short landscape window scrolls
