@@ -1242,7 +1242,9 @@ async function check(page,width,font){
   await page.locator('#sync-status[data-status=ready]').waitFor();
   await settle(page);
   assert.equal(await page.locator('[data-book-scope][aria-pressed=true]').getAttribute('data-book-scope'),'prepared');
-  await results.getByText('1–12 из 12',{exact:true}).waitFor();
+  await results.getByText('Найдено: 12',{exact:true}).waitFor();
+  assert.equal(await cards.count(),12);
+  assert.equal(await results.locator('.map-pagination').count(),0);
   await settle(page);
   // Removing the sole card on page two returns to the preceding spell (49613b50).
   const inspect=(card=cards.last())=>card.evaluate(el=>{
@@ -1255,6 +1257,10 @@ async function check(page,width,font){
   console.log(width,font,JSON.stringify(status));
   if(!status.visible||width===320||width===568)await page.screenshot({path:join(out,width+'-'+font+'.png')});
   if(mode!=='observe')assert.ok(status.visible&&status.focused);
+  if(mode==='short-book'){
+   await page.screenshot({path:join(out,'last-'+width+'.png')});
+   return;
+  }
   await page.setViewportSize({width:page.viewportSize().height,height:width});
   await settle(page);
   const turned=await inspect();
@@ -1314,12 +1320,12 @@ const sizes=['casting-items-pan','casting-items-focus'].includes(scenario)?allSi
  :delayed?[...allSizes.filter(([w,h])=>w===568||w<=431&&h>680),anchorSize]
  :narrowOnly?scrollSizes
  :['casting-wrap','supplies',...suppliesRetries].includes(scenario)?compactSizes:standardSizes;
-for(const font of (narrowOnly?[24]:[0,24])){
+for(const font of (mode==='short-book'?[0]:narrowOnly?[24]:[0,24])){
  const browser=await chromium.launch({channel:'msedge',
   ignoreDefaultArgs:process.env.SKAZ_QA_SCROLLBARS==='1'?['--hide-scrollbars']:[],
   args:font?['--blink-settings=minimumFontSize=24']:[]});
  try{
-  for(const [width,height,theme] of sizes){
+  for(const [width,height,theme] of mode==='short-book'?[[412,915,'polar'],[820,1180,'polar']]:sizes){
    const page=await browser.newPage({viewport:{width,height},hasTouch:true});
    page.setDefaultTimeout(6000);
    await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);

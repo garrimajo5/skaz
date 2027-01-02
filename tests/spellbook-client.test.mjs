@@ -148,15 +148,29 @@ test('saving the last filtered spell focuses its empty heading only in the origi
 test('personal spellbook searches RU/EN, filters exact status and zero level, paginates, escapes text',async()=>{
  const h=harness();h.view();h.tasks.shift()();h.requests[0].resolve({entries:Array.from({length:15},(_,i)=>item(i))});await settle();
  assert.match(h.region.innerHTML,/1–12 из 15/);assert.match(h.region.innerHTML,/&lt;action&gt;/);assert.doesNotMatch(h.region.innerHTML,/<action>/);h.click('personal-spell-next');assert.match(h.region.innerHTML,/13–15 из 15/);
- h.search('MAGIC','prepared');assert.match(h.region.innerHTML,/1–7 из 7/);h.search('заклинание','all','0');assert.match(h.region.innerHTML,/1–5 из 5/);h.click('',{personalSpell:'spell:0'});assert.equal(h.edits[0][0].id,'spell:0');assert.equal(h.edits[0][1],'known');assert.equal(typeof h.edits[0][2],'function');
+ h.search('MAGIC','prepared');assert.match(h.region.innerHTML,/Найдено: 7</);h.search('заклинание','all','0');assert.match(h.region.innerHTML,/Найдено: 5</);h.click('',{personalSpell:'spell:0'});assert.equal(h.edits[0][0].id,'spell:0');assert.equal(h.edits[0][1],'known');assert.equal(typeof h.edits[0][2],'function');
 });
 test('personal book rejects late character data and stale edit clicks, clears filters when switching hero',async()=>{
  const h=harness();h.view();h.tasks.shift()();h.search('old','known','0');h.setKey('new:0');h.view();h.tasks.shift()();h.requests[1].resolve({entries:[item(1)]});await settle();const current=h.region.innerHTML;assert.match(current,/Заклинание 1/);h.requests[0].resolve({entries:[item(0)]});await settle();assert.equal(h.region.innerHTML,current);h.setKey('third:0');h.click('',{personalSpell:'spell:1'});assert.equal(h.edits.length,0);
 });
+test('the spellbook pager appears only when there is another page',async()=>{
+ for(const size of [1,12,13]){
+  const h=harness();
+  h.view();h.tasks.shift()();h.requests[0].resolve({entries:Array.from({length:size},(_,i)=>item(i))});await settle();
+  assert.equal(h.region.innerHTML.includes('map-pagination'),size>12);
+  if(size===13){
+   h.click('personal-spell-next');
+   assert.match(h.region.innerHTML,/13–13 из 13/);
+   assert.match(h.region.innerHTML,/id="personal-spell-prev" >Назад/);
+   h.click('personal-spell-prev');
+   assert.match(h.region.innerHTML,/1–12 из 13/);
+  }
+ }
+});
 test('book keeps page after revision, clamps after removal, and separates missing metadata',async()=>{
  const h=harness();h.view();h.tasks.shift()();let entries=Array.from({length:13},(_,i)=>item(i));h.requests[0].resolve({entries});await settle();h.click('personal-spell-next');
  h.setKey('hero:1');h.view();h.tasks.shift()();h.requests[1].resolve({entries});await settle();assert.match(h.region.innerHTML,/13–13 из 13/);
- h.setKey('hero:2');h.view();h.tasks.shift()();entries=entries.slice(0,12);delete entries[0].entry.spell;h.requests[2].resolve({entries});await settle();assert.match(h.region.innerHTML,/1–12 из 12/);h.search('','all','unknown');assert.match(h.region.innerHTML,/Характеристики не указаны/);assert.match(h.region.innerHTML,/1–1 из 1/);
+ h.setKey('hero:2');h.view();h.tasks.shift()();entries=entries.slice(0,12);delete entries[0].entry.spell;h.requests[2].resolve({entries});await settle();assert.match(h.region.innerHTML,/Найдено: 12</);h.search('','all','unknown');assert.match(h.region.innerHTML,/Характеристики не указаны/);assert.match(h.region.innerHTML,/Найдено: 1</);
 });
 test('a same-game conflict keeps the mounted book and opens a read-only reference',async()=>{
  const h=harness();
@@ -349,7 +363,7 @@ test('book captures expanded filters before a repaint and ignores the previous h
 
 test('personal ritual and concentration filters intersect and do not treat unknown metadata as false',async()=>{
  const h=harness();h.view();h.tasks.shift()();const a=item(0),b=item(1),unknown=item(2);b.entry.spell.concentration=true;delete unknown.entry.spell;
- h.requests[0].resolve({entries:[a,b,unknown]});await settle();h.search('','all','',{ritual:'true',concentration:'false'});assert.match(h.region.innerHTML,/1–1 из 1/);assert.match(h.region.innerHTML,/Заклинание 0/);assert.doesNotMatch(h.region.innerHTML,/Заклинание 1|Заклинание 2/);
+ h.requests[0].resolve({entries:[a,b,unknown]});await settle();h.search('','all','',{ritual:'true',concentration:'false'});assert.match(h.region.innerHTML,/Найдено: 1</);assert.match(h.region.innerHTML,/Заклинание 0/);assert.doesNotMatch(h.region.innerHTML,/Заклинание 1|Заклинание 2/);
  h.draft('','all','',{ritual:'false',concentration:'true'});assert.match(h.view(),/value="false" selected/);h.setKey('hero:1');assert.match(h.view(),/value="true" selected/);
  h.tasks.shift()();h.requests[1].resolve({entries:[a,b,unknown]});await settle();assert.match(h.region.innerHTML,/Заклинание 0/);
  h.search('','all','',{ritual:'false'});assert.match(h.region.innerHTML,/Заклинания не найдены/);h.click('personal-spell-reset');assert.doesNotMatch(h.view(),/value="false" selected|value="true" selected/);

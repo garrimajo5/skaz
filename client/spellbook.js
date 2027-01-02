@@ -159,8 +159,10 @@ const SkazSpellbook = (() => {
     const {matches,eligibleCount}=filtered();
     offset=Math.min(offset,Math.floor(Math.max(0,matches.length-1)/limit)*limit);
     if(!matches.length)return emptyBookResults(eligibleCount);
-    return `<p class="catalog-count">Найдено: ${matches.length}</p>
-      ${spellGroups(matches.slice(offset,offset+limit))}
+    const content=`<p class="catalog-count">Найдено: ${matches.length}</p>
+      ${spellGroups(matches.slice(offset,offset+limit))}`;
+    if(matches.length<=limit)return content;
+    return content+`
       <div class="map-pagination"><button id="personal-spell-prev" ${offset===0?'disabled':''}>Назад</button>
        <span>${offset+1}–${Math.min(offset+limit,matches.length)} из ${matches.length}</span>
        <button id="personal-spell-next" ${offset+limit>=matches.length?'disabled':''}>Дальше</button></div>`;
