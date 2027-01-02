@@ -253,6 +253,8 @@ async function checkDraftSource(composition=null,scenario=''){
     if(composition){
      // Model the HTTPS reverse proxy only for this in-memory fixture.
      const attempts=new Map();
+     // Hold the first reply until the second physical tap, independent of server speed.
+     const doubleTap=scenario==='--composition'?Promise.withResolvers():null;
      const confirm='/api/class-advancement/multiclass-confirm',raise='/api/class-advancement/multiclass-raise';
      const dropResponses=new Set(retry?[confirm,raise]:[]);
      await page.route('http://127.0.0.1:4337/api/class-advancement/multiclass-*',async route=>{
@@ -264,6 +266,7 @@ async function checkDraftSource(composition=null,scenario=''){
        attempts.set(path,bodies);
        if(bodies.length===1)return route.abort('connectionreset');
       }
+      if(doubleTap&&path===confirm)await doubleTap.promise;
       await route.fulfill({response});
      });
      const expected=path=>retry?[path,path]:[path];
@@ -296,7 +299,13 @@ async function checkDraftSource(composition=null,scenario=''){
      const recover=dialog.getByRole('button',{name:/Волшебник 6 → 7 — подтвердить текущий состав/});
      await levels.nth(1).focus();
      const beforeInput=await levels.nth(1).boundingBox(),beforeSave=await save.boundingBox();
-     await levels.nth(1).fill('7');
+     if(doubleTap){
+      await page.keyboard.press('Control+a');
+      await page.keyboard.press('Backspace');
+      assert.equal(await levels.nth(1).inputValue(),'');
+      assert.deepEqual(writes,[]);
+      await page.keyboard.press('7');
+     }else await levels.nth(1).fill('7');
      assert.ok(await levels.nth(1).evaluate(el=>el===document.activeElement));
      assert.deepEqual(writes,[]);
      if(process.env.SKAZ_COMPOSITION_SHOTS)await page.screenshot({path:resolve(process.env.SKAZ_COMPOSITION_SHOTS,'direct-'+width+'.png')});
@@ -340,6 +349,15 @@ async function checkDraftSource(composition=null,scenario=''){
       }
       assert.ok(await recover.evaluate(el=>el===document.activeElement));
       await page.keyboard.press('Enter');
+     }else if(doubleTap){
+      const x=afterSave.x+afterSave.width/2,y=afterSave.y+afterSave.height/2;
+      try{
+       const sent=page.waitForRequest(req=>new URL(req.url()).pathname===confirm&&req.method()==='POST');
+       await page.touchscreen.tap(x,y);
+       await sent;
+       await page.touchscreen.tap(x,y);
+       assert.deepEqual(writes,[confirm]);
+      }finally{doubleTap.resolve();}
      }else await recover.tap();
      if(retry)await repeat(confirm,start+1);
      await dialog.locator('.advancement-class-card').first().waitFor();
