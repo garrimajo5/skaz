@@ -21,7 +21,7 @@
 
 ## Текущие направления и следующие шаги
 
-**Последнее по [#252](https://github.com/garrimajo5/skaz/issues/252).** Выпущен [3b63d725](deployment.md).
+**Последнее по [#252](https://github.com/garrimajo5/skaz/issues/252).** Выпущен [ce6ae0e3](deployment.md). Проверены [первый призыв](https://github.com/garrimajo5/skaz/pull/3502) и [положение счётчиков при смене участника](https://github.com/garrimajo5/skaz/pull/3503).
 В пяти разделах проверены [поиск после поворота и замена слова](design/qa/owner-acceptance-current-252.md#поиск-после-поворота).
 Проверены сохранение восьми блоков, [повышение](design/qa/owner-acceptance-current-252.md#повышение-с-открытым-листом), [сверка](https://github.com/garrimajo5/skaz/pull/3492), [возврат к полю после призыва](design/qa/owner-acceptance-current-252.md#возврат-к-целям-после-призыва) и [ввод чисел и отмена над клавиатурой](design/qa/owner-acceptance-current-252.md#отмена-и-ввод-чисел).
 На Xiaomi Pad 6 остаются две ориентации, экранная клавиатура и игра от двух часов.
