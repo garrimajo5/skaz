@@ -649,6 +649,9 @@ test('protected casts and rests use independent pools through the ordinary resou
     const raised=await response.json();
     assert.equal(raised.multiclassRaise.classLevel,5);
     assert.equal(raised.characterSheet.level,8);
+    const pactChoice=value=>value.multiclassProfile.slotChoices.find(row=>row.counterId==='pact-second');
+    assert.deepEqual(pactChoice(raised).adjustment,{mode:'move-pact',targetCircle:3,spent:1,
+      before:{current:1,maximum:2},after:{current:1,maximum:2}});
     assert.deepEqual(raised.characterSheet.counters,imported.characterSheet.counters);
     assert.deepEqual(raised.multiclassProfile.slotWarnings,
       [{pool:'pact',circle:2,counterId:'pact-second',code:'slot-not-in-current-pool'}]);
@@ -659,6 +662,7 @@ test('protected casts and rests use independent pools through the ordinary resou
 
     assert.equal((await request(operation,bind({circle:3,counterId:'other-feature'}))).status,200);
     const occupied=view.read();
+    assert.deepEqual(pactChoice(occupied).adjustment,{mode:'manual'});
     assert.equal((await request(operation,migrate())).status,409);
     assert.deepEqual(view.read(),occupied);
     assert.equal((await request(operation,bind({circle:3,counterId:null}))).status,200);
@@ -681,6 +685,8 @@ test('protected casts and rests use independent pools through the ordinary resou
     assert.equal(moved.status,200,await moved.clone().text());
     const saved=await moved.json();
     const balance={current:1,maximum:2};
+    assert.equal(pactChoice(saved).circle,3);
+    assert.equal(pactChoice(saved).adjustment,undefined);
     assert.deepEqual(saved.multiclassSlotBinding,{version:1,mutationId:move.mutationId,pool:'pact',circle:3,
       previousCircle:2,counterId:'pact-second',balance:{before:balance,after:balance}});
     assert.deepEqual(saved.multiclassProfile.slotBindings,[{...bindings[1],circle:3},bindings[0]]);

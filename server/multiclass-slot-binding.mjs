@@ -64,14 +64,19 @@ function resizedSlot(counter,maximum) {
  return resizeManagedResource(counter,maximum);
 }
 
-function slotAdjustment(snapshot,graph,binding,maximum) {
+function slotAdjustment(snapshot,graph,binding,maximum,pact) {
  const counter=snapshot.characterSheet?.counters.find(row=>row.id===binding.counterId);
  if(counter&&counter.max===maximum&&counter.current<=maximum&&maximum>0)return null;
- if(!counter||!maximum||conflictsWithRecordedCounter(snapshot.advancement,binding,graph)||
+ if(!counter||conflictsWithRecordedCounter(snapshot.advancement,binding,graph)||
     snapshot.advancement?.resources.some(row=>row.counterId===binding.counterId))return {mode:'manual'};
- const next=resizedSlot(counter,maximum);
+ // A stale Pact circle and a changed maximum are different operations.
+ // Never guess between two existing Pact bindings or move a shared slot.
+ const move=binding.pool==='pact'&&pact?.circle>binding.circle&&
+  graph.slotBindings.filter(row=>row.pool==='pact').length===1;
+ const next=resizedSlot(counter,move?pact.count:maximum);
  if(!next)return {mode:'manual'};
- return {mode:'preserve-spent',spent:counter.max-counter.current,
+ const action=move?{mode:'move-pact',targetCircle:pact.circle}:{mode:'preserve-spent'};
+ return {...action,spent:counter.max-counter.current,
   before:{current:counter.current,maximum:counter.max},after:{current:next.current,maximum:next.max}};
 }
 
@@ -88,7 +93,7 @@ export function slotBindingChoices(snapshot,graph) {
   const counterIds=bound?[]:counters.filter(row=>row.max===maximum&&row.current<=maximum&&
    !bindings.some(item=>item.counterId===row.id)&&
    !conflictsWithRecordedCounter(snapshot.advancement,{pool,circle,counterId:row.id},graph)).map(row=>row.id);
-  const adjustment=bound&&slotAdjustment(snapshot,graph,bound,maximum);
+  const adjustment=bound&&slotAdjustment(snapshot,graph,bound,maximum,rules.pact);
   if(bound||counterIds.length)choices.push({pool,circle,maximum,counterId:bound?.counterId??null,counterIds,
    ...(adjustment?{adjustment}:{})});
  }
