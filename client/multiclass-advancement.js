@@ -688,8 +688,7 @@ const SkazMulticlassAdvancement=(()=>{
    const next=navigation(1,null,()=>{
     if(!selected)return;
     if(selected.legacy){onSingle();return;}
-    if(selected.value!==retained){target=selected.target;draft=null;checked=null;}
-    void loadPlan(next);
+    void loadPlan(next,{switchTo:selected.value===retained?null:selected.target});
    });
    next.disabled=!selected;
    const nav=next.parentElement;
@@ -764,12 +763,19 @@ const SkazMulticlassAdvancement=(()=>{
   }
   const planSelection=()=>({...target,...(draft.subclassId?{subclassId:draft.subclassId}:{}),
    ...Object.fromEntries(['landCantripId','landTerrainId'].filter(key=>draft[key]).map(key=>[key,draft[key]]))});
-  async function loadPlan(waitingButton,{recoveryReason=null}={}){
+  async function loadPlan(waitingButton,{recoveryReason=null,switchTo=null}={}){
    if(busy||!alive())return;
-   draft??={hpKind:'fixed',hitValues:{roll:'',manual:null},reviewed:false,choiceKind:'manual',abilities:{},spells:{},book:[],spellSearch:Object.create(null),
-    training:{},subclassId:'',replacementFrom:'',replacementTo:'',agreed:false};
+   // A failed preview leaves the picker open. Retain the last working draft
+   // until the replacement loads or a conflict takes over its recovery.
+   function adoptChoice(){
+    if(!switchTo)return;
+    target=switchTo;
+    checked=null;
+    draft={hpKind:'fixed',hitValues:{roll:'',manual:null},reviewed:false,choiceKind:'manual',abilities:{},spells:{},book:[],spellSearch:Object.create(null),
+     training:{},subclassId:'',replacementFrom:'',replacementTo:'',agreed:false};
+   }
    const refreshing=step==='changes'&&plan;
-   const selection=planSelection();
+   const selection=switchTo??planSelection();
    const active=document.activeElement;
    const fromField=refreshing&&body.contains(active)?active:null;
    const refreshFocus=refreshing?{node:fromField,top:fromField?.getBoundingClientRect?.().top}:null;
@@ -785,6 +791,7 @@ const SkazMulticlassAdvancement=(()=>{
    try{
     const reply=await transport.multiclassPlan(current.multiclass.revision,selection);
     if(!alive())return;
+    adoptChoice();
     plan=reply.plan;
     reviewedSelection=JSON.stringify(selection);
     if(manualHitPoints(plan)&&draft.hpKind!=='manual'){
@@ -795,6 +802,7 @@ const SkazMulticlassAdvancement=(()=>{
     render('changes',refreshFocus??(waitingButton?{node:waitingButton}:null));
    }catch(error){
     if(alive()){
+     if(error.status===409)adoptChoice();
      const preserveFocus=!ownsFocus();
      if(recoveryReason!==null&&error.status!==409){
       reportRecoveryReadError(error,recoveryReason,waitingButton);

@@ -1092,6 +1092,25 @@ async function checkDraftSource(composition=null,scenario=''){
       await maximum.fill('45');
       assert.ok(await maximum.evaluate(el=>document.activeElement===el));
       assert.ok((await preview.innerText()).includes('38 → 45. Текущие: 28.'));
+      if(process.argv.includes('--failed-switch')){
+       const back=dialog.getByRole('button',{name:'Назад',exact:true});
+       const pick=name=>dialog.locator('.advancement-class-choice').filter({hasText:name});
+       await back.tap();
+       await pick('Изобретатель').tap();
+       const path='http://127.0.0.1:4337/api/class-advancement/multiclass-plan*';
+       await page.route(path,route=>route.fulfill({status:503,json:{error:'Временный сбой'}}),{times:1});
+       await proceed.tap();
+       await dialog.getByText(/чтобы повторить/).first().waitFor({timeout:4000});
+       if(process.env.SKAZ_COMPOSITION_SHOTS)await page.screenshot({path:resolve(process.env.SKAZ_COMPOSITION_SHOTS,'failed-switch-'+width+'.png')});
+       await pick('Волшебник').tap();
+       await proceed.tap();
+       await method.waitFor();
+       assert.ok(await dialog.getByText(/Волшебник · 6\s*→\s*7/).first().isVisible());
+       assert.equal(await method.inputValue(),'manual');
+       assert.equal(await maximum.inputValue(),'45');
+       assert.deepEqual(writes,[confirm]);
+       if(process.env.SKAZ_COMPOSITION_SHOTS)await page.screenshot({path:resolve(process.env.SKAZ_COMPOSITION_SHOTS,'restored-choice-'+width+'.png')});
+      }
       await method.selectOption('roll');
       assert.ok(await preview.isHidden());
       await method.selectOption('fixed');
@@ -1540,7 +1559,7 @@ try{
  if(process.argv.includes('--retry-import'))assert.ok(process.argv.includes('--transfer-fourth'));
  if(process.argv.includes('--transfer-fourth'))assert.ok(process.argv.includes('--bound-fourth')&&!process.argv.includes('--manual-fourth'));
  if(fourthVariants.length)assert.ok(process.argv.includes('--bound-fourth'),'These variants require --bound-fourth');
- if(process.argv.includes('--bound-fourth'))assert.equal(scenario,'--composition-ready');
+ if(process.argv.includes('--bound-fourth')||process.argv.includes('--failed-switch'))assert.equal(scenario,'--composition-ready');
  if(process.argv.includes('--class-arrows')||process.argv.includes('--switch-choice'))assert.ok(scenario==='--composition-ready'&&process.argv.includes('--keyboard'));
  if(process.argv.includes('--final-conflict')){
   assert.equal(scenario,'--composition-ready');
