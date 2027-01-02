@@ -188,7 +188,9 @@ async function checkReady(page,dialog,store){
  const book=page.locator('.personal-book');
  await routeSpellbookWrites(page);
  await book.locator('[data-personal-spell]').filter({hasText:'Изгнание'}).press('Enter');
- await page.locator('#spellbook-status').selectOption('prepared');
+ const statusField=page.locator('#spellbook-status');
+ assert.match(await statusField.innerText(),/Подготовлено · Волшебник/);
+ await statusField.selectOption('prepared');
  await page.locator('#spellbook-save').tap();
  await dialog.waitFor({state:'hidden'});
  await book.getByText('Магический глаз',{exact:true}).waitFor();
@@ -840,6 +842,17 @@ async function checkDraftSource(composition=null,scenario=''){
      if(ready){
       const offset=writes.length;
       await checkReady(page,dialog,store);
+      await go('hero');
+      await page.locator('#advance-class').tap();
+      await dialog.locator('label.advancement-class-choice').filter({hasText:'Волшебник'}).tap();
+      const next=dialog.getByRole('button',{name:/^Далее/});
+      await next.tap();
+      await dialog.getByText(/Волшебник · 7\s*→\s*8/).first().waitFor();
+      await next.tap();
+      await dialog.getByText(/Волшебник · предел: 8 → 9\. Подготовлено: 1\./).waitFor();
+      await dialog.getByText(/Изобретатель · предел: 2\. Подготовлено: 0\./).waitFor();
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({state:'hidden'});
       assert.deepEqual(writes.slice(offset),['/api/spellbook']);
       assert.deepEqual(errors,[]);
      }

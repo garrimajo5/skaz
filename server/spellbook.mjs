@@ -13,11 +13,18 @@ export function readSpellbook(db, characterId) {
     .map(row => ({ catalogId: row.catalog_id, status: row.status, entry: JSON.parse(row.entry_json) }));
 }
 export function validateSpellCommand(input) {
-  if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).some(key => !['mutationId','expectedRevision','characterId','catalogId','status'].includes(key))) throw new AppError(400, 'Неверные поля списка заклинаний');
+  if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).some(key => !['mutationId','expectedRevision','characterId','catalogId','status','wizardBookSource'].includes(key))) throw new AppError(400, 'Неверные поля списка заклинаний');
   const { characterId, catalogId, status } = input;
   if (typeof characterId !== 'string' || !/^[a-zA-Z0-9-]{1,80}$/.test(characterId) || typeof catalogId !== 'string' || !/^[a-z0-9][a-z0-9:._-]{2,119}$/.test(catalogId)) throw new AppError(422, 'Нужны ID персонажа и заклинания');
   if (!['known','prepared','remove'].includes(status)) throw new AppError(422, 'Статус: known, prepared или remove');
-  return { characterId, catalogId, status };
+  const result={characterId,catalogId,status};
+  if(Object.hasOwn(input,'wizardBookSource')){
+    const key=input.wizardBookSource;
+    if(status==='remove'||typeof key!=='string'||!key.length||key.length>160)
+      throw new AppError(422,'Неверный источник книги волшебника');
+    result.wizardBookSource=key;
+  }
+  return result;
 }
 export function addLevelLearningCards(db,characterId,entries,mutationId) {
  if(!entries.length)return;

@@ -9,6 +9,23 @@ const bookStates=['book','known','prepared'];
 const warningCodes=['already-in-book','spell-card-unconfirmed','class-list-unconfirmed','above-own-class-circle'];
 
 export const wizardLevelSourceKey=eventKey=>'level-book-'+eventKey;
+// Only a unique, earned Wizard book entry can be prepared from the general
+// book editor. Never infer a class from the spell name or a key prefix.
+export function wizardBookMarks(graph){
+ const wizard=graph.classes.find(row=>row.classId==='wizard');
+ if(!wizard)return [];
+ const reviews=new Map((graph.eventReviews??[]).filter(row=>row.review.book)
+  .map(({eventKey,review})=>[wizardLevelSourceKey(eventKey),review.book.choices]));
+ const excluded=new Set((graph.spellAgreements??[]).map(row=>row.catalogId));
+ const seen=new Set();
+ for(const {catalogId} of graph.spells){
+  if(seen.has(catalogId))excluded.add(catalogId);
+  seen.add(catalogId);
+ }
+ return graph.spells.filter(({classKey,catalogId,sourceKey,state})=>
+  classKey===wizard.key&&!excluded.has(catalogId)&&(state==='book'||state==='prepared')&&
+  reviews.get(sourceKey)?.some(choice=>choice.catalogId===catalogId&&choice.sourceKey===sourceKey));
+}
 export const expandedWizardBookScope='wizard-2014';
 export const usesExpandedWizardBooks=graph=>graph.eventReviews?.some(({review})=>review.book?.scope===expandedWizardBookScope)===true;
 
