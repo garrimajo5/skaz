@@ -1534,8 +1534,9 @@ const SkazMulticlassAdvancement=(()=>{
    return read();
    async function read(){
     busy=true;
-    retry.disabled=true;
-    report('Загружаю список классов…');
+    const retrying=!retry.hidden;
+    if(retrying)announceWaiting(retry,'Загружаю…','Загружаю список классов…');
+    else report('Загружаю список классов…');
     try{
      const fresh=await transport.classes();
      if(!alive())return;
@@ -1549,8 +1550,8 @@ const SkazMulticlassAdvancement=(()=>{
      retry.hidden=false;
     }finally{
      busy=false;
+     if(retrying)announceWaiting(retry);
      if(alive()&&!retry.hidden){
-      retry.disabled=false;
       if(document.activeElement===document.body||document.activeElement===origin||body.contains(document.activeElement))retry.focus();
      }
     }
