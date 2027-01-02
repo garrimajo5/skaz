@@ -1092,6 +1092,31 @@ async function checkDraftSource(composition=null,scenario=''){
       await maximum.fill('45');
       assert.ok(await maximum.evaluate(el=>document.activeElement===el));
       assert.ok((await preview.innerText()).includes('38 → 45. Текущие: 28.'));
+      if(process.argv.includes('--switch-conflict')||process.argv.includes('--same-conflict')){
+       const change=process.argv.includes('--switch-conflict');
+       await dialog.getByRole('button',{name:'Назад',exact:true}).tap();
+       if(change)await dialog.locator('.advancement-class-choice').filter({hasText:'Изобретатель'}).tap();
+       store.update(command({state:{...store.read().state,hp:21},label:'Внешнее сохранение вымышленного героя'}));
+       await proceed.tap();
+       await dialog.getByRole('button',{name:'Обновить план'}).tap();
+       await method.waitFor();
+       assert.ok(await dialog.getByText(change?/Изобретатель · 3\s*→\s*4/:/Волшебник · 6\s*→\s*7/).first().isVisible());
+       assert.equal(await method.inputValue(),change?'fixed':'manual');
+       if(!change)assert.equal(await maximum.inputValue(),'45');
+       assert.match(await preview.innerText(),/Текущие: 21\./);
+       if(process.env.SKAZ_COMPOSITION_SHOTS)await page.screenshot({path:resolve(process.env.SKAZ_COMPOSITION_SHOTS,(change?'other':'same')+'-preview-'+width+'.png')});
+       await page.keyboard.press('Escape');
+       await dialog.waitFor({state:'hidden'});
+       const strip=page.locator('.play-hp-summary:visible').first();
+       await strip.filter({hasText:/21\s*\/\s*38/}).waitFor({timeout:3000});
+       if(process.env.SKAZ_COMPOSITION_SHOTS)await page.screenshot({path:resolve(process.env.SKAZ_COMPOSITION_SHOTS,'strip-'+width+'.png')});
+       assert.equal(store.read().revision,start+2);
+       assert.equal(store.read().characterSheet.level,9);
+       assert.deepEqual(writes,[confirm]);
+       assert.deepEqual(errors,[]);
+       console.log(width,change?'other class':'same class','409 refresh: current HP 21 in preview and on close');
+       continue;
+      }
       if(process.argv.includes('--failed-switch')){
        const back=dialog.getByRole('button',{name:'Назад',exact:true});
        const pick=name=>dialog.locator('.advancement-class-choice').filter({hasText:name});
@@ -1559,7 +1584,9 @@ try{
  if(process.argv.includes('--retry-import'))assert.ok(process.argv.includes('--transfer-fourth'));
  if(process.argv.includes('--transfer-fourth'))assert.ok(process.argv.includes('--bound-fourth')&&!process.argv.includes('--manual-fourth'));
  if(fourthVariants.length)assert.ok(process.argv.includes('--bound-fourth'),'These variants require --bound-fourth');
- if(process.argv.includes('--bound-fourth')||process.argv.includes('--failed-switch'))assert.equal(scenario,'--composition-ready');
+ const retryPlan=['--failed-switch','--switch-conflict','--same-conflict'].filter(flag=>process.argv.includes(flag));
+ assert.ok(retryPlan.length<=1);
+ if(process.argv.includes('--bound-fourth')||retryPlan.length)assert.equal(scenario,'--composition-ready');
  if(process.argv.includes('--class-arrows')||process.argv.includes('--switch-choice'))assert.ok(scenario==='--composition-ready'&&process.argv.includes('--keyboard'));
  if(process.argv.includes('--final-conflict')){
   assert.equal(scenario,'--composition-ready');
