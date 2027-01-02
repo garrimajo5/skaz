@@ -880,6 +880,22 @@ async function checkDraftSource(composition=null,scenario=''){
       if(process.env.SKAZ_COMPOSITION_SHOTS)await page.screenshot({path:resolve(process.env.SKAZ_COMPOSITION_SHOTS,name+'-'+width+'.png')});
      };
      await captureStep('hp');
+     const expectedHp='Максимум хитов: 38 → 44. Текущие: 28.';
+     if(ready){
+      const preview=dialog.locator('.advancement-hit-preview');
+      assert.ok((await preview.innerText()).includes(expectedHp));
+      const method=dialog.getByLabel('Способ',{exact:true});
+      await method.selectOption('manual');
+      const maximum=dialog.getByLabel('Новый максимум',{exact:true});
+      await maximum.fill('45');
+      assert.ok(await maximum.evaluate(el=>document.activeElement===el));
+      assert.ok((await preview.innerText()).includes('38 → 45. Текущие: 28.'));
+      await method.selectOption('roll');
+      assert.ok(await preview.isHidden());
+      await method.selectOption('fixed');
+      assert.ok((await preview.innerText()).includes(expectedHp));
+      assert.deepEqual(writes,expected(confirm));
+     }
      const preserveFourth=boundFourth&&!process.argv.includes('--manual-fourth');
      const binding='/api/class-advancement/multiclass-slot-binding';
      if(boundFourth){
@@ -987,6 +1003,7 @@ async function checkDraftSource(composition=null,scenario=''){
      const final=dialog.getByRole('button',{name:'Подтвердить повышение'});
      await final.waitFor();
      await captureStep('summary');
+     if(ready)assert.ok((await dialog.innerText()).includes(expectedHp));
      const checkAction=()=>final.evaluate(button=>{
       const rect=button.getBoundingClientRect();
       const hit=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
