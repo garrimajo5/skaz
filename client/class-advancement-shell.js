@@ -163,6 +163,7 @@ const SkazClassAdvancementShell=(()=>{
     focusInitialStep,
     onStepFocus:()=>revealWorkspaceDialogControl({advancementStep:true}),
     onWriteSettled:SkazPrivateExit.dismissSettled,
+    onLevelsChanged:()=>{refreshOnClose=true;},
     onAccepted:(result,kind)=>{
      if(!currentScope()||!SkazStorage.acceptAdvancement(result))throw Error('Не удалось обновить сохранённый лист.');
      refreshOnClose=false;
