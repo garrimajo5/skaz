@@ -398,6 +398,7 @@ const SkazMulticlassAdvancement=(()=>{
       const source=nextClass();
       sumNotice.hidden=false;
       recover.hidden=!source;
+      confirm.hidden=Boolean(source);
       sumNotice.textContent=message;
       if(source){
        sumNotice.textContent='Это уже следующий уровень. Сначала подтверди текущий состав: '+suggested.map(row=>name(row.classId)+' '+row.level).join(' / ')+'. Само повышение сохранишь на шаге «Итог».';
@@ -435,6 +436,7 @@ const SkazMulticlassAdvancement=(()=>{
      function addBaselineRow(row){
       const label=reconcile?name(row.classId)+(firstClassId===row.classId?' · первый класс':''):'Класс '+(fields.length+1);
       const group=section(rowContainer,label);
+      if(!reconcile)group.className='advancement-composition-row';
       const classPicker=reconcile?null:select(group,'Класс',classes,row.classId,value=>{
        const previous=row.classId;
        row.classId=value;
@@ -481,6 +483,7 @@ const SkazMulticlassAdvancement=(()=>{
       if(shownProblem.control===sumNotice){
        sumNotice.hidden=true;
        recover.hidden=true;
+       confirm.hidden=false;
        sumNotice.textContent='';
       }else{
        shownProblem.control.removeAttribute('aria-invalid');
@@ -501,7 +504,7 @@ const SkazMulticlassAdvancement=(()=>{
       else showSum(latest.message);
       shownProblem=latest;
      }
-     action(actions,reconcile?'Подтвердить уровни':'Подтвердить состав',()=>{
+     const confirm=action(actions,reconcile?'Подтвердить уровни':'Подтвердить состав',()=>{
       clearBaselineProblem();
       shownProblem=baselineProblem();
       if(shownProblem){
