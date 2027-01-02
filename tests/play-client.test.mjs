@@ -12,6 +12,7 @@ const source=await readFile(new URL('../client/play.js',import.meta.url),'utf8')
 const uiSource=await readFile(new URL('../client/ui.js',import.meta.url),'utf8');
 test('shared spell shows server stats, manual fallback and a nonblocking warning independently of the selected slot',()=>{
  const preview=vm.runInNewContext(presentationSource+';SkazPlayPresentation.sourcePreview');
+ assert.equal(preview({source:{dc:16},plan:{mode:'slots'}},true,{level:4}),'СЛ 16 · −1 ячейка · 4 круг');
  const result={source:{dc:13,attack:0},plan:{mode:'slots',notice:'above-own-class-circle'},sourceWarnings:['class-list']};
  assert.equal(preview(result,true),'СЛ 13 · Атака +0 · Круг выше доступного классу · Проверь список заклинаний класса · Выбери ячейку');
  assert.match(preview({...result,sourceWarningAccepted:true},false),/Согласовано с мастером · Нет доступных/);
