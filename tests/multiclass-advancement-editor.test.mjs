@@ -1964,6 +1964,22 @@ test('only one future level offers confirmation of the original sheet, never a s
  assert.equal(walk(q.root).find(node=>node.type==='radio'&&node.checked).value,'raise:w');
 });
 
+for(const total of [19,20])test('composition shortcut respects total hero level '+total,()=>{
+ const q=editorFixture(),writes=[];
+ const info={...entryShape,level:total,multiclass:{...entryShape.multiclass,rows:[],classLabel:'Воин 3 / Волшебник '+(total-3)}};
+ q.mount(q.root,{info,transport:{sendMulticlass:async body=>writes.push(body)},onStep(){},isCurrent:()=>true});
+ const wiz=walk(q.root).filter(node=>node.getAttribute('aria-label')==='Уровень')[1];
+ assert.equal(wiz.value,String(total-3));
+ wiz.value=String(total-2);wiz.emit('input');
+ const confirm=q.button('Подтвердить состав');
+ assert.equal(confirm.hidden,total<20);
+ if(total===20){
+  confirm.onclick();
+  assert.ok(walk(q.root).some(node=>node.textContent.includes('21 из 20')));
+ }
+ assert.deepEqual(writes,[]);
+});
+
 for(const changed of [true,false])test('composition conflict refreshes only changed class sources: '+changed,async()=>{
  const q=editorFixture(),writes=[];
  const info={...entryShape,level:9,multiclass:{...entryShape.multiclass,rows:[],classLabel:'Воин 3 / Волшебник 6'}};

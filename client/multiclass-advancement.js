@@ -358,9 +358,10 @@ const SkazMulticlassAdvancement=(()=>{
       baseline.splice(0,baseline.length,...data.rows.map(row=>({classId:row.classId,level:String(row.level)})));
       firstClassId=data.rows.find(row=>row.key===data.firstClassKey)?.classId??null;
      }
-     const note=reconcile?'Сумма уровней классов отличается от уровня в листе. Исправь числа для расчётов. Хиты, ячейки и книга останутся без изменений.':suggested?'Подтверди состав или прибавь 1 к уровню нужного класса.':
+     const canSuggestRaise=Boolean(!reconcile&&suggested&&current.level<20);
+     const note=reconcile?'Сумма уровней классов отличается от уровня в листе. Исправь числа для расчётов. Хиты, ячейки и книга останутся без изменений.':canSuggestRaise?'Подтверди состав или прибавь 1 к уровню нужного класса.':
       'Укажи существующие классы и их текущие уровни.';
-     const instruction=suggested&&!reconcile?note:note+' Уровень в листе: '+(current.level??'не указан')+'.';
+     const instruction=canSuggestRaise?note:note+' Уровень в листе: '+(current.level??'не указан')+'.';
      const hint=el(body,'p',instruction);
      hint.setAttribute('aria-live','polite');
      const classes=[['','Выбери класс'],...names];
@@ -379,7 +380,7 @@ const SkazMulticlassAdvancement=(()=>{
      // Only offer the original sheet if a single existing class gained one level.
      // Never infer a baseline from edited classes or a reconciliation.
      function nextClass(){
-      if(reconcile||!suggested||baseline.length!==suggested.length)return null;
+      if(!canSuggestRaise||baseline.length!==suggested.length)return null;
       const changed=baseline.filter((row,i)=>row.classId!==suggested[i].classId||Number(row.level)!==Number(suggested[i].level));
       if(changed.length!==1)return null;
       const row=changed[0],source=suggested[baseline.indexOf(row)];
@@ -485,12 +486,13 @@ const SkazMulticlassAdvancement=(()=>{
       const offer=source&&baselineProblem()?.control===sumNotice;
       confirm.hidden=Boolean(offer);
       recover.hidden=!offer;
+      const text=offer?'Сохраним текущий состав из листа. Новый уровень — на шаге «Итог».':instruction;
+      if(hint.textContent!==text)hint.textContent=text;
       if(offer){
        const choice=name(source.classId)+' '+source.level+' → '+(Number(source.level)+1);
-       hint.textContent='Сохраним текущий состав из листа. Новый уровень — на шаге «Итог».';
        recover.textContent=choice.replace(' → ','\u00a0→\u00a0');
        recover.setAttribute('aria-label',choice+' — подтвердить текущий состав и выбрать повышение');
-      }else hint.textContent=instruction;
+      }
      }
      function clearResolvedProblem(){
       updateChoice();
