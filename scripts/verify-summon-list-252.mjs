@@ -31,7 +31,7 @@ const browser=await chromium.launch({...engine,ignoreDefaultArgs:['--hide-scroll
 try{
  const sizes=rotation?[['polar'],['coal'],['atlas']]:keyboard?[['coal',744,1133,false],['atlas',820,1180,true],['polar',982,1512,false]]:
   onlyReceipt?[['coal',390,844],['polar',1180,820],['atlas',820,1180],['polar',320,568],['coal',568,320]]:[null];
- if(sheetNumber)sizes.push(['coal',1133,744],['atlas',520,300]);
+ if(sheetNumber)sizes.push(['coal',1133,744],['atlas',520,300],['polar',982,1512]);
  if(itemCheck)sizes.push(['coal',360,640,true]);
  if(retry)sizes.push(['coal',360,800]);
  for(const size of sizes)await run(size);
@@ -1028,7 +1028,10 @@ async function checkSheetNumbers(page,tap,l,checkReceipt){
   const state=await page.evaluate(()=>{
    const el=document.activeElement,box=el.getBoundingClientRect(),v=visualViewport;
    const top=Math.max(v.offsetTop,document.querySelector('.hero-toolbar').getBoundingClientRect().bottom);
-   return {id:el.id,top:box.top-top,bottom:v.offsetTop+v.height-box.bottom,
+   const range=document.createRange();
+   range.selectNodeContents(el.closest('label'));range.setEndBefore(el);
+   const caption=range.getBoundingClientRect();
+   return {id:el.id,top:Math.min(box.top,caption.top)-top,bottom:v.offsetTop+v.height-Math.max(box.bottom,caption.bottom),
     visible:document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)===el};
   });
   assert.equal(state.id,id);
