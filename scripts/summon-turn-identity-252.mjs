@@ -80,6 +80,28 @@ async function checkActorNavigation(page,manager,tap,frame,verify){
 }
 
 // Uses a fresh browser context from verify-summon-list-252.mjs.
+// A tap that opened the empty roster must not hit a cycling arrow once
+// the first creature exists. Use the same screen coordinates, not a locator.
+async function rosterTargets(page,manager,frame,previous){
+ const viewport=page.viewportSize(),targets=[];
+ for(const [width,height] of [[1000,720],[1180,820],[1512,982]]){
+  await page.setViewportSize({width,height});
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await frame(page);
+  const box=await manager.boundingBox();
+  assert.ok(box&&box.width>=44&&box.height>=44);
+  targets.push(box);
+  if(!previous)continue;
+  const before=previous[targets.length-1];
+  assert.deepEqual(box,before,'roster moved at '+width);
+  await page.touchscreen.tap(before.x+before.width/2,before.y+before.height/2);
+  await page.locator('#play-summon-dialog').waitFor();
+  await page.keyboard.press('Escape');await frame(page);
+  assert.ok(await manager.evaluate(el=>document.activeElement===el));
+ }
+ await page.setViewportSize(viewport);await frame(page);
+ return targets;
+}
+
 export async function checkTurnIdentity({page,l,manager,list,id,tap,add},dir,frame){
  const kinds=['attack','action','bonus','reaction'];
  const counts=async expected=>{
@@ -109,7 +131,10 @@ export async function checkTurnIdentity({page,l,manager,list,id,tap,add},dir,fra
  const secondTurn=[0,5,0,2],secondMax=[4,0,3,9999];
  await tap(l('#play-battle-toggle'));
  await set(hero,heroMax,'Герой · Мирен Таль');
+ const targets=await rosterTargets(page,manager,frame);
  const first=await add(1,'Страж');
+ await rosterTargets(page,manager,frame,targets);
+ assert.equal(await id(),first);
  const firstTurn=[4,0,2,1];
  await set(firstTurn,[9,9,9,9],'Призыв Страж');
  const second=await add(2,'Страж');

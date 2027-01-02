@@ -2322,7 +2322,7 @@ body[data-page="play"] .play-row .skaz-art:not(.skaz-art-loaded) .skaz-art-fallb
     /* Reserve both arrows even without container queries (Chromium 94). */
     inline-size: calc(var(--actor-label-width, 164px) + 2 * (var(--touch, 44px) + 8px));
     justify-content: end;
-    align-self: center;
+    align-self: start;
     min-block-size: 0;
     margin: 0;
   }
@@ -2491,7 +2491,13 @@ body[data-page="play"] .play-row .skaz-art:not(.skaz-art-loaded) .skaz-art-fallb
   .play-screen[data-play-summon-id] .play-actor-strip > .play-hero-band {
     min-block-size: max(var(--play-actor-floor, 0px), var(--play-band-minimum, 0px));
   }
-  .play-screen[data-has-summons] .play-actions > .play-actor-tools { align-self:start; }
+  /* Keep the opener in the middle slot before the first summon and after
+     the last. The next arrow must not take over its original hit area. */
+  .play-screen:not([data-has-summons]) .play-actions #play-summons {
+    margin-inline: calc(var(--touch, 44px) + var(--actor-gap));
+    inline-size: var(--actor-label-width, 164px);
+    padding-inline: 2px;
+  }
 }
 /* Chromium 94 ignores container queries. Keep the title clear of both
    arrows when the side panels leave little space for the action column. */
