@@ -1041,6 +1041,7 @@ function magicResources(){
  const content=magicResourceContent();
  return `<section class="panel magic-resources" aria-labelledby="magic-slots-title">
   <div class="panel-title"><h2 id="magic-slots-title">Ячейки заклинаний</h2>
+   ${SkazStorage.canBindSlots?.()?'<button type="button" id="bind-sheet-magic">Связи ячеек</button>':''}
    <button type="button" id="edit-sheet-magic">Настроить</button></div>
   <div id="magic-slot-balances">${content}</div></section>`;
 }

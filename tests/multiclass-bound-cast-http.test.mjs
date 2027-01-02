@@ -127,6 +127,10 @@ test('protected casts and rests use independent pools through the ordinary resou
     const operation='class-advancement/multiclass-slot-binding';
     const bind=fields=>command(view,{version:1,characterId:active.characterId,...fields});
     const before=view.read(),shared=bind(bindings[0]);
+    const choices=before.multiclassProfile.slotChoices;
+    assert.deepEqual(choices.map(row=>[row.pool,row.circle,row.maximum,row.counterIds.slice().sort()]),[
+      ['shared',1,4,['other-feature']],['shared',2,2,['pact-second','shared-second']],['pact',2,2,['pact-second','shared-second']]
+    ]);
     assert.deepEqual(before.multiclassProfile.slotBindings,[]);
     assert.equal((await request(operation,shared,otherId)).status,409);
     assert.equal((await request(operation,{...shared,counterId:'foreign-counter'})).status,409);
@@ -138,6 +142,9 @@ test('protected casts and rests use independent pools through the ordinary resou
     assert.equal(changed.status,200,await changed.clone().text());
     assert.deepEqual((await changed.json()).multiclassSlotBinding,{version:1,mutationId:shared.mutationId,...bindings[0]});
     assert.equal((await request(operation,{...shared,circle:1})).status,409);
+    const linked=view.read().multiclassProfile.slotChoices;
+    assert.deepEqual(linked.find(row=>row.pool==='shared'&&row.circle===2),{...bindings[0],maximum:2,counterIds:[]});
+    assert.deepEqual(linked.find(row=>row.pool==='pact').counterIds,['pact-second']);
     const duplicate=bind({...bindings[1],counterId:shared.counterId});
     assert.equal((await request(operation,duplicate)).status,409);
     const wrong=bind({pool:'pact',circle:1,counterId:'other-feature'});

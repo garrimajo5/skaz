@@ -72,7 +72,7 @@ const SkazStorage = (() => {
   let runeShaper=null,highSorcery=null,adeptSpells=[],touchedSpells=[],initiateSpells=[],cartomancer=null;
   let featCounterRules=new Map(),featLimitWrites=false;
   let featShortRestAvailable=false,initiativeFeatCounterIds=new Set(),featCounterIds=[],proficiencyFeatCounterIds=new Set();
-  let wizardBookMarks=new Map(),castSources=[];
+  let wizardBookMarks=new Map(),castSources=[],slotChoices=[];
   function spellSources(catalogId){
     return advancementEnabled()?castSources.filter(row=>row.catalogId===catalogId):[];
   }
@@ -119,6 +119,7 @@ const SkazStorage = (() => {
     classSkills=payload.classSkills?structuredClone(payload.classSkills):null;
     unlimitedResources=Array.isArray(payload.unlimitedResources)?structuredClone(payload.unlimitedResources):[];
     classGrantedIds=new Set(payload.classGrantedSpellIds||[]);
+    slotChoices=payload.multiclassProfile?.slotChoices??[];
     const sourceClasses=new Map((payload.multiclassProfile?.classes??[]).map(row=>[row.key,row.classId]));
     castSources=(payload.multiclassProfile?.spellSources??[]).filter(row=>sourceClasses.has(row.classKey))
       .map(row=>({...row,classId:sourceClasses.get(row.classKey)}));
@@ -921,7 +922,7 @@ const SkazStorage = (() => {
       if(operation === 'inventory-charges'){body.operation=body.chargeAction;delete body.chargeAction;}
       if (operation === 'place-create' || operation === 'place-update') body.operation = operation === 'place-create' ? 'create' : 'update';
       if (operation === 'quest-create' || operation === 'quest-update') body.operation = operation === 'quest-create' ? 'create' : 'update';
-      const url = profileRecoveryOperations.has(operation) ? '/api/resources/'+operation : operation === 'campaign-person' ? '/api/campaign-people' : operation === 'campaign-import' ? '/api/import/campaign-memory' : operation === 'resource-undo' ? '/api/resources/undo' : operation === 'character-sheet-cartomancer' ? '/api/character-sheet/cartomancer' : operation === 'character-sheet-counter' ? '/api/character-sheet/counter' : operation === 'character-sheet-rune-shaper' ? '/api/character-sheet/rune-shaper' : operation === 'character-sheet-initiate-spell' ? '/api/character-sheet/initiate-spell' : operation === 'character-sheet-touched-spell' ? '/api/character-sheet/touched-spell' : operation === 'character-sheet-adept-spell' ? '/api/character-sheet/adept-spell' : operation === 'character-sheet-high-sorcery' ? '/api/character-sheet/high-sorcery' : operation === 'character-sheet' ? '/api/character-sheet' : operation === 'character-biography' ? '/api/character-biography' : operation === 'character-stats' ? '/api/character-stats' : operation === 'character-create' ? '/api/characters' : operation === 'proposal-create' ? '/api/proposals' : operation === 'proposal-decide' ? '/api/proposals/decide' : operation?.startsWith('place-') ? '/api/places' : operation?.startsWith('quest-') ? '/api/quests' : operation === 'spell-set' ? '/api/spellbook' : operation === 'import-active' ? (isMulticlassTransfer(body.file)?'/api/import/game-multiclass':'/api/import/active') : operation === 'inventory-charges' ? '/api/inventory/charges' : operation === 'inventory-remove' ? '/api/inventory/remove' : operation === 'inventory-undo' ? '/api/inventory/undo' : operation === 'inventory-add' ? '/api/inventory' : operation === 'session' ? '/api/sessions' : operation === 'create' ? '/api/campaigns' : operation === 'select' ? '/api/context/select' : '/api/workspace';
+      const url = operation==='multiclass-slot-binding'?'/api/class-advancement/multiclass-slot-binding':profileRecoveryOperations.has(operation) ? '/api/resources/'+operation : operation === 'campaign-person' ? '/api/campaign-people' : operation === 'campaign-import' ? '/api/import/campaign-memory' : operation === 'resource-undo' ? '/api/resources/undo' : operation === 'character-sheet-cartomancer' ? '/api/character-sheet/cartomancer' : operation === 'character-sheet-counter' ? '/api/character-sheet/counter' : operation === 'character-sheet-rune-shaper' ? '/api/character-sheet/rune-shaper' : operation === 'character-sheet-initiate-spell' ? '/api/character-sheet/initiate-spell' : operation === 'character-sheet-touched-spell' ? '/api/character-sheet/touched-spell' : operation === 'character-sheet-adept-spell' ? '/api/character-sheet/adept-spell' : operation === 'character-sheet-high-sorcery' ? '/api/character-sheet/high-sorcery' : operation === 'character-sheet' ? '/api/character-sheet' : operation === 'character-biography' ? '/api/character-biography' : operation === 'character-stats' ? '/api/character-stats' : operation === 'character-create' ? '/api/characters' : operation === 'proposal-create' ? '/api/proposals' : operation === 'proposal-decide' ? '/api/proposals/decide' : operation?.startsWith('place-') ? '/api/places' : operation?.startsWith('quest-') ? '/api/quests' : operation === 'spell-set' ? '/api/spellbook' : operation === 'import-active' ? (isMulticlassTransfer(body.file)?'/api/import/game-multiclass':'/api/import/active') : operation === 'inventory-charges' ? '/api/inventory/charges' : operation === 'inventory-remove' ? '/api/inventory/remove' : operation === 'inventory-undo' ? '/api/inventory/undo' : operation === 'inventory-add' ? '/api/inventory' : operation === 'session' ? '/api/sessions' : operation === 'create' ? '/api/campaigns' : operation === 'select' ? '/api/context/select' : '/api/workspace';
       const payload = await request(url, { method: operation ? 'POST' : 'PUT', headers: { 'Content-Type': 'application/json', 'X-Skaz-Client': 'local-v1' }, body: JSON.stringify(body) }, operation==='campaign-import'||isMulticlassTransfer(body.file)?60000:10000);
       apply(payload,{submitted:command,retainPages:profileRecoveryOperations.has(operation)||operation==='character-sheet-cartomancer'?['play']:[]});
       if (typeof formDraftKey === 'string' && [draftPrefix('proposal-form'),draftPrefix('entity-form')].some(prefix=>formDraftKey.startsWith(prefix))) { try { localStorage.removeItem(formDraftKey); } catch {} }
@@ -947,7 +948,62 @@ const SkazStorage = (() => {
       throw error;
     }
   }
-  function saveFeatSpellSettings(operation,writable,choices,key) {
+  const canBindSlots=()=>advancementEnabled()&&profileEditorsAvailable()&&characterPermission()&&slotChoices.length>0;
+  function editSlotBinding(trigger){
+    if(!canBindSlots()||status!=='ready'||pending||resourceQueue?.length)return toast('Дождись сохранения игры');
+    const key=snapshotKey(),rows=slotChoices;
+    const counters=new Map(characterSheet.counters.map(row=>[row.id,row]));
+    const title=row=>(row.pool==='pact'?'Договор':'Общие')+' · '+row.circle+' круг';
+    const label=id=>{
+      const counter=counters.get(id);
+      return counter?counter.name+' · '+counter.current+'/'+counter.max:'Нет счётчика';
+    };
+    modal('<h2>Связать ячейки со счётчиками</h2><form id="magic-binding" data-close-on-route-change>'+
+      '<p>Для заклинаний разных классов выбери запас и соответствующий счётчик. Связь не меняет остаток.</p>'+
+      '<label>Запас ячеек<select name="slot" required><option value="">Выбери запас</option></select></label>'+
+      '<label>Счётчик<select name="counter" required></select></label>'+
+      '<p role="status"></p><button class="primary" type="submit">Связать</button></form>',{focusReturn:trigger});
+    const form=document.getElementById('magic-binding'),slot=form.elements.namedItem('slot');
+    const counter=form.elements.namedItem('counter'),button=form.querySelector('button'),note=form.querySelector('[role=status]');
+    rows.forEach((row,i)=>slot.add(new Option(title(row)+(row.counterId?' · связан':''),String(i))));
+    function refresh(){
+      const row=rows[slot.value];
+      counter.replaceChildren();
+      button.disabled=!row;
+      if(!row){
+        counter.disabled=true;
+        button.textContent='Связать';
+        note.textContent='Выбери круг и запас, чтобы настроить связь.';
+        return;
+      }
+      counter.disabled=!!row.counterId;
+      if(row.counterId)counter.add(new Option(label(row.counterId),''));
+      else{
+        counter.add(new Option('Выбери счётчик',''));
+        for(const id of row.counterIds)counter.add(new Option(label(id),id));
+      }
+      button.textContent=row.counterId?'Снять связь':'Связать';
+      note.textContent=row.counterId?'Сам счётчик останется у героя.':'Показаны свободные счётчики с максимумом '+row.maximum+'.';
+    }
+    slot.onchange=refresh;
+    refresh();
+    form.onsubmit=async event=>{
+      event.preventDefault();
+      if(button.disabled||document.getElementById('magic-binding')!==form||!document.getElementById('dialog').open)return;
+      const row=rows[slot.value];
+      if(!row)return;
+      const counterId=row.counterId?null:counter.value;
+      if(!row.counterId&&!row.counterIds.includes(counterId))return;
+      button.disabled=slot.disabled=counter.disabled=true;
+      try{
+        const result=await saveCharacterSetting('multiclass-slot-binding',canBindSlots()&&status==='ready',
+          {version:1,pool:row.pool,circle:row.circle,counterId},key);
+        if(document.getElementById('magic-binding')===form)closeModal();
+        if(sameWorkspaceContext(result.context))toast(title(row)+(counterId?' · связан счётчик '+label(counterId):' · связь снята'));
+      }catch(error){note.textContent=error.message+' Закрой окно и сверь состояние игры.';}
+    };
+  }
+  function saveCharacterSetting(operation,writable,choices,key) {
     requirePermission('character');
     if(demo||!writable||key!==snapshotKey())throw new Error('Игра или права изменились');
     if(pending||resourceQueue?.length)throw new Error('Сначала дождись сохранения предыдущих действий');
@@ -956,15 +1012,15 @@ const SkazStorage = (() => {
     rememberDraft();
     return sendPending();
   }
-  const saveRuneShaper=(choices,key)=>saveFeatSpellSettings('character-sheet-rune-shaper',runeShaper?.writable,choices,key);
-  const saveHighSorcery=(choices,key)=>saveFeatSpellSettings('character-sheet-high-sorcery',highSorcery?.writable,choices,key);
-  const saveAdeptSpell=(choice,key)=>saveFeatSpellSettings('character-sheet-adept-spell',
+  const saveRuneShaper=(choices,key)=>saveCharacterSetting('character-sheet-rune-shaper',runeShaper?.writable,choices,key);
+  const saveHighSorcery=(choices,key)=>saveCharacterSetting('character-sheet-high-sorcery',highSorcery?.writable,choices,key);
+  const saveAdeptSpell=(choice,key)=>saveCharacterSetting('character-sheet-adept-spell',
     adeptSpells.find(row=>row.featId===choice.featId)?.writable,choice,key);
-  const saveTouchedSpell=(choice,key)=>saveFeatSpellSettings('character-sheet-touched-spell',
+  const saveTouchedSpell=(choice,key)=>saveCharacterSetting('character-sheet-touched-spell',
     touchedSpells.find(row=>row.featId===choice.featId)?.writable,choice,key);
-  const saveInitiateSpell=(choice,key)=>saveFeatSpellSettings('character-sheet-initiate-spell',
+  const saveInitiateSpell=(choice,key)=>saveCharacterSetting('character-sheet-initiate-spell',
     initiateSpells.find(row=>row.featId===choice.featId)?.writable,choice,key);
-  const saveCartomancer=(choice,key)=>saveFeatSpellSettings('character-sheet-cartomancer',cartomancer?.writable,choice,key);
+  const saveCartomancer=(choice,key)=>saveCharacterSetting('character-sheet-cartomancer',cartomancer?.writable,choice,key);
   async function featSpellPreview(path,fields,key){
     const preview=await request(path+'?'+new URLSearchParams(fields));
     if(!sameWorkspaceContext(preview.context)||preview.revision!==revision||key!==snapshotKey())
@@ -3233,6 +3289,7 @@ const SkazStorage = (() => {
     if (['open-inventory','nav-inventory','catalog-inventory-open'].includes(id)) {if(typeof go==='function' && location.protocol!=='file:'){closeModal();if(!event.target.closest('button')?.dataset?.page)go('inventory');}else inventory();}
     if (id === 'edit-sheet') SkazCharacterSheet.edit({section:'class'});
     if (id === 'edit-sheet-resources') SkazCharacterSheet.edit({section:'counters',focusReturn:event.target.closest('button')});
+    if (id === 'bind-sheet-magic') editSlotBinding(event.target.closest('button'));
     if (id === 'edit-sheet-magic') {if(characterSheet)SkazCharacterSheet.edit({section:'magic',focusReturn:event.target.closest('button')});else editResources('slots');}
     if (id === 'edit-hero-health') editResources('health');
     if (id === 'edit-stats') editStats();
@@ -3290,5 +3347,5 @@ const SkazStorage = (() => {
   function isSpellSlotCounter(id,proposedName){
     return spellSlotCounterIds.has(id)||/^(?:ячейки|ячейка)\s+[1-9](?:\s*[-‑]?(?:го|й))?\s+круга$/iu.test((proposedName??characterSheet?.counters.find(c=>c.id===id)?.name??'').trim());
   }
-  return { showPendingInventoryAdd, walletOpensInventory, runeShaper:()=>structuredClone(runeShaper),saveRuneShaper,highSorcery:()=>structuredClone(highSorcery),saveHighSorcery,adeptSpells:()=>structuredClone(adeptSpells),saveAdeptSpell,touchedSpells:()=>structuredClone(touchedSpells),saveTouchedSpell,initiateSpells:()=>structuredClone(initiateSpells),saveInitiateSpell,initiateSpellPreview,cartomancer:()=>structuredClone(cartomancer),cartomancerPreview,saveCartomancer,biography:()=>({...characterBiography}), statsFields,saveBiography, shortRestProfile, confirmProfileInitiative, featInitiativeRecoveryAvailable, featShortRestAvailable:()=>featShortRestAvailable, hasBoundFeatCounters:()=>featCounterIds.length>0||Boolean(characterSheet?.dragonbornBreath||runeShaper?.hasInscriptions||highSorcery?.counterIds.length||highSorcery?.needsRest), historyAvailable, revealMenuFocus, resourceWriteInFlight:()=>resourceSending, campaignPeopleAvailable, campaignApi, classCheckBenefits:()=>classCheckBenefits?structuredClone(classCheckBenefits):null,classSaveBenefits:()=>classSaveBenefits?structuredClone(classSaveBenefits):null,classFeats:()=>structuredClone(classFeats),classSkills:()=>classSkills?structuredClone(classSkills):null,unlimitedResources:()=>structuredClone(unlimitedResources),isSpellSlotCounter,isBoundClassCounter:id=>boundClassCounterIds.has(id),featCounterRule:id=>featCounterRules.get(id),canAgreeFeatLimits:()=>featLimitWrites,isProficiencyFeatCounter:id=>proficiencyFeatCounterIds.has(id),spellLearningMode:()=>spellLearning, editCharges, playResourceLists, selectionStatus, sheetSaveStatus, spellSaveState, reviewSpellSave, sheetRefusalMessage:()=>sheetRefusals.get(pending), refreshAfterAdvancement:()=>load({retainPages:advancementPages}), acceptAdvancement, hasMulticlassProfile:()=>multiclassHistory, requiresLevelReview:()=>requiresLevelReview, characterClassLabel:()=>multiclassClassLabel||characterSheet?.className||'', editStats, advancementAvailable, advancementScope, personalTransferScope, reloadAfterArtTransfer, personalArtReadScope, personalArtScope, spellSources,castPreview,castSpell,pendingResourceIndices,inventoryData,spendInventoryOne,pendingCount,canResource,resourceConflictInContext,resourceReadPending,resourceDelta,resourceGeneration:()=>resourceGeneration,flushResources, showExamples, sheetDraft:(read,restore,variant)=>entityFormDraft('sheet',{id:activeContext.characterId},activeContext.characterId,read,restore,SkazCharacterSheet.validDraft,variant),sheet:()=>structuredClone(characterSheet),saveSheet,startSheetSave,changeCounter,stats:()=>structuredClone(characterStats||baseStats),manualStats:()=>characterStats!==null,membersData, changeMembers, readyToDisplay:()=>demo||loaded, can, profileEditorsAvailable, decorate, access:()=>permissions?{...permissions}:null, commit, paint, settings, sessionReviewData, newCharacter, inventory, updateInventoryResources, addInventory, removeInventory, spellbook, spellbookData, editSpell, setSpell, queuedSpellbook, questList, editQuest, proposalsData, newProposal, reviewProposal, questsData, setQuestStep, placesData, editPlace, snapshotKey, preference, setTheme, currentSession, sessionTitle, sessionDate: () => sessionInfo?.playedOn || '', contextKey: () => JSON.stringify(activeContext), editable: () => can('character'), boot: () => demo ? paint() : load() };
+  return { showPendingInventoryAdd, walletOpensInventory, runeShaper:()=>structuredClone(runeShaper),saveRuneShaper,highSorcery:()=>structuredClone(highSorcery),saveHighSorcery,adeptSpells:()=>structuredClone(adeptSpells),saveAdeptSpell,touchedSpells:()=>structuredClone(touchedSpells),saveTouchedSpell,initiateSpells:()=>structuredClone(initiateSpells),saveInitiateSpell,initiateSpellPreview,cartomancer:()=>structuredClone(cartomancer),cartomancerPreview,saveCartomancer,biography:()=>({...characterBiography}), statsFields,saveBiography, shortRestProfile, confirmProfileInitiative, featInitiativeRecoveryAvailable, featShortRestAvailable:()=>featShortRestAvailable, hasBoundFeatCounters:()=>featCounterIds.length>0||Boolean(characterSheet?.dragonbornBreath||runeShaper?.hasInscriptions||highSorcery?.counterIds.length||highSorcery?.needsRest), historyAvailable, revealMenuFocus, resourceWriteInFlight:()=>resourceSending, campaignPeopleAvailable, campaignApi, classCheckBenefits:()=>classCheckBenefits?structuredClone(classCheckBenefits):null,classSaveBenefits:()=>classSaveBenefits?structuredClone(classSaveBenefits):null,classFeats:()=>structuredClone(classFeats),classSkills:()=>classSkills?structuredClone(classSkills):null,unlimitedResources:()=>structuredClone(unlimitedResources),isSpellSlotCounter,isBoundClassCounter:id=>boundClassCounterIds.has(id),featCounterRule:id=>featCounterRules.get(id),canAgreeFeatLimits:()=>featLimitWrites,isProficiencyFeatCounter:id=>proficiencyFeatCounterIds.has(id),spellLearningMode:()=>spellLearning, editCharges, playResourceLists, selectionStatus, sheetSaveStatus, spellSaveState, reviewSpellSave, sheetRefusalMessage:()=>sheetRefusals.get(pending), refreshAfterAdvancement:()=>load({retainPages:advancementPages}), acceptAdvancement, hasMulticlassProfile:()=>multiclassHistory, requiresLevelReview:()=>requiresLevelReview, characterClassLabel:()=>multiclassClassLabel||characterSheet?.className||'', editStats, advancementAvailable, advancementScope, personalTransferScope, reloadAfterArtTransfer, personalArtReadScope, personalArtScope, canBindSlots,spellSources,castPreview,castSpell,pendingResourceIndices,inventoryData,spendInventoryOne,pendingCount,canResource,resourceConflictInContext,resourceReadPending,resourceDelta,resourceGeneration:()=>resourceGeneration,flushResources, showExamples, sheetDraft:(read,restore,variant)=>entityFormDraft('sheet',{id:activeContext.characterId},activeContext.characterId,read,restore,SkazCharacterSheet.validDraft,variant),sheet:()=>structuredClone(characterSheet),saveSheet,startSheetSave,changeCounter,stats:()=>structuredClone(characterStats||baseStats),manualStats:()=>characterStats!==null,membersData, changeMembers, readyToDisplay:()=>demo||loaded, can, profileEditorsAvailable, decorate, access:()=>permissions?{...permissions}:null, commit, paint, settings, sessionReviewData, newCharacter, inventory, updateInventoryResources, addInventory, removeInventory, spellbook, spellbookData, editSpell, setSpell, queuedSpellbook, questList, editQuest, proposalsData, newProposal, reviewProposal, questsData, setQuestStep, placesData, editPlace, snapshotKey, preference, setTheme, currentSession, sessionTitle, sessionDate: () => sessionInfo?.playedOn || '', contextKey: () => JSON.stringify(activeContext), editable: () => can('character'), boot: () => demo ? paint() : load() };
 })();
