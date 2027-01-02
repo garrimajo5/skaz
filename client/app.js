@@ -2553,6 +2553,11 @@ function passageOffset(block,offset){
  const rect=range.getBoundingClientRect();
  return rect.height?rect.top-block.getBoundingClientRect().top:null;
 }
+function sheetDraftOnReturn(nav,destination){
+ // Changing the selected summon invalidates old combat actions, but stays
+ // on the same tab. go() clears this bookmark on any intervening page.
+ return nav&&destination==='hero'&&sheetDraftReturn?.from===page?sheetDraftReturn:null;
+}
 function rememberSheetDraft(){
  if(!biographyDrafts.size)return null;
  const number=lastSheetEditor();
@@ -4521,9 +4526,7 @@ document.addEventListener('click',e=>{
    }
    return;
   }
-  // A direct round trip through combat or the spellbook keeps the visible draft.
-  // Any other route invalidates the bookmark in go().
-  const returning=nav&&destination==='hero'&&sheetDraftReturn?.route===routeVersion?sheetDraftReturn:null;
+  const returning=sheetDraftOnReturn(nav,destination);
   const leaving=nav&&page==='hero'&&(destination==='spells'||destination==='play')?rememberSheetDraft():null;
   // After a manual pan the active button may still have focus, so no focusin fires.
   if(nav?.matches('.bottomnav, .sidebar nav')&&b.getAttribute('aria-current')==='page'){
@@ -4545,7 +4548,7 @@ document.addEventListener('click',e=>{
     }
    }
   }
-  if(leaving&&opened===destination)sheetDraftReturn={...leaving,route:routeVersion};
+  if(leaving&&opened===destination)sheetDraftReturn={...leaving,from:opened};
   if(returning&&page==='hero')resumeSheetDraft(returning);
   if(document.activeElement===b)rememberWorkspaceResizeFocus({target:b});
   return;
