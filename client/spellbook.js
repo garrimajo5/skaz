@@ -94,10 +94,10 @@ const SkazSpellbook = (() => {
       title='Твоя книга пока пуста';
       hint='Открой справочник, выбери заклинание и добавь его в свой список.';
     }else if(eligibleCount&&!knownCaster()&&scope!=='all'){
-      const other=scope==='prepared'?'Изучено':'Подготовлено';
+      const [destination,other]=scopes().find(([value])=>value!=='all'&&value!==scope);
       title=query||level||ritual||concentration?'В этом разделе совпадений нет':
         scope==='prepared'?'Нет подготовленных заклинаний':'Все заклинания подготовлены';
-      hint='Посмотри в разделе «'+other+'» ('+eligibleCount+').';
+      hint=`<button type="button" data-book-show="${destination}">Открыть «${other}» (${eligibleCount})</button>`;
     }
     return `<div class="panel"><h2 data-book-empty tabindex="-1">${title}</h2><p>${hint}</p></div>`;
   }
@@ -337,7 +337,16 @@ const SkazSpellbook = (() => {
       },b);
       return;
     }
-    if(['prepared','known','all'].includes(b.dataset.bookScope)){scope=b.dataset.bookScope;draft.scope=scope;offset=0;refreshFilters();return;}
+    const nextScope=b.dataset.bookShow??b.dataset.bookScope;
+    if(nextScope&&scopes().some(([value])=>value===nextScope)){
+      scope=nextScope;
+      draft.scope=scope;
+      offset=0;
+      refreshFilters();
+      // The empty state disappears. Keep focus on the toolbar for regular tabs.
+      if(b.dataset.bookShow)focusSearch();
+      return;
+    }
     if(b.id==='personal-spell-reset'){query='';scope=knownCaster()?'known':'prepared';level='';ritual='';concentration='';draft={q:'',scope,level:'',ritual:'',concentration:''};offset=0;refreshFilters();}
     if(b.id==='personal-spell-prev'||b.id==='personal-spell-next'){
       if(status!=='ready'||b.disabled)return;
