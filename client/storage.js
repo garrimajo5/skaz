@@ -973,7 +973,8 @@ const SkazStorage = (() => {
     unlink.textContent='Снять связь';
     const balance=value=>value.current+'/'+value.maximum;
     rows.forEach((row,i)=>slot.add(new Option(title(row)+(row.adjustment?' · сверить':row.counterId?' · связан':''),String(i))));
-    const suggested=rows.findIndex(row=>row.adjustment?.mode==='preserve-spent');
+    const canUpdate=row=>row.adjustment?.mode==='preserve-spent'||row.adjustment?.mode==='move-pact';
+    const suggested=rows.findIndex(canUpdate);
     if(suggested>=0&&slotReviewCount()===1)slot.value=String(suggested);
     function refresh(){
       const row=rows[slot.value];
@@ -993,10 +994,12 @@ const SkazStorage = (() => {
         for(const id of row.counterIds)counter.add(new Option(label(id),id));
       }
       const adjustment=row.adjustment;
-      if(adjustment?.mode==='preserve-spent'){
-        note.textContent='Ячейки '+balance(adjustment.before)+' → '+balance(adjustment.after)+
-          '. Потрачено: '+adjustment.spent+'. Связь сохранится.';
-        button.textContent='Обновить максимум';
+      if(canUpdate(row)){
+        const move=adjustment.mode==='move-pact';
+        const change=move?'Договор: '+row.circle+' → '+adjustment.targetCircle+' круг. ':'';
+        note.textContent=change+'Ячейки '+balance(adjustment.before)+' → '+balance(adjustment.after)+
+          '. Потрачено: '+adjustment.spent+(move?'. Общие ячейки не изменятся.':'. Связь сохранится.');
+        button.textContent=move?'Перенести на '+adjustment.targetCircle+' круг':'Обновить максимум';
         button.after(unlink);
       }else{
         button.textContent=row.counterId?'Снять связь':'Связать';
@@ -1011,20 +1014,23 @@ const SkazStorage = (() => {
       if(button.disabled||document.getElementById('magic-binding')!==form||!document.getElementById('dialog').open)return;
       const row=rows[slot.value];
       if(!row)return;
-      const canAdjust=row.adjustment?.mode==='preserve-spent';
+      const canAdjust=canUpdate(row);
       const preserveSpent=canAdjust&&event.submitter===button;
       if(canAdjust&&!preserveSpent&&event.submitter!==unlink)return;
+      const move=preserveSpent&&row.adjustment.mode==='move-pact';
+      const circle=move?row.adjustment.targetCircle:row.circle;
       const counterId=row.counterId?(preserveSpent?row.counterId:null):counter.value;
       if(!row.counterId&&!row.counterIds.includes(counterId))return;
       button.disabled=unlink.disabled=slot.disabled=counter.disabled=true;
       try{
         const result=await saveCharacterSetting('multiclass-slot-binding',canBindSlots()&&status==='ready',
-          {version:1,pool:row.pool,circle:row.circle,counterId,...(preserveSpent?{preserveSpent:true}:{})},key);
+          {version:1,pool:row.pool,circle,counterId,...(preserveSpent?{preserveSpent:true}:{}),
+           ...(move?{previousCircle:row.circle}:{})},key);
         if(document.getElementById('magic-binding')===form)closeModal();
         if(sameWorkspaceContext(result.context)){
           const saved=result.multiclassSlotBinding?.balance;
           const text=saved?balance(saved.before)+' → '+balance(saved.after):counterId?'связан счётчик '+label(counterId):'связь снята';
-          toast(title(row)+' · '+text);
+          toast(title({pool:row.pool,circle})+' · '+text);
         }
       }catch(error){note.textContent=error.message+' Закрой окно и сверь состояние игры.';}
     };

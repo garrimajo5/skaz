@@ -33,6 +33,26 @@ test('excess, impossible expenditure and obsolete pools retain manual review wit
   assert.deepEqual(slotBindingChoices(sheet,gone).find(row=>row.counterId==='slot-four').adjustment,{mode:'manual'});
 });
 
+test('only an unambiguous earlier Pact binding offers a move, independent of shared slots',()=>{
+ const pact={pool:'pact',circle:2,counterId:'pact-second'};
+ const shared={pool:'shared',circle:2,counterId:'shared-second'};
+ const classes=[confirmed('wizard',3),confirmed('warlock',5)];
+ const counter=Object.freeze({id:pact.counterId,current:0,max:2,maximumOverridden:true});
+ const sheet={level:8,counters:[counter,{id:shared.counterId,current:2,max:2}]};
+ const options=(slotBindings,characterSheet=sheet)=>slotBindingChoices({characterSheet},{classes,slotBindings});
+ const from=rows=>rows.find(row=>row.counterId===pact.counterId).adjustment;
+ const only=options([pact,shared]);
+ assert.deepEqual(from(only),{mode:'move-pact',targetCircle:3,spent:2,
+  before:{current:0,maximum:2},after:{current:0,maximum:2}});
+ assert.equal(only.find(row=>row.counterId===shared.counterId).adjustment,undefined);
+ for(const rows of [
+  options([pact,{...pact,circle:1,counterId:'other-slot'}]),
+  options([{...pact,circle:4}]),
+  options([pact],{...sheet,level:7}),
+  options([pact],{...sheet,counters:[{...counter,max:3}]})
+ ])assert.deepEqual(from(rows),{mode:'manual'});
+});
+
 const both = [confirmed('wizard', 3), confirmed('warlock', 3)];
 const balances = {shared: [3, 1], pact: {circle: 2, count: 2}};
 const prepared = {classId: 'wizard', circle: 2, state: 'prepared'};
