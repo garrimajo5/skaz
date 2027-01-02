@@ -88,12 +88,12 @@ async function openGame(theme){
  const id=()=>l('.play-screen').getAttribute('data-play-summon-id');
  const hp=l('#play-summon-hp');
  const tap=async control=>{await control.tap();await frame(page)};
- const add=async(n,name)=>{
+ const add=async(n,name,hits=n,max=12)=>{
   await tap(manager);
   if(n>1)await tap(l('#play-summon-new'));
   await form.locator('[name=name]').fill(name);
-  await hp.fill(String(n));
-  await form.locator('[name=maximum]').fill('12');
+  await hp.fill(String(hits));
+  await form.locator('[name=maximum]').fill(String(max));
   await tap(form.locator('[type=submit]'));
   return id();
  };

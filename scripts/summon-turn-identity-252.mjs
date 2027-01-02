@@ -166,7 +166,8 @@ export async function checkTurnIdentity({page,l,manager,list,id,tap,add},dir,fra
  assert.equal(await id(),first);
  const firstTurn=[4,0,2,1];
  await set(firstTurn,[9,9,9,9],'Призыв Страж');
- const second=await add(2,'Страж');
+ const second=await add(2,'Страж',9999,9999);
+ assert.equal(await l('.play-hp-current').innerText(),'9999');
  assert.ok(first&&second&&first!==second,'two distinct summon IDs');
  await checkCompactTurnPositions(page,l,id,tap,frame,first,second);
  await editor('reaction','Призыв №2 · Страж');
