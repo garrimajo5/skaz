@@ -1209,6 +1209,26 @@ test('the class picker shows advisory requirements before a new class loads',asy
  assert.equal(reads[0].classId,'paladin');
  assert.ok(walk(q.root).some(node=>node.textContent.includes('Паладин · Сила 13')));
 });
+for(const initial of ['raise:review-fighter','enter:wizard'])test('returning to '+initial+' after another plan failed uses the checked class',async()=>{
+ const q=editorFixture(),requests=[],errors=[];
+ const other=initial==='enter:wizard'?'raise:review-fighter':'enter:wizard';
+ q.mount(q.root,{info:entryShape,transport:{
+  async multiclassPlan(revision,selection){
+   requests.push(selection.kind+':'+(selection.classKey??selection.classId));
+   if(requests.length===2)throw Object.assign(Error('Временный сбой'),{status:503});
+   return {plan:selection.kind==='raise'?plan:{...plan,classId:'wizard',classLevel:{before:0,after:1}}};
+  },
+  sendMulticlass(){assert.fail('Class previews must not write');},
+ },onStep(){},isCurrent:()=>true,onPlanError(message){errors.push(message);return ()=>{};}});
+ const open=async key=>{q.choose(key);q.button('Далее →').onclick();await tick();};
+ await open(initial);
+ q.button('Назад').onclick();
+ await open(other);
+ assert.equal(errors.length,1);
+ await open(initial);
+ assert.deepEqual(requests,[initial,other,initial]);
+});
+
 test('loading the selected class keeps Next focused and a retryable error uses the dialog notice',async()=>{
  const q=editorFixture(),selections=[],notices=[],steps=[];
  let rejectFirst,finishRetry,cleared=0;
