@@ -933,11 +933,13 @@ async function checkOpenSheet({page,l,id,tap,add},theme,width,height){
    const reply=page.waitForResponse(r=>r.url()===endpoint&&r.request().postDataJSON().targetMutationId===commands[0].mutationId);
    await Promise.all([reply,tap(l('#toast.show #undo'))]);
    await l('#sync-status[data-state=problem]').waitFor();
-   const checkReceipt=async status=>{
+   const checkReceipt=async (status,keyboard=false)=>{
     const notice=l('#toast.show[data-resource-notice='+status+']');
     await notice.waitFor();await frame(page);
     const covered=await notice.evaluate(el=>{
      const box=el.getBoundingClientRect();
+     const {offsetTop,height}=visualViewport;
+     if(box.top<offsetTop-0.01||box.bottom>offsetTop+height+0.01)return ['outside viewport'];
      return [...document.querySelectorAll('#session-menu-trigger,.hero-toolbar button,textarea[id^=hero-bio-input-],input[data-sheet-number]')].filter(node=>{
       const r=node.getBoundingClientRect();
       return Math.min(box.right,r.right)-Math.max(box.left,r.left)>0.01&&Math.min(box.bottom,r.bottom)-Math.max(box.top,r.top)>0.01;
@@ -945,11 +947,21 @@ async function checkOpenSheet({page,l,id,tap,add},theme,width,height){
     });
     assert.deepEqual(covered,[],status+' obscures sheet controls: '+covered);
     assert.equal(await notice.locator('#undo').count(),0);
-    await page.screenshot({path:dir+'/sheet-'+status+'-'+width+'.png'});
+    if(await notice.locator('.undo-glyph').isVisible()){
+     const icons=await notice.locator('.undo-glyph [data-ui-icon]:visible').evaluateAll(nodes=>nodes.map(node=>node.dataset.uiIcon));
+     assert.deepEqual(icons,['undo',status==='saved'?'saved':'pending']);
+    }
+    await page.screenshot({path:dir+(keyboard?'/keyboard-':'/sheet-')+status+'-'+width+'.png'});
    };
    await checkReceipt('pending');
+   await tap(l('#hero-jump-goals'));await page.keyboard.press('Tab');await frame(page);
+   await resizeVisibleArea(page,212,42);
+   await checkReceipt('pending',true);
    await Promise.all([page.waitForRequest(endpoint),page.evaluate(()=>window.dispatchEvent(new Event('online')))]);
-   await ready();await checkReceipt('saved');
+   await ready();await checkReceipt('saved',true);
+   await resizeVisibleArea(page,null,null);
+   await checkReceipt('saved');
+   assert.equal(await l('#toast .undo-glyph:visible').count(),0);
    assert.equal(commands.length,4);
    assert.deepEqual(commands[0],commands[1]);
    assert.deepEqual(commands[2],commands[3]);
