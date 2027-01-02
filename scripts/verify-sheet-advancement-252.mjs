@@ -643,6 +643,30 @@ async function checkDraftSource(composition=null,scenario=''){
       assert.ok(await save.evaluate(el=>el===document.activeElement));
       assert.equal(await error.isVisible(),false);
       assert.deepEqual(writes,[]);
+      if(process.argv.includes('--first-conflict')){
+       await dialog.getByLabel('Первый класс, если известен').selectOption('artificer');
+       const other=store.forUser(userId,'other-window',{write:true});
+       other.confirmMulticlass(command({version:1,classes:[{classId:'artificer',level:3},{classId:'wizard',level:6}],firstClassId:'wizard'}));
+       await save.tap();
+       await dialog.getByRole('button',{name:'Обновить план'}).tap();
+       await dialog.locator('.advancement-class-card').first().waitFor();
+       if(process.env.SKAZ_COMPOSITION_SHOTS)await page.screenshot({path:resolve(process.env.SKAZ_COMPOSITION_SHOTS,'origin-'+width+'.png')});
+       const warning=dialog.getByRole('alert').filter({hasText:'Первый класс'});
+       assert.equal(await warning.count(),1);
+       assert.match(await warning.innerText(),/Первый класс в листе — Волшебник.*Изобретатель/);
+       const next=dialog.getByRole('button',{name:/^Далее/});
+       assert.ok(await next.isDisabled());
+       assert.equal(await dialog.getByRole('radio',{checked:true}).count(),0);
+       await dialog.locator('.advancement-class-choice').filter({hasText:'Волшебник'}).tap();
+       await next.tap();
+       await dialog.getByText(/Волшебник · 6\s*→\s*7/).first().waitFor();
+       assert.deepEqual(writes,[confirm]);
+       assert.equal(store.read().revision,start+1);
+       assert.equal(store.read().characterSheet.level,9);
+       assert.deepEqual(errors,[]);
+       console.log(width,'origin conflict: saved first class shown, explicit selection, no extra write');
+       continue;
+      }
       const manualFirst=process.argv.includes('--manual-first');
       if(manualFirst){
        const first=dialog.getByLabel('Первый класс, если известен');
@@ -1497,7 +1521,8 @@ try{
   assert.equal(scenario,'--composition-ready');
   assert.ok(!process.argv.includes('--bound-fourth'));
  }
- if(process.argv.includes('--manual-first')){
+ if(process.argv.includes('--manual-first')||process.argv.includes('--first-conflict')){
+  assert.ok(!process.argv.includes('--first-conflict')||!['--manual-first','--retry-manual'].some(flag=>process.argv.includes(flag)));
   assert.equal(scenario,'--composition-unknown');
   assert.ok(!['--manual-conflict','--manual-raised','--typed-correction'].some(flag=>process.argv.includes(flag)));
  }

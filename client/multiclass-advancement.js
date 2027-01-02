@@ -1672,12 +1672,17 @@ const SkazMulticlassAdvancement=(()=>{
    // device's level-up. Never carry a 6 → 7 selection over to 7 → 8.
    const {rows,requiresLevelReview}=fresh.multiclass;
    const changed=confirmedRows&&!sameComposition(confirmedRows,rows);
+   const savedFirst=rows.find(row=>row.key===fresh.multiclass.firstClassKey)?.classId??null;
+   const originChanged=confirmedRows&&!changedPlan&&rows.length&&savedFirst!==firstClassId;
    let update=null;
-   if(changedPlan||changed||requiresLevelReview){
+   if(changedPlan||changed||requiresLevelReview||originChanged){
     onLevelsChanged();
     const chosen=choice&&rows.find(row=>row.classId===choice);
     const detail=Number.isInteger(chosen?.level)?name(chosen.classId)+' · текущий уровень '+chosen.level+'. ':'';
-    update=(changedPlan?'Состав классов изменился. ':'После сверки уровни изменились. ')+detail+
+    const originNotice=originChanged?'Первый класс в листе — '+(savedFirst?name(savedFirst):'не указан')+
+     '. В твоём варианте — '+(firstClassId?name(firstClassId):'не указан')+'. ':'';
+    const levelNotice=changedPlan?'Состав классов изменился. ':changed||requiresLevelReview?'После сверки уровни изменились. ':'';
+    update=levelNotice+originNotice+detail+
      (rows.length&&!requiresLevelReview?'Выбери класс для нового повышения.':'Проверь текущий состав.');
     if(priorChoices.length)update+=' Сверь во вкладке «Магия» выбор из прежнего плана — '+priorChoices.join(', ')+'.';
     resetComposition(fresh);
