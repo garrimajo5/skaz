@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {openStore} from '../server/store.mjs';
+import {reviewedFeatReferences} from '../server/catalog.mjs';
 import {createApp} from '../server/app.mjs';
 import {templateStats} from '../server/character-stats.mjs';
 
@@ -180,13 +181,17 @@ async function check(width,height,theme,defaults){
 // Use one synthetic owner in memory. Opening the wizard must never save a draft.
 async function checkDraftSource(composition=null,scenario=''){
  const retry=scenario==='--composition-retry',conflict=scenario==='--composition-conflict',cancel=scenario==='--composition-cancel';
- const options={classAdvancement:true,multiclassRead:true,multiclassWrites:true};
+ const checkNextLevel=scenario==='--composition';
+ const options={classAdvancement:true,multiclassRead:true,multiclassWrites:true,featWrites:checkNextLevel};
  const store=openStore(':memory:',options);
  const userId='sheet-level-test';
  const sessions={authenticate:()=>userId,check:()=>userId,login(){throw Error('No login in fixture');},logout(){}};
  const server=createApp(store,{classAdvancement:true,sessions,individualWrites:true,publicOrigin:'https://fixture.invalid'});
  try{
   store.catalog.installBundled({version:store.catalog.previewBundled().version});
+  // The baseline bundle does not install the separately reviewed feat catalog.
+  const feats=checkNextLevel?reviewedFeatReferences():[];
+  if(checkNextLevel)store.catalog.importEntries({schemaVersion:1,entries:feats},{apply:true,withBundledLinks:true});
   const {campaignId,characterId}=store.read().context;
   const command=data=>({characterId,expectedRevision:store.read().revision,mutationId:crypto.randomUUID(),...data});
   store.saveCharacterStats(command({stats:structuredClone(templateStats)}));
@@ -329,6 +334,7 @@ async function checkDraftSource(composition=null,scenario=''){
       for(const spell of spells)assert.ok(await dialog.getByRole('checkbox',{name:new RegExp(spell+'.*4 круг')}).isChecked());
      }
      await dialog.getByRole('button',{name:/^Далее/}).tap();
+     if(checkNextLevel)assert.equal(await dialog.getByLabel('Что получить',{exact:true}).count(),0);
      await dialog.getByRole('checkbox',{name:/Остальные классовые эффекты/}).check();
      await dialog.getByRole('button',{name:'Проверить повышение'}).tap();
      const final=dialog.getByRole('button',{name:'Подтвердить повышение'});
@@ -378,6 +384,30 @@ async function checkDraftSource(composition=null,scenario=''){
      await page.reload();
      await page.locator('#advance-class').waitFor();
      assert.match(await page.locator('.play-hero-name').first().innerText(),/Изобретатель 3 \/ Волшебник 7 · 10 уровень/);
+     if(checkNextLevel){
+      await page.locator('#advance-class').tap();
+      await dialog.locator('.advancement-class-card').first().waitFor();
+      const wizard=dialog.locator('label.advancement-class-choice').filter({hasText:'Волшебник'});
+      assert.match(await wizard.innerText(),/7\s*→\s*8/);
+      await wizard.tap();
+      assert.ok(await dialog.getByRole('radio',{name:/^Волшебник/}).isChecked());
+      const next=dialog.getByRole('button',{name:/^Далее/});
+      await next.tap();
+      await dialog.getByText(/Волшебник · 7\s*→\s*8/).first().waitFor();
+      await next.tap();
+      await next.tap();
+      await dialog.getByLabel('Что получить',{exact:true}).selectOption('feat');
+      const picker=dialog.getByLabel('Черта',{exact:true});
+      const ids=await picker.locator('option').evaluateAll(rows=>rows.map(row=>row.value).filter(Boolean));
+      assert.ok(feats.length>0);
+      assert.deepEqual(ids.sort(),feats.map(row=>row.id).sort());
+      await picker.selectOption(feats[0].id);
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({state:'hidden'});
+      assert.equal(store.read().revision,start+2);
+      assert.equal(store.read().characterSheet.level,10);
+      console.log(width,'wizard 7→8 preview, feats',ids.length,'cancelled');
+     }
      const saved=store.read().spellbook;
      assert.deepEqual(saved.map(row=>row.catalogId).sort(),[...priorBook,...additions].sort());
      for(const id of additions)assert.equal(saved.find(row=>row.catalogId===id).status,'known');
