@@ -3624,7 +3624,8 @@ function positionWorkspaceNotice(campaign=false){
  const slotHeading=topUndo&&balance&&page==='play'&&!heroReceipt;
  const itemCaption=heroReceipt&&message.dataset.itemReceipt==='true'?'.play-heading .play-session > span, ':'';
  const headingControls=topUndo?itemCaption+'.play-heading h1, .play-heading button, ':'';
- const pageControls=campaign?campaignNoticeControls:workspaceNoticeControls[page]+
+ const bookHeadings=page==='spells'&&message.dataset.bookSaved==='true'?', #personal-spell-results .book-circle > h2':'';
+ const pageControls=campaign?campaignNoticeControls:workspaceNoticeControls[page]+bookHeadings+
   (heroReceipt?', .play-hero-band, #play-actions-title, #play-content > p':slotHeading?', .play-screen:not([data-has-summons]) #play-actions-title':'');
  // A save can still be visible after switching between the sheet and Magic.
  // Place it against the destination's controls without changing its meaning.

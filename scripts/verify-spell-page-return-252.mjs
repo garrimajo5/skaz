@@ -1271,7 +1271,17 @@ async function check(page,width,font){
    assert.equal(short.length,3);
    assert.ok(Math.max(...short)-Math.min(...short)<1);
    console.log(width,metrics);
-   await page.screenshot({path:join(out,'last-'+width+'.png')});
+   const receipt=page.locator('#toast.show[data-book-saved=true]');
+   await receipt.waitFor({state:'visible'});
+   const covered=await receipt.evaluate(el=>{
+    const toast=el.getBoundingClientRect();
+    return [...document.querySelectorAll('#personal-spell-results .book-circle > h2')].some(title=>{
+     const h=title.getBoundingClientRect();
+     return h.top<toast.bottom&&h.bottom>toast.top&&h.left<toast.right&&h.right>toast.left;
+    });
+   });
+   await page.screenshot({path:join(out,'notice-'+width+'.png')});
+   assert.equal(covered,false,'Saved notification covers the spell circle');
    return;
   }
   await page.setViewportSize({width:page.viewportSize().height,height:width});
