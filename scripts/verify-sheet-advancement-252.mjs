@@ -351,7 +351,21 @@ async function checkDraftSource(composition=null,scenario=''){
       assert.ok(picker.height>=44&&level.height>=44&&picker.x+picker.width<level.x);
      }
      const recover=dialog.getByRole('button',{name:/Волшебник 6 → 7 — подтвердить текущий состав/});
-     if(wizardFirst)await dialog.getByLabel('Первый класс, если известен').selectOption('wizard');
+     if(wizardFirst){
+      const first=dialog.getByLabel('Первый класс, если известен');
+      const available=()=>first.locator('option').evaluateAll(nodes=>nodes.map(option=>option.value));
+      assert.deepEqual(await available(),['','artificer','wizard']);
+      assert.equal(await first.inputValue(),'');
+      await first.selectOption('wizard');
+      await dialog.getByRole('button',{name:'Добавить строку'}).tap();
+      const extra=dialog.locator('.advancement-composition-row').nth(2).locator('select');
+      await extra.selectOption('fighter');
+      assert.deepEqual(await available(),['','artificer','wizard','fighter']);
+      assert.equal(await first.inputValue(),'wizard');
+      await dialog.getByRole('button',{name:'Убрать класс 3'}).tap();
+      assert.deepEqual(await available(),['','artificer','wizard']);
+      assert.equal(await first.inputValue(),'wizard');
+     }
      await levels.nth(1).focus();
      const beforeInput=await levels.nth(1).boundingBox(),beforeSave=await save.boundingBox();
      if(doubleTap){

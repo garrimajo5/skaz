@@ -72,13 +72,17 @@ const SkazMulticlassAdvancement=(()=>{
   node.addEventListener('input',()=>change(type==='checkbox'?node.checked:node.value));
   return node;
  }
+ function setOptions(node,options,selected){
+  node.replaceChildren();
+  for(const [id,title] of options)el(node,'option',title).value=id;
+  node.value=selected??'';
+ }
  function select(parent,label,options,selected,change){
   const wrapper=el(parent,'label',label);
   wrapper.className='advancement-field';
   const node=el(wrapper,'select');
   node.setAttribute('aria-label',label);
-  for(const [id,title] of options)el(node,'option',title).value=id;
-  node.value=selected??'';
+  setOptions(node,options,selected);
   node.addEventListener('change',()=>change(node.value));
   return node;
  }
@@ -368,7 +372,11 @@ const SkazMulticlassAdvancement=(()=>{
      const rowContainer=el(body,'div');
      const fields=[];
      let shownProblem=null,fieldNotice=null;
-     const first=reconcile?null:select(body,'Первый класс, если известен',[['','Не указан'],...names],firstClassId,value=>{
+     function firstClassOptions(){
+      const ids=new Set(baseline.map(row=>row.classId));
+      return [['','Не указан'],...Array.from(ids).filter(id=>names.has(id)).map(id=>[id,name(id)])];
+     }
+     const first=reconcile?null:select(body,'Первый класс, если известен',firstClassOptions(),firstClassId,value=>{
       firstClassId=value||null;
       clearResolvedProblem();
      });
@@ -417,9 +425,9 @@ const SkazMulticlassAdvancement=(()=>{
       const firstRemoved=previous===firstClassId&&!baseline.some(row=>row.classId===firstClassId);
       if(firstRemoved){
        firstClassId=null;
-       first.value='';
        first.removeAttribute('aria-invalid');
       }
+      setOptions(first,firstClassOptions(),firstClassId);
       clearResolvedProblem();
       if(firstRemoved&&!shownProblem)report('Первый класс снят. Можно указать другой, если он известен.');
      }
