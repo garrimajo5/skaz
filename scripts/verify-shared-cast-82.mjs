@@ -9,6 +9,7 @@ import {multiclassTransferPackage} from '../server/multiclass-transfer.mjs';
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const browser=await chromium.launch({channel:'msedge'});
 const ordinary=process.argv.includes('--artificer');
+const single=process.argv.includes('--single-wizard');
 const userId='shared-cast-test',catalogId='srd51:2014:spell:'+(ordinary?'grease':'darkness');
 const sessions={authenticate:()=>userId,check:()=>userId,login(){throw Error('Fixture')},logout(){}};
 const store=openStore(':memory:',{classAdvancement:true,multiclassRead:true,multiclassWrites:true});
@@ -24,7 +25,7 @@ try{
  store.access.apply({action:'bootstrap-owner',userId,displayName:'Тест',campaignId,characterId});
  const view=store.forUser(userId,'shared-cast-window',{write:true});
  const classes=(ordinary?['artificer','wizard']:['wizard','warlock']).map(classId=>({key:'class-'+classId,classId,level:ordinary&&classId==='wizard'?7:3,confirmed:1,manualName:null}));
- const spells=classes.map(({classId,key})=>({classKey:key,sourceKey:'source-'+classId,catalogId,state:classId==='warlock'?'known':'prepared'}));
+ const spells=classes.filter(row=>!single||row.classId==='wizard').map(({classId,key})=>({classKey:key,sourceKey:'source-'+classId,catalogId,state:classId==='warlock'?'known':'prepared'}));
  const file=multiclassTransferPackage(view.exportActive(16),{classes,firstClassKey:null,events:[],feats:[],spells});
  const active=view.importActive(command(view,{destination:'new-campaign',file})).context;
  const bindings=ordinary?[['shared','shared-first',1],['shared','shared-fifth',5]]:[['shared','shared-second',2],['pact','pact-second',2]];
@@ -125,12 +126,39 @@ try{
  const cast=page.locator('[data-play-cast="'+catalogId+'"]:visible').first();
  try{
   await cast.waitFor();
-  assert.equal(view.read().multiclassProfile.spellSources.length,2);
+  assert.equal(view.read().multiclassProfile.spellSources.length,single?1:2);
   await cast.tap();
   const form=page.locator('[data-source-cast]');
   const confirm=form.getByRole('button',{name:'Сотворить',exact:true});
   assert.equal(await confirm.isDisabled(),true);
-  if(ordinary){
+  if(single){
+   const before=view.read();
+   const costs=form.locator('[data-costs] button');
+   const target=ordinary?'Общая · 5 круг':'Договор · 2 круг';
+   await form.getByRole('button',{name:target,exact:true}).waitFor();
+   assert.equal(await costs.count(),2);
+   assert.equal(await form.getByRole('button',{name:'Волшебник',pressed:true}).count(),1);
+   assert.equal(await form.locator('[data-costs] [aria-pressed=true]').count(),0);
+   assert.equal(await confirm.isDisabled(),true);
+   assert.match(await form.locator('#source-preview').innerText(),/Выбери ячейку/);
+   await form.getByRole('button',{name:ordinary?'Общая · 1 круг':'Общая · 2 круг'}).tap();
+   await form.getByRole('button',{name:target,exact:true}).tap();
+   assert.equal(await form.locator('[data-costs] [aria-pressed=true]').count(),1);
+   assert.match(await form.locator('#source-preview').innerText(),ordinary?/−1 ячейка · 5 круг/:/−1 ячейка · 2 круг/);
+   assert.equal(view.read().revision,before.revision);
+   const [reply]=await Promise.all([page.waitForResponse('**/api/resources/change'),confirm.tap()]);
+   const {castingOrigin}= (await reply.json()).resourceReceipt;
+   assert.equal(castingOrigin.source.sourceKey,'source-wizard');
+   assert.equal(castingOrigin.pool,ordinary?'shared':'pact');
+   assert.equal(castingOrigin.circle,ordinary?5:2);
+   assert.equal(commands.length,1);
+   assert.deepEqual(view.read().characterSheet.counters.map(row=>row.current),ordinary?[4,0]:[2,1]);
+   await Promise.all([page.waitForResponse('**/api/resources/change'),page.locator('#undo:visible').press('Enter')]);
+   assert.deepEqual(view.read().characterSheet.counters,before.characterSheet.counters);
+   assert.equal(view.read().state.concentration,before.state.concentration);
+   assert.deepEqual(errors,[]);
+   console.log('Полярис · Волшебник · две цены, явная смена на',target,'и отмена OK');
+  }else if(ordinary){
    const artisan=form.getByText('Изобретатель');
    await artisan.tap();
    await form.getByText(/СЛ 14/).waitFor();
