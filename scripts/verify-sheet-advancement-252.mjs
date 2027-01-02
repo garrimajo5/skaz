@@ -181,7 +181,8 @@ async function check(width,height,theme,defaults){
 // Use one synthetic owner in memory. Opening the wizard must never save a draft.
 async function checkDraftSource(composition=null,scenario=''){
  const retry=scenario==='--composition-retry',conflict=scenario==='--composition-conflict',cancel=scenario==='--composition-cancel';
- const checkNextLevel=scenario==='--composition';
+ const saveFeat=scenario==='--composition-feat';
+ const checkNextLevel=scenario==='--composition'||saveFeat;
  const options={classAdvancement:true,multiclassRead:true,multiclassWrites:true,featWrites:checkNextLevel};
  const store=openStore(':memory:',options);
  const userId='sheet-level-test';
@@ -216,10 +217,11 @@ async function checkDraftSource(composition=null,scenario=''){
      // Model the HTTPS reverse proxy only for this in-memory fixture.
      const attempts=new Map();
      const confirm='/api/class-advancement/multiclass-confirm',raise='/api/class-advancement/multiclass-raise';
+     const dropResponses=new Set(retry?[confirm,raise]:[]);
      await page.route('http://127.0.0.1:4337/api/class-advancement/multiclass-*',async route=>{
       const req=route.request(),path=new URL(req.url()).pathname;
       const response=await route.fetch({headers:{...req.headers(),origin:'https://fixture.invalid'}});
-      if(retry&&response.ok()&&[confirm,raise].includes(path)){
+      if(response.ok()&&dropResponses.has(path)){
        const bodies=attempts.get(path)??[];
        bodies.push(req.postDataBuffer());
        attempts.set(path,bodies);
@@ -316,7 +318,7 @@ async function checkDraftSource(composition=null,scenario=''){
      };
      const priorSlots=structuredClone(store.read().state.slots);
      const priorBook=store.read().spellbook.map(row=>row.catalogId);
-     const additions=(retry||cancel)?['srd51:2014:spell:arcane-eye','srd51:2014:spell:banishment']:[];
+     const additions=(retry||cancel||saveFeat)?['srd51:2014:spell:arcane-eye','srd51:2014:spell:banishment']:[];
      await dialog.getByRole('button',{name:/^Далее/}).tap();
      await checkCircles();
      assert.equal(await dialog.locator('input[aria-label$="· 5 круг"]').count(),0);
@@ -401,12 +403,43 @@ async function checkDraftSource(composition=null,scenario=''){
       const ids=await picker.locator('option').evaluateAll(rows=>rows.map(row=>row.value).filter(Boolean));
       assert.ok(feats.length>0);
       assert.deepEqual(ids.sort(),feats.map(row=>row.id).sort());
-      await picker.selectOption(feats[0].id);
-      await page.keyboard.press('Escape');
-      await dialog.waitFor({state:'hidden'});
-      assert.equal(store.read().revision,start+2);
-      assert.equal(store.read().characterSheet.level,10);
-      console.log(width,'wizard 7→8 preview, feats',ids.length,'cancelled');
+      if(saveFeat){
+       const featId='legacy:2014:mechanic:feat-alert';
+       await picker.selectOption(featId);
+       await dialog.getByRole('checkbox',{name:/Остальные классовые эффекты/}).check();
+       await dialog.getByRole('button',{name:'Проверить повышение'}).tap();
+       await final.waitFor();
+       assert.match(await dialog.innerText(),/Бдительный/);
+       dropResponses.add(raise);
+       await final.tap();
+       await repeat(raise,start+3);
+       await dialog.waitFor({state:'hidden'});
+       await page.reload();
+       await page.locator('#advance-class').waitFor();
+       assert.match(await page.locator('.play-hero-name').first().innerText(),/Изобретатель 3 \/ Волшебник 8 · 11 уровень/);
+       const feat=page.locator('[data-feat-reference="'+featId+'"]');
+       await feat.waitFor();
+       assert.equal(await feat.count(),1);
+       await feat.press('Enter');
+       const title=page.locator('dialog[open] #catalog-detail-title');
+       await title.waitFor();
+       assert.equal(await title.innerText(),'Бдительный');
+       await page.keyboard.press('Escape');
+       await title.waitFor({state:'hidden'});
+       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+       assert.ok(await feat.evaluate(button=>{
+        const r=button.getBoundingClientRect();
+        return document.activeElement===button&&button.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+       }),'saved multiclass feat should retain visible focus');
+       assert.equal(store.read().revision,start+3);
+      }else{
+       await picker.selectOption(feats[0].id);
+       await page.keyboard.press('Escape');
+       await dialog.waitFor({state:'hidden'});
+       assert.equal(store.read().revision,start+2);
+       assert.equal(store.read().characterSheet.level,10);
+       console.log(width,'wizard 7→8 preview, feats',ids.length,'cancelled');
+      }
      }
      const saved=store.read().spellbook;
      assert.deepEqual(saved.map(row=>row.catalogId).sort(),[...priorBook,...additions].sort());
@@ -423,14 +456,14 @@ async function checkDraftSource(composition=null,scenario=''){
      }
      assert.deepEqual(store.read().state.slots,priorSlots);
      assert.deepEqual(store.read().characterSheet.counters,[{id:'slot-four',name:'Ячейки 4 круга',current:0,max:2}]);
-     assert.deepEqual(writes,[...expected(confirm),...expected(raise)]);
-     if(retry)for(const path of [confirm,raise]){
+     assert.deepEqual(writes,[...expected(confirm),...expected(raise),...(saveFeat?[raise,raise]:[])]);
+     for(const path of dropResponses){
       const bodies=attempts.get(path);
       assert.equal(bodies.length,2);
       assert.ok(bodies[0]?.length&&bodies[0].equals(bodies[1]),'retry changed request: '+path);
      }
      assert.deepEqual(errors,[]);
-     console.log(width,scenario,'wizard 6→7 and total 9→10 after reload OK');
+     console.log(width,scenario,saveFeat?'wizard 6→7→8, total 11, feat and book OK':'wizard 6→7 and total 9→10 after reload OK');
      continue;
     }
     await page.locator('#sheet-edit').tap();
@@ -484,7 +517,7 @@ async function checkDraftSource(composition=null,scenario=''){
 try{
  const scenario=process.argv.find(arg=>arg.startsWith('--composition'));
  if(scenario){
-  assert.ok(['--composition','--composition-retry','--composition-conflict','--composition-cancel'].includes(scenario));
+  assert.ok(['--composition','--composition-retry','--composition-conflict','--composition-cancel','--composition-feat'].includes(scenario));
   for(const size of [[820,1180,'polar'],[412,915,'polar']])await checkDraftSource(size,scenario);
  }else await checkAll();
 }finally{await browser.close()}
