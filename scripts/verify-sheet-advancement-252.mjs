@@ -604,6 +604,25 @@ async function checkDraftSource(composition=null,scenario=''){
      assert.equal(store.read().revision,start+1);
      assert.deepEqual(errors,[]);
      assert.deepEqual(writes,expected(confirm));
+     const boundFourth=ready&&process.argv.includes('--bound-fourth');
+     const binding='/api/class-advancement/multiclass-slot-binding';
+     if(boundFourth){
+      await page.keyboard.press('Escape');
+      await go('spells');
+      await page.locator('#bind-sheet-magic').tap();
+      await dialog.locator('[name=slot]').selectOption({label:'Общие · 4 круг'});
+      await dialog.locator('[name=counter]').selectOption('slot-four');
+      await dialog.getByRole('button',{name:'Связать',exact:true}).tap();
+      await dialog.waitFor({state:'hidden'});
+      assert.deepEqual(writes,[confirm,binding]);
+      await go('hero');
+      await page.locator('#advance-class').tap();
+      await dialog.locator('label.advancement-class-choice').filter({hasText:'Волшебник'}).tap();
+      await dialog.getByRole('button',{name:/^Далее/}).tap();
+      await dialog.getByText(/Волшебник · 6\s*→\s*7/).first().waitFor();
+     }
+     const beforeRaise=start+1+Number(boundFourth);
+     assert.equal(store.read().revision,beforeRaise);
      const checkCircles=async()=>{
       const text=await dialog.innerText();
       assert.match(text,/Волшебник · собственный круг: 4/);
@@ -695,7 +714,7 @@ async function checkDraftSource(composition=null,scenario=''){
      }
      await checkCircles();
      assert.match(await dialog.innerText(),/Общий уровень:\s*9\s*→\s*10/);
-     assert.equal(store.read().revision,start+1);
+     assert.equal(store.read().revision,beforeRaise);
      if(cancel){
       const summary=await dialog.innerText();
       assert.match(summary,/Магический глаз/);
@@ -706,7 +725,7 @@ async function checkDraftSource(composition=null,scenario=''){
       await page.locator('#advance-class').tap();
       await dialog.locator('.advancement-class-card').first().waitFor();
       assert.match(await dialog.innerText(),/Волшебник\s+Текущий класс · 6\s*→\s*7/);
-      assert.equal(store.read().revision,start+1);
+      assert.equal(store.read().revision,beforeRaise);
       assert.equal(store.read().characterSheet.level,9);
       assert.deepEqual(store.read().characterSheet.counters,manualSlots);
       assert.deepEqual(store.read().spellbook.map(row=>row.catalogId),priorBook);
@@ -719,7 +738,7 @@ async function checkDraftSource(composition=null,scenario=''){
      await final.tap();
      if(retry)await repeat(raise,start+2);
      await dialog.waitFor({state:'hidden'});
-     assert.equal(store.read().revision,start+2);
+     assert.equal(store.read().revision,beforeRaise+1);
      if(!ready)await page.reload();
      await page.locator('#advance-class').waitFor();
      const heroName=page.locator('.play-hero-name').first();
@@ -826,7 +845,7 @@ async function checkDraftSource(composition=null,scenario=''){
      }
      assert.deepEqual(store.read().state.slots,priorSlots);
      assert.deepEqual(store.read().characterSheet.counters,[{id:'slot-four',name:'Ячейки 4 круга',current:0,max:2}]);
-     assert.deepEqual(writes,[...expected(confirm),...expected(raise),...(saveFeat?[raise,raise]:[])]);
+     assert.deepEqual(writes,[...expected(confirm),...(boundFourth?[binding]:[]),...expected(raise),...(saveFeat?[raise,raise]:[])]);
      for(const path of dropResponses){
       const bodies=attempts.get(path);
       assert.equal(bodies.length,2);
@@ -855,6 +874,14 @@ async function checkDraftSource(composition=null,scenario=''){
       await dialog.waitFor({state:'hidden'});
       assert.deepEqual(writes.slice(offset),['/api/spellbook']);
       await go('spells');
+      if(boundFourth){
+       await page.locator('#bind-sheet-magic').tap();
+       await dialog.locator('[name=slot]').selectOption({label:'Общие · 4 круг · связан'});
+       assert.match(await dialog.locator('[name=counter] option:checked').innerText(),/0\/2/);
+       await dialog.getByRole('button',{name:'Снять связь',exact:true}).tap();
+       await dialog.waitFor({state:'hidden'});
+       assert.deepEqual(store.read().characterSheet.counters,[{id:'slot-four',name:'Ячейки 4 круга',current:0,max:2}]);
+      }
       assert.equal(await page.locator('#bind-sheet-magic').count(),0);
       await page.route('http://127.0.0.1:4337/api/character-sheet',async route=>{
        const response=await route.fetch({headers:{...route.request().headers(),origin:'https://fixture.invalid'}});
@@ -877,10 +904,10 @@ async function checkDraftSource(composition=null,scenario=''){
       await dialog.locator('[name=slot]').selectOption({label:'Общие · 4 круг · связан'});
       assert.match(await dialog.locator('[name=counter] option:checked').innerText(),/1\/3/);
       assert.deepEqual(store.read().characterSheet.counters,[{id:'slot-four',name:'Ячейки 4 круга',current:1,max:3}]);
-      assert.deepEqual(writes.slice(offset),['/api/spellbook','/api/character-sheet','/api/class-advancement/multiclass-slot-binding']);
+      assert.deepEqual(writes.slice(offset),['/api/spellbook',...(boundFourth?[binding]:[]),'/api/character-sheet',binding]);
       assert.deepEqual(errors,[]);
      }
-     console.log(width,scenario,saveFeat?'wizard 6→7→8, total 11, feat and book OK':'wizard 6→7 and total 9→10 after reload OK');
+     console.log(width,scenario,boundFourth?'wizard 6→7, fourth slot linked at 0/2, unlinked, manually aligned and linked at 1/3 OK':saveFeat?'wizard 6→7→8, total 11, feat and book OK':'wizard 6→7 and total 9→10 after reload OK');
      continue;
     }
     await page.locator('#sheet-edit').tap();
@@ -933,6 +960,7 @@ async function checkDraftSource(composition=null,scenario=''){
 }
 try{
  const scenario=process.argv.find(arg=>arg.startsWith('--composition'));
+ if(process.argv.includes('--bound-fourth'))assert.equal(scenario,'--composition-ready');
  if(scenario){
   if(process.argv.includes('--keyboard'))assert.ok(['--composition','--composition-reversed'].includes(scenario));
   assert.ok(['--composition','--composition-retry','--composition-conflict','--composition-cancel','--composition-feat','--composition-first','--composition-reversed','--composition-readback','--composition-other-window','--composition-ready'].includes(scenario));
