@@ -298,13 +298,44 @@ async function checkDraftSource(composition=null,scenario=''){
       assert.match(text,/Ручные счётчики ячеек и их остатки сохранятся/);
      };
      const priorSlots=structuredClone(store.read().state.slots);
+     const priorBook=store.read().spellbook.map(row=>row.catalogId);
+     const additions=retry?['srd51:2014:spell:arcane-eye','srd51:2014:spell:banishment']:[];
      await dialog.getByRole('button',{name:/^Далее/}).tap();
      await checkCircles();
+     assert.equal(await dialog.locator('input[aria-label$="· 5 круг"]').count(),0);
+     if(retry){
+      const search=dialog.getByRole('searchbox',{name:'Найти заклинание'});
+      const spells=['Магический глаз','Изгнание'];
+      for(const spell of spells){
+       await search.fill(spell);
+       await dialog.getByRole('checkbox',{name:new RegExp(spell+'.*4 круг')}).check();
+      }
+      await search.fill('');
+      assert.match(await dialog.innerText(),/Выбрано 2 · обычно 2/);
+      await dialog.getByRole('button',{name:/Назад/}).tap();
+      await dialog.getByRole('button',{name:/^Далее/}).tap();
+      for(const spell of spells)assert.ok(await dialog.getByRole('checkbox',{name:new RegExp(spell+'.*4 круг')}).isChecked());
+     }
      await dialog.getByRole('button',{name:/^Далее/}).tap();
      await dialog.getByRole('checkbox',{name:/Остальные классовые эффекты/}).check();
      await dialog.getByRole('button',{name:'Проверить повышение'}).tap();
      const final=dialog.getByRole('button',{name:'Подтвердить повышение'});
      await final.waitFor();
+     const checkAction=()=>final.evaluate(button=>{
+      const rect=button.getBoundingClientRect();
+      const hit=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
+      return rect.top>=0&&rect.bottom<=innerHeight&&rect.height>=44&&button.contains(hit);
+     });
+     assert.ok(await checkAction(),'confirmation hidden when review opens');
+     if(retry){
+      await dialog.locator('#dialog-content').evaluate(node=>node.scrollTop=node.scrollHeight);
+      const top=(await final.locator('..').boundingBox()).y;
+      for(const name of ['Магический глаз','Изгнание']){
+       const spell=await dialog.getByText(new RegExp(name)).last().boundingBox();
+       assert.ok(spell.y>=0&&spell.y+spell.height<=top,'book entry covered by confirmation');
+      }
+      assert.ok(await checkAction(),'confirmation hidden at end of review');
+     }
      await checkCircles();
      assert.match(await dialog.innerText(),/Общий уровень:\s*9\s*→\s*10/);
      assert.equal(store.read().revision,start+1);
@@ -315,6 +346,9 @@ async function checkDraftSource(composition=null,scenario=''){
      await page.reload();
      await page.locator('#advance-class').waitFor();
      assert.match(await page.locator('.play-hero-name').first().innerText(),/Изобретатель 3 \/ Волшебник 7 · 10 уровень/);
+     const saved=store.read().spellbook;
+     assert.deepEqual(saved.map(row=>row.catalogId).sort(),[...priorBook,...additions].sort());
+     for(const id of additions)assert.equal(saved.find(row=>row.catalogId===id).status,'known');
      assert.deepEqual(store.read().state.slots,priorSlots);
      assert.deepEqual(store.read().characterSheet.counters,[{id:'slot-four',name:'Ячейки 4 круга',current:0,max:2}]);
      assert.deepEqual(writes,[...expected(confirm),...expected(raise)]);
