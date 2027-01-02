@@ -56,6 +56,25 @@ function slotMaximum({slots,pact},{pool,circle}) {
   pact?.circle===circle?pact.count:slots||pact?0:undefined;
 }
 
+// A level change may expose a new maximum before the player has accepted it.
+// Keep the original counter (including manual flags) untouched during preview.
+function resizedSlot(counter,maximum) {
+ if(!counter||!Number.isSafeInteger(maximum)||maximum<1||counter.current>counter.max||
+    counter.max-counter.current>maximum)return null;
+ return resizeManagedResource(counter,maximum);
+}
+
+function slotAdjustment(snapshot,graph,binding,maximum) {
+ const counter=snapshot.characterSheet?.counters.find(row=>row.id===binding.counterId);
+ if(counter&&counter.max===maximum&&counter.current<=maximum&&maximum>0)return null;
+ if(!counter||!maximum||conflictsWithRecordedCounter(snapshot.advancement,binding,graph)||
+    snapshot.advancement?.resources.some(row=>row.counterId===binding.counterId))return {mode:'manual'};
+ const next=resizedSlot(counter,maximum);
+ if(!next)return {mode:'manual'};
+ return {mode:'preserve-spent',spent:counter.max-counter.current,
+  before:{current:counter.current,maximum:counter.max},after:{current:next.current,maximum:next.max}};
+}
+
 // Reuse the same class pools and ownership checks as the cast and write paths.
 // Unlinking must remain possible when a later level changed the required maximum.
 export function slotBindingChoices(snapshot,graph) {
@@ -69,7 +88,9 @@ export function slotBindingChoices(snapshot,graph) {
   const counterIds=bound?[]:counters.filter(row=>row.max===maximum&&row.current<=maximum&&
    !bindings.some(item=>item.counterId===row.id)&&
    !conflictsWithRecordedCounter(snapshot.advancement,{pool,circle,counterId:row.id},graph)).map(row=>row.id);
-  if(bound||counterIds.length)choices.push({pool,circle,maximum,counterId:bound?.counterId??null,counterIds});
+  const adjustment=bound&&slotAdjustment(snapshot,graph,bound,maximum);
+  if(bound||counterIds.length)choices.push({pool,circle,maximum,counterId:bound?.counterId??null,counterIds,
+   ...(adjustment?{adjustment}:{})});
  }
  return choices;
 }
@@ -116,10 +137,11 @@ export function reconcileSlotCounter(snapshot,graph,request) {
  }
  const counter=snapshot.characterSheet.counters.find(row=>row.id===counterId);
  const maximum=slotMaximum(slotPoolRules(snapshot,graph),request);
- if(!Number.isSafeInteger(maximum)||maximum<1||counter.current>counter.max||counter.max-counter.current>maximum) {
+ const resized=resizedSlot(counter,maximum);
+ if(!resized) {
   throw new AppError(409,'Нельзя обновить максимум с сохранением уже потраченных ячеек. Укажи остаток вручную');
  }
- return {...counter,...resizeManagedResource(counter,maximum)};
+ return resized;
 }
 
 export function readSlotCounterReconciliation(db,request) {

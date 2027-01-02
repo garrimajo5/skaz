@@ -167,13 +167,23 @@ test('protected casts and rests use independent pools through the ordinary resou
     }})),{status:409});
     view.saveCharacterSheet(command(view,{characterId:active.characterId,sheet:{...credited.characterSheet,
       counters:credited.characterSheet.counters.map(row=>row.id==='shared-second'?{...row,current:2,max:3}:row)}}));
+    const quote=view.read().multiclassProfile.slotChoices.find(row=>row.counterId==='shared-second').adjustment;
+    assert.deepEqual(quote,{mode:'preserve-spent',spent:1,before:{current:2,maximum:3},after:{current:1,maximum:2}});
     const reconcile=bind({...bindings[0],preserveSpent:true});
+    const oldRevision={...reconcile,expectedRevision:credited.revision,mutationId:randomUUID()};
+    assert.equal((await request(operation,oldRevision)).status,409);
+    assert.equal(view.read().revision,reconcile.expectedRevision);
     assert.equal((await request(operation,reconcile,otherId)).status,409);
     const repaired=await request(operation,reconcile);
     assert.equal(repaired.status,200,await repaired.clone().text());
     assert.deepEqual((await repaired.json()).multiclassSlotBinding.balance,
       {before:{current:2,maximum:3},after:{current:1,maximum:2}});
     assert.deepEqual(view.read().characterSheet,credited.characterSheet);
+    const replay=await (await request(operation,reconcile)).json();
+    assert.equal(replay.replayed,true);
+    assert.deepEqual(replay.multiclassSlotBinding.balance,{before:quote.before,after:quote.after});
+    assert.equal(view.read().revision,reconcile.expectedRevision+1);
+    assert.equal(view.read().multiclassProfile.slotChoices.some(row=>row.adjustment),false);
   });
   for (const [spell, wantedPool] of [[wizard, 'pact'], [warlock, 'shared']]) {
     const before = view.read();

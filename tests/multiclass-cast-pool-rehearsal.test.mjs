@@ -2,7 +2,37 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { previewMulticlassCastSlots } from '../server/multiclass-cast-slots.mjs';
 
+import {slotBindingChoices,reconcileSlotCounter} from '../server/multiclass-slot-binding.mjs';
+
 const confirmed = (classId, level, subclassId) => ({classId, level, confirmed: 1, subclassId});
+test('a fourth circle linked before Wizard 7 preserves expenditure only with an explicit repair',()=>{
+  const binding={pool:'shared',circle:4,counterId:'slot-four'};
+  const graph={classes:[confirmed('artificer',3),confirmed('wizard',7)],slotBindings:[binding]};
+  const counter=Object.freeze({id:'slot-four',name:'Четвёртый круг',current:0,max:2,maximumOverridden:true});
+  const snapshot={characterSheet:{level:10,counters:[counter]}};
+  const adjustment=slotBindingChoices(snapshot,graph).find(row=>row.counterId===counter.id).adjustment;
+  assert.deepEqual(adjustment,{mode:'preserve-spent',spent:2,before:{current:0,maximum:2},after:{current:1,maximum:3}});
+  const updated=reconcileSlotCounter(snapshot,graph,{...binding,preserveSpent:true});
+  assert.deepEqual(updated,{...counter,current:1,max:3});
+  assert.equal(snapshot.characterSheet.counters[0],counter);
+  const repaired={characterSheet:{level:10,counters:[updated]}};
+  assert.equal(slotBindingChoices(repaired,graph).find(row=>row.counterId===counter.id).adjustment,undefined);
+});
+
+test('excess, impossible expenditure and obsolete pools retain manual review without a guessed balance',()=>{
+  const binding={pool:'shared',circle:4,counterId:'slot-four'};
+  const graph={classes:[confirmed('artificer',3),confirmed('wizard',7)],slotBindings:[binding]};
+  for(const [current,max] of [[3,2],[0,4],[4,3]]){
+    const snapshot={characterSheet:{level:10,counters:[{id:'slot-four',current,max}]}};
+    const row=slotBindingChoices(snapshot,graph).find(row=>row.counterId==='slot-four');
+    assert.deepEqual(row.adjustment,{mode:'manual'});
+    assert.throws(()=>reconcileSlotCounter(snapshot,graph,{...binding,preserveSpent:true}),{status:409});
+  }
+  const gone={...graph,slotBindings:[{...binding,pool:'pact'}]};
+  const sheet={characterSheet:{level:10,counters:[{id:'slot-four',current:0,max:2}]}};
+  assert.deepEqual(slotBindingChoices(sheet,gone).find(row=>row.counterId==='slot-four').adjustment,{mode:'manual'});
+});
+
 const both = [confirmed('wizard', 3), confirmed('warlock', 3)];
 const balances = {shared: [3, 1], pact: {circle: 2, count: 2}};
 const prepared = {classId: 'wizard', circle: 2, state: 'prepared'};

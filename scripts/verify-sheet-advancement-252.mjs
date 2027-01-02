@@ -605,6 +605,7 @@ async function checkDraftSource(composition=null,scenario=''){
      assert.deepEqual(errors,[]);
      assert.deepEqual(writes,expected(confirm));
      const boundFourth=ready&&process.argv.includes('--bound-fourth');
+     const preserveFourth=boundFourth&&!process.argv.includes('--manual-fourth');
      const binding='/api/class-advancement/multiclass-slot-binding';
      if(boundFourth){
       await page.keyboard.press('Escape');
@@ -739,6 +740,7 @@ async function checkDraftSource(composition=null,scenario=''){
      if(retry)await repeat(raise,start+2);
      await dialog.waitFor({state:'hidden'});
      assert.equal(store.read().revision,beforeRaise+1);
+     if(boundFourth)assert.match(await page.locator('#toast').innerText(),/Уровень 10 сохранён.*Магия → Сверить ячейки/);
      if(!ready)await page.reload();
      await page.locator('#advance-class').waitFor();
      const heroName=page.locator('.play-hero-name').first();
@@ -874,9 +876,41 @@ async function checkDraftSource(composition=null,scenario=''){
       await dialog.waitFor({state:'hidden'});
       assert.deepEqual(writes.slice(offset),['/api/spellbook']);
       await go('spells');
+      if(preserveFourth){
+       const trigger=page.locator('#bind-sheet-magic');
+       assert.equal(await trigger.innerText(),'Сверить ячейки · 1');
+       await trigger.tap();
+       assert.equal(await dialog.locator('[name=slot] option:checked').innerText(),'Общие · 4 круг · сверить');
+       assert.equal(await dialog.locator('#magic-binding-preview').innerText(),'Ячейки 0/2 → 1/3. Потрачено: 2. Связь сохранится.');
+       await page.keyboard.press('Escape');
+       await dialog.waitFor({state:'hidden'});
+       assert.deepEqual(writes.slice(offset),['/api/spellbook']);
+       assert.deepEqual(store.read().characterSheet.counters,[{id:'slot-four',name:'Ячейки 4 круга',current:0,max:2}]);
+       await trigger.press('Enter');
+       const beforeUpdate=store.read().revision;
+       if(process.argv.includes('--retry-fourth'))dropResponses.add(binding);
+       await dialog.getByRole('button',{name:'Обновить максимум',exact:true}).press('Enter');
+       if(dropResponses.has(binding)){
+        await dialog.getByText(/Закрой окно/).waitFor();
+        assert.equal(store.read().revision,beforeUpdate+1);
+        await page.keyboard.press('Escape');
+        await page.reload();
+        await page.locator('#session-menu-trigger:visible').press('Enter');
+        const [response]=await Promise.all([page.waitForResponse('**'+binding),page.locator('#sync-retry:visible').press('Enter')]);
+        assert.equal((await response.json()).replayed,true);
+        const bodies=attempts.get(binding);
+        assert.equal(bodies.length,2);
+        assert.deepEqual(bodies[1],bodies[0]);
+        await page.locator('#sync-retry:visible').waitFor({state:'hidden'});
+        await page.keyboard.press('Escape');
+       }
+       await dialog.waitFor({state:'hidden'});
+       assert.equal(store.read().revision,beforeUpdate+1);
+       assert.equal(await trigger.innerText(),'Связи ячеек');
+      }else{
       if(boundFourth){
        await page.locator('#bind-sheet-magic').tap();
-       await dialog.locator('[name=slot]').selectOption({label:'Общие · 4 круг · связан'});
+       await dialog.locator('[name=slot]').selectOption({label:'Общие · 4 круг · сверить'});
        assert.match(await dialog.locator('[name=counter] option:checked').innerText(),/0\/2/);
        await dialog.getByRole('button',{name:'Снять связь',exact:true}).tap();
        await dialog.waitFor({state:'hidden'});
@@ -899,15 +933,16 @@ async function checkDraftSource(composition=null,scenario=''){
       await dialog.locator('[name=counter]').selectOption('slot-four');
       await dialog.getByRole('button',{name:'Связать',exact:true}).tap();
       await dialog.waitFor({state:'hidden'});
+      }
       await page.reload();
       await page.locator('#bind-sheet-magic').tap();
       await dialog.locator('[name=slot]').selectOption({label:'Общие · 4 круг · связан'});
       assert.match(await dialog.locator('[name=counter] option:checked').innerText(),/1\/3/);
       assert.deepEqual(store.read().characterSheet.counters,[{id:'slot-four',name:'Ячейки 4 круга',current:1,max:3}]);
-      assert.deepEqual(writes.slice(offset),['/api/spellbook',...(boundFourth?[binding]:[]),'/api/character-sheet',binding]);
+      assert.deepEqual(writes.slice(offset),preserveFourth?['/api/spellbook',binding,...(dropResponses.has(binding)?[binding]:[])]:['/api/spellbook',...(boundFourth?[binding]:[]),'/api/character-sheet',binding]);
       assert.deepEqual(errors,[]);
      }
-     console.log(width,scenario,boundFourth?'wizard 6→7, fourth slot linked at 0/2, unlinked, manually aligned and linked at 1/3 OK':saveFeat?'wizard 6→7→8, total 11, feat and book OK':'wizard 6→7 and total 9→10 after reload OK');
+     console.log(width,scenario,preserveFourth?'wizard 6→7, fourth slot 0/2 → 1/3 without unlink OK':boundFourth?'wizard 6→7, fourth slot linked at 0/2, unlinked, manually aligned and linked at 1/3 OK':saveFeat?'wizard 6→7→8, total 11, feat and book OK':'wizard 6→7 and total 9→10 after reload OK');
      continue;
     }
     await page.locator('#sheet-edit').tap();
