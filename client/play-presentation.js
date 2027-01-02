@@ -532,6 +532,7 @@ const SkazPlayPresentation = (() => {
    * @param {{source?: {dc?:number|null, attack?:number|null}|null,
    *   plan:{mode:string,notice?:string|null},sourceWarnings?:string[],sourceWarningAccepted?:boolean}} result
    * @param {boolean} hasCosts
+   * @param {{level:number}} [selectedCost]
    */
   function sourcePreview({source,plan,sourceWarnings,sourceWarningAccepted},hasCosts,selectedCost){
     const info=[];
