@@ -456,7 +456,7 @@ async function checkDraftSource(composition=null,scenario=''){
      else await wizardLevel.focus();
      const limit=keyboard?await setKeyboard(true):height;
      const beforeInput=await wizardLevel.boundingBox(),beforeSave=await save.boundingBox();
-     if(doubleTap){
+     if(doubleTap||keyboard){
       await page.keyboard.press('Control+a');
       await page.keyboard.press('Backspace');
       assert.equal(await wizardLevel.inputValue(),'');
@@ -995,9 +995,12 @@ async function checkDraftSource(composition=null,scenario=''){
 }
 try{
  const scenario=process.argv.find(arg=>arg.startsWith('--composition'));
+ const fourthVariants=['--manual-fourth','--retry-fourth'].filter(flag=>process.argv.includes(flag));
+ assert.ok(fourthVariants.length<=1,'Choose either manual correction or retry');
+ if(fourthVariants.length)assert.ok(process.argv.includes('--bound-fourth'),'These variants require --bound-fourth');
  if(process.argv.includes('--bound-fourth'))assert.equal(scenario,'--composition-ready');
  if(scenario){
-  if(process.argv.includes('--keyboard'))assert.ok(['--composition','--composition-reversed'].includes(scenario));
+  if(process.argv.includes('--keyboard'))assert.ok(['--composition','--composition-reversed','--composition-ready'].includes(scenario));
   assert.ok(['--composition','--composition-retry','--composition-conflict','--composition-cancel','--composition-feat','--composition-first','--composition-reversed','--composition-readback','--composition-other-window','--composition-ready'].includes(scenario));
   for(const size of [[820,1180,'polar'],[412,915,'polar']])await checkDraftSource(size,scenario);
  }else await checkAll();
