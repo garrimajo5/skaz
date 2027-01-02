@@ -953,6 +953,35 @@ async function checkDraftSource(composition=null,scenario=''){
       const card=el.nextElementSibling,r=card.getBoundingClientRect();
       return el===document.activeElement&&card.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
      }),'selected Wizard in focus and visible');
+     if(process.argv.includes('--class-arrows')){
+      const radios=dialog.getByRole('radio');
+      const count=await radios.count();
+      assert.equal(count,13);
+      const seen=new Set(),clipped=[];
+      for(let i=0;i<count;i++){
+       await page.keyboard.press('ArrowDown');
+       const selected=dialog.getByRole('radio',{checked:true});
+       const result=await selected.evaluate(async input=>{
+        await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+        const card=input.nextElementSibling;
+        const r=card.getBoundingClientRect();
+        const visible=[r.top+1,r.bottom-1].every(y=>card.contains(document.elementFromPoint(r.left+r.width/2,y)));
+        return {name:input.getAttribute('aria-label').split(' · ')[0],focused:document.activeElement===input,visible};
+       });
+       assert.ok(result.focused);
+       seen.add(result.name);
+       if(!result.visible){
+        if(!clipped.length&&process.env.SKAZ_COMPOSITION_SHOTS)await page.screenshot({path:resolve(process.env.SKAZ_COMPOSITION_SHOTS,'clip-'+width+'.png')});
+        clipped.push(result.name);
+       }
+      }
+      assert.equal(seen.size,count);
+      assert.deepEqual(clipped,[]);
+      assert.ok(await chosen.isChecked());
+      assert.deepEqual(writes,[confirm]);
+      assert.deepEqual(errors,[]);
+      console.log(width,'all 13 class choices visible via arrow keys');
+     }
      const proceed=dialog.getByRole('button',{name:/^Далее/});
      if(keyboard&&ready){
       await page.keyboard.press('Tab');
@@ -1436,6 +1465,7 @@ try{
  if(process.argv.includes('--transfer-fourth'))assert.ok(process.argv.includes('--bound-fourth')&&!process.argv.includes('--manual-fourth'));
  if(fourthVariants.length)assert.ok(process.argv.includes('--bound-fourth'),'These variants require --bound-fourth');
  if(process.argv.includes('--bound-fourth'))assert.equal(scenario,'--composition-ready');
+ if(process.argv.includes('--class-arrows'))assert.ok(scenario==='--composition-ready'&&process.argv.includes('--keyboard'));
  if(process.argv.includes('--final-conflict')){
   assert.equal(scenario,'--composition-ready');
   assert.ok(!process.argv.includes('--bound-fourth'));
