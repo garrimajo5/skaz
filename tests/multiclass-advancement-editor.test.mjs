@@ -936,7 +936,8 @@ for(const initial of ['fixed','manual','edited'])test('after a conflict HP defau
  const q=editorFixture(),writes=[];
  let reads=0;
  const info={...entryShape,multiclass:{...entryShape.multiclass,hp:12,maxHp:30}};
- q.mount(q.root,{info,transport:{
+ let stale=false;
+ q.mount(q.root,{info,onSheetStale(){stale=true;},transport:{
   async multiclassPlan(){
    if(++reads===2)throw Object.assign(Error('Лист обновлён'),{status:409});
    return {plan};
@@ -963,7 +964,9 @@ for(const initial of ['fixed','manual','edited'])test('after a conflict HP defau
   assert.equal(input.value,'30');
   if(initial==='edited'){input.value='45';input.emit('input');}
  }
+ assert.equal(stale,false);
  await review();
+ assert.equal(stale,true,'closing before refresh must also reload the sheet');
  await q.button('Обновить план').onclick();
  if(initial==='fixed')chooseManual();
  const expected=initial==='edited'?45:40;
@@ -2319,7 +2322,7 @@ for(const [fighter,wizard] of [[3,6],[3,7],[4,5]])test('composition reread keeps
  q.mount(q.root,{info,transport:{
   async sendMulticlass(body){writes.push(JSON.parse(body));return {};},
   async classes(){return {...info,level:fighter+wizard,multiclass:{...info.multiclass,revision:3,rows}};}
- },onAccepted(){},onLevelsChanged(){refresh++;},onStep(){},isCurrent:()=>true});
+ },onAccepted(){},onSheetStale(){refresh++;},onStep(){},isCurrent:()=>true});
  const level=walk(q.root).filter(node=>node.getAttribute('aria-label')==='Уровень')[1];
  level.value='7';level.emit('input');
  q.button('Волшебник 6\u00a0→\u00a07').onclick();
@@ -2342,7 +2345,7 @@ for(const level of [2,3])test('legacy link compares the original class before ca
  q.mount(q.root,{info,preferredEntry:'wizard',transport:{
   async sendMulticlass(body,kind){writes.push([kind,JSON.parse(body)]);return {};},
   async classes(){return {...info,level,multiclass:{...info.multiclass,revision:3,canRaise:false,rows}};}
- },onAccepted(){},onSingle(){},onLevelsChanged(){refresh++;},onStep(){},isCurrent:()=>true});
+ },onAccepted(){},onSingle(){},onSheetStale(){refresh++;},onStep(){},isCurrent:()=>true});
  const link=q.button('Подтвердить текущий класс');
  const sent=link.onclick();
  assert.equal(link.getAttribute('aria-disabled'),'true');

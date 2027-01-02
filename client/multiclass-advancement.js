@@ -233,7 +233,7 @@ const SkazMulticlassAdvancement=(()=>{
   marker.setAttribute('aria-hidden','true');
   return radio;
  }
- function mount(root,{info,preferredEntry=null,draftNotice=null,transport,onStep,onManual,onSingle,onAccepted,onPlanError,onLevelsChanged=()=>{},onWriteSettled=()=>{},onStepFocus=()=>{},focusInitialStep=true,isCurrent}){
+ function mount(root,{info,preferredEntry=null,draftNotice=null,transport,onStep,onManual,onSingle,onAccepted,onPlanError,onSheetStale=()=>{},onWriteSettled=()=>{},onStepFocus=()=>{},focusInitialStep=true,isCurrent}){
   const wizardViewport=root.closest('#dialog-content');
   let current=info,step=null,closed=false,busy=false,pending=null,unconfirmed=false;
   let target=null,plan=null,draft=null,checked=null,reviewedSelection=null,clearPlanError=null,recoveryNote=null;
@@ -1603,6 +1603,8 @@ const SkazMulticlassAdvancement=(()=>{
     report(error.message);
     return;
    }
+   // Even unchanged class levels can hide a newer sheet (e.g. HP in another tab).
+   if(error.status===409)onSheetStale();
    const uncertain=unconfirmed;
    const priorChoices=checked?selectedSpellGroups(checked.plan.spellChoices,checked.payload).flatMap(group=>group.names):[];
    checked=null;
@@ -1687,7 +1689,7 @@ const SkazMulticlassAdvancement=(()=>{
    const originChanged=confirmedRows&&!changedPlan&&rows.length&&savedFirst!==firstClassId;
    let update=null;
    if(changedPlan||changed||requiresLevelReview||originChanged){
-    onLevelsChanged();
+    onSheetStale();
     const chosen=choice&&rows.find(row=>row.classId===choice);
     const detail=Number.isInteger(chosen?.level)?name(chosen.classId)+' · текущий уровень '+chosen.level+'. ':'';
     const originNotice=originChanged?'Первый класс в листе — '+(savedFirst?name(savedFirst):'не указан')+
