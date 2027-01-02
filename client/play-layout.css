@@ -114,6 +114,10 @@ body[data-workspace-shell="shared"] .shell main {
   .play-heading .workspace-return-action { padding-inline:5px; }
 }
 
+.play-actor-measure { height:0; overflow:hidden; visibility:hidden; }
+.play-screen[data-has-summons] .play-actor-strip > .play-hero-band {
+  min-block-size: max(var(--play-actor-floor, 0px), var(--play-band-minimum, 0px));
+}
 .play-hero-band {
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) auto auto minmax(0, 1.5fr) auto;
@@ -177,7 +181,7 @@ body[data-workspace-shell="shared"] .shell main {
   font: inherit;
   text-align: end;
 }
-.play-screen[data-play-summon-id] .play-actor-strip > .play-hero-band .play-hp-current + span {
+.play-screen .play-hero-band[data-summon-band] .play-hp-current + span {
   display: inline-block;
   white-space: pre;
   min-inline-size: calc(var(--play-summon-digits) + 2ch);
@@ -1406,11 +1410,11 @@ body[data-page="hero"] > #toast.show[data-number-error] > span { max-block-size:
   .play-effects { flex: 1 0 min(100%, 14ch); }
   .play-hero-name strong { white-space: normal; }
   /* The roster exposes the full name. Keep the hit target steady between summons. */
-  .play-screen[data-play-summon-id] .play-actor-strip > .play-hero-band .play-hero-name {
+  .play-screen .play-hero-band[data-summon-band] .play-hero-name {
     min-inline-size: 0;
     overflow-wrap: anywhere;
   }
-  .play-screen[data-play-summon-id] .play-actor-strip > .play-hero-band .play-hero-name strong {
+  .play-screen .play-hero-band[data-summon-band] .play-hero-name strong {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -1419,7 +1423,7 @@ body[data-page="hero"] > #toast.show[data-number-error] > span { max-block-size:
     block-size: 3em;
   }
   @supports (block-size: 2lh) {
-    .play-screen[data-play-summon-id] .play-actor-strip > .play-hero-band .play-hero-name strong {
+    .play-screen .play-hero-band[data-summon-band] .play-hero-name strong {
       line-height: 1.5;
       block-size: 2lh;
     }
@@ -2487,10 +2491,6 @@ body[data-page="play"] .play-row .skaz-art:not(.skaz-art-loaded) .skaz-art-fallb
 }
 
 @media (min-width:1000px) and (min-height:600px) and (orientation:landscape) {
-  .play-actor-measure { height:0; overflow:hidden; visibility:hidden; }
-  .play-screen[data-play-summon-id] .play-actor-strip > .play-hero-band {
-    min-block-size: max(var(--play-actor-floor, 0px), var(--play-band-minimum, 0px));
-  }
   /* Keep the opener in the middle slot before the first summon and after
      the last. The next arrow must not take over its original hit area. */
   .play-screen:not([data-has-summons]) .play-actions #play-summons {

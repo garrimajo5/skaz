@@ -617,6 +617,22 @@ const SkazPlay = (()=>{
    historyAvailable:SkazStorage.historyAvailable(),
   };
  }
+ function peakHits(member){return Math.max(member.hp,member.maxHp);}
+ function highestHpMember(current){
+  return current.summons.reduce((best,member)=>!best||peakHits(member)>peakHits(best)?member:best,null);
+ }
+ function summonView(current,summon,peak=summon&&peakHits(highestHpMember(current))){
+  return summon&&{
+   id:summon.id,name:summon.name,number:summonNumber(current,summon),hp:summon.hp,maxHp:summon.maxHp,
+   rosterPeak:peak,
+   hasStatBlock:Boolean(summon.entry),armorClass:summon.entry?.monster.armorClass
+  };
+ }
+ function reserveActorHeight(screen,actionsFirst){
+  const current=battleState();
+  const largest=actionsFirst?null:highestHpMember(current);
+  SkazPlayPresentation.reserveActorHeight(screen,actorView(),largest&&summonView(current,largest,peakHits(largest)));
+ }
  function view(reload=false){
   const checksOpen=owner===SkazStorage.contextKey()&&
    Boolean(document.querySelector?.('.play-character-checks[open]:not([hidden])'));
@@ -636,11 +652,7 @@ const SkazPlay = (()=>{
    checks:SkazCharacterSheet.abilityRow(stats,sheet),
    magicStats:SkazCharacterSheet.spellTiles(stats,sheet),
    content:summon?'':content(actor.level),
-   battle:{round:currentBattle.round,turnCounts:selectedTurn(currentBattle).remaining,summonCount:currentBattle.summons.length,summon:summon&&{
-    id:summon.id,name:summon.name,number:summonNumber(currentBattle,summon),hp:summon.hp,maxHp:summon.maxHp,
-    rosterPeak:Math.max(...currentBattle.summons.map(member=>Math.max(member.hp,member.maxHp))),
-    hasStatBlock:Boolean(summon.entry),armorClass:summon.entry?.monster.armorClass
-   }},
+   battle:{round:currentBattle.round,turnCounts:selectedTurn(currentBattle).remaining,summonCount:currentBattle.summons.length,summon:summonView(currentBattle,summon)},
   });
  }
  const castingGroup=SkazCasting.castingGroup;
@@ -1444,5 +1456,5 @@ const SkazPlay = (()=>{
   }
   if(b.dataset.playSpend){const item=items.find(x=>x.catalogId===b.dataset.playSpend);if(!item)return;try{await SkazStorage.spendInventoryOne(item,key);}catch(error){toast(error.message);}}
  });
- return {updateSelectionNotice,actorIdentity,actorView,view,manageSummons,revealSummonSources,returnToCasting,canSummonEntry,addCatalogSummon,summonActive:()=>Boolean(activeSummon()),updateResources,mode,remember,castingGroup,inSpellScope,spellSummary,focusSelector,captureFocus,restoreFocus,captureResourceScroll,restoreResourceScroll,captureSpellScopeScroll,restoreSpellScopeScroll,revealSpellScopeAfterResize,findSpell};
+ return {updateSelectionNotice,actorIdentity,actorView,reserveActorHeight,view,manageSummons,revealSummonSources,returnToCasting,canSummonEntry,addCatalogSummon,summonActive:()=>Boolean(activeSummon()),updateResources,mode,remember,castingGroup,inSpellScope,spellSummary,focusSelector,captureFocus,restoreFocus,captureResourceScroll,restoreResourceScroll,captureSpellScopeScroll,restoreSpellScopeScroll,revealSpellScopeAfterResize,findSpell};
 })();

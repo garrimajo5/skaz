@@ -102,6 +102,35 @@ async function rosterTargets(page,manager,frame,previous){
  return targets;
 }
 
+// Compare document positions even when a short landscape window scrolls
+// to the arrows. The roster and its turn balances stay unchanged.
+async function checkCompactTurnPositions(page,l,id,tap,frame,first,second){
+ const viewport=page.viewportSize();
+ const positions=()=>page.evaluate(()=>{
+  if(document.querySelector('.play-actor-measure'))throw Error('actor measurement remained in the sheet');
+  return ['attack','action','bonus','reaction'].map(kind=>{
+   const rect=document.querySelector('#play-turn-'+kind).getBoundingClientRect();
+   return [Math.round(rect.left+scrollX),Math.round(rect.top+scrollY)];
+  });
+ });
+ for(const [width,height] of [[320,568],[568,320],[744,1133],[820,1180]]){
+  await page.setViewportSize({width,height});await frame(page);
+  const expected=await positions();
+  for(const target of [null,first,second]){
+   await tap(l('#play-actor-next'));
+   assert.equal(await id(),target);
+   assert.deepEqual(await positions(),expected,'turn buttons moved at '+width);
+  }
+  await tap(l('#play-actor-next'));
+  assert.equal(await id(),null);
+  await page.setViewportSize({width:1180,height:820});await frame(page);
+  assert.equal(await l('.play-screen').evaluate(el=>el.style.getPropertyValue('--play-actor-floor')),'');
+  await tap(l('#play-actor-prev'));
+  assert.equal(await id(),second);
+ }
+ await page.setViewportSize(viewport);await frame(page);
+}
+
 export async function checkTurnIdentity({page,l,manager,list,id,tap,add},dir,frame){
  const kinds=['attack','action','bonus','reaction'];
  const counts=async expected=>{
@@ -139,6 +168,7 @@ export async function checkTurnIdentity({page,l,manager,list,id,tap,add},dir,fra
  await set(firstTurn,[9,9,9,9],'Призыв Страж');
  const second=await add(2,'Страж');
  assert.ok(first&&second&&first!==second,'two distinct summon IDs');
+ await checkCompactTurnPositions(page,l,id,tap,frame,first,second);
  await editor('reaction','Призыв №2 · Страж');
  await page.screenshot({path:join(dir,'second.png')});
  await page.keyboard.press('Escape');await frame(page);
