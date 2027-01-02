@@ -949,7 +949,11 @@ test('switching hit point methods keeps independent inputs and commits only the 
   input.value=value;input.emit('input');
  };
  assert.match(help().textContent,/Фиксированная прибавка: \+7/);
+ const preview=()=>walk(q.root).find(node=>node.className==='advancement-hit-preview');
+ assert.match(preview().textContent,/12 → 19\. Текущие: 8/);
  change('roll');
+ assert.ok(preview().hidden);
+ assert.equal(preview().textContent,'');
  assert.match(help().textContent,/без модификаторов/);
  fill('Результат броска','9');
  next();
@@ -958,8 +962,15 @@ test('switching hit point methods keeps independent inputs and commits only the 
  assert.equal(field('Новый максимум').value,'12');
  assert.match(help().textContent,/12/);
  assert.doesNotMatch(help().textContent,/\+7/);
+ for(const invalid of ['','0','7','24.5','1000']){
+  fill('Новый максимум',invalid);
+  assert.ok(preview().hidden);
+  assert.equal(preview().textContent,'');
+ }
  fill('Новый максимум','24');
+ assert.match(preview().textContent,/12 → 24\. Текущие: 8/);
  change('fixed');
+ assert.match(preview().textContent,/12 → 19\. Текущие: 8/);
  assert.equal(field('Новый максимум'),undefined);
  change('roll');
  assert.equal(field('Результат броска').value,'9');

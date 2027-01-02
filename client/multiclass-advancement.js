@@ -154,6 +154,14 @@ const SkazMulticlassAdvancement=(()=>{
   return {increases,invalid,bounded:!invalid,total:values.reduce((sum,value)=>sum+value,0)};
  }
  const sourceIdentity=({catalogId,sourceKey})=>JSON.stringify([catalogId,sourceKey]);
+ function hitPointForecast(sheet,plan,choice){
+  const before=sheet.maxHp;
+  const after=choice.kind==='manual'?choice.maximum:before+plan.hitPoints.maximumDelta;
+  return {before,after,current:sheet.hp};
+ }
+ function hitPointSummary({before,after,current}){
+  return 'Максимум хитов: '+before+' → '+after+'. Текущие: '+current+'.';
+ }
  const manualHitPoints=plan=>['constitution-unconfirmed','character-at-maximum'].includes(plan.reason);
  const retryableRead=error=>!error.status||error.status>=500||error.status===429;
  function suggestClassRows({level,multiclass}){
@@ -873,8 +881,26 @@ const SkazMulticlassAdvancement=(()=>{
    hpProblem.id='advancement-hit-points-problem';
    hpProblem.className='advancement-action-error';
    hpProblem.setAttribute('role','alert');
+   const preview=el(hp,'p');
+   preview.className='advancement-hit-preview';
+   preview.setAttribute('role','status');
    let hpInput;
+   function updateHitPreview(){
+    // The server resolves rolls and subsequent Constitution changes at review.
+    let summary='';
+    if(draft.hpKind!=='roll'&&(draft.hpKind==='manual'||plan.hitPoints)){
+     let choice;
+     try{choice=readHitPoints();}catch{ /* Invalid input has no preview. */ }
+     if(choice){
+      const forecast=hitPointForecast(current.multiclass,plan,choice);
+      if(forecast.after<=maximumHitPoints)summary='Предварительно. '+hitPointSummary(forecast);
+     }
+    }
+    preview.hidden=!summary;
+    preview.textContent=summary;
+   }
    function showHitPointMethod(){
+    updateHitPreview();
     valueField.replaceChildren();
     hpProblem.hidden=true;
     hpProblem.textContent='';
@@ -890,6 +916,7 @@ const SkazMulticlassAdvancement=(()=>{
      'Введи итоговое значение. Сейчас максимум — '+current.multiclass.maxHp+'.';
     hpInput=field(valueField,roll?'Результат броска':'Новый максимум','number',hitPointValue(),value=>{
      draft.hitValues[kind]=value;
+     updateHitPreview();
      if(hpProblem.hidden)return;
      hpInput.removeAttribute('aria-invalid');
      hpInput.setAttribute('aria-describedby',hpHelp.id);
@@ -1314,7 +1341,7 @@ const SkazMulticlassAdvancement=(()=>{
     if(reply.plan.mode!=='review'&&!(hp.kind==='manual'&&manualHitPoints(reply.plan))){
      showProblem(hint(reply.plan.reason));return;
     }
-    if(hp.kind!=='manual'&&current.multiclass.maxHp+reply.plan.hitPoints.maximumDelta>maximumHitPoints){
+    if(hp.kind!=='manual'&&hitPointForecast(current.multiclass,reply.plan,hp).after>maximumHitPoints){
      render('changes',origin);
      const message='Расчётный максимум выше '+maximumHitPoints+'. Укажи итоговый максимум вручную.';
      if(ownsFocus())reportError(message);else report(message);
@@ -1358,8 +1385,7 @@ const SkazMulticlassAdvancement=(()=>{
    const level=next.classLevel?.after??(target.kind==='enter'?1:(selectedRow?.level??0)+1);
    if(level)el(body,'p',name(next.classId??target.classId??selectedRow?.classId)+' · '+(level-1)+' → '+level);
    el(body,'p','Общий уровень: '+current.level+' → '+(current.level+1)+'.');
-   const max=payload.hitPoints.kind==='manual'?payload.hitPoints.maximum:current.multiclass.maxHp+next.hitPoints.maximumDelta;
-   el(body,'p','Максимум хитов: '+current.multiclass.maxHp+' → '+max+'. Текущие: '+current.multiclass.hp+'.');
+   el(body,'p',hitPointSummary(hitPointForecast(current.multiclass,next,payload.hitPoints)));
    if(payload.hitPoints.kind==='manual'){
     el(body,'p','Максимум задан вручную. Прибавки за уровень и Телосложение отдельно не начисляются.');
    }else if(payload.hitPoints.kind==='roll'){
