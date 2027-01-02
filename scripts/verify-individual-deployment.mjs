@@ -1,6 +1,7 @@
 import {readFile,realpath} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
+import {parseMulticlassTransfer} from '../server/multiclass-transfer.mjs';
 import {classList} from '../server/class-progression.mjs';
 import {deploymentOrigin} from './verify-deployment.mjs';
 import {isReviewedCatalogEntry, validateCatalog} from '../server/catalog.mjs';
@@ -27,6 +28,19 @@ export async function verifyReviewedCatalogDelivery(bundle,readJson){
 
 // Only login/logout mutate session metadata. Never writes game data or prints
 // a response body, identity, cookie or credential. Redirects are never followed.
+function verifyClassTransfer(bundle,profile){
+ let graph;
+ try{({graph}=parseMulticlassTransfer(bundle));}
+ catch{throw new Error('Не подтверждён перенос истории мультикласса');}
+ const rows=profile.classes;
+ if(!Array.isArray(rows)||!rows.length||rows.length!==graph.classes.length||
+  !graph.classes.every(saved=>rows.some(row=>row.key===saved.key&&row.classId===saved.classId&&
+   row.level===saved.level&&row.confirmed===saved.confirmed))||
+  (graph.firstClassKey??null)!==(profile.firstClassKey??null))
+  throw new Error('Не совпадает состав классов при переносе');
+ return graph;
+}
+
 export function deploymentMode(flag){
  if(flag===undefined)return {classAdvancement:false,multiclass:false};
  if(flag==='--advancement')return {classAdvancement:true,multiclass:false};
@@ -48,7 +62,8 @@ export async function verifyIndividualDeployment({origin,outerLogin,account,mini
  }
  async function status(route,options,expected){const r=await request(route,options);await r.body?.cancel();if(r.status!==expected)throw new Error('Не подтверждена защита или готовность сервера');}
  async function json(route,options){const r=await request(route,options);if(r.status!==200){await r.body?.cancel();throw new Error('Личный API не подтвердил готовность');}try{return await r.json();}catch{throw new Error('Некорректный ответ личного API');}}
- for(const route of ['/','/api/workspace',exportRoute])await status(route,{outer:false},401);
+ const structuredRoute='/api/export/game-multiclass';
+ for(const route of ['/','/api/workspace',exportRoute,...(multiclass?[structuredRoute]:[])])await status(route,{outer:false},401);
  await status('/api/workspace',{},401);
  const form=await request('/');if(form.status!==200||!(await form.text()).includes('login-form'))throw new Error('Нет индивидуальной формы входа');
  const signed=await request('/api/auth/login',{method:'POST',originHeader:origin,body:{login:account.login,password:account.password}});
@@ -61,14 +76,31 @@ export async function verifyIndividualDeployment({origin,outerLogin,account,mini
   let result;try{result=await signed.json();}catch{throw new Error('Некорректное подтверждение входа');}if(result.signedIn!==true||Object.hasOwn(result,'token'))throw new Error('Неверное подтверждение входа');
   const page=await request('/',{personal:true});const html=await page.text();identity=html.match(/<body\b[^>]*\bdata-user-id="([a-zA-Z0-9-]{8,80})"/)?.[1];if(page.status!==200||!identity)throw new Error('Сервер не подтвердил личность');
   const health=await json('/api/health',{personal:true});if(health.status!=='ok'||health.mode!=='individual'||health.storage!=='sqlite')throw new Error('Неверный режим сервера');
-  const game=await json('/api/workspace',{personal:true}),file=await json(exportRoute,{personal:true});
-  if(game.permissions?.mode!=='individual'||file.schemaVersion!==exportVersion||file.source?.revision!==game.revision||!isDeepStrictEqual(file.state,game.state)||!isDeepStrictEqual(file.source?.context,game.context))throw new Error('Не подтверждена сохранность экспорта');
+  const game=await json('/api/workspace',{personal:true});
+  // Select the transfer by the stored profile. Never retry a rejected export with a lower version.
+  const structured=multiclass&&game.multiclassProfile!=null;
+  const bundle=await json(structured?structuredRoute:exportRoute,{personal:true});
+  const graph=structured?verifyClassTransfer(bundle,game.multiclassProfile):null;
+  const file=structured?bundle.game:bundle;
+  if(structured?![16,17].includes(file.schemaVersion):file.schemaVersion!==exportVersion)
+   throw new Error('Не подтверждена сохранность экспорта');
+  if(multiclass){
+   const biography=game.characterBiography;
+   if(!biography||typeof biography!=='object'||Array.isArray(biography)||
+    (file.schemaVersion===17?!isDeepStrictEqual(file.characterBiography,biography):Object.keys(biography).length>0))
+    throw new Error('Не подтверждён перенос текстовых блоков героя');
+  }
+  if(game.permissions?.mode!=='individual'||file.source?.revision!==game.revision||!isDeepStrictEqual(file.state,game.state)||!isDeepStrictEqual(file.source?.context,game.context))throw new Error('Не подтверждена сохранность экспорта');
   if(classAdvancement){
-   if(!html.includes('data-class-advancement="enabled"')||!Object.hasOwn(game,'advancement')||!Object.hasOwn(file,'advancement')||!isDeepStrictEqual(game.advancement,file.advancement))throw new Error('Не подтверждён перенос происхождения повышения');
+   if(!html.includes('data-class-advancement="enabled"')||!Object.hasOwn(game,'advancement')||!Object.hasOwn(file,'advancement')||!isDeepStrictEqual(game.advancement,graph?.legacyLedger??file.advancement))throw new Error('Не подтверждён перенос происхождения повышения');
    const classes=await json('/api/class-advancement/classes',{personal:true});
    if(!Array.isArray(classes.classes)||classes.classes.length!==12||classes.classId!==(game.advancement?.classId??null))throw new Error('Не подтверждён доступ к повышению');
    if(multiclass){
     const profile=classes.multiclass;
+    const rows=game.multiclassProfile?.classes??[];
+    if(!Array.isArray(profile?.rows)||profile.rows.length!==rows.length||
+     !rows.every(row=>profile.rows.some(c=>c.key===row.key&&isDeepStrictEqual(row,c))))
+     throw new Error('Не совпадают уровни для мультикласса');
     const base=classList().map(c=>c.slug);
     const matches=(list,expected)=>Array.isArray(list)&&list.length===expected.length&&
      expected.every(slug=>list.some(c=>c?.slug===slug));
@@ -80,7 +112,7 @@ export async function verifyIndividualDeployment({origin,outerLogin,account,mini
   const coverage=await json('/api/catalog/coverage',{personal:true});if(!Number.isSafeInteger(coverage.total)||coverage.total<minimumCatalogCount)throw new Error('Недостаточный охват личного каталога');
   const reviewed=reviewedCatalog===undefined?undefined:await verifyReviewedCatalogDelivery(reviewedCatalog,route=>json(route,{personal:true}));
   await status('/api/health',{personal:true,originHeader:'https://skaz-check.invalid'},403);
-  return {catalogTotal:coverage.total,...(reviewed?{reviewed}:{}),checks:['HTTPS и общий вход защищают страницы и API','Общего пароля недостаточно для личного листа','Индивидуальный вход и защищённая cookie подтверждены',`Личный режим, экспорт v${exportVersion} и каталог проверены`,'Чужой Origin отклонён','Проверочный сеанс отозван после проверки']};
+  return {catalogTotal:coverage.total,...(reviewed?{reviewed}:{}),checks:['HTTPS и общий вход защищают страницы и API','Общего пароля недостаточно для личного листа','Индивидуальный вход и защищённая cookie подтверждены',`Личный режим, экспорт v${file.schemaVersion} и каталог проверены`,'Чужой Origin отклонён','Проверочный сеанс отозван после проверки']};
  }finally{
   if(cookie){
    // Without a pinned identity, first obtain it only from authenticated HTML.

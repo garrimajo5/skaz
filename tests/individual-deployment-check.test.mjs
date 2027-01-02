@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {randomUUID} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {openStore} from '../server/store.mjs';
@@ -156,3 +157,34 @@ test('ambiguous multiclass settings stop before any credential is sent',async()=
   assert.equal(sent,false);
  }
 });
+
+for(const mode of ['baseline','biography','damaged','lost-text','wrong-level']){
+ test('structured multiclass smoke checks the actual class transfer: '+mode,async t=>{
+  const f=await fixture(t,async(route,response)=>{
+   if(mode==='wrong-level'&&response.status===200&&route==='/api/class-advancement/classes'){
+    const data=await response.json();data.multiclass.rows[0].level++;return Response.json(data);
+   }
+   if(response.status!==200||route!=='/api/export/game-multiclass')return response;
+   const file=await response.json();
+   if(mode==='damaged')file.classGraph.classes[0].level++;
+   if(mode==='lost-text')file.game.characterBiography={};
+   return Response.json(file);
+  },{classAdvancement:true,multiclass:true});
+  const view=f.store.forUser('deployment-owner','synthetic-multiclass-window',{write:true});
+  const command=()=>({characterId:view.read().context.characterId,expectedRevision:view.read().revision,mutationId:randomUUID()});
+  view.saveCharacterSheet({...command(),sheet:{ruleset:'5e-2014',ancestry:'',className:'Изобретатель 3 / Волшебник 6',subclass:'',level:9,counters:[]}});
+  view.confirmMulticlass({...command(),version:1,classes:[{classId:'artificer',level:3},{classId:'wizard',level:6}],firstClassId:'artificer'});
+  if(mode==='biography'||mode==='lost-text')view.saveCharacterBiography({...command(),changes:{goals:'Башня'}});
+  const before=view.read(),history=view.history();
+  const work=verifyIndividualDeployment({origin,outerLogin,account,...deploymentMode('--multiclass'),fetchImpl:f.fetchImpl});
+  if(mode==='damaged')await assert.rejects(work,/истории мультикласса|состав классов/);
+  else if(mode==='wrong-level')await assert.rejects(work,/уровни для мультикласса/);
+  else if(mode==='lost-text')await assert.rejects(work,/текстовых блоков/);
+  else assert.ok((await work).checks.some(x=>x.includes(mode==='baseline'?'v16':'v17')));
+  assert.equal(f.calls.filter(c=>c.url.endsWith('/api/export/game-multiclass')).length,2);
+  assert.equal(f.calls.filter(c=>c.url.endsWith('/api/export/active-v17')).length,1);
+  assert.deepEqual(view.read(),before);
+  assert.deepEqual(view.history(),history);
+  assert.equal(f.auth.check(f.token()),null);
+ });
+}
