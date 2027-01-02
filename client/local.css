@@ -818,6 +818,9 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
  overflow-wrap:break-word;
 }
 #class-advancement-host .advancement-actions { gap:12px; margin:20px 0; }
+#dialog[data-dialog-viewport] #class-advancement-host [data-advancement-composition-actions] > button {
+ flex: 1 1 14em;
+}
 #class-advancement-host button[data-advancement-waiting],
 #sheet-confirm:is([data-advancement-waiting],[data-sheet-review-action]) {
  position: relative;
