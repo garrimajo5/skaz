@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {frame,resizeVisibleArea} from './summon-viewport-252.mjs';
-import {assertLabelClearance,checkTurnIdentity} from './summon-turn-identity-252.mjs';
+import {assertLabelClearance,checkRoster,checkTurnIdentity} from './summon-turn-identity-252.mjs';
 import {createRequire} from 'node:module';
 import {resolve,join} from 'node:path';
 import {mkdirSync,readFileSync} from 'node:fs';
@@ -19,9 +19,10 @@ const sheetMode=sheetRetry||process.argv[4]==='--sheet-draft';
 const onlyReceipt=sheetMode||itemReceipt||keyboard||retry||process.argv[4]==='--hero-receipt';
 const [pkg,dir]=process.argv.slice(2);
 const rotation=process.argv[4]==='--editor-rotation';
+const onlyRoster=process.argv[4]==='--roster';
 const onlyTurn=process.argv[4]==='--turn-identity';
-const mode=process.argv[onlyReceipt||onlyTurn||rotation?5:4];
-if(!pkg||!dir||mode&&mode!=='--large-type')throw new Error('Usage: node scripts/verify-summon-list-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--sheet-draft|--sheet-retry|--sheet-number|--item-check|--item-receipt|--hero-receipt|--hero-retry|--undo-navigation|--turn-identity|--editor-rotation] [--large-type]');
+const mode=process.argv[onlyReceipt||onlyTurn||onlyRoster||rotation?5:4];
+if(!pkg||!dir||mode&&mode!=='--large-type')throw new Error('Usage: node scripts/verify-summon-list-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--sheet-draft|--sheet-retry|--sheet-number|--item-check|--item-receipt|--hero-receipt|--hero-retry|--undo-navigation|--roster|--turn-identity|--editor-rotation] [--large-type]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const themeAudit=readFileSync(new URL('./browser-theme-audit.js',import.meta.url),'utf8');
 const origin='http://127.0.0.1:4337';
@@ -57,6 +58,7 @@ async function run(size){
   if(itemReceipt)return await checkItemReceipt(await openGame(size[0]),dir,...size);
   if(sheetMode)return await checkOpenSheet(await openGame(size[0]),...size);
   if(size)return await checkHeroReceipt(await openGame(size[0]),dir,...size,retry);
+  if(onlyRoster)return await checkRoster(await openGame('polar'),frame);
   if(onlyTurn)return await checkTurnIdentity(await openGame(),dir,frame);
   await checkList();
   await checkHealthReturn();

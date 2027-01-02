@@ -1419,12 +1419,12 @@ body[data-page="hero"] > #toast.show[data-number-error] > span { max-block-size:
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     /* Older engines need matching units when the browser enlarges text. */
-    line-height: 1.5em;
-    block-size: 3em;
+    line-height: 1.15em;
+    block-size: 2.3em;
   }
   @supports (block-size: 2lh) {
     .play-screen .play-hero-band[data-summon-band] .play-hero-name strong {
-      line-height: 1.5;
+      line-height: 1.15;
       block-size: 2lh;
     }
   }
@@ -1578,7 +1578,12 @@ body[data-page="hero"] > #toast.show[data-number-error] > span { max-block-size:
   .bottomnav button { white-space: nowrap; }
   .play-actor-tools button:focus-visible { outline-offset: -2px; }
 }
-.play-screen[data-has-summons] #play-summons {
+/* Reserve both arrow slots even before the first summon. */
+.play-screen:not([data-has-summons]) #play-summons {
+  margin-inline: calc(var(--touch, 44px) + var(--actor-gap));
+  padding-inline: 2px;
+}
+.play-screen #play-summons {
   inline-size: var(--actor-label-width, 164px);
   max-inline-size: calc(100% - 2 * (var(--touch, 44px) + var(--actor-gap)));
   white-space: nowrap;
@@ -2490,15 +2495,6 @@ body[data-page="play"] .play-row .skaz-art:not(.skaz-art-loaded) .skaz-art-fallb
   .play-layout .play-action-command > .play-command-label { font-size: 14px; font-weight: 600; }
 }
 
-@media (min-width:1000px) and (min-height:600px) and (orientation:landscape) {
-  /* Keep the opener in the middle slot before the first summon and after
-     the last. The next arrow must not take over its original hit area. */
-  .play-screen:not([data-has-summons]) .play-actions #play-summons {
-    margin-inline: calc(var(--touch, 44px) + var(--actor-gap));
-    inline-size: var(--actor-label-width, 164px);
-    padding-inline: 2px;
-  }
-}
 /* Chromium 94 ignores container queries. Keep the title clear of both
    arrows when the side panels leave little space for the action column. */
 @supports not (container-type: inline-size) {
@@ -2940,10 +2936,10 @@ body[data-page="play"] .play-row .skaz-art:not(.skaz-art-loaded) .skaz-art-fallb
   #quick-state .quick-resource-actions { margin-inline-start: var(--play-crest-offset); }
   #quick-state .quick-tools-panel { inset-inline-start: calc(0px - var(--play-crest-offset)); }
   /* Keep room for the two-digit total and the focused arrow at 320px. */
-  body[data-page="play"] .play-screen[data-has-summons] > .play-actor-tools {
+  body[data-page="play"] .play-screen > .play-actor-tools {
     padding-inline-end: calc(env(safe-area-inset-right, 0px) + 6px);
   }
-  /* With summons the switcher moves outside the padded layout. */
+  /* The compact switcher sits outside the padded layout. */
   body[data-page="play"] .play-layout .play-actor-tools {
     margin-inline: calc(-1 * var(--play-safe-start)) calc(-1 * var(--play-safe-end));
   }
@@ -3248,32 +3244,5 @@ body[data-page="play"] .play-row .skaz-art:not(.skaz-art-loaded) .skaz-art-fallb
   #campaign-search label > span { width: fit-content; }
   #campaign-search {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* Match the wide action heading when the tablet has only the Summons
-   button. With a roster, keep the separate switcher above the actor. */
-@media (min-width: 568px) and (max-width: 999px),
-       (min-width: 568px) and (max-height: 599px),
-       (min-width: 568px) and (orientation: portrait) {
-  .play-screen:not([data-has-summons]) .play-actions {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0 12px;
-  }
-  .play-screen:not([data-has-summons]) .play-actions > h2 {
-    grid-area: 1 / 1;
-    align-self: center;
-    margin-block: 0 8px;
-  }
-  body[data-page="play"] .play-screen:not([data-has-summons]) .play-actions > .play-actor-tools {
-    grid-area: 1 / 2;
-    margin: 0 0 8px;
-    padding-inline: 0;
-    background: transparent;
-  }
-  .play-screen:not([data-has-summons]) .play-actions > :is(#play-content, .play-character-checks) {
-    grid-column: 1 / -1;
-    min-inline-size: 0;
   }
 }

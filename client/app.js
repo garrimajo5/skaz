@@ -5482,7 +5482,7 @@ function syncPlayReadingOrder(){
  // Move existing controls so keyboard order follows the layout and actor changes
  // can't move the arrows by the height of the hero's wallet and resource dock.
  const switcher=screen.querySelector('.play-actor-tools');
- if(switcher?.querySelector('#play-actor-next')){
+ if(switcher){
   const parent=actionsFirst?actions.querySelector('.play-actions'):screen;
   const before=actionsFirst?parent?.firstElementChild:screen.querySelector(':scope > .play-actor-strip');
   if(parent&&before&&switcher!==before&&switcher.nextElementSibling!==before)parent.insertBefore(switcher,before);
