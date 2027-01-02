@@ -4033,6 +4033,38 @@ test('spell undo fits beside text before allowing overlap and only borrows the m
  assert.deepEqual(JSON.parse(result),[[200,0],[55,78],null,true,true,true]);
 });
 
+test('a passive undo receipt fits between the sticky sheet toolbar and the draft',()=>{
+ const h=harness({hash:'#hero'});
+ const result=h.run(`(()=>{
+  const notice=$('#toast'),classes=new Set();
+  notice.matches=()=>true;
+  notice.dataset.position='top';
+  notice.classList={add:(...args)=>args.forEach(c=>classes.add(c)),remove:(...args)=>args.forEach(c=>classes.delete(c)),contains:c=>classes.has(c)};
+  notice.querySelector=id=>id==='.undo-status'?{}:null;
+  const tight=()=>classes.has('undo-receipt-tight');
+  notice.getBoundingClientRect=()=>tight()
+   ?{left:90,right:216,top:8,bottom:38,width:126,height:30}
+   :{left:16,right:290,top:8,bottom:144,width:274,height:136};
+  notice.style={removeProperty(){},setProperty(){}};
+  window.innerWidth=320;
+  window.innerHeight=568;
+  $('.bottomnav').getBoundingClientRect=()=>({height:68,top:500});
+  $('.play-heading h1').getBoundingClientRect=()=>({width:0});
+  $('#quick-state').getBoundingClientRect=()=>({height:0});
+  const original=document.querySelector;
+  document.querySelector=s=>s==='.concentration-question'?null:original(s);
+  globalThis.getComputedStyle=()=>({position:'static',visibility:'visible',getPropertyValue:()=>''});
+  const obstacle=(top,bottom)=>({
+   matches:()=>false,getBoundingClientRect:()=>({left:0,right:305,width:305,top,bottom,height:bottom-top})
+  });
+  document.querySelectorAll=()=>[obstacle(0,118),obstacle(191,500)];
+  const fits=positionWorkspaceNotice()&&tight();
+  document.querySelectorAll=()=>[];
+  return fits&&positionWorkspaceNotice()&&!tight();
+ })()`);
+ assert.equal(result,true);
+});
+
 test('short cast receipt uses the narrow confirmation beside the restored command',()=>{
  const h=harness({hash:'#play'});
  const result=h.run(`(()=>{
