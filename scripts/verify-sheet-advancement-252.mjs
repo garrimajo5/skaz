@@ -788,6 +788,7 @@ async function checkDraftSource(composition=null,scenario=''){
      else await wizardLevel.focus();
      const limit=keyboard?await setKeyboard(true):height;
      const beforeInput=await wizardLevel.boundingBox(),beforeSave=await save.boundingBox();
+     if(large&&reversed&&process.env.SKAZ_COMPOSITION_SHOTS)await page.screenshot({path:resolve(process.env.SKAZ_COMPOSITION_SHOTS,'before-first-'+width+'.png'),clip:{x:0,y:0,width,height:limit}});
      if(doubleTap||keyboard){
       await page.keyboard.press('Control+a');
       await page.keyboard.press('Backspace');
@@ -803,10 +804,8 @@ async function checkDraftSource(composition=null,scenario=''){
      });
      assert.equal(await recover.count(),1,'One explicit confirmation directly after typing 7');
      const afterInput=await wizardLevel.boundingBox(),afterSave=await recover.boundingBox();
-     // With a minimum font size Edge rounds fractional scroll offsets to CSS pixels.
-     const pixelBox=box=>large?{...box,y:Math.round(box.y)}:box;
-     assert.deepEqual(pixelBox(afterInput),pixelBox(beforeInput),'the focused level must not move');
-     assert.deepEqual(pixelBox(afterSave),pixelBox(beforeSave),'the primary action must stay in place');
+     assert.deepEqual(afterInput,beforeInput,'the focused level must not move');
+     assert.deepEqual(afterSave,beforeSave,'the primary action must stay in place');
      assert.ok(afterSave.y>=0&&afterSave.y+afterSave.height<=limit,'confirmation under keyboard');
      if(keyboard){
       assert.ok(afterInput.y>=0&&afterInput.y+afterInput.height<=limit);
