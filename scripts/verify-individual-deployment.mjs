@@ -98,7 +98,8 @@ export async function verifyIndividualDeployment({origin,outerLogin,account,mini
    if(multiclass){
     const profile=classes.multiclass;
     const rows=game.multiclassProfile?.classes??[];
-    if(!Array.isArray(profile?.rows)||profile.rows.length!==rows.length||
+    if(profile?.firstClassKey!==(game.multiclassProfile?.firstClassKey??null)||
+     !Array.isArray(profile?.rows)||profile.rows.length!==rows.length||
      !rows.every(row=>profile.rows.some(c=>c.key===row.key&&isDeepStrictEqual(row,c))))
      throw new Error('Не совпадают уровни для мультикласса');
     const base=classList().map(c=>c.slug);

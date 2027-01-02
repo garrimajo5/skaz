@@ -158,11 +158,14 @@ test('ambiguous multiclass settings stop before any credential is sent',async()=
  }
 });
 
-for(const mode of ['baseline','biography','damaged','lost-text','wrong-level']){
+for(const mode of ['baseline','biography','damaged','lost-text','wrong-level','wrong-first']){
  test('structured multiclass smoke checks the actual class transfer: '+mode,async t=>{
   const f=await fixture(t,async(route,response)=>{
-   if(mode==='wrong-level'&&response.status===200&&route==='/api/class-advancement/classes'){
-    const data=await response.json();data.multiclass.rows[0].level++;return Response.json(data);
+   if(mode.startsWith('wrong-')&&response.status===200&&route==='/api/class-advancement/classes'){
+    const data=await response.json();
+    if(mode==='wrong-first')data.multiclass.firstClassKey=null;
+    else data.multiclass.rows[0].level++;
+    return Response.json(data);
    }
    if(response.status!==200||route!=='/api/export/game-multiclass')return response;
    const file=await response.json();
@@ -178,7 +181,7 @@ for(const mode of ['baseline','biography','damaged','lost-text','wrong-level']){
   const before=view.read(),history=view.history();
   const work=verifyIndividualDeployment({origin,outerLogin,account,...deploymentMode('--multiclass'),fetchImpl:f.fetchImpl});
   if(mode==='damaged')await assert.rejects(work,/истории мультикласса|состав классов/);
-  else if(mode==='wrong-level')await assert.rejects(work,/уровни для мультикласса/);
+  else if(mode.startsWith('wrong-'))await assert.rejects(work,/уровни для мультикласса/);
   else if(mode==='lost-text')await assert.rejects(work,/текстовых блоков/);
   else assert.ok((await work).checks.some(x=>x.includes(mode==='baseline'?'v16':'v17')));
   assert.equal(f.calls.filter(c=>c.url.endsWith('/api/export/game-multiclass')).length,2);
