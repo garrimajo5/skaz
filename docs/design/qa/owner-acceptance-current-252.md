@@ -35,6 +35,13 @@
 | 412×915 | [Вопрос](composition-252/before-focus-412.png) | [Волшебник](composition-252/class-focus-412.png) |
 | 820×1180 | [Вопрос](composition-252/before-focus-820.png) | [Волшебник](composition-252/class-focus-820.png) |
 
+На шаге заклинаний раскрой «Сравнить ячейки по кругам». Сверь IV круг (2 → 3) и V (0 → 1). После закрытия сравнения поиск остаётся виден. В итоге сравнение открыто сразу. Это максимумы по правилам. Указанные вручную остатки проверяются отдельно.
+
+| Размер | Поиск | Итог |
+| --- | --- | --- |
+| 412×915 | [До](composition-252/old-slots-circles-412.png) → [После](composition-252/slots-circles-412.png) | [До](composition-252/old-slots-summary-412.png) → [После](composition-252/slots-summary-412.png) |
+| 820×1180 | [До](composition-252/old-slots-circles-820.png) → [После](composition-252/slots-circles-820.png) | [До](composition-252/old-slots-summary-820.png) → [После](composition-252/slots-summary-820.png) |
+
 В сценарии `--composition-ready --bound-fourth --keyboard` сравниваются рамка диалога, положение шагов и нижний правый угол действия на всех пяти шагах (допуск 1 CSS px). Центр кнопки доступен для нажатия. В портрете телефона верх шага хитов раньше смещался на 152 px, а для продолжения со списка заклинаний требовалась прокрутка. Проверка в Chromium на вымышленном герое, тема «Полярис».
 
 | Размер | Хиты | Заклинания |
