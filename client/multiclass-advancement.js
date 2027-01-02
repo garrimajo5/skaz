@@ -225,11 +225,15 @@ const SkazMulticlassAdvancement=(()=>{
   const wizardViewport=root.closest('#dialog-content');
   let current=info,step=null,closed=false,busy=false,pending=null,unconfirmed=false;
   let target=null,plan=null,draft=null,checked=null,reviewedSelection=null,clearPlanError=null,recoveryNote=null;
-  const suggested=current.multiclass.rows.length?null:suggestClassRows(current);
-  let intendedRaise=null;
-  const baseline=current.sheetClass?[{classId:current.sheetClass.slug,level:String(current.level)}]:
-   suggested?.map(row=>({...row}))??[{classId:'',level:''},{classId:'',level:''}];
-  let firstClassId=null;
+  let suggested,baseline,firstClassId,intendedRaise,previousInput='';
+  function resetComposition(sheet){
+   suggested=sheet.multiclass.rows.length?null:suggestClassRows(sheet);
+   baseline=sheet.sheetClass?[{classId:sheet.sheetClass.slug,level:String(sheet.level)}]:
+    suggested?.map(row=>({...row}))??[{classId:'',level:''},{classId:'',level:''}];
+   firstClassId=null;
+   intendedRaise=null;
+  }
+  resetComposition(current);
   const status=el(root,'p');
   status.className='advancement-wizard-status';
   status.setAttribute('role','status');
@@ -341,6 +345,7 @@ const SkazMulticlassAdvancement=(()=>{
    if(!data.rows.length||reconcile){
     if(preferredEntry)el(body,'p','Новый класс — '+name(preferredEntry)+'. Сначала подтверди только текущие уровни. Требования появятся после сверки.');
     if(data.classLabel)el(body,'p','Сейчас в листе: '+data.classLabel);
+    if(previousInput)el(body,'p',previousInput).className='notice';
     if(reconcile&&(current.level<data.rows.length||current.level>20*data.rows.length)){
      el(body,'p','Общий уровень '+current.level+' нельзя распределить между текущими классами ('+
       data.rows.map(row=>name(row.classId)).join(', ')+'). Для сверки нужен итог от '+data.rows.length+
@@ -1459,6 +1464,16 @@ const SkazMulticlassAdvancement=(()=>{
     const previous=current.multiclass.rows.find(row=>row.key===target?.classKey);
     const sameStep=target?.kind==='enter'?!fresh.multiclass.rows.some(row=>row.classId===target.classId):
      previous&&fresh.multiclass.rows.some(row=>row.key===previous.key&&row.level===previous.level);
+    // Keep edits across unrelated revisions, but never offer an outdated split
+    // under the new revision after the class source itself changed.
+    if(!fresh.multiclass.rows.length&&(current.level!==fresh.level||
+       current.multiclass.classLabel!==fresh.multiclass.classLabel||
+       current.sheetClass?.slug!==fresh.sheetClass?.slug||current.multiclass.rows.length)){
+     const typed=baseline.map(row=>(row.classId?name(row.classId):'—')+' '+(row.level||'—')).join(' / ');
+     previousInput='Состав в листе изменился. До обновления ты ввёл: '+typed+
+      (firstClassId?' (первый класс — '+name(firstClassId)+')':'')+'. Проверь новые уровни перед подтверждением.';
+     resetComposition(fresh);
+    }
     current=fresh;
     unconfirmed=false;
     onWriteSettled();

@@ -1944,3 +1944,40 @@ test('only one future level offers confirmation of the original sheet, never a s
  assert.deepEqual(writes[0].body.classes,rows.map(({classId,level})=>({classId,level})));
  assert.equal(walk(q.root).find(node=>node.type==='radio'&&node.checked).value,'raise:w');
 });
+
+for(const changed of [true,false])test('composition conflict refreshes only changed class sources: '+changed,async()=>{
+ const q=editorFixture(),writes=[];
+ const info={...entryShape,level:9,multiclass:{...entryShape.multiclass,rows:[],classLabel:'Воин 3 / Волшебник 6'}};
+ const fresh={...info,multiclass:{...info.multiclass,revision:2,hp:7,
+  classLabel:changed?'Воин 4 / Волшебник 5':info.multiclass.classLabel}};
+ q.mount(q.root,{info,transport:{
+  async sendMulticlass(body){
+   writes.push(JSON.parse(body));
+   if(writes.length===1)throw Object.assign(Error('Лист обновлён'),{status:409,notApplied:true});
+   return {};
+  },
+  async classes(){return fresh;}
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ const levels=()=>walk(q.root).filter(node=>node.getAttribute('aria-label')==='Уровень');
+ const first=()=>walk(q.root).find(node=>node.getAttribute('aria-label')==='Первый класс, если известен');
+ first().value='fighter';first().emit('change');
+ levels()[1].value='7';levels()[1].emit('input');
+ q.button('Подтвердить состав').onclick();
+ q.button('Подтвердить текущий состав и выбрать «Волшебник 6 → 7»').onclick();
+ await tick();
+ await q.button('Обновить план').onclick();
+ assert.deepEqual(levels().map(el=>el.value),changed?['4','5']:['3','7']);
+ assert.equal(first().value,changed?'':'fighter');
+ assert.equal(writes.length,1);
+ if(changed){
+  levels()[1].value='6';levels()[1].emit('input');
+ }
+ q.button('Подтвердить состав').onclick();
+ const choice=changed?'5 → 6':'6 → 7';
+ q.button('Подтвердить текущий состав и выбрать «Волшебник '+choice+'»').onclick();
+ await tick();
+ assert.equal(writes.length,2);
+ assert.equal(writes[1].expectedRevision,2);
+ assert.notEqual(writes[0].mutationId,writes[1].mutationId);
+ assert.deepEqual(writes[1].classes.map(row=>row.level),changed?[4,5]:[3,6]);
+});
