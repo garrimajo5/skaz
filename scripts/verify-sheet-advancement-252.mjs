@@ -227,7 +227,22 @@ async function checkDraftSource(composition=null){
      assert.equal(store.read().revision,start+1);
      assert.deepEqual(errors,[]);
      assert.deepEqual(writes,['/api/class-advancement/multiclass-confirm']);
-     console.log(width,'wizard 6→7 after confirming 3 + 6 OK');
+     for(let step=2;step<=3;step++)await dialog.getByRole('button',{name:/^Далее/}).tap();
+     await dialog.getByRole('checkbox',{name:/Остальные классовые эффекты/}).check();
+     await dialog.getByRole('button',{name:'Проверить повышение'}).tap();
+     const final=dialog.getByRole('button',{name:'Подтвердить повышение'});
+     await final.waitFor();
+     assert.match(await dialog.innerText(),/Общий уровень:\s*9\s*→\s*10/);
+     assert.equal(store.read().revision,start+1);
+     await final.tap();
+     await dialog.waitFor({state:'hidden'});
+     assert.equal(store.read().revision,start+2);
+     await page.reload();
+     await page.locator('#advance-class').waitFor();
+     assert.match(await page.locator('.play-hero-name').first().innerText(),/Изобретатель 3 \/ Волшебник 7 · 10 уровень/);
+     assert.deepEqual(writes,['/api/class-advancement/multiclass-confirm','/api/class-advancement/multiclass-raise']);
+     assert.deepEqual(errors,[]);
+     console.log(width,'wizard 6→7 and total 9→10 after reload OK');
      continue;
     }
     await page.locator('#sheet-edit').tap();
