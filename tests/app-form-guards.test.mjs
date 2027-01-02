@@ -666,6 +666,42 @@ test('a reduced keyboard viewport reveals catalog search without moving a visibl
  assert.deepEqual(JSON.parse(result),[{top:518,behavior:'instant'}]);
 });
 
+test('numeric focus accounts for the sheet toolbar pinning during the same scroll',()=>{
+ const h=harness({hash:'#hero'});
+ const result=h.run(`(()=>{
+  const moves=[];
+  window.innerHeight=1133;
+  window.visualViewport={offsetTop:36,height:180,scale:1};
+  window.scrollBy=({top})=>moves.push(top);
+  const toolbar={getBoundingClientRect:()=>({bottom:295,height:91})};
+  document.querySelector=s=>s==='#main .hero-toolbar'?toolbar:null;
+  globalThis.getComputedStyle=()=>({top:'36px'});
+  const label={getBoundingClientRect:()=>({top:478,height:104,bottom:582})};
+  const field={matches:s=>s==='[data-sheet-number]',closest:()=>label,getBoundingClientRect:()=>({top:520,height:62,bottom:582})};
+  revealBelowHeroToolbar(field,true);
+  return JSON.stringify(moves);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[370]);
+});
+
+test('numeric label clearance preserves wrapped lines, the input and adjacent buttons',()=>{
+ const h=harness({hash:'#hero'});
+ const result=h.run(`(()=>{
+  const button={left:0},row={},input={left:200};
+  const label={control:{getBoundingClientRect:()=>input}};
+  document.createRange=()=>({
+   selectNodeContents(node){this.node=node},
+   setEndBefore(node){this.before=node},
+   getClientRects(){
+    if(this.node!==label||this.before!==label.control)throw Error('wrong text range');
+    return [{left:15},{left:20}];
+   }
+  });
+  return JSON.stringify(sheetNumberObstacles([button,row],new Map([[row,label]])).map(rect=>rect.left));
+ })()`);
+ assert.deepEqual(JSON.parse(result),[0,15,20,200]);
+});
+
 test('sheet headings and actions fit fractional gaps between pinned controls',()=>{
  const h=harness({hash:'#hero'});
  const result=h.run(`

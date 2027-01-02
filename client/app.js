@@ -3006,10 +3006,18 @@ function revealWorkspaceDialogTrigger(target,workspaceAction){
 function revealBelowHeroToolbar(target,checkDock=target.matches?.('button')){
  const toolbar=$('#main .hero-toolbar');
  if(!toolbar)return;
- const toolbarBottom=toolbar.getBoundingClientRect().bottom;
- const available=workspaceVerticalBounds(window.visualViewport).bottom-toolbarBottom;
- // Keep the label with a focused number whenever the row fits.
+ const bar=toolbar.getBoundingClientRect();
+ const bounds=workspaceVerticalBounds(window.visualViewport);
  const label=target.matches?.('[data-sheet-number]')&&target.closest('label');
+ // Native focus scrolling can leave the toolbar below the keyboard.
+ // Measure the space it will occupy once it sticks during our scroll.
+ let toolbarBottom=bar.bottom;
+ if(label&&checkDock&&target.getBoundingClientRect().bottom>bounds.bottom&&bar.height){
+  const edge=Math.max(bounds.top,parseFloat(getComputedStyle(toolbar).top)||0);
+  toolbarBottom=Math.min(bar.bottom,edge+bar.height);
+ }
+ const available=bounds.bottom-toolbarBottom;
+ // Keep the label with a focused number whenever the row fits.
  if(label&&label.getBoundingClientRect().height<=available)target=label;
  const {top,height}=target.getBoundingClientRect();
  // A wrapped heading can fill the entire gap between two native scrollbars.
@@ -3581,6 +3589,16 @@ function syncResourceOwner(message){
  }
  return summon;
 }
+function sheetNumberObstacles(controls,numberLabels){
+ const range=document.createRange();
+ return controls.flatMap(rect=>{
+  const label=numberLabels.get(rect);
+  if(!label)return [rect];
+  range.selectNodeContents(label);
+  range.setEndBefore(label.control);
+  return [...range.getClientRects(),label.control.getBoundingClientRect()];
+ });
+}
 function positionWorkspaceNotice(campaign=false){
  const message=$('#toast');
  resetWorkspaceNoticeLayout(message);
@@ -3725,9 +3743,14 @@ function positionWorkspaceNotice(campaign=false){
   // A raised keyboard can leave just the gutter beside the sheet editor.
   if(shift===undefined&&page==='hero'&&message.querySelector('.undo-glyph')){
    shift=offset(0,controls,bounds.bottom);
+   let safe=controls;
+   if(shift===undefined&&numberLabels.size&&document.createRange){
+    safe=sheetNumberObstacles(controls,numberLabels);
+    shift=offset(6,safe,bounds.bottom);
+   }
    if(shift===undefined){
     message.classList.add('undo-receipt-glyph');
-    shift=offset(8,controls,bounds.bottom)??offset(4,controls,bounds.bottom)??offset(0,controls,bounds.bottom);
+    shift=offset(8,safe,bounds.bottom)??offset(4,safe,bounds.bottom)??offset(0,safe,bounds.bottom);
     if(shift===undefined)message.classList.remove('undo-receipt-glyph');
    }
   }
@@ -3925,15 +3948,7 @@ function positionWorkspaceNotice(campaign=false){
    // A check can leave just one numeric row. Try the empty gap between
    // the caption and its input only after the whole label failed to fit.
    if(shift===undefined&&numberLabels.size&&document.createRange){
-    const range=document.createRange();
-    const occupied=controls.flatMap(rect=>{
-     const label=numberLabels.get(rect);
-     if(!label)return [rect];
-     range.selectNodeContents(label);
-     range.setEndBefore(label.control);
-     return [...range.getClientRects(),label.control.getBoundingClientRect()];
-    });
-    shift=offset(0,occupied,bounds.bottom);
+    shift=offset(0,sheetNumberObstacles(controls,numberLabels),bounds.bottom);
    }
    // A narrow journal or a campaign under a pending check may have no full gap.
    // Keep the focused action, menu and the centre of other commands accessible.
