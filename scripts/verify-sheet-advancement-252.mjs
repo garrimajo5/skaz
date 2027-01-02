@@ -216,7 +216,7 @@ async function checkPreparationCycle(page,dialog,store){
 }
 // A confirmed multiclass label can take three lines. A summon has no wallet.
 // The same HP tap must still reach the selected actor after switching.
-async function checkRaisedHeroAndSummon(page){
+async function checkRaisedHeroAndSummon(page,{name,hits,max}){
  const tap=selector=>page.locator(selector).first().tap();
  const box=async selector=>{
   const rect=await page.locator(selector).boundingBox();
@@ -229,27 +229,31 @@ async function checkRaisedHeroAndSummon(page){
  const label=await page.locator(health).getAttribute('aria-label');
  await tap(manager);
  const form=page.locator('#play-summon-form');
- await form.locator('[name=name]').fill('Страж');
- await form.locator('[name=hp]').fill('7');
- await form.locator('[name=maximum]').fill('12');
+ await form.locator('[name=name]').fill(name);
+ await form.locator('[name=hp]').fill(String(hits));
+ await form.locator('[name=maximum]').fill(String(max));
  await form.locator('[type=submit]').tap();
  const actor=page.locator('.play-screen[data-play-summon-id]');
  await actor.waitFor();
  const id=await actor.getAttribute('data-play-summon-id');
  const hp=await box(health);
- assert.ok(Math.abs(initial.x-hp.x)<=2&&Math.abs(initial.y-hp.y)<=2,'HP moved between hero and summon');
+ // The longer value may need to grow to the left on a phone.
+ if(max<100)assert.ok(Math.abs(initial.x-hp.x)<=2,'ordinary HP moved horizontally');
+ assert.ok(Math.abs(initial.y-hp.y)<=2,'HP moved vertically');
+ assert.ok(await page.locator(health).evaluate(button=>button.scrollWidth<=button.clientWidth+1),'clipped HP');
  assert.deepEqual(await box(manager),roster);
  assert.deepEqual(await box('#play-turn-attack'),turn);
  await page.touchscreen.tap(initial.x+initial.width/2,initial.y+initial.height/2);
  const current=form.locator('[name=hp]');
  await current.waitFor();
- assert.equal(await current.inputValue(),'7');
+ assert.equal(await current.inputValue(),String(hits));
+ assert.equal(await form.locator('[name=maximum]').inputValue(),String(max));
  assert.equal(await form.locator('[name=name]').count(),0);
  await current.fill('0');
  await current.press('Enter');
  await form.waitFor({state:'hidden'});
  assert.equal(await actor.getAttribute('data-play-summon-id'),id);
- assert.match(await page.locator(health).getAttribute('aria-label'),/0 из 12/);
+ assert.ok((await page.locator(health).getAttribute('aria-label')).startsWith('Хиты: 0 из '+max+'.'));
  await tap('#play-actor-next');
  assert.equal(await page.locator(health).getAttribute('aria-label'),label);
  assert.deepEqual(await box(health),initial);
@@ -525,7 +529,8 @@ async function checkDraftSource(composition=null,scenario=''){
        return new Set([...range.getClientRects()].map(r=>r.top)).size;
       });
       assert.equal(lines,1,'10 and its level label should fit together');
-      await checkRaisedHeroAndSummon(page);
+      await checkRaisedHeroAndSummon(page,{name:'Страж',hits:7,max:12});
+      await checkRaisedHeroAndSummon(page,{name:'Хранитель далёкого северного перевала',hits:1234,max:4534});
       if(process.env.SKAZ_COMPOSITION_SHOTS)await page.screenshot({path:resolve(process.env.SKAZ_COMPOSITION_SHOTS,'order-'+width+'.png')});
      }
      if(checkNextLevel){
