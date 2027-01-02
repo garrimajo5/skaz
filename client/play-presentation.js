@@ -528,5 +528,22 @@ const SkazPlayPresentation = (() => {
     return count?'Завершатся проверки прежней концентрации: '+count+'.':'';
   }
 
-  return {slotPreview, checkPreview, castCost, manualCastCopy, concentrationNote, counterPrice, commandCopy, coinGold, coinCount, walletAmount, resourceRecovery, healthStatusLabel, identityCopy, sessionDetails, prepare, refreshActor, reserveActorHeight, resources, historyButton, screen, refreshBattleControls, actorName, turnLabels, note};
+  /**
+   * @param {{source?: {dc?:number|null, attack?:number|null}|null,
+   *   plan:{mode:string,notice?:string|null},sourceWarnings?:string[],sourceWarningAccepted?:boolean}} result
+   * @param {boolean} hasCosts
+   */
+  function sourcePreview({source,plan,sourceWarnings,sourceWarningAccepted},hasCosts){
+    const info=[];
+    if(source?.dc!=null&&Number.isInteger(source.dc))info.push('СЛ '+source.dc);
+    if(source?.attack!=null&&Number.isInteger(source.attack))info.push('Атака '+(source.attack>=0?'+':'')+source.attack);
+    if(plan.notice==='above-own-class-circle')info.push('Круг выше доступного классу');
+    if(sourceWarnings?.length)info.push(sourceWarningAccepted?'Согласовано с мастером':'Проверь список заклинаний класса');
+    if(plan.mode==='cantrip')info.push('Заговор без расхода ячейки');
+    else if(hasCosts)info.push('Выбери ячейку');
+    else info.push(plan.mode==='manual'?'Источник требует сверки. Доступен ручной выбор.':'Нет доступных привязанных ячеек. Можно выбрать вручную.');
+    return info.join(' · ');
+  }
+
+  return {sourcePreview,slotPreview, checkPreview, castCost, manualCastCopy, concentrationNote, counterPrice, commandCopy, coinGold, coinCount, walletAmount, resourceRecovery, healthStatusLabel, identityCopy, sessionDetails, prepare, refreshActor, reserveActorHeight, resources, historyButton, screen, refreshBattleControls, actorName, turnLabels, note};
 })();
