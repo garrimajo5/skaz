@@ -1428,7 +1428,7 @@ test('renumbering an incomplete class row keeps the same field error visible',()
  assert.match(missing.parentElement.children.at(-1).textContent,/в строке 2/);
  assert.equal(q.root.ownerDocument.activeElement,pickers[1]);
 });
-test('the final step keeps the class circle, book, learning groups and chosen replacement visible',async()=>{
+for(const conflict of [false,true])test('the final step keeps the class circle, book, learning groups and chosen replacement visible, conflict: '+conflict,async()=>{
  const q=editorFixture(),writes=[];
  const row=(catalogId,ru,level=1)=>({catalogId,level,name:{ru,en:ru}});
  const book=row('book','Запись книги'),cantrip=row('cantrip','Заговор света',0);
@@ -1444,7 +1444,13 @@ test('the final step keeps the class circle, book, learning groups and chosen re
  };
  q.mount(q.root,{info:entryShape,transport:{
   async multiclassPlan(){return {plan:forecast};},
-  async sendMulticlass(body){writes.push(JSON.parse(body));return {};},
+  async classes(){return {...entryShape,level:3,multiclass:{...entryShape.multiclass,revision:2,
+   rows:entryShape.multiclass.rows.map(row=>({...row,level:3}))}};},
+  async sendMulticlass(body){
+   writes.push(JSON.parse(body));
+   if(conflict)throw Object.assign(Error('Лист обновлён'),{status:409,notApplied:true});
+   return {};
+  },
  },onStep(){},onAccepted(){},isCurrent:()=>true});
  const field=label=>walk(q.root).find(node=>node.getAttribute('aria-label')===label);
  const text=()=>walk(q.root).map(node=>node.textContent).join('\n');
@@ -1474,6 +1480,13 @@ test('the final step keeps the class circle, book, learning groups and chosen re
  assert.deepEqual(writes[0].bookSelections,['book']);
  assert.deepEqual(writes[0].spellSelections,{cantrips:['cantrip'],'known-spells':['known']});
  assert.deepEqual(writes[0].spellReplacement,{catalogId:'old',sourceKey:'own-source',newCatalogId:'replacement'});
+ if(conflict){
+  await q.button('Обновить план').onclick();
+  assert.match(text(),/Сверь во вкладке «Магия».*Запись книги, Заговор света, Новое известное, «Старое известное» → «Новое взамен»/);
+  assert.doesNotMatch(text(),/own-source/);
+  assert.equal(q.button('Далее →').disabled,true);
+  assert.equal(writes.length,1);
+ }
 });
 function slotRows(q){
  const body=walk(q.root).find(node=>node.tagName==='tbody');

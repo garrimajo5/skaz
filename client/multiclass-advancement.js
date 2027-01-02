@@ -1444,29 +1444,35 @@ const SkazMulticlassAdvancement=(()=>{
     if(Number.isInteger(from)&&Number.isInteger(to)&&from!==to)el(parent,'p',label+': '+from+' → '+to+'.');
    }
   }
-  function renderChosenSpells(parent,spellChoices,payload){
-   if(!spellChoices)return;
-   const show=(caption,options,expected,selected=[])=>{
+  function selectedSpellGroups(spellChoices,payload){
+   const groups=[];
+   if(!spellChoices)return groups;
+   const add=(caption,options,expected,selected=[])=>{
     if(!Array.isArray(options))return;
     const names=selected.map(id=>options.find(row=>row.catalogId===id)?.name.ru).filter(Boolean);
-    const selection=describeSpellCount(selected.length,expected);
-    if(!names.length&&!selection.warning)return;
-    el(parent,'h4',caption);
-    if(selection.warning)el(parent,'p',selection.text+'. '+selection.warning).className='advancement-choice-warning';
-    list(parent,names);
+    groups.push({caption,names,selection:describeSpellCount(selected.length,expected)});
    };
-   show('Записи в книгу',spellChoices.bookOptions?.options,spellChoices.bookChoice?.count,payload.bookSelections);
+   add('Записи в книгу',spellChoices.bookOptions?.options,spellChoices.bookChoice?.count,payload.bookSelections);
    for(const group of spellChoices.learning??[]){
-    show(choices[group.kind]||'Заклинания',group.options,group.count,payload.spellSelections?.[group.kind]);
+    add(choices[group.kind]||'Заклинания',group.options,group.count,payload.spellSelections?.[group.kind]);
    }
    const replacement=payload.spellReplacement;
    if(replacement){
     const prior=spellChoices.replacement?.fromOptions?.find(row=>sourceIdentity(row)===sourceIdentity(replacement));
     const learned=spellChoices.replacement?.options?.find(row=>row.catalogId===replacement.newCatalogId);
     if(prior&&learned){
-     el(parent,'h4','Замена известного заклинания');
-     el(parent,'p','«'+prior.name.ru+'» → «'+learned.name.ru+'»');
+     groups.push({caption:'Замена известного заклинания',names:['«'+prior.name.ru+'» → «'+learned.name.ru+'»'],replacement:true});
     }
+   }
+   return groups;
+  }
+  function renderChosenSpells(parent,spellChoices,payload){
+   for(const {caption,names,selection,replacement} of selectedSpellGroups(spellChoices,payload)){
+    if(!names.length&&!selection?.warning)continue;
+    el(parent,'h4',caption);
+    if(selection?.warning)el(parent,'p',selection.text+'. '+selection.warning).className='advancement-choice-warning';
+    if(replacement)el(parent,'p',names[0]);
+    else list(parent,names);
    }
   }
   function renderOwnSpellCircle(parent,data){
@@ -1575,6 +1581,7 @@ const SkazMulticlassAdvancement=(()=>{
     return;
    }
    const uncertain=unconfirmed;
+   const priorChoices=checked?selectedSpellGroups(checked.plan.spellChoices,checked.payload).flatMap(group=>group.names):[];
    checked=null;
    report('');
    clearBody();
@@ -1629,7 +1636,7 @@ const SkazMulticlassAdvancement=(()=>{
     }
     if(target&&!unchanged&&fresh.multiclass.rows.length){
      const choice=previous?.classId??target.classId;
-     showSavedClasses(fresh,current.multiclass.rows,refresh,'',{changedPlan:true,choice});
+     showSavedClasses(fresh,current.multiclass.rows,refresh,'',{changedPlan:true,choice,priorChoices});
      return;
     }
     current=fresh;
@@ -1648,7 +1655,7 @@ const SkazMulticlassAdvancement=(()=>{
     title.focus({preventScroll:true});
    }
   }
-  function showSavedClasses(fresh,confirmedRows,origin,message,{changedPlan=false,choice=intendedRaise}={}){
+  function showSavedClasses(fresh,confirmedRows,origin,message,{changedPlan=false,choice=intendedRaise,priorChoices=[]}={}){
    // A confirmation and its refresh can straddle another
    // device's level-up. Never carry a 6 → 7 selection over to 7 → 8.
    const {rows,requiresLevelReview}=fresh.multiclass;
@@ -1660,6 +1667,7 @@ const SkazMulticlassAdvancement=(()=>{
     const detail=Number.isInteger(chosen?.level)?name(chosen.classId)+' · текущий уровень '+chosen.level+'. ':'';
     update=(changedPlan?'Состав классов изменился. ':'После сверки уровни изменились. ')+detail+
      (rows.length&&!requiresLevelReview?'Выбери класс для нового повышения.':'Проверь текущий состав.');
+    if(priorChoices.length)update+=' Сверь во вкладке «Магия» выбор из прежнего плана — '+priorChoices.join(', ')+'.';
     resetComposition(fresh);
     target=null;
     draft=null;
