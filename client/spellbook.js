@@ -113,6 +113,8 @@ const SkazSpellbook = (() => {
     const mark=item.alwaysPrepared?'Постоянно подготовлено':knownCaster()?'Известно':item.status==='prepared'?'Подготовлено':'Изучено';
     const school=spell?SkazUI.spellSchools[spell.school]||'Школа не указана':'';
     const subtitle=[entry.name.en,school].filter(Boolean).join(' · ');
+    // Three narrow columns fit roughly twelve characters each. Give longer conditions a full line.
+    const longCastingTime=(spell?.castingTime?.length??0)>36;
     const facts=spell?[
       ['Время',spell.castingTime],['Дистанция',SkazUI.spellRange(spell.range)],['Длительность',spell.duration]
     ]:[];
@@ -129,7 +131,7 @@ const SkazSpellbook = (() => {
             <span class="book-spell-mark" id="book-card-mark-${cardId}">${mark}</span>
           </span>
         </span>
-        ${facts.length?`<span class="book-spell-facts" id="book-card-facts-${cardId}">${facts.map(([label,value])=>`<span><small>${label}</small><span>${escape(value||'Не указано')}</span></span>`).join('')}</span>`:
+        ${facts.length?`<span class="book-spell-facts" ${longCastingTime?'data-long-casting ':''}id="book-card-facts-${cardId}">${facts.map(([label,value])=>`<span><small>${label}</small><span>${escape(value||'Не указано')}</span></span>`).join('')}</span>`:
           `<span class="book-spell-missing" id="book-card-facts-${cardId}">Характеристики не указаны</span>`}
         ${tags.length?`<span class="book-spell-tags" id="book-card-tags-${cardId}">${tags.map(tag=>`<span>${escape(tag)}</span>`).join('')}</span>`:''}
       </button>
@@ -159,8 +161,10 @@ const SkazSpellbook = (() => {
     const {matches,eligibleCount}=filtered();
     offset=Math.min(offset,Math.floor(Math.max(0,matches.length-1)/limit)*limit);
     if(!matches.length)return emptyBookResults(eligibleCount);
-    return `<p class="catalog-count">Найдено: ${matches.length}</p>
-      ${spellGroups(matches.slice(offset,offset+limit))}
+    const content=`<p class="catalog-count">Найдено: ${matches.length}</p>
+      ${spellGroups(matches.slice(offset,offset+limit))}`;
+    if(matches.length<=limit)return content;
+    return content+`
       <div class="map-pagination"><button id="personal-spell-prev" ${offset===0?'disabled':''}>Назад</button>
        <span>${offset+1}–${Math.min(offset+limit,matches.length)} из ${matches.length}</span>
        <button id="personal-spell-next" ${offset+limit>=matches.length?'disabled':''}>Дальше</button></div>`;
