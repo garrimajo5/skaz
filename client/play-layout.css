@@ -131,6 +131,7 @@ body[data-workspace-shell="shared"] .shell main {
 .play-hero-band strong { font-size: 18px; font-weight: 600; }
 .play-hero-name { display: flex; min-width: 0; align-items: center; gap: 12px; overflow-wrap: anywhere; container-type: inline-size; }
 .play-hero-name > div { min-inline-size: 0; }
+.play-hero-link + small { text-wrap: pretty; }
 .play-hero-link { position: relative; display: inline-block; min-inline-size: min(44px, 100%); max-inline-size: 100%; color: var(--text); overflow-wrap: anywhere; }
 /* Extend the name target into its class line without moving the band. */
 .play-hero-link::after { content: ""; position: absolute; inset: 0; min-block-size: 44px; }

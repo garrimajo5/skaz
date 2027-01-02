@@ -193,6 +193,13 @@ export function hasCoherentMulticlassLevel(snapshot,classes) {
  return classes.length>0&&Number.isSafeInteger(total)&&total>=minimum&&(!allLevelsKnown||total===minimum);
 }
 
+// Display only. Never reorder stored rows, transfer data or inputs to calculations.
+export function displayClassRows(profile) {
+ const order=new Map((profile?.entryTraining??[]).map(({classKey,heroLevel})=>[classKey,heroLevel]));
+ if(profile?.firstClassKey)order.set(profile.firstClassKey,-1);
+ return [...(profile?.classes??[])].sort((a,b)=>(order.get(a.key)??0)-(order.get(b.key)??0));
+}
+
 export function confirmedClassRows(snapshot,graph) {
  const subclasses=new Map((graph.subclasses??[]).map(row=>[row.classKey,row]));
  const legacy=snapshot.advancement;

@@ -219,7 +219,8 @@ async function checkPreparationCycle(page,dialog,store){
 async function checkDraftSource(composition=null,scenario=''){
  const retry=scenario==='--composition-retry',conflict=scenario==='--composition-conflict',cancel=scenario==='--composition-cancel';
  const saveFeat=scenario==='--composition-feat';
- const checkNextLevel=scenario==='--composition'||saveFeat;
+ const wizardFirst=scenario==='--composition-first';
+ const checkNextLevel=scenario==='--composition'||wizardFirst||saveFeat;
  const options={classAdvancement:true,multiclassRead:true,multiclassWrites:true,featWrites:checkNextLevel};
  const store=openStore(':memory:',options);
  const userId='sheet-level-test';
@@ -297,6 +298,7 @@ async function checkDraftSource(composition=null,scenario=''){
       assert.ok(picker.height>=44&&level.height>=44&&picker.x+picker.width<level.x);
      }
      const recover=dialog.getByRole('button',{name:/Волшебник 6 → 7 — подтвердить текущий состав/});
+     if(wizardFirst)await dialog.getByLabel('Первый класс, если известен').selectOption('wizard');
      await levels.nth(1).focus();
      const beforeInput=await levels.nth(1).boundingBox(),beforeSave=await save.boundingBox();
      if(doubleTap){
@@ -464,9 +466,21 @@ async function checkDraftSource(composition=null,scenario=''){
      assert.equal(store.read().revision,start+2);
      await page.reload();
      await page.locator('#advance-class').waitFor();
-     assert.match(await page.locator('.play-hero-name').first().innerText(),/Изобретатель 3 \/ Волшебник 7 · 10 уровень/);
+     const heroName=page.locator('.play-hero-name').first();
+     assert.match(await heroName.innerText(),wizardFirst?/Волшебник 7 \/ Изобретатель 3 · 10 уровень/:/Изобретатель 3 \/ Волшебник 7 · 10 уровень/);
+     if(wizardFirst){
+      const lines=await heroName.locator('.play-hero-link + small').evaluate(node=>{
+       const range=document.createRange(),start=node.textContent.indexOf('10 уровень');
+       range.setStart(node.firstChild,start);
+       range.setEnd(node.firstChild,start+'10 уровень'.length);
+       return new Set([...range.getClientRects()].map(r=>r.top)).size;
+      });
+      assert.equal(lines,1,'10 and its level label should fit together');
+      if(process.env.SKAZ_COMPOSITION_SHOTS)await page.screenshot({path:resolve(process.env.SKAZ_COMPOSITION_SHOTS,'order-'+width+'.png')});
+     }
      if(checkNextLevel){
       await page.locator('#advance-class').tap();
+      if(wizardFirst)assert.match(await dialog.locator('.advancement-class-card').first().innerText(),/Волшебник/);
       await dialog.locator('.advancement-class-card').first().waitFor();
       const wizard=dialog.locator('label.advancement-class-choice').filter({hasText:'Волшебник'});
       assert.match(await wizard.innerText(),/7\s*→\s*8/);
@@ -606,7 +620,7 @@ async function checkDraftSource(composition=null,scenario=''){
 try{
  const scenario=process.argv.find(arg=>arg.startsWith('--composition'));
  if(scenario){
-  assert.ok(['--composition','--composition-retry','--composition-conflict','--composition-cancel','--composition-feat'].includes(scenario));
+  assert.ok(['--composition','--composition-retry','--composition-conflict','--composition-cancel','--composition-feat','--composition-first'].includes(scenario));
   for(const size of [[820,1180,'polar'],[412,915,'polar']])await checkDraftSource(size,scenario);
  }else await checkAll();
 }finally{await browser.close()}

@@ -2012,6 +2012,18 @@ test('a protected manual sheet confirms class levels, can correct an unrecorded 
  assert.equal(resolved.multiclassProfile.requiresLevelReview,undefined);
  assert.deepEqual(resolved.characterSheet.saveProficiencies,['int','wis']);
  assert.equal(resolved.multiclassProfile.firstClassKey,'profile-wizard');
+ assert.equal(mismatch.multiclassClassLabel,null);
+ assert.equal(resolved.multiclassClassLabel,'Волшебник 6 / Изобретатель 3');
+ assert.deepEqual(resolved.multiclassProfile.classes.map(row=>row.classId),['artificer','wizard']);
+ const checkOrder=async expected=>{
+  const response=await fetch('http://127.0.0.1:'+app.address().port+'/api/class-advancement/classes',{
+   headers:{Origin:publicOrigin,'X-Skaz-Identity':player,'X-Skaz-View':windowName,'X-Skaz-Client':'local-v1',Cookie:'__Host-skaz-session='+token}
+  });
+  assert.equal(response.status,200);
+  const {multiclass}=await response.json();
+  assert.deepEqual(multiclass.rows.map(row=>row.classId),expected);
+ };
+ await checkOrder(['wizard','artificer']);
  const plan=view.multiclassPlan({characterId,expectedRevision:resolved.revision,
   selection:{kind:'raise',classKey:'profile-wizard'}}).plan;
  assert.equal(plan.spellcasting.before.shared.effectiveCasterLevel,8);
@@ -2047,6 +2059,8 @@ test('a protected manual sheet confirms class levels, can correct an unrecorded 
  const advanced=await transport.sendMulticlass(next,'raise');
  assert.equal(advanced.multiclassRaise.classLevel,2);
  assert.equal(advanced.multiclassRaise.characterLevel,12);
+ assert.equal(view.read().multiclassClassLabel,'Волшебник 7 / Изобретатель 3 / Бард 2');
+ await checkOrder(['wizard','artificer','bard']);
 });
 
 
