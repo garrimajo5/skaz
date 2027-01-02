@@ -785,6 +785,18 @@ async function checkDraftSource(composition=null,scenario=''){
       await refresh.tap();
      }
      await dialog.locator('.advancement-class-card').first().waitFor();
+     const frame=()=>dialog.evaluate(node=>{
+      const rect=node.getBoundingClientRect();
+      const nav=node.querySelector('.advancement-wizard-nav');
+      const action=nav.lastElementChild;
+      const button=action.getBoundingClientRect();
+      const top=node.querySelector('.advancement-steps').getBoundingClientRect();
+      return {x:rect.x,y:rect.y,height:rect.height,width:rect.width,steps:top.top,
+       left:top.left,right:button.right,bottom:button.bottom,
+       visible:action.contains(document.elementFromPoint(button.left+button.width/2,button.top+button.height/2))};
+     });
+     const initial=ready&&!large?await frame():null;
+     if(initial)assert.ok(initial.visible,'class action visible');
      if(process.env.SKAZ_COMPOSITION_SHOTS)await page.screenshot({path:resolve(process.env.SKAZ_COMPOSITION_SHOTS,'class-'+width+'.png')});
      if(readback){
       assert.equal(reads,3);
@@ -830,6 +842,17 @@ async function checkDraftSource(composition=null,scenario=''){
      assert.equal(store.read().revision,start+1);
      assert.deepEqual(errors,[]);
      assert.deepEqual(writes,expected(confirm));
+     const captureStep=async name=>{
+      if(initial){
+       const position=await frame();
+       assert.ok(position.visible,name+' action visible');
+       for(const key of ['x','y','height','width','steps','left','right','bottom']){
+        assert.ok(Math.abs(position[key]-initial[key])<=1,name+' '+key+' moved from '+initial[key]+' to '+position[key]);
+       }
+      }
+      if(process.env.SKAZ_COMPOSITION_SHOTS)await page.screenshot({path:resolve(process.env.SKAZ_COMPOSITION_SHOTS,name+'-'+width+'.png')});
+     };
+     await captureStep('hp');
      const preserveFourth=boundFourth&&!process.argv.includes('--manual-fourth');
      const binding='/api/class-advancement/multiclass-slot-binding';
      if(boundFourth){
@@ -866,6 +889,7 @@ async function checkDraftSource(composition=null,scenario=''){
      const additions=(ready||retry||cancel||saveFeat||wizardFirst||reversed||readback)?['srd51:2014:spell:arcane-eye','srd51:2014:spell:banishment']:[];
      await dialog.getByRole('button',{name:/^Далее/}).tap();
      await checkCircles();
+     await captureStep('circles');
      assert.equal(await dialog.locator('input[aria-label$="· 5 круг"]').count(),0);
      if(additions.length){
       const search=dialog.getByRole('searchbox',{name:'Найти заклинание'});
@@ -923,11 +947,13 @@ async function checkDraftSource(composition=null,scenario=''){
       for(const spell of spells)assert.ok(await dialog.getByRole('checkbox',{name:new RegExp(spell+'.*4 круг')}).isChecked());
      }
      await dialog.getByRole('button',{name:/^Далее/}).tap();
+     await captureStep('abilities');
      if(options.featWrites)assert.equal(await dialog.getByLabel('Что получить',{exact:true}).count(),0);
      await dialog.getByRole('checkbox',{name:/Остальные классовые эффекты/}).check();
      await dialog.getByRole('button',{name:'Проверить повышение'}).tap();
      const final=dialog.getByRole('button',{name:'Подтвердить повышение'});
      await final.waitFor();
+     await captureStep('summary');
      const checkAction=()=>final.evaluate(button=>{
       const rect=button.getBoundingClientRect();
       const hit=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);

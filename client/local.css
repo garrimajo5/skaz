@@ -474,10 +474,10 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
  }
 }
 #class-advancement-host .advancement-manual-link { margin-block-start: 6px; }
-@media (min-width: 961px) {
- /* Reserve the same space on shorter stages without pinning over form fields. */
+@media (min-width: 961px), (min-height: 631px) {
+ /* Keep the same frame on every step, allowing for the separate close row on phones. */
  #dialog[data-class-advancement="multiclass"]:not([data-dialog-viewport]) > #dialog-content:has(.advancement-wizard-nav) {
-  min-block-size: min(60rem, calc(var(--entry-height) - 2px));
+  min-block-size: min(var(--wizard-height, 60rem), calc(var(--entry-height) - 2px - var(--close-row, 0px)));
   display: flex;
   flex-direction: column;
   scrollbar-gutter: stable;
@@ -488,13 +488,23 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
   flex-direction: column;
   flex: 1 0 auto;
  }
- #class-advancement-host .advancement-wizard-nav[data-advancement-class-navigation] {
-  margin-block-start: 24px;
- }
- #dialog[data-class-advancement="multiclass"]:not([data-dialog-viewport]) .advancement-wizard-nav:not([data-advancement-class-navigation]) {
+ #dialog[data-class-advancement="multiclass"]:not([data-dialog-viewport]) .advancement-wizard-nav {
   padding-block-end: max(14px, env(safe-area-inset-bottom, 0px));
   margin-block-start: auto;
  }
+}
+@media (max-width: 960px) and (min-height: 631px) {
+ #dialog[data-class-advancement="multiclass"]:not([data-dialog-viewport]) > #dialog-content[data-advancement-navigation] {
+  --wizard-height: var(--entry-height);
+  scroll-padding-block-end: calc(2 * var(--touch) + 32px + env(safe-area-inset-bottom, 0px));
+ }
+ #dialog[data-class-advancement="multiclass"]:not([data-dialog-viewport]) #class-advancement-host .advancement-wizard-nav[data-dialog-sticky] {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+ }
+}
+@media (min-width: 961px) {
  /* Share the row equally while intrinsic minimums still allow large type to wrap. */
  #dialog:is([data-class-advancement="multiclass"],[data-class-advancement="single"]) .advancement-steps > li {
   flex: 1 1 0;
@@ -646,7 +656,7 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 }
 @media (max-width: 419px) and (min-height: 480px) {
  /* Reserve the close target above the scrollport instead of beside every class. */
- #dialog[data-class-advancement]:not([data-dialog-viewport]) > #dialog-content:is([data-advancement-navigation="1"],:has([data-advancement-class-navigation])) {
+ #dialog[data-class-advancement]:not([data-dialog-viewport]) > #dialog-content:is([data-advancement-navigation],:has([data-advancement-class-navigation])) {
   --close-row: calc(var(--touch) + 16px);
   margin-block-start: var(--close-row);
   max-height: calc(var(--entry-height) - 2px - var(--close-row));

@@ -35,6 +35,13 @@
 | 412×915 | [Вопрос](composition-252/before-focus-412.png) | [Волшебник](composition-252/class-focus-412.png) |
 | 820×1180 | [Вопрос](composition-252/before-focus-820.png) | [Волшебник](composition-252/class-focus-820.png) |
 
+В сценарии `--composition-ready --bound-fourth --keyboard` сравниваются рамка диалога, положение шагов и нижний правый угол действия на всех пяти шагах (допуск 1 CSS px). Центр кнопки доступен для нажатия. В портрете телефона верх шага хитов раньше смещался на 152 px, а для продолжения со списка заклинаний требовалась прокрутка. Проверка в Chromium на вымышленном герое, тема «Полярис».
+
+| Размер | Хиты | Заклинания |
+| --- | --- | --- |
+| 412×915 | [До](composition-252/before-frame-hp-412.png) → [После](composition-252/frame-hp-412.png) | [До](composition-252/before-frame-circles-412.png) → [После](composition-252/frame-circles-412.png) |
+| 820×1180 | [До](composition-252/before-frame-hp-820.png) → [После](composition-252/frame-hp-820.png) | [До](composition-252/before-frame-circles-820.png) → [После](composition-252/frame-circles-820.png) |
+
 [Эталон СКАЗ в Figma, 288:3](https://www.figma.com/design/hskYV8FnfqELPW99dVMHXw/Skaz?node-id=288-3). Сверка нужна старому листу до выбора класса. Она остаётся внутри первого шага. Введи 7 вместо 6. Сразу доступно одно основное действие «Волшебник 6 → 7». До нажатия записи нет. Поле и кнопка сохраняют положение. На телефоне кнопка удаления строки рядом с уровнем занимает не менее 44×44 px.
 
 | Полярис, вымышленный герой | До · 7c59bb7 | Сразу после ввода 7 |
