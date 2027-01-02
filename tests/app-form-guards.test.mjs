@@ -4040,9 +4040,12 @@ test('a passive undo receipt fits between the sticky sheet toolbar and the draft
   notice.matches=()=>true;
   notice.dataset.position='top';
   notice.classList={add:(...args)=>args.forEach(c=>classes.add(c)),remove:(...args)=>args.forEach(c=>classes.delete(c)),contains:c=>classes.has(c)};
-  notice.querySelector=id=>id==='.undo-status'?{}:null;
+  notice.querySelector=id=>id==='.undo-status'||id==='.undo-glyph'?{}:null;
+  const glyph=()=>classes.has('undo-receipt-glyph');
   const tight=()=>classes.has('undo-receipt-tight');
-  notice.getBoundingClientRect=()=>tight()
+  notice.getBoundingClientRect=()=>glyph()
+   ?{left:137,right:169,top:8,bottom:62,width:32,height:54}
+   :tight()
    ?{left:90,right:216,top:8,bottom:38,width:126,height:30}
    :{left:16,right:290,top:8,bottom:144,width:274,height:136};
   notice.style={removeProperty(){},setProperty(){}};
@@ -4058,9 +4061,12 @@ test('a passive undo receipt fits between the sticky sheet toolbar and the draft
    matches:()=>false,getBoundingClientRect:()=>({left:0,right:305,width:305,top,bottom,height:bottom-top})
   });
   document.querySelectorAll=()=>[obstacle(0,118),obstacle(191,500)];
-  const fits=positionWorkspaceNotice()&&tight();
+  const fits=positionWorkspaceNotice()&&tight()&&!glyph();
+  const field={...obstacle(118,500),getBoundingClientRect:()=>({left:0,right:240,width:240,top:118,bottom:500,height:382})};
+  document.querySelectorAll=()=>[obstacle(0,118),field];
+  const beside=positionWorkspaceNotice()&&glyph();
   document.querySelectorAll=()=>[];
-  return fits&&positionWorkspaceNotice()&&!tight();
+  return fits&&beside&&positionWorkspaceNotice()&&!tight()&&!glyph();
  })()`);
  assert.equal(result,true);
 });

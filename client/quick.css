@@ -317,13 +317,17 @@ body[data-page="spells"] #toast.workspace-notice-compact[data-resource-notice="p
  line-height: 1.02;
  text-wrap: balance;
 }
-#toast .undo-short { display: none; }
+#toast .undo-short, #toast .undo-glyph { display: none; }
 body[data-page] #toast.undo-receipt-tight[data-kind="success"]:not([data-persistent="true"]) { padding: 2px 4px; }
 /* Measure both actor and quantity before placing a compact receipt beside a check. */
 #toast.undo-receipt-tight > .undo-status,
 body[data-concentration-question="true"] #toast[data-item-receipt="true"].undo-receipt-tight:not(.workspace-notice-action-only) > .undo-status { max-block-size: none; line-height: 1.1; overflow: visible; }
 #toast.undo-receipt-tight .undo-detail { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #toast.undo-receipt-tight .undo-short { display: flex; align-items: center; gap: 5px; }
+#toast.undo-receipt-glyph .undo-short,
+#toast.undo-receipt-glyph[data-resource-notice="saved"] .undo-glyph [data-ui-icon="pending"],
+#toast.undo-receipt-glyph:not([data-resource-notice="saved"]) .undo-glyph [data-ui-icon="saved"] { display: none; }
+#toast.undo-receipt-glyph .undo-glyph { display: flex; flex-direction: column; gap: 2px; }
 #toast.undo-receipt-narrow .undo-status { max-inline-size: 92px; }
 #toast.undo-receipt-narrow .undo-short { flex-direction: column; gap: 0; hyphens: manual; overflow-wrap: anywhere; }
 @media (max-height: 320px) {

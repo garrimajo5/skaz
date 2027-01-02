@@ -3245,7 +3245,7 @@ function workspaceNoticeVisible(){
 }
 function resetWorkspaceNoticeLayout(message){
  message.style?.removeProperty('transform');
- message.classList.remove('summon-undo-stack','summon-undo','undo-receipt-narrow','undo-receipt-tight','slot-notice-tight','slot-notice-short','workspace-notice-compact','workspace-notice-action-only','workspace-notice-icon-only','inventory-undo-compact','book-saved-check','biography-draft-mark','biography-compact');
+ message.classList.remove('summon-undo-stack','summon-undo','undo-receipt-narrow','undo-receipt-glyph','undo-receipt-tight','slot-notice-tight','slot-notice-short','workspace-notice-compact','workspace-notice-action-only','workspace-notice-icon-only','inventory-undo-compact','book-saved-check','biography-draft-mark','biography-compact');
 }
 function workspaceVerticalBounds(viewport,target){
  const start=viewport?.offsetTop??0;
@@ -3722,6 +3722,15 @@ function positionWorkspaceNotice(campaign=false){
  if(undoReceipt&&(shift===undefined||pendingPrompt)){
   message.classList.add('undo-receipt-tight');
   shift=offset(undefined,withTitle)??offset(0,withTitle)??offset(0,controls);
+  // A raised keyboard can leave just the gutter beside the sheet editor.
+  if(shift===undefined&&page==='hero'&&message.querySelector('.undo-glyph')){
+   shift=offset(0,controls,bounds.bottom);
+   if(shift===undefined){
+    message.classList.add('undo-receipt-glyph');
+    shift=offset(8,controls,bounds.bottom)??offset(4,controls,bounds.bottom)??offset(0,controls,bounds.bottom);
+    if(shift===undefined)message.classList.remove('undo-receipt-glyph');
+   }
+  }
   // A passive confirmation must leave the restored cast button readable too.
   if(shift===undefined&&page==='play'&&document.activeElement?.matches?.('[data-play-cast]')){
    bottom=bounds.bottom;
@@ -4138,7 +4147,8 @@ function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,
  const undoMarkup='<button id="undo" title="Отменить" aria-label="Отменить"><span class="toast-undo-label">Отменить</span><span class="toast-undo-icon" data-ui-icon="undo" aria-hidden="true"></span></button>';
  const detail=esc(text)+(resourceMutationId?' · <span class="resource-receipt" data-alternate="сохранено"><span data-resource-status>в очереди</span></span>':'');
  const shortReceipt=itemReceipt?(undo?'−1 шт.':'+1 шт.'):queuedUndo?'<span data-ui-icon="pending"></span>Отмена':esc(receiptLabel||'');
- const body=slotBalance?`<span class="slot-notice-detail">${detail}</span><span class="slot-notice-balance" aria-hidden="true"><span data-ui-icon="pending"></span>${esc(slotBalance)}</span>`:shortReceipt?`<span class="undo-detail">${detail}</span><span class="undo-short" aria-hidden="true">${shortReceipt}</span>`:detail;
+ const glyph=queuedUndo?'<span class="undo-glyph" aria-hidden="true"><span data-ui-icon="undo"></span><span data-ui-icon="pending"></span><span data-ui-icon="saved"></span></span>':'';
+ const body=slotBalance?`<span class="slot-notice-detail">${detail}</span><span class="slot-notice-balance" aria-hidden="true"><span data-ui-icon="pending"></span>${esc(slotBalance)}</span>`:shortReceipt?`<span class="undo-detail">${detail}</span><span class="undo-short" aria-hidden="true">${shortReceipt}</span>${glyph}`:detail;
  const receipt=biographyStatus
   ?`<span class="biography-detail">${body}</span><span class="biography-short" aria-hidden="true">${biographyStatus==='saved'?'Сохранено':'Черновик'}</span>`
   :body;
