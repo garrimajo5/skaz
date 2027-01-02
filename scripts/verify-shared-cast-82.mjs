@@ -10,6 +10,9 @@ const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const browser=await chromium.launch({channel:'msedge'});
 const ordinary=process.argv.includes('--artificer');
 const movePact=process.argv.includes('--move-pact');
+const combined=process.argv.includes('--combined-rest');
+assert.ok(!combined||movePact,'Combined rest requires --move-pact');
+const sharedSecond=combined?1:2;
 const single=movePact||process.argv.includes('--single-wizard');
 assert.ok(!movePact||!ordinary,'Pact move requires a Warlock');
 const pactCircle=movePact?3:2;
@@ -21,7 +24,7 @@ try{
  store.catalog.installBundled({version:store.catalog.previewBundled().version});
  const {campaignId,characterId}=store.read().context;
  const command=(view,fields)=>({expectedRevision:view.read().revision,mutationId:crypto.randomUUID(),...fields});
- const counters=ordinary?[{id:'shared-first',name:'Первый круг',current:4,max:4},{id:'shared-fifth',name:'Пятый круг',current:1,max:1}]:[{id:'shared-second',name:'Общие',current:2,max:2},{id:'pact-second',name:'Договор',current:movePact?1:2,max:2}];
+ const counters=ordinary?[{id:'shared-first',name:'Первый круг',current:4,max:4},{id:'shared-fifth',name:'Пятый круг',current:1,max:1}]:[{id:'shared-second',name:'Общие',current:sharedSecond,max:2},{id:'pact-second',name:'Договор',current:movePact?1:2,max:2}];
  store.saveCharacterSheet(command(store,{characterId,sheet:{ruleset:'5e-2014',ancestry:'',className:ordinary?'Изобретатель 3 / Волшебник 7':movePact?'Волшебник 3 / Колдун 4':'Волшебник 3 / Колдун 3',subclass:'',level:ordinary?10:movePact?7:6,counters}}));
  store.saveCharacterStats(command(store,{characterId,stats:{...templateStats,abilities:{...templateStats.abilities,int:14,cha:18}}}));
  store.setSpell(command(store,{characterId,catalogId,status:'prepared'}));
@@ -224,7 +227,7 @@ try{
    assert.equal(castingOrigin.pool,ordinary?'shared':'pact');
    assert.equal(castingOrigin.circle,ordinary?5:pactCircle);
    assert.equal(commands.length,1);
-   assert.deepEqual(view.read().characterSheet.counters.map(row=>row.current),ordinary?[4,0]:movePact?[2,0]:[2,1]);
+   assert.deepEqual(view.read().characterSheet.counters.map(row=>row.current),ordinary?[4,0]:movePact?[sharedSecond,0]:[2,1]);
    await Promise.all([page.waitForResponse('**/api/resources/change'),page.locator('#undo:visible').press('Enter')]);
    assert.deepEqual(view.read().characterSheet.counters,before.characterSheet.counters);
    assert.equal(view.read().state.concentration,before.state.concentration);
@@ -246,7 +249,7 @@ try{
    assert.equal(replay.replayed,true);
    assert.deepEqual(replay.resourceReceipt.castingOrigin,castingOrigin);
    assert.equal(view.read().revision,baseline+1);
-   assert.deepEqual(view.read().characterSheet.counters.map(row=>row.current),ordinary?[4,0]:movePact?[2,0]:[2,1]);
+   assert.deepEqual(view.read().characterSheet.counters.map(row=>row.current),ordinary?[4,0]:movePact?[sharedSecond,0]:[2,1]);
    assert.equal(commands.length,4);
    if(ordinary){
     const pre=view.read();
@@ -333,6 +336,13 @@ try{
     await preview.getByRole('button',{name:'Назад'}).press('Enter');
     assert.equal(view.read().revision,preRest.revision);
     await short.press('Enter');
+    if(combined){
+     await preview.getByLabel('Игровой день').fill('12');
+     await preview.getByRole('button',{name:'Проверить день'}).press('Enter');
+     await preview.getByLabel(/2 круг · потрачено 1/).selectOption('1');
+     await preview.getByText(/День 12 · сумма кругов 2 из 2/).waitFor();
+     assert.equal(view.read().revision,preRest.revision);
+    }
     if(lostRest){
      await accept.tap();
      await preview.getByText(/Закрой окно/).waitFor();
@@ -345,7 +355,17 @@ try{
     const saved=await answer.json();
     assert.equal(Boolean(saved.replayed),lostRest);
     assert.equal(saved.permissions.character,true);
-    assert.deepEqual(saved.multiclassRest.changes,[{counterId:'pact-second',before:0,after:2}]);
+    const changes=[{counterId:'pact-second',before:0,after:2}];
+    if(combined){
+     changes.push({counterId:'shared-second',before:1,after:2});
+     const record=saved.multiclassRest.arcaneRecovery;
+     assert.equal(record.day,12);
+     assert.equal(record.ordinal,1);
+     assert.equal(record.mutationId,writes[0].mutationId);
+     assert.deepEqual(record.warnings,[]);
+     assert.deepEqual(record.slots,[{counterId:'shared-second',circle:2,before:1,after:2,maximum:2}]);
+    }
+    assert.deepEqual(saved.multiclassRest.changes.toSorted((a,b)=>a.counterId.localeCompare(b.counterId)),changes);
     if(lostRest)assert.deepEqual(writes[1],writes[0]);
     assert.equal(view.read().revision,preRest.revision+1);
     assert.deepEqual(view.read().state,preRest.state);
@@ -357,6 +377,14 @@ try{
     await preview.getByText(/уже восстановлены/).waitFor();
     assert.equal(await accept.count(),0);
     assert.equal(writes.length,lostRest?2:1);
+    if(combined){
+     await preview.getByLabel('Игровой день').fill('12');
+     await preview.getByRole('button',{name:'Проверить день'}).tap();
+     await preview.getByText(/В этот день уже использовано: 1/).waitFor();
+     assert.equal(await accept.count(),0);
+     assert.equal(view.read().revision,preRest.revision+1);
+     console.log('Общие 1/2 → 2/2 и Договор 0/2 → 2/2, одна ревизия, повтор',lostRest);
+    }
    }
    assert.deepEqual(errors,[]);
    console.log('Полярис · Волшебник · две цены, явная смена на',target,'отмена и повтор после перезагрузки OK');
