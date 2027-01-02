@@ -294,7 +294,8 @@ async function checkRaisedHeroAndSummon(page,{name,hits,max}){
 // Use one synthetic owner in memory. Opening the wizard must never save a draft.
 async function checkDraftSource(composition=null,scenario=''){
  const retry=scenario==='--composition-retry',conflict=scenario==='--composition-conflict',cancel=scenario==='--composition-cancel';
- const saveFeat=scenario==='--composition-feat',readback=scenario==='--composition-readback';
+ const otherWindow=scenario==='--composition-other-window';
+ const saveFeat=scenario==='--composition-feat',readback=otherWindow||scenario==='--composition-readback';
  const wizardFirst=scenario==='--composition-first',reversed=scenario==='--composition-reversed';
  const checkNextLevel=scenario==='--composition'||reversed||wizardFirst||saveFeat;
  const options={classAdvancement:true,multiclassRead:true,multiclassWrites:true,featWrites:checkNextLevel};
@@ -500,11 +501,37 @@ async function checkDraftSource(composition=null,scenario=''){
       }
       assert.ok(await reachable());
       assert.deepEqual(await refresh.boundingBox(),before);
+      if(otherWindow){
+       const other=store.forUser(userId,'other-window',{write:true});
+       const key=other.read().multiclassProfile.classes.find(row=>row.classId==='wizard').key;
+       other.raiseMulticlass(command({version:1,classKey:key,hitPoints:{kind:'fixed'},choice:{kind:'manual'},reviewedManually:true}));
+      }
       await refresh.tap();
      }
      await dialog.locator('.advancement-class-card').first().waitFor();
      if(readback){
       assert.equal(reads,3);
+      if(otherWindow){
+       const warning=dialog.getByText(/После сверки уровни изменились.*Волшебник · текущий уровень 7/);
+       await warning.waitFor();
+       assert.ok(await warning.evaluate(el=>{
+        const r=el.getBoundingClientRect();
+        return r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+       }),'changed levels warning is obscured');
+       assert.equal(await dialog.getByRole('radio',{checked:true}).count(),0);
+       const next=dialog.getByRole('button',{name:/^Далее/});
+       assert.ok(await next.isDisabled());
+       await dialog.locator('label.advancement-class-choice').filter({hasText:'Волшебник'}).tap();
+       assert.ok(await next.isEnabled());
+       await page.keyboard.press('Escape');
+       await dialog.waitFor({state:'hidden'});
+       await page.locator('.play-hero-name').filter({hasText:'Волшебник 7 · 10 уровень'}).first().waitFor();
+       assert.equal(store.read().revision,start+2);
+       assert.deepEqual(writes,[confirm]);
+       assert.deepEqual(errors,[]);
+       console.log(width,'other window raised once, updated sheet after close');
+       continue;
+      }
       assert.ok(await dialog.getByRole('heading',{name:'В каком классе получить уровень?'}).evaluate(el=>el===document.activeElement));
      }
      assert.ok(await dialog.getByRole('radio',{name:/^Волшебник/}).isChecked());
@@ -767,7 +794,7 @@ async function checkDraftSource(composition=null,scenario=''){
 try{
  const scenario=process.argv.find(arg=>arg.startsWith('--composition'));
  if(scenario){
-  assert.ok(['--composition','--composition-retry','--composition-conflict','--composition-cancel','--composition-feat','--composition-first','--composition-reversed','--composition-readback'].includes(scenario));
+  assert.ok(['--composition','--composition-retry','--composition-conflict','--composition-cancel','--composition-feat','--composition-first','--composition-reversed','--composition-readback','--composition-other-window'].includes(scenario));
   for(const size of [[820,1180,'polar'],[412,915,'polar']])await checkDraftSource(size,scenario);
  }else await checkAll();
 }finally{await browser.close()}

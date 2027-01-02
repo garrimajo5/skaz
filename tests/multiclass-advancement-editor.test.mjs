@@ -2049,3 +2049,48 @@ for(const changed of [true,false])test('composition conflict refreshes only chan
  assert.notEqual(writes[0].mutationId,writes[1].mutationId);
  assert.deepEqual(writes[1].classes.map(row=>row.level),changed?[4,5]:[3,6]);
 });
+
+for(const [fighter,wizard] of [[3,6],[3,7],[4,5]])test('composition reread keeps the intended level only for the same split '+fighter+'/'+wizard,async()=>{
+ const q=editorFixture(),writes=[];
+ const info={...entryShape,level:9,multiclass:{...entryShape.multiclass,rows:[],classLabel:'Воин 3 / Волшебник 6'}};
+ // Class order and revision may change even if the user's intent remains valid.
+ const rows=[{key:'w',classId:'wizard',level:wizard,confirmed:1},{key:'f',classId:'fighter',level:fighter,confirmed:1}];
+ let refresh=0;
+ q.mount(q.root,{info,transport:{
+  async sendMulticlass(body){writes.push(JSON.parse(body));return {};},
+  async classes(){return {...info,level:fighter+wizard,multiclass:{...info.multiclass,revision:3,rows}};}
+ },onAccepted(){},onLevelsChanged(){refresh++;},onStep(){},isCurrent:()=>true});
+ const level=walk(q.root).filter(node=>node.getAttribute('aria-label')==='Уровень')[1];
+ level.value='7';level.emit('input');
+ q.button('Волшебник 6\u00a0→\u00a07').onclick();
+ await tick();
+ const changed=wizard!==6;
+ assert.equal(refresh,Number(changed));
+ const selected=walk(q.root).filter(node=>node.type==='radio'&&node.checked);
+ assert.deepEqual(selected.map(node=>node.value),changed?[]:['raise:w']);
+ assert.equal(walk(q.root).some(node=>node.textContent.includes('После сверки уровни изменились')),changed);
+ assert.equal(writes.length,1);
+ assert.deepEqual(writes[0].classes.map(row=>row.level),[3,6]);
+});
+
+for(const level of [2,3])test('legacy link compares the original class before carrying a preferred entry to level '+level,async()=>{
+ const q=editorFixture(),writes=[];
+ const info={...entryShape,classId:'fighter',multiclass:{...entryShape.multiclass,rows:[]}};
+ const rows=[{key:'legacy-fighter',classId:'fighter',level,confirmed:1}];
+ let refresh=0;
+ q.mount(q.root,{info,preferredEntry:'wizard',transport:{
+  async sendMulticlass(body,kind){writes.push([kind,JSON.parse(body)]);return {};},
+  async classes(){return {...info,level,multiclass:{...info.multiclass,revision:3,canRaise:false,rows}};}
+ },onAccepted(){},onSingle(){},onLevelsChanged(){refresh++;},onStep(){},isCurrent:()=>true});
+ const link=q.button('Подтвердить текущий класс');
+ const sent=link.onclick();
+ assert.equal(link.getAttribute('aria-disabled'),'true');
+ link.onclick();
+ await sent;
+ assert.equal(writes.length,1);
+ assert.equal(writes[0][0],'link');
+ assert.equal(writes[0][1].classId,'fighter');
+ assert.equal(writes[0][1].classes,undefined);
+ assert.equal(refresh,level===2?0:1);
+ assert.deepEqual(walk(q.root).filter(node=>node.type==='radio'&&node.checked).map(node=>node.value),level===2?['enter:wizard']:[]);
+});

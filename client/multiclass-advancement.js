@@ -225,7 +225,7 @@ const SkazMulticlassAdvancement=(()=>{
   marker.setAttribute('aria-hidden','true');
   return radio;
  }
- function mount(root,{info,preferredEntry=null,draftNotice=null,transport,onStep,onManual,onSingle,onAccepted,onPlanError,onWriteSettled=()=>{},onStepFocus=()=>{},focusInitialStep=true,isCurrent}){
+ function mount(root,{info,preferredEntry=null,draftNotice=null,transport,onStep,onManual,onSingle,onAccepted,onPlanError,onLevelsChanged=()=>{},onWriteSettled=()=>{},onStepFocus=()=>{},focusInitialStep=true,isCurrent}){
   const wizardViewport=root.closest('#dialog-content');
   let current=info,step=null,closed=false,busy=false,pending=null,unconfirmed=false;
   let target=null,plan=null,draft=null,checked=null,reviewedSelection=null,clearPlanError=null,recoveryNote=null;
@@ -296,7 +296,7 @@ const SkazMulticlassAdvancement=(()=>{
    node.setAttribute('data-advancement-plan','');
    return node;
   };
-  function render(next,refreshFocus=null){
+  function render(next,refreshFocus=null,classUpdate=null){
    const initialStep=step===null;
    const samePage=step===next;
    const returningToClass=step==='changes'&&next==='class'&&target;
@@ -309,7 +309,7 @@ const SkazMulticlassAdvancement=(()=>{
    step=next;
    onStep(step,current.multiclass.requiresLevelReview===true?null:current.level);
    clearBody();
-   const title={class:renderClass,changes:renderChanges,spells:renderSpells,abilities:renderAbilities,review:renderReview}[next]();
+   const title={class:()=>renderClass(classUpdate),changes:renderChanges,spells:renderSpells,abilities:renderAbilities,review:renderReview}[next]();
    if(!alive()||initialStep&&!focusInitialStep||refreshFocus&&!restoring&&!activeHere)return;
    const selected=returningToClass&&body.querySelector('.advancement-class-choice input:checked:not(:disabled)');
    if(selected){
@@ -340,11 +340,16 @@ const SkazMulticlassAdvancement=(()=>{
    wizardViewport?.setAttribute('data-advancement-navigation',String(stepNumber));
    return navigationRow(body,stepNumber,5,back,next,label);
   }
-  function renderClass(){
+  function renderClass(classUpdate){
    const data=current.multiclass;
    const reconcile=data.requiresLevelReview===true;
    const title=heading(reconcile?'Сверка уровней классов':data.rows.length?'В каком классе получить уровень?':'Сверка классов персонажа');
    // On short screens the dialog scrolls directly to this heading.
+   if(classUpdate){
+    const warning=el(body,'p',classUpdate);
+    warning.className='notice';
+    warning.setAttribute('role','alert');
+   }
    if(draftNotice)body.append(draftNotice);
    if(!data.rows.length||reconcile){
     if(preferredEntry)el(body,'p','Новый класс — '+name(preferredEntry)+'. Сначала подтверди только текущие уровни. Требования появятся после сверки.');
@@ -356,7 +361,9 @@ const SkazMulticlassAdvancement=(()=>{
       ' до '+20*data.rows.length+'. Измени общий уровень вручную или оставь лист как есть.');
     }else if(current.classId&&!reconcile){
      el(body,'p','Подтверди сохранённую историю класса '+name(current.classId)+' перед добавлением нового класса.');
-     action(controls(),'Подтвердить текущий класс',()=>send('link',{classId:current.classId,confirmed:true}),true);
+     const link=action(controls(),'Подтвердить текущий класс',()=>{
+      if(!busy&&alive())return send('link',{classId:current.classId,confirmed:true},link);
+     },true);
     }else{
      if(reconcile){
       baseline.splice(0,baseline.length,...data.rows.map(row=>({classId:row.classId,level:String(row.level)})));
@@ -567,7 +574,7 @@ const SkazMulticlassAdvancement=(()=>{
    options.push(...entryOptions(data,data.rows.map(row=>row.classId)));
    const intendedKey=intendedRaise&&data.rows.find(row=>row.classId===intendedRaise)?.key;
    const retained=target&&target.kind+':'+(target.classKey??target.classId);
-   let selected=options.find(option=>option.value===retained)??
+   let selected=classUpdate?null:options.find(option=>option.value===retained)??
     options.find(option=>intendedKey&&option.target.classKey===intendedKey)??
     options.find(option=>option.value==='enter:'+preferredEntry)??options[0];
    intendedRaise=null;
@@ -602,6 +609,7 @@ const SkazMulticlassAdvancement=(()=>{
    for(const option of options){
     radios.set(option.value,classOption(grid,option,option===selected,choice=>{
      selected=choice;
+     next.disabled=false;
      showRequirements();
     }));
    }
@@ -1523,7 +1531,7 @@ const SkazMulticlassAdvancement=(()=>{
     title.focus({preventScroll:true});
    }
   }
-  async function readSavedClasses(message){
+  async function readSavedClasses(message,confirmedRows){
    const origin=body.contains(document.activeElement)?document.activeElement:null;
    clearBody();
    heading(message);
@@ -1541,9 +1549,25 @@ const SkazMulticlassAdvancement=(()=>{
      const fresh=await transport.classes();
      if(!alive())return;
      if(!fresh.multiclass)throw Error('Мультиклассовый план сейчас недоступен.');
+     // A successful POST and the subsequent GET can straddle another
+     // device's level-up. Never carry a 6 → 7 selection over to 7 → 8.
+     const {rows,requiresLevelReview}=fresh.multiclass;
+     const changed=confirmedRows&&(rows.length!==confirmedRows.length||confirmedRows.some(saved=>
+      !rows.some(row=>row.classId===saved.classId&&row.level===saved.level)));
+     let update=null;
+     if(changed||requiresLevelReview){
+      onLevelsChanged();
+      const chosen=intendedRaise&&rows.find(row=>row.classId===intendedRaise);
+      const detail=Number.isInteger(chosen?.level)?name(chosen.classId)+' · текущий уровень '+chosen.level+'. ':'';
+      update='После сверки уровни изменились. '+detail+
+       (rows.length&&!requiresLevelReview?'Выбери класс для нового повышения.':'Проверь текущий состав.');
+      resetComposition(fresh);
+      target=null;
+      preferredEntry=null;
+     }
      current=fresh;
-     report(message);
-     render('class',{node:retry.hidden?origin:retry});
+     report(update?'':message);
+     render('class',{node:retry.hidden?origin:retry},update);
     }catch(error){
      if(!alive())return;
      report(error.message);
@@ -1566,6 +1590,7 @@ const SkazMulticlassAdvancement=(()=>{
    if(waitingButton)announceWaiting(waitingButton,'Сохраняю…');
    else report('Сохраняю…');
    const composition=kind==='link'||kind==='confirm';
+   const confirmedRows=kind==='link'?[{classId:payload.classId,level:current.level}]:payload.classes;
    const savedMessage=composition?'Состав классов сохранён.':'Повышение сохранено.';
    try{
     let result;
@@ -1578,10 +1603,10 @@ const SkazMulticlassAdvancement=(()=>{
     if(!alive())return;
     onWriteSettled();
     onAccepted(result,kind);
-    if(composition)await readSavedClasses(savedMessage);
+    if(composition)await readSavedClasses(savedMessage,confirmedRows);
    }catch(error){
     if(!alive())return;
-    if(!pending)await readSavedClasses(savedMessage);
+    if(!pending)await readSavedClasses(savedMessage,confirmedRows);
     else if(error.notApplied===true){
      pending=null;
      if(!unconfirmed)onWriteSettled();
