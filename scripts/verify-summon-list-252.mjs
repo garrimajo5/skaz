@@ -13,14 +13,15 @@ const retry=process.argv[4]==='--hero-retry';
 const keyboard=process.argv[4]==='--undo-navigation';
 const itemCheck=process.argv[4]==='--item-check';
 const itemReceipt=itemCheck||process.argv[4]==='--item-receipt';
-const sheetRetry=process.argv[4]==='--sheet-retry';
+const sheetNumber=process.argv[4]==='--sheet-number';
+const sheetRetry=sheetNumber||process.argv[4]==='--sheet-retry';
 const sheetMode=sheetRetry||process.argv[4]==='--sheet-draft';
 const onlyReceipt=sheetMode||itemReceipt||keyboard||retry||process.argv[4]==='--hero-receipt';
 const [pkg,dir]=process.argv.slice(2);
 const rotation=process.argv[4]==='--editor-rotation';
 const onlyTurn=process.argv[4]==='--turn-identity';
 const mode=process.argv[onlyReceipt||onlyTurn||rotation?5:4];
-if(!pkg||!dir||mode&&mode!=='--large-type')throw new Error('Usage: node scripts/verify-summon-list-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--sheet-draft|--sheet-retry|--item-check|--item-receipt|--hero-receipt|--hero-retry|--undo-navigation|--turn-identity|--editor-rotation] [--large-type]');
+if(!pkg||!dir||mode&&mode!=='--large-type')throw new Error('Usage: node scripts/verify-summon-list-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--sheet-draft|--sheet-retry|--sheet-number|--item-check|--item-receipt|--hero-receipt|--hero-retry|--undo-navigation|--turn-identity|--editor-rotation] [--large-type]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const themeAudit=readFileSync(new URL('./browser-theme-audit.js',import.meta.url),'utf8');
 const origin='http://127.0.0.1:4337';
@@ -30,6 +31,7 @@ const browser=await chromium.launch({...engine,ignoreDefaultArgs:['--hide-scroll
 try{
  const sizes=rotation?[['polar'],['coal'],['atlas']]:keyboard?[['coal',744,1133,false],['atlas',820,1180,true],['polar',982,1512,false]]:
   onlyReceipt?[['coal',390,844],['polar',1180,820],['atlas',820,1180],['polar',320,568],['coal',568,320]]:[null];
+ if(sheetNumber)sizes.push(['coal',1133,744],['atlas',520,300]);
  if(itemCheck)sizes.push(['coal',360,640,true]);
  if(retry)sizes.push(['coal',360,800]);
  for(const size of sizes)await run(size);
@@ -933,15 +935,21 @@ async function checkOpenSheet({page,l,id,tap,add},theme,width,height){
    const reply=page.waitForResponse(r=>r.url()===endpoint&&r.request().postDataJSON().targetMutationId===commands[0].mutationId);
    await Promise.all([reply,tap(l('#toast.show #undo'))]);
    await l('#sync-status[data-state=problem]').waitFor();
-   const checkReceipt=async (status,keyboard=false)=>{
+   const checkReceipt=async (status,keyboard=false,capture=true)=>{
     const notice=l('#toast.show[data-resource-notice='+status+']');
     await notice.waitFor();await frame(page);
     const covered=await notice.evaluate(el=>{
      const box=el.getBoundingClientRect();
      const {offsetTop,height}=visualViewport;
      if(box.top<offsetTop-0.01||box.bottom>offsetTop+height+0.01)return ['outside viewport'];
-     return [...document.querySelectorAll('#session-menu-trigger,.hero-toolbar button,textarea[id^=hero-bio-input-],input[data-sheet-number]')].filter(node=>{
-      const r=node.getBoundingClientRect();
+     const controls=document.querySelectorAll('#session-menu-trigger,.hero-toolbar button,textarea[id^=hero-bio-input-],input[data-sheet-number]');
+     const obstacles=[...controls].map(node=>({id:node.id,r:node.getBoundingClientRect()}));
+     for(const label of document.querySelectorAll('.sheet-numbers label')){
+      const range=document.createRange();
+      range.selectNodeContents(label);range.setEndBefore(label.control);
+      for(const r of range.getClientRects())obstacles.push({id:label.control.id+' caption',r});
+     }
+     return obstacles.filter(({r})=>{
       return Math.min(box.right,r.right)-Math.max(box.left,r.left)>0.01&&Math.min(box.bottom,r.bottom)-Math.max(box.top,r.top)>0.01;
      }).map(node=>node.id);
     });
@@ -951,15 +959,19 @@ async function checkOpenSheet({page,l,id,tap,add},theme,width,height){
      const icons=await notice.locator('.undo-glyph [data-ui-icon]:visible').evaluateAll(nodes=>nodes.map(node=>node.dataset.uiIcon));
      assert.deepEqual(icons,['undo',status==='saved'?'saved':'pending']);
     }
-    await page.screenshot({path:dir+(keyboard?'/keyboard-':'/sheet-')+status+'-'+width+'.png'});
+    if(capture)await page.screenshot({path:dir+(keyboard?'/keyboard-':'/sheet-')+status+'-'+width+'.png'});
    };
    await checkReceipt('pending');
-   await tap(l('#hero-jump-goals'));await page.keyboard.press('Tab');await frame(page);
-   await resizeVisibleArea(page,212,42);
+   if(sheetNumber)await checkSheetNumbers(page,tap,l,checkReceipt);
+   else{
+    await tap(l('#hero-jump-goals'));await page.keyboard.press('Tab');await frame(page);
+    await resizeVisibleArea(page,212,42);
+   }
    await checkReceipt('pending',true);
    await Promise.all([page.waitForRequest(endpoint),page.evaluate(()=>window.dispatchEvent(new Event('online')))]);
    await ready();await checkReceipt('saved',true);
    await resizeVisibleArea(page,null,null);
+   if(sheetNumber)await tap(l('#hero-jump-goals'));
    await checkReceipt('saved');
    assert.equal(await l('#toast .undo-glyph:visible').count(),0);
    assert.equal(commands.length,4);
@@ -992,6 +1004,36 @@ async function checkOpenSheet({page,l,id,tap,add},theme,width,height){
   await tap(l('#sheet-edit'));
   assert.equal(await wis.inputValue(),'15');
   assert.equal(await goals.inputValue(),'Найти башню');
-  console.log(sheetRetry?'sheet-retry':'sheet-draft',theme,width,height,'OK');
+  console.log(sheetNumber?'sheet-number':sheetRetry?'sheet-retry':'sheet-draft',theme,width,height,'OK');
  }finally{gate.resolve();await page.close()}
+}
+
+// Walk both directions. Calling focus() directly misses native scroll anchoring
+// when Shift+Tab crosses a row boundary above the software keyboard.
+async function checkSheetNumbers(page,tap,l,checkReceipt){
+ await tap(l('#hero-jump-stats'));
+ const wis=l('#hero-number-wis');
+ await tap(wis);
+ await resizeVisibleArea(page,180,24);
+ await resizeVisibleArea(page,180,36,'scroll');
+ await wis.fill('16');await frame(page);
+ const order=await l('input[data-sheet-number]').evaluateAll(nodes=>nodes.map(el=>el.id));
+ assert.equal(order.length,9);
+ const start=order.indexOf('hero-number-wis');
+ assert.ok(start>0);
+ for(let i=-start;i<order.length;i++){
+  const id=order[Math.abs(i)];
+  if(i!==-start)await page.keyboard.press(i<=0?'Shift+Tab':'Tab');
+  await frame(page);
+  const state=await page.evaluate(()=>{
+   const el=document.activeElement,box=el.getBoundingClientRect(),v=visualViewport;
+   const top=Math.max(v.offsetTop,document.querySelector('.hero-toolbar').getBoundingClientRect().bottom);
+   return {id:el.id,top:box.top-top,bottom:v.offsetTop+v.height-box.bottom,
+    visible:document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)===el};
+  });
+  assert.equal(state.id,id);
+  assert.ok(state.top>=-0.01&&state.bottom>=-0.01&&state.visible,JSON.stringify(state));
+  await checkReceipt('pending',true,i===-start);
+ }
+ await wis.fill('15');await frame(page);
 }

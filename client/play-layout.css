@@ -832,7 +832,7 @@ body[data-theme="polar"] .play-effects {
  .sheet-numbers { grid-template-columns:repeat(6,minmax(0,1fr)); }
  .sheet-numbers label:nth-child(n+7) { grid-column:span 2; }
 }
-.sheet-numbers label { display:grid; gap:6px; align-content:end; min-width:0; }
+.sheet-numbers label { display:grid; gap:6px; align-content:end; min-width:0; overflow-wrap:anywhere; }
 .sheet-numbers input { width:100%; min-width:0; scroll-margin-block:150px; }
 @media (max-width:999px), (max-height:599px), (orientation:portrait) {
  .hero-toolbar .sheet-action { width:44px; padding:0; flex:none; }

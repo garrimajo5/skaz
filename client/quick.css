@@ -328,6 +328,9 @@ body[data-concentration-question="true"] #toast[data-item-receipt="true"].undo-r
 #toast.undo-receipt-glyph[data-resource-notice="saved"] .undo-glyph [data-ui-icon="pending"],
 #toast.undo-receipt-glyph:not([data-resource-notice="saved"]) .undo-glyph [data-ui-icon="saved"] { display: none; }
 #toast.undo-receipt-glyph .undo-glyph { display: flex; flex-direction: column; gap: 2px; }
+/* Narrowest sheet gutter is 29px, including the field focus outline. */
+body[data-page="hero"] #toast.undo-receipt-glyph[data-kind="success"]:not([data-persistent="true"]) { padding-inline: 2px; }
+#toast.undo-receipt-glyph .undo-glyph :is([data-ui-icon], .ui-icon) { width: 18px; height: 18px; }
 #toast.undo-receipt-narrow .undo-status { max-inline-size: 92px; }
 #toast.undo-receipt-narrow .undo-short { flex-direction: column; gap: 0; hyphens: manual; overflow-wrap: anywhere; }
 @media (max-height: 320px) {
