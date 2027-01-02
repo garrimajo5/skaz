@@ -948,6 +948,20 @@ body[data-theme="polar"] .play-effects {
  .hero-toolbar .profile-sections .section-short { display:inline; }
 }
 
+/* The layout viewport can stay tall even with just one visible row.
+   Leave space for a 24px minimum font next to each number. */
+.hero-toolbar.short-keyboard { padding-block:1px; }
+.hero-toolbar.short-keyboard .profile-sections button { padding-block:1px; line-height:1.12; }
+.short-keyboard ~ .hero-biography .sheet-numbers { grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr)); }
+.short-keyboard ~ .hero-biography .sheet-numbers label {
+ grid-column:auto;
+ grid-template-columns:minmax(0,1fr) clamp(98px,35%,132px);
+ align-items:center;
+ line-height:1.05;
+ text-wrap:balance;
+}
+.short-keyboard ~ .hero-biography .sheet-numbers input { padding:2px 5px; line-height:1.2; }
+
 /* Keep the name and value together when the keyboard leaves one row. */
 @media (max-height:420px) {
  .sheet-numbers { grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); }
