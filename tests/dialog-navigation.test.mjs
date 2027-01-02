@@ -866,6 +866,22 @@ test('Tab reveals a multiclass field and its label above the sticky wizard contr
  assert.equal(region.scrollTop,52,'an already visible field does not move');
  assert.equal(labelScrolls,1);
 
+ // Composition has a regular action below the rows, not a second sticky bar.
+ field.type='number';
+ const closest=field.closest;
+ field.closest=selector=>selector==='.advancement-composition-row'?{}:closest(selector);
+ let actionEnd=520;
+ region.querySelector=selector=>selector==='[data-advancement-composition-actions] button.primary:not([hidden])'
+  ?{getBoundingClientRect:()=>({bottom:actionEnd-region.scrollTop})}:null;
+ vm.runInContext('revealWorkspaceDialogControl()',context);
+ assert.equal(region.scrollTop,184,'show confirmation together with the label and input');
+ vm.runInContext('revealWorkspaceDialogControl()',context);
+ assert.equal(region.scrollTop,184,'keyboard resize does not cause drift');
+ actionEnd=940;
+ region.scrollTop=0;
+ vm.runInContext('revealWorkspaceDialogControl()',context);
+ assert.equal(region.scrollTop,52,'a long class list keeps the field in view first');
+
  footerTop=90;
  region.scrollTop=0;
  vm.runInContext('revealWorkspaceDialogControl()',context);

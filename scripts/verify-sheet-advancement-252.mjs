@@ -401,7 +401,19 @@ async function checkDraftSource(composition=null,scenario=''){
      }
      const wizardLevel=levels.nth(reversed?0:1);
      assert.equal(await wizardLevel.inputValue(),'6');
-     await wizardLevel.focus();
+     const keyboard=process.argv.includes('--keyboard');
+     async function setKeyboard(open){
+      return page.evaluate(async shown=>{
+       if(shown)Object.defineProperty(visualViewport,'height',{configurable:true,value:Math.floor(innerHeight*0.56)});
+       else delete visualViewport.height;
+       visualViewport.dispatchEvent(new Event('resize'));
+       await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+       return visualViewport.height;
+      },open);
+     }
+     if(keyboard)await wizardLevel.tap();
+     else await wizardLevel.focus();
+     const limit=keyboard?await setKeyboard(true):height;
      const beforeInput=await wizardLevel.boundingBox(),beforeSave=await save.boundingBox();
      if(doubleTap){
       await page.keyboard.press('Control+a');
@@ -412,12 +424,22 @@ async function checkDraftSource(composition=null,scenario=''){
      }else await wizardLevel.fill('7');
      assert.ok(await wizardLevel.evaluate(el=>el===document.activeElement));
      assert.deepEqual(writes,[]);
-     if(process.env.SKAZ_COMPOSITION_SHOTS)await page.screenshot({path:resolve(process.env.SKAZ_COMPOSITION_SHOTS,'direct-'+width+'.png')});
+     if(process.env.SKAZ_COMPOSITION_SHOTS)await page.screenshot({
+      path:resolve(process.env.SKAZ_COMPOSITION_SHOTS,(keyboard?'keyboard-':'direct-')+width+'.png'),
+      ...(keyboard?{clip:{x:0,y:0,width,height:limit}}:{})
+     });
      assert.equal(await recover.count(),1,'One explicit confirmation directly after typing 7');
      const afterInput=await wizardLevel.boundingBox(),afterSave=await recover.boundingBox();
      assert.deepEqual(afterInput,beforeInput,'the focused level must not move');
      assert.deepEqual(afterSave,beforeSave,'the primary action must stay in place');
-     assert.ok(afterSave.y>=0&&afterSave.y+afterSave.height<=height);
+     assert.ok(afterSave.y>=0&&afterSave.y+afterSave.height<=limit,'confirmation under keyboard');
+     if(keyboard){
+      assert.ok(afterInput.y>=0&&afterInput.y+afterInput.height<=limit);
+      assert.ok(await wizardLevel.evaluate(el=>{
+       const r=el.getBoundingClientRect();
+       return document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===el;
+      }));
+     }
      assert.equal(await save.count(),0);
      assert.equal(await dialog.locator('button.primary:visible').count(),1);
      assert.ok(await recover.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}),'recovery within reach');
@@ -456,7 +478,7 @@ async function checkDraftSource(composition=null,scenario=''){
      }else if(doubleTap){
       const x=afterSave.x+afterSave.width/2,y=afterSave.y+afterSave.height/2;
       try{
-       const sent=page.waitForRequest(req=>new URL(req.url()).pathname===confirm&&req.method()==='POST');
+       const sent=page.waitForRequest(req=>new URL(req.url()).pathname===confirm&&req.method()==='POST',{timeout:5000});
        await page.touchscreen.tap(x,y);
        await sent;
        assert.equal(await recover.getAttribute('data-advancement-waiting'),'Сохраняю…');
@@ -466,6 +488,7 @@ async function checkDraftSource(composition=null,scenario=''){
        assert.deepEqual(writes,[confirm]);
       }finally{doubleTap.resolve();}
      }else await recover.tap();
+     if(keyboard)await setKeyboard(false);
      if(retry)await repeat(confirm,start+1);
      if(readback){
       const refresh=dialog.getByRole('button',{name:'Перечитать классы'});
@@ -794,6 +817,7 @@ async function checkDraftSource(composition=null,scenario=''){
 try{
  const scenario=process.argv.find(arg=>arg.startsWith('--composition'));
  if(scenario){
+  if(process.argv.includes('--keyboard'))assert.ok(['--composition','--composition-reversed'].includes(scenario));
   assert.ok(['--composition','--composition-retry','--composition-conflict','--composition-cancel','--composition-feat','--composition-first','--composition-reversed','--composition-readback','--composition-other-window'].includes(scenario));
   for(const size of [[820,1180,'polar'],[412,915,'polar']])await checkDraftSource(size,scenario);
  }else await checkAll();

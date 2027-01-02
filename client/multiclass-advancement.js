@@ -410,6 +410,7 @@ const SkazMulticlassAdvancement=(()=>{
       sumNotice.textContent=message;
      }
      const actions=controls();
+     actions.setAttribute('data-advancement-composition-actions','');
      const add=reconcile?null:action(actions,'Добавить строку',()=>{
       if(baseline.length>=names.size)return;
       const row={classId:'',level:''};

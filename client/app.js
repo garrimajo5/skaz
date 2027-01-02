@@ -5048,6 +5048,15 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false,saveF
  const description=resizeFocus&&isOpenAdvancementReading(field)
   ?field.nextElementSibling:null;
  let readingMargin=0;
+ // When the keyboard shortens the viewport, keep the level and the
+ // composition action together. A long roster still prioritizes the input.
+ if(advancementField&&field.closest('.advancement-composition-row')&&field.type==='number'){
+  const action=content.querySelector('[data-advancement-composition-actions] button.primary:not([hidden])');
+  const end=action?.getBoundingClientRect().bottom;
+  if(end>targetBounds.bottom&&end-targetBounds.top+2*clearance+1<=bottom-top){
+   readingMargin=end-targetBounds.bottom;
+  }
+ }
  // A tall class card cannot fit above Next. Keep its title and as many details as fit together.
  if(classTitle&&!showClassText){
   readingMargin=Math.max(0,bottom-top-targetBounds.height-2*clearance);
