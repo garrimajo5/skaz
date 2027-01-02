@@ -177,6 +177,43 @@ async function check(width,height,theme,defaults){
   server.closeAllConnections();server.close();store.close();
  }
 }
+async function checkPreparationCycle(page,dialog,store){
+ const book=page.locator('.personal-book');
+ const cards=book.locator('[data-personal-spell]');
+ const empty=book.locator('[data-book-empty]');
+ const before=store.read();
+ const path='/api/spellbook';
+ await page.route('http://127.0.0.1:4337'+path,async route=>{
+  const response=await route.fetch({headers:{...route.request().headers(),origin:'https://fixture.invalid'}});
+  await route.fulfill({response});
+ });
+ async function markBoth(status,label){
+  for(let i=0;i<2;i++){
+   await cards.first().press('Enter');
+   await page.locator('#spellbook-status').selectOption(status);
+   await page.locator('#spellbook-save').tap();
+   await dialog.waitFor({state:'hidden'});
+   if(i===0)await cards.nth(1).waitFor({state:'detached'});
+   else await empty.waitFor();
+   const target=i===0?cards.first():empty;
+   await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+   assert.ok(await target.evaluate(node=>{
+    const rect=node.getBoundingClientRect();
+    return document.activeElement===node&&node.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2));
+   }),'visible focus after marking '+status);
+  }
+  assert.ok((await book.innerText()).includes('«'+label+'» (2)'));
+  assert.deepEqual(store.read().spellbook.map(row=>row.status),[status,status]);
+ }
+ await markBoth('prepared','Подготовлено');
+ await book.locator('[data-book-scope="prepared"]').tap();
+ await markBoth('known','Изучено');
+ const after=store.read();
+ assert.equal(after.revision,before.revision+4);
+ assert.deepEqual(after.state.slots,before.state.slots);
+ assert.deepEqual(after.characterSheet.counters,before.characterSheet.counters);
+ assert.deepEqual(after.spellbook,before.spellbook);
+}
 // The standalone fixture does not expose the individual multiclass route.
 // Use one synthetic owner in memory. Opening the wizard must never save a draft.
 async function checkDraftSource(composition=null,scenario=''){
@@ -467,6 +504,12 @@ async function checkDraftSource(composition=null,scenario=''){
       assert.ok(bodies[0]?.length&&bodies[0].equals(bodies[1]),'retry changed request: '+path);
      }
      assert.deepEqual(errors,[]);
+     if(retry){
+      const offset=writes.length;
+      await checkPreparationCycle(page,dialog,store);
+      assert.deepEqual(writes.slice(offset),Array(4).fill('/api/spellbook'));
+      assert.deepEqual(errors,[]);
+     }
      console.log(width,scenario,saveFeat?'wizard 6→7→8, total 11, feat and book OK':'wizard 6→7 and total 9→10 after reload OK');
      continue;
     }
