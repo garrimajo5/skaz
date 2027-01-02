@@ -295,7 +295,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       ...(maxima.length?{featCounterMaxima:maxima,...(featLimitWrites?{featLimitWritesEnabled:true}:{})}:{}),
       ...(proficiencyFeatCounterIds.length?{proficiencyFeatCounterIds}:{}),
       ...(multiclassProfile?{multiclassClassLabel:levelsMatch
-        ?displayClassRows(multiclassProfile).map(row=>recognizedSheetClass(row.classId).name+' '+row.level).join(' / '):null,
+        ?displayClassRows(multiclassProfile,characterSheet?.className).map(row=>recognizedSheetClass(row.classId).name+' '+row.level).join(' / '):null,
         multiclassProfile:{...multiclassProfile,...(requiresLevelReview?{requiresLevelReview:true}:{}),...(slotWarnings.length?{slotWarnings}:{}),
         ...(spellSettings.warnings.length?{spellWarnings:spellSettings.warnings}:{}),
         ...(spellSettings.preparation.length?{spellPreparation:spellSettings.preparation}:{}),

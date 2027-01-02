@@ -22,7 +22,7 @@ import { prepareFiend } from '../scripts/fixtures/fiend-commands.mjs';
 import { loreCommand, prepareLore } from '../scripts/fixtures/lore-commands.mjs';
 import { prepareDivine } from '../scripts/fixtures/divine-commands.mjs';
 import { subclassPreparedSource } from '../server/class-subclass-prepared.mjs';
-import { projectMulticlassPreview } from '../server/multiclass-preview.mjs';
+import { displayClassRows, projectMulticlassPreview } from '../server/multiclass-preview.mjs';
 import { multiclassSpellSources } from '../server/multiclass-spell-sources.mjs';
 import { classLearningRules, projectArchetypeKnowledge, projectSpellKnowledge } from '../server/multiclass-class-learning.mjs';
 
@@ -6369,4 +6369,16 @@ test('unknown proficiency never turns a stored feat agreement into a zero limit'
  const rested=view.restMulticlass(mutation(view,{version:1,characterId:transfer.context.characterId,rest:'long-rest'}));
  assert.equal(rested.characterSheet.counters.find(c=>c.id===resistance).current,7);
  assert.deepEqual(rested.characterSheet.ruleAcknowledgements,sheet.ruleAcknowledgements);
+});
+
+test('sheet order is only a display hint when the starting class is unknown',()=>{
+ const a={key:'a',classId:'artificer',level:3},w={key:'w',classId:'wizard',level:7},b={key:'b',classId:'bard',level:1};
+ const profile={classes:Object.freeze([a,b,w]),entryTraining:[{classKey:'b',heroLevel:11}],firstClassKey:null};
+ const label='Волшебник 6 / Изобретатель 3';
+ assert.deepEqual(displayClassRows(profile,label),[w,a,b]);
+ assert.equal(profile.firstClassKey,null);
+ assert.deepEqual(displayClassRows({...profile,firstClassKey:'a'},label),[a,w,b]);
+ for(const invalid of [null,'Волшебник','Волшебник / Маг','Волшебник 6 / Воин 3',label+' / Бард 1']){
+  assert.deepEqual(displayClassRows(profile,invalid),[a,w,b]);
+ }
 });

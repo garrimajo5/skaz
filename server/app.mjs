@@ -140,7 +140,7 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
             const current=view.read(),base=advancementClasses(current);
             if(!sessions||!individualWrites||typeof view.raiseMulticlass!=='function')return json(response,200,base);
             const profile=current.multiclassProfile,recordedClasses=profile?.classes??[];
-            const rows=displayClassRows(profile);
+            const rows=displayClassRows(profile,current.characterSheet?.className);
             const classes=[...base.classes,{slug:'artificer',name:{ru:'Изобретатель'}}];
             const entryRequirements=multiclassEntryRequirements(recordedClasses,base.level,current.characterStats?.abilities,classes.map(row=>row.slug));
             return json(response,200,{...base,multiclass:{
