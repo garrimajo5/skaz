@@ -2115,7 +2115,7 @@ test('only one future level offers confirmation of the original sheet, never a s
  const rows=[{key:'a',classId:'artificer',level:3,confirmed:1},{key:'w',classId:'wizard',level:6,confirmed:1}];
  q.mount(q.root,{info,transport:{
   sendMulticlass:async(body,kind)=>{writes.push({body:JSON.parse(body),kind});return {};},
-  classes:async()=>({...info,multiclass:{...info.multiclass,rows,revision:2}})
+  classes:async()=>({...info,multiclass:{...info.multiclass,rows,firstClassKey:'a',revision:2}})
  },onStep(){},onAccepted(){},isCurrent:()=>true});
  const [art,wiz]=walk(q.root).filter(node=>node.getAttribute('aria-label')==='Уровень');
  const change=(field,value)=>{field.value=value;field.emit('input');};
@@ -2260,6 +2260,34 @@ for(const changed of [true,false])test('composition conflict refreshes only chan
  assert.equal(writes[1].expectedRevision,2);
  assert.notEqual(writes[0].mutationId,writes[1].mutationId);
  assert.deepEqual(writes[1].classes.map(row=>row.level),changed?[4,5]:[3,6]);
+});
+
+for(const [requested,saved,actual,expected] of [
+ ['fighter','w','Волшебник','Воин'],['wizard',null,'не указан','Волшебник'],[null,'f','Воин','не указан']
+])test('confirmation reread distinguishes starting class '+requested+' from '+saved,async()=>{
+ const q=editorFixture(),writes=[];
+ const info={...entryShape,level:9,multiclass:{...entryShape.multiclass,rows:[],classLabel:'Воин 3 / Волшебник 6'}};
+ const rows=[{key:'w',classId:'wizard',level:6,confirmed:1},{key:'f',classId:'fighter',level:3,confirmed:1}];
+ q.mount(q.root,{info,transport:{
+  async sendMulticlass(body){writes.push(JSON.parse(body));return {};},
+  async classes(){return {...info,multiclass:{...info.multiclass,revision:3,rows,firstClassKey:saved}};}
+ },onAccepted(){},onStep(){},isCurrent:()=>true});
+ const fields=label=>walk(q.root).filter(node=>node.getAttribute('aria-label')===label);
+ if(requested){
+  const first=fields('Первый класс, если известен')[0];
+  first.value=requested;first.emit('change');
+ }
+ const level=fields('Уровень')[1];
+ level.value='7';level.emit('input');
+ q.button('Волшебник 6\u00a0→\u00a07').onclick();
+ await tick();
+ assert.equal(writes.length,1);
+ assert.equal(writes[0].firstClassId,requested);
+ const warning=walk(q.root).find(node=>node.getAttribute('role')==='alert'&&node.textContent.includes('Первый класс'));
+ assert.ok(warning.textContent.includes('Первый класс в листе — '+actual+'. В твоём варианте — '+expected+'.'));
+ assert.doesNotMatch(warning.textContent,/уровни изменились/);
+ assert.equal(walk(q.root).some(node=>node.type==='radio'&&node.checked),false);
+ assert.ok(q.button('Далее →').disabled);
 });
 
 for(const [fighter,wizard] of [[3,6],[3,7],[4,5]])test('composition reread keeps the intended level only for the same split '+fighter+'/'+wizard,async()=>{
