@@ -26,7 +26,7 @@ import {usesThirdCasterCantripLearning,usesThirdCasterSpellLearning} from './mul
 import {expandedWizardBookScope,usesExpandedWizardBooks} from './multiclass-wizard-learning.mjs';
 import {isNativeLandCantripKey,planNativeLandCantrip,usesNativeLandSteps,usesNativeUnderdark} from './multiclass-native-land.mjs';
 import {setupMulticlassProfiles,readMulticlassGraph,hasMulticlassProfile,writeMulticlassGraph,writeMulticlassSpellSource,writeMulticlassSpellAgreement,writeMulticlassSlotBinding,replaceMulticlassBaseline,writeMulticlassRaise,readMulticlassRaiseReceipt,writeArcaneRecovery,readArcaneRecoveryReceipt,writeNaturalRecovery,readNaturalRecoveryReceipt} from './multiclass-profile-store.mjs';
-import {confirmedClassRows,projectMulticlassPreview,projectMulticlassProfile} from './multiclass-preview.mjs';
+import {confirmedClassRows,displayClassRows,projectMulticlassPreview,projectMulticlassProfile} from './multiclass-preview.mjs';
 import {validateMulticlassLegacyLink,buildLegacyMulticlassGraph,legacyMulticlassClassKey,confirmedSingleClassKey,evidenceForLinkedLegacyRaise} from './multiclass-legacy-link.mjs';
 import {validateMulticlassRaise,buildMulticlassRaise} from './multiclass-raise.mjs';
 import {validateMulticlassEnter,buildMulticlassEnter} from './multiclass-enter.mjs';
@@ -295,7 +295,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       ...(maxima.length?{featCounterMaxima:maxima,...(featLimitWrites?{featLimitWritesEnabled:true}:{})}:{}),
       ...(proficiencyFeatCounterIds.length?{proficiencyFeatCounterIds}:{}),
       ...(multiclassProfile?{multiclassClassLabel:levelsMatch
-        ?multiclassProfile.classes.map(row=>recognizedSheetClass(row.classId).name+' '+row.level).join(' / '):null,
+        ?displayClassRows(multiclassProfile).map(row=>recognizedSheetClass(row.classId).name+' '+row.level).join(' / '):null,
         multiclassProfile:{...multiclassProfile,...(requiresLevelReview?{requiresLevelReview:true}:{}),...(slotWarnings.length?{slotWarnings}:{}),
         ...(spellSettings.warnings.length?{spellWarnings:spellSettings.warnings}:{}),
         ...(spellSettings.preparation.length?{spellPreparation:spellSettings.preparation}:{}),
