@@ -2687,7 +2687,79 @@ function returnFromCampaign(){
  if(focus)focus.focus({preventScroll:true});
  else if(back.page!=='play')document.getElementById('main').focus({preventScroll:true});
 }
-async function pactRestDialog(trigger,key){
+function wizardRecoveryPicker(root,key,onChange){
+ const box=document.createElement('fieldset');
+ box.innerHTML='<legend>Магическое восстановление</legend>'+
+  '<label>Игровой день<input type="number" min="1" max="1000000" step="1" inputmode="numeric" required></label>'+
+  '<button type="button">Проверить день</button><p aria-live="polite"></p><div></div>'+
+  '<label class="rest-agreement" hidden><input type="checkbox">Согласовано с мастером</label>';
+ root.querySelector('.actions').before(box);
+ const day=box.querySelector('input'),check=box.querySelector('button'),message=box.querySelector('p');
+ const options=box.querySelector('div'),agreement=box.querySelector('.rest-agreement'),gm=agreement.querySelector('input');
+ let generation=0;
+ function clear(){
+  generation++;
+  check.disabled=false;
+  message.textContent='';
+  options.replaceChildren();
+  agreement.hidden=true;
+  gm.checked=false;
+  onChange(null);
+ }
+ day.oninput=clear;
+ check.onclick=async()=>{
+  clear();
+  if(!day.reportValidity())return;
+  const request=generation;
+  const current=()=>request===generation&&box.isConnected&&!box.disabled&&$('#dialog').open;
+  check.disabled=true;
+  message.textContent='Проверяю ячейки…';
+  try{
+   const {arcaneRecovery:plan}=await SkazStorage.previewClassRest(key,day.valueAsNumber);
+   if(!current())return;
+   if(plan.mode!=='review'){
+    message.textContent='Сверь уровень волшебника и привязку ячеек в «Магии».';
+    return;
+   }
+   const picks=plan.options.filter(row=>row.recoverable>0).map(row=>{
+    const label=document.createElement('label'),select=document.createElement('select');
+    label.textContent=row.circle+' круг · потрачено '+row.recoverable+' · восстановить';
+    for(let i=0;i<=row.recoverable;i++)select.add(new Option(String(i),String(i)));
+    label.append(select);
+    options.append(label);
+    return {row,select};
+   });
+   function update(){
+    if(!current())return;
+    const slots=[],warnings=[];
+    let cost=0;
+    for(const {row,select} of picks){
+     const count=Number(select.value);
+     if(!count)continue;
+     slots.push({counterId:row.counterId,count});
+     cost+=row.circle*count;
+     if(!row.standard)warnings.push('Выбран круг выше пятого.');
+    }
+    if(cost>plan.budget)warnings.push('Превышен лимит.');
+    if(plan.previousUses)warnings.push('В этот день уже использовано: '+plan.previousUses+'.');
+    if(plan.legacyCounter)warnings.push('Старый счётчик: '+(plan.legacyCounter.remaining??'неизвестно')+'. День не подтверждён.');
+    message.textContent=['День '+plan.day+' · сумма кругов '+cost+' из '+plan.budget+'.',
+     picks.length?'':'Нет потраченных связанных ячеек.',
+     plan.unresolved.length?'Сверь круги в «Магии»: '+plan.unresolved.join(', ')+'.':'',...new Set(warnings)].filter(Boolean).join(' ');
+    agreement.hidden=!slots.length;
+    onChange(slots.length?{day:plan.day,slots,agreedWithGm:gm.checked}:null);
+   }
+   for(const {select} of picks)select.onchange=()=>{gm.checked=false;update();};
+   gm.onchange=update;
+   update();
+   if(document.activeElement===check||document.activeElement===document.body)picks[0]?.select.focus();
+  }catch(error){if(current())message.textContent=error.message;}
+  finally{if(current())check.disabled=false;}
+ };
+ clear();
+ return box;
+}
+async function classRestDialog(trigger,key){
  modal('<h2>Короткий отдых</h2><div id="pact-rest-preview">'+
   '<p role="status">Проверяю остатки…</p><ul hidden></ul>'+
   '<p class="small">Общие ячейки, хиты и концентрация не изменятся. Кости хитов учитывай вручную.</p>'+
@@ -2698,7 +2770,7 @@ async function pactRestDialog(trigger,key){
  const visible=()=>root.isConnected&&$('#dialog').open;
  back.onclick=()=>{if(visible()&&!back.disabled)restDialog(trigger);};
  try{
-  const result=await SkazStorage.previewPactRest(key);
+  const result=await SkazStorage.previewClassRest(key);
   if(!visible())return;
   const {plan,featCharges=[],channelDivinity}=result;
   const changes=[...plan.changes,...featCharges,channelDivinity?.change].filter(Boolean);
@@ -2713,14 +2785,23 @@ async function pactRestDialog(trigger,key){
   const review=plan.mode!=='review'||plan.unresolved.length>0;
   status.textContent=review?'Проверь связь Договора в «Магии». Неподтверждённые ячейки останутся без изменений.':
    changes.length?'После отдыха восстановятся':'Все доступные заряды уже восстановлены.';
-  if(!changes.length)return;
-  list.hidden=false;
-  submit.hidden=false;
+  list.hidden=!changes.length;
+  submit.hidden=!changes.length;
+  let recovery=null;
+  const picker=SkazStorage.wizardRestAvailable()?wizardRecoveryPicker(root,key,selection=>{
+   recovery=selection;
+   submit.hidden=!changes.length&&!selection;
+   if(!review&&!changes.length)status.textContent=selection?'Выбрано восстановление волшебника.':'Автоматические заряды уже восстановлены. Для общих ячеек укажи игровой день.';
+   root.querySelector('p.small').textContent=selection
+    ?'Восстановятся выбранные общие ячейки. Хиты и концентрация не изменятся.'
+    :'Общие ячейки, хиты и концентрация не изменятся. Кости хитов учитывай вручную.';
+  }):null;
   submit.onclick=async()=>{
    if(!visible()||submit.disabled)return;
    submit.disabled=back.disabled=true;
    try{
-    await SkazStorage.savePactRest(key);
+    if(picker)picker.disabled=true;
+    await SkazStorage.saveClassRest(key,recovery);
     if(visible()){closeModal();toast('Короткий отдых завершён');}
    }catch(error){if(visible())status.textContent=error.message+' Закрой окно и сверь состояние игры.';}
   };
@@ -2742,7 +2823,7 @@ function restDialog(trigger=null) {
   return;
  }
  const profile=Boolean(SkazStorage.sheet?.());
- const pactRest=profile&&SkazStorage.pactRestAvailable?.()===true;
+ const classRest=profile&&SkazStorage.classRestAvailable?.()===true;
  const shortFeatRest=profile&&SkazStorage.featShortRestAvailable?.()===true;
  const cartomancerRest=profile&&SkazStorage.cartomancer?.()?.writable===true;
  const confirmedProfileRest=profile&&(SkazStorage.hasBoundFeatCounters()||cartomancerRest);
@@ -2755,7 +2836,7 @@ function restDialog(trigger=null) {
   ?'Длительный отдых восстановит хиты до максимума, снимет временные хиты и завершит концентрацию. '+resources+inscriptions+(cartomancerRest?' После отдыха можно подготовить карту Картоманта.':'')
   :'Долгий отдых восстановит хиты, ячейки и вдохновение. Короткий восстановит вдохновение барда 5-го уровня. Кости хитов не расходуются.';
  const action=zeroHpRest?'Длительный отдых при 0 хитов':profile?'Длительный отдых':'Долгий';
- const short=pactRest?'<button id="short-rest">Короткий отдых</button>':shortFeatRest||!profile?'<button id="short-rest">'+(profile?'Завершить короткий отдых':zeroHpRest?'Короткий отдых':'Короткий')+'</button>':'';
+ const short=classRest?'<button id="short-rest">Короткий отдых</button>':shortFeatRest||!profile?'<button id="short-rest">'+(profile?'Завершить короткий отдых':zeroHpRest?'Короткий отдых':'Короткий')+'</button>':'';
  const actions=`<button id="long-rest" class="${zeroHpRest?'':'primary'}">${action}</button>`;
  const description=`${shortFeatRest?'<p class="rest-details">Короткий отдых восстанавливает привязанные ресурсы по их правилам.</p>':''}
   <p class="rest-details">${details}</p>`;
@@ -2775,9 +2856,9 @@ function restDialog(trigger=null) {
   // Keep the original Rest trigger while replacing the contents of this dialog.
   hpDialog(true);
  };
- if(pactRest||shortFeatRest||!profile)$('#short-rest').onclick=async()=>{
+ if(classRest||shortFeatRest||!profile)$('#short-rest').onclick=async()=>{
   if(!current())return;
-  if(pactRest)return pactRestDialog(trigger,restKey);
+  if(classRest)return classRestDialog(trigger,restKey);
   const undoControl=healthUndoControl();
   closeModal();
   if(shortFeatRest){
