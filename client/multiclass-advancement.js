@@ -1582,6 +1582,9 @@ const SkazMulticlassAdvancement=(()=>{
     }
    }
   }
+  function compositionLabel(rows){
+   return rows.map(row=>(row.classId?name(row.classId):'—')+' '+(row.level||'—')).join(' / ');
+  }
   function sameComposition(expected,rows){
    // A new confirmation has no keys yet. Existing plans also depend on stable class identities.
    return expected.length===rows.length&&expected.every(saved=>rows.some(row=>
@@ -1635,7 +1638,7 @@ const SkazMulticlassAdvancement=(()=>{
     if(!fresh.multiclass.rows.length&&(current.level!==fresh.level||
        current.multiclass.classLabel!==fresh.multiclass.classLabel||
        current.sheetClass?.slug!==fresh.sheetClass?.slug||current.multiclass.rows.length)){
-     const typed=baseline.map(row=>(row.classId?name(row.classId):'—')+' '+(row.level||'—')).join(' / ');
+     const typed=compositionLabel(baseline);
      previousInput='Состав в листе изменился. До обновления ты ввёл: '+typed+
       (firstClassId?' (первый класс — '+name(firstClassId)+')':'')+'. Проверь новые уровни перед подтверждением.';
      resetComposition(fresh);
@@ -1693,7 +1696,7 @@ const SkazMulticlassAdvancement=(()=>{
    }
    current=fresh;
    const raiseKey=!update&&intendedRaise&&rows.find(row=>row.classId===intendedRaise)?.key;
-   report(update?'':raiseKey?'Текущие уровни сохранены. Для повышения нажми «Далее».':message);
+   report(update?'':raiseKey?'В листе — '+compositionLabel(rows)+'. Для повышения нажми «Далее».':message);
    render('class',{node:origin,raiseKey},update);
   }
   async function readSavedClasses(message,confirmedRows){

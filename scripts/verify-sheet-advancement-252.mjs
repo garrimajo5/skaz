@@ -998,11 +998,36 @@ async function checkDraftSource(composition=null,scenario=''){
      }
      const chosen=dialog.getByRole('radio',{name:/^Волшебник/});
      assert.ok(await chosen.isChecked());
-     await dialog.getByText('Текущие уровни сохранены. Для повышения нажми «Далее».').waitFor();
+     const split=wizardFirst||reversed?'Волшебник 6 / Изобретатель 3':'Изобретатель 3 / Волшебник 6';
+     const savedSplit='В листе — '+split+'. Для повышения нажми «Далее».';
+     await dialog.getByText(savedSplit,{exact:true}).waitFor();
      assert.ok(await chosen.evaluate(el=>{
       const card=el.nextElementSibling,r=card.getBoundingClientRect();
       return el===document.activeElement&&card.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
      }),'selected Wizard in focus and visible');
+     if(process.argv.includes('--switch-choice')){
+      const status=dialog.locator('.advancement-wizard-status');
+      assert.equal(await status.innerText(),savedSplit);
+      const pick=name=>dialog.locator('.advancement-class-choice').filter({hasText:name});
+      const next=dialog.getByRole('button',{name:/^Далее/});
+      const back=dialog.getByRole('button',{name:'Назад',exact:true});
+      await pick('Изобретатель').tap();
+      assert.equal(await status.innerText(),savedSplit);
+      await next.tap();
+      await dialog.getByText(/Изобретатель · 3\s*→\s*4/).first().waitFor();
+      await back.tap();
+      const art=dialog.getByRole('radio',{name:/^Изобретатель/});
+      assert.ok(await art.isChecked());
+      assert.ok(await art.evaluate(input=>input===document.activeElement));
+      await pick('Волшебник').tap();
+      await next.tap();
+      await dialog.getByText(/Волшебник · 6\s*→\s*7/).first().waitFor();
+      await back.tap();
+      assert.ok(await chosen.isChecked());
+      assert.ok(await chosen.evaluate(input=>input===document.activeElement));
+      assert.deepEqual(writes,[confirm]);
+      assert.equal(store.read().characterSheet.level,9);
+     }
      if(process.argv.includes('--class-arrows')){
       const radios=dialog.getByRole('radio');
       const count=await radios.count();
@@ -1516,7 +1541,7 @@ try{
  if(process.argv.includes('--transfer-fourth'))assert.ok(process.argv.includes('--bound-fourth')&&!process.argv.includes('--manual-fourth'));
  if(fourthVariants.length)assert.ok(process.argv.includes('--bound-fourth'),'These variants require --bound-fourth');
  if(process.argv.includes('--bound-fourth'))assert.equal(scenario,'--composition-ready');
- if(process.argv.includes('--class-arrows'))assert.ok(scenario==='--composition-ready'&&process.argv.includes('--keyboard'));
+ if(process.argv.includes('--class-arrows')||process.argv.includes('--switch-choice'))assert.ok(scenario==='--composition-ready'&&process.argv.includes('--keyboard'));
  if(process.argv.includes('--final-conflict')){
   assert.equal(scenario,'--composition-ready');
   assert.ok(!process.argv.includes('--bound-fourth'));
