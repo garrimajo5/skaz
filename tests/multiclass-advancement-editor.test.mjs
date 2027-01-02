@@ -2313,14 +2313,14 @@ for(const [requested,saved,actual,expected] of [
  assert.ok(q.button('Далее →').disabled);
 });
 
-for(const [fighter,wizard] of [[3,6],[3,7],[4,5]])test('composition reread keeps the intended level only for the same split '+fighter+'/'+wizard,async()=>{
+for(const [fighter,wizard,revision] of [[3,6,3],[3,6,2],[3,7,2],[4,5,2]])test('composition reread keeps the intended level only for the same split '+fighter+'/'+wizard+' receipt '+revision,async()=>{
  const q=editorFixture(),writes=[];
  const info={...entryShape,level:9,multiclass:{...entryShape.multiclass,rows:[],classLabel:'Воин 3 / Волшебник 6'}};
  // Class order and revision may change even if the user's intent remains valid.
  const rows=[{key:'w',classId:'wizard',level:wizard,confirmed:1},{key:'f',classId:'fighter',level:fighter,confirmed:1}];
  let refresh=0;
  q.mount(q.root,{info,transport:{
-  async sendMulticlass(body){writes.push(JSON.parse(body));return {};},
+  async sendMulticlass(body){writes.push(JSON.parse(body));return {revision};},
   async classes(){return {...info,level:fighter+wizard,multiclass:{...info.multiclass,revision:3,rows}};}
  },onAccepted(){},onSheetStale(){refresh++;},onStep(){},isCurrent:()=>true});
  const level=walk(q.root).filter(node=>node.getAttribute('aria-label')==='Уровень')[1];
@@ -2328,7 +2328,7 @@ for(const [fighter,wizard] of [[3,6],[3,7],[4,5]])test('composition reread keeps
  q.button('Волшебник 6\u00a0→\u00a07').onclick();
  await tick();
  const changed=wizard!==6;
- assert.equal(refresh,Number(changed));
+ assert.equal(refresh,Number(changed||revision<3));
  const selected=walk(q.root).filter(node=>node.type==='radio'&&node.checked);
  assert.deepEqual(selected.map(node=>node.value),changed?[]:['raise:w']);
  assert.equal(walk(q.root).some(node=>node.textContent.includes('После сверки уровни изменились')),changed);

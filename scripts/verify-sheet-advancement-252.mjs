@@ -555,6 +555,8 @@ async function checkDraftSource(composition=null,scenario=''){
       if(reads<=2)return route.abort('connectionreset');
       return route.continue();
      });
+     const laterHp=process.argv.includes('--later-hp');
+     if(laterHp)assert.ok(process.argv.includes('--manual-first'));
      const dropResponses=new Set(retry?[confirm,raise]:[]);
      await page.route('http://127.0.0.1:4337/api/class-advancement/multiclass-*',async route=>{
       const req=route.request(),path=new URL(req.url()).pathname;
@@ -564,6 +566,9 @@ async function checkDraftSource(composition=null,scenario=''){
        bodies.push(req.postDataBuffer());
        attempts.set(path,bodies);
        if(bodies.length===1)return route.abort('connectionreset');
+      }
+      if(laterHp&&path===confirm&&response.ok()){
+       store.update(command({state:{...store.read().state,hp:21},label:'Внешнее сохранение после подтверждения'}));
       }
       if(doubleTap&&path===confirm)await doubleTap.promise;
       await route.fulfill({response});
@@ -720,7 +725,7 @@ async function checkDraftSource(composition=null,scenario=''){
       if(retry)await repeat(confirm,start+1);
       await dialog.locator('.advancement-class-card').first().waitFor();
       assert.deepEqual(writes,expected(confirm));
-      assert.equal(store.read().revision,start+1);
+      assert.equal(store.read().revision,start+(laterHp?2:1));
       assert.equal(store.read().characterSheet.level,9);
       assert.deepEqual(errors,[]);
       if(manualFirst){
@@ -737,6 +742,17 @@ async function checkDraftSource(composition=null,scenario=''){
       }
       await page.keyboard.press('Escape');
       await dialog.waitFor({state:'hidden'});
+      if(laterHp){
+       const strip=page.locator('.play-hp-summary:visible').first();
+       try{await strip.filter({hasText:/21\s*\/\s*38/}).waitFor({timeout:3000});}
+       finally{
+        if(process.env.SKAZ_COMPOSITION_SHOTS)await page.screenshot({path:resolve(process.env.SKAZ_COMPOSITION_SHOTS,'later-hp-'+width+'.png')});
+       }
+       assert.deepEqual(writes,[confirm]);
+       assert.deepEqual(errors,[]);
+       console.log(width,'after confirmation: Wizard selected, fresh HP on close');
+       continue;
+      }
       await page.reload();
       await page.locator('#advance-class').tap();
       await dialog.locator('.advancement-class-card').first().waitFor();
