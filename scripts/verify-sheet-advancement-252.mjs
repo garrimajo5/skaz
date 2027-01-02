@@ -468,7 +468,7 @@ async function checkDraftSource(composition=null,scenario=''){
      };
      const priorSlots=structuredClone(store.read().state.slots);
      const priorBook=store.read().spellbook.map(row=>row.catalogId);
-     const additions=(retry||cancel||saveFeat)?['srd51:2014:spell:arcane-eye','srd51:2014:spell:banishment']:[];
+     const additions=(retry||cancel||saveFeat||wizardFirst)?['srd51:2014:spell:arcane-eye','srd51:2014:spell:banishment']:[];
      await dialog.getByRole('button',{name:/^Далее/}).tap();
      await checkCircles();
      assert.equal(await dialog.locator('input[aria-label$="· 5 круг"]').count(),0);
