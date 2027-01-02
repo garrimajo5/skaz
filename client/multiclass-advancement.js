@@ -1680,7 +1680,7 @@ const SkazMulticlassAdvancement=(()=>{
     title.focus({preventScroll:true});
    }
   }
-  function showSavedClasses(fresh,confirmedRows,origin,message,{changedPlan=false,choice=intendedRaise,priorChoices=[]}={}){
+  function showSavedClasses(fresh,confirmedRows,origin,message,{changedPlan=false,choice=intendedRaise,priorChoices=[],savedRevision=null}={}){
    // A confirmation and its refresh can straddle another
    // device's level-up. Never carry a 6 → 7 selection over to 7 → 8.
    const {rows,requiresLevelReview}=fresh.multiclass;
@@ -1705,11 +1705,13 @@ const SkazMulticlassAdvancement=(()=>{
     preferredEntry=null;
    }
    current=fresh;
+   // A concurrent edit can leave the class picker valid but the accepted sheet stale.
+   if(!update&&Number.isInteger(savedRevision)&&fresh.multiclass.revision>savedRevision)onSheetStale();
    const raiseKey=!update&&intendedRaise&&rows.find(row=>row.classId===intendedRaise)?.key;
    report(update?'':raiseKey?'В листе — '+compositionLabel(rows)+'. Для повышения нажми «Далее».':message);
    render('class',{node:origin,raiseKey},update);
   }
-  async function readSavedClasses(message,confirmedRows){
+  async function readSavedClasses(message,confirmedRows,savedRevision){
    const origin=body.contains(document.activeElement)?document.activeElement:null;
    clearBody();
    heading(message);
@@ -1727,7 +1729,7 @@ const SkazMulticlassAdvancement=(()=>{
      const fresh=await transport.classes();
      if(!alive())return;
      if(!fresh.multiclass)throw Error('Мультиклассовый план сейчас недоступен.');
-     showSavedClasses(fresh,confirmedRows,retry.hidden?origin:retry,message);
+     showSavedClasses(fresh,confirmedRows,retry.hidden?origin:retry,message,{savedRevision});
     }catch(error){
      if(!alive())return;
      report(error.message);
@@ -1763,7 +1765,7 @@ const SkazMulticlassAdvancement=(()=>{
     if(!alive())return;
     onWriteSettled();
     onAccepted(result,kind);
-    if(composition)await readSavedClasses(savedMessage,confirmedRows);
+    if(composition)await readSavedClasses(savedMessage,confirmedRows,result?.revision);
    }catch(error){
     if(!alive())return;
     if(!pending)await readSavedClasses(savedMessage,confirmedRows);
