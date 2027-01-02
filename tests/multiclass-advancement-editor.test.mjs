@@ -301,6 +301,56 @@ test('a rejected retry keeps the original multiclass write uncertain until a suc
  assert.equal(bodies.length,2);
 });
 
+for(const changed of ['current','other','key','first','review','same'])test('a rejected final review checks the full class split before offering another level: '+changed,async()=>{
+ const q=editorFixture(),writes=[];
+ const rows=[...entryShape.multiclass.rows,{classId:'wizard',level:3,key:'w',confirmed:1}];
+ const info={...entryShape,level:5,multiclass:{...entryShape.multiclass,rows}};
+ const next=structuredClone(rows);
+ if(changed==='current')next[0].level++;
+ if(changed==='other')next[1].level++;
+ if(changed==='key')next[0].key='other-fighter';
+ const fresh={...info,level:next[0].level+next[1].level,multiclass:{...info.multiclass,
+  rows:next.reverse(),revision:2,hp:6,firstClassKey:changed==='first'?'w':undefined,requiresLevelReview:changed==='review'}};
+ q.mount(q.root,{info,transport:{
+  classes:async()=>fresh,multiclassPlan:async()=>({plan}),
+  async sendMulticlass(body){writes.push(body);throw Object.assign(Error('Лист обновлён'),{status:409,notApplied:true});},
+ },onStep(){},onAccepted(){assert.fail('stale write');},isCurrent:()=>true});
+ await goToReview(q);
+ await q.button('Подтвердить повышение').onclick();
+ await q.button('Обновить план').onclick();
+ assert.equal(writes.length,1);
+ assert.equal(q.button('Подтвердить повышение'),undefined);
+ if(changed==='same'){
+  assert.ok(walk(q.root).some(node=>node.textContent.includes('Хиты за новую ступень')));
+ }else if(changed==='review'){
+  assert.ok(q.button('Подтвердить уровни'));
+ }else{
+  assert.equal(walk(q.root).filter(node=>node.type==='radio'&&node.checked).length,0);
+  assert.equal(q.button('Далее →').disabled,true);
+ }
+});
+
+test('a new class already added elsewhere is not selected for a second level',async()=>{
+ const q=editorFixture(),requests=[];
+ const rows=[...entryShape.multiclass.rows,{classId:'wizard',level:1,key:'w',confirmed:1}];
+ const fresh={...entryShape,level:3,multiclass:{...entryShape.multiclass,revision:2,rows}};
+ q.mount(q.root,{info:entryShape,transport:{
+  classes:async()=>fresh,
+  multiclassPlan:async(revision,selection)=>{
+   requests.push([revision,selection.classId]);
+   throw Object.assign(Error('Лист обновлён'),{status:409});
+  },
+ },onStep(){},onAccepted(){assert.fail('read only');},isCurrent:()=>true});
+ q.choose('enter:wizard');
+ q.button('Далее →').onclick();
+ await tick();
+ await q.button('Обновить план').onclick();
+ assert.deepEqual(requests,[[1,'wizard']]);
+ assert.equal(walk(q.root).some(node=>node.type==='radio'&&node.checked),false);
+ assert.equal(q.button('Далее →').disabled,true);
+ assert.ok(walk(q.root).some(node=>node.textContent.includes('Волшебник · текущий уровень 1')));
+});
+
 test('a definitive initial rejection retires the reviewed command before showing recovery',async()=>{
  const q=editorFixture(),confirmed=[];
  const editor=q.mount(q.root,{info:entryShape,transport:{

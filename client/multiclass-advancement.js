@@ -1564,6 +1564,11 @@ const SkazMulticlassAdvancement=(()=>{
     }
    }
   }
+  function sameComposition(expected,rows){
+   // A new confirmation has no keys yet. Existing plans also depend on stable class identities.
+   return expected.length===rows.length&&expected.every(saved=>rows.some(row=>
+    row.classId===saved.classId&&row.level===saved.level&&(saved.key===undefined||row.key===saved.key)));
+  }
   function fail(error,writeRejected=false,{preserveFocus=false,confirmedRows=null}={}){
    if(!writeRejected&&error.status!==409){
     report(error.message);
@@ -1602,8 +1607,10 @@ const SkazMulticlassAdvancement=(()=>{
     }
     if(!fresh?.multiclass||!alive())return;
     const previous=current.multiclass.rows.find(row=>row.key===target?.classKey);
-    const sameStep=target?.kind==='enter'?!fresh.multiclass.rows.some(row=>row.classId===target.classId):
-     previous&&fresh.multiclass.rows.some(row=>row.key===previous.key&&row.level===previous.level);
+    const unchanged=current.level===fresh.level&&!fresh.multiclass.requiresLevelReview&&
+     current.multiclass.firstClassKey===fresh.multiclass.firstClassKey&&
+     sameComposition(current.multiclass.rows,fresh.multiclass.rows);
+    const sameStep=unchanged&&(target?.kind==='enter'?!fresh.multiclass.rows.some(row=>row.classId===target.classId):Boolean(previous));
     // Keep edits across unrelated revisions, but never offer an outdated split
     // under the new revision after the class source itself changed.
     if(!fresh.multiclass.rows.length&&(current.level!==fresh.level||
@@ -1618,6 +1625,11 @@ const SkazMulticlassAdvancement=(()=>{
     onWriteSettled();
     if(confirmedRows&&fresh.multiclass.rows.length){
      showSavedClasses(fresh,confirmedRows,refresh,'Уровни сверены. Выбери следующий шаг.');
+     return;
+    }
+    if(target&&!unchanged&&fresh.multiclass.rows.length){
+     const choice=previous?.classId??target.classId;
+     showSavedClasses(fresh,current.multiclass.rows,refresh,'',{changedPlan:true,choice});
      return;
     }
     current=fresh;
@@ -1636,21 +1648,22 @@ const SkazMulticlassAdvancement=(()=>{
     title.focus({preventScroll:true});
    }
   }
-  function showSavedClasses(fresh,confirmedRows,origin,message){
+  function showSavedClasses(fresh,confirmedRows,origin,message,{changedPlan=false,choice=intendedRaise}={}){
    // A confirmation and its refresh can straddle another
    // device's level-up. Never carry a 6 → 7 selection over to 7 → 8.
    const {rows,requiresLevelReview}=fresh.multiclass;
-   const changed=confirmedRows&&(rows.length!==confirmedRows.length||confirmedRows.some(saved=>
-    !rows.some(row=>row.classId===saved.classId&&row.level===saved.level)));
+   const changed=confirmedRows&&!sameComposition(confirmedRows,rows);
    let update=null;
-   if(changed||requiresLevelReview){
+   if(changedPlan||changed||requiresLevelReview){
     onLevelsChanged();
-    const chosen=intendedRaise&&rows.find(row=>row.classId===intendedRaise);
+    const chosen=choice&&rows.find(row=>row.classId===choice);
     const detail=Number.isInteger(chosen?.level)?name(chosen.classId)+' · текущий уровень '+chosen.level+'. ':'';
-    update='После сверки уровни изменились. '+detail+
+    update=(changedPlan?'Состав классов изменился. ':'После сверки уровни изменились. ')+detail+
      (rows.length&&!requiresLevelReview?'Выбери класс для нового повышения.':'Проверь текущий состав.');
     resetComposition(fresh);
     target=null;
+    draft=null;
+    plan=null;
     preferredEntry=null;
    }
    current=fresh;
