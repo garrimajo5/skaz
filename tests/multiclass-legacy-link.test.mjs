@@ -2951,6 +2951,52 @@ test('class spell changes preserve independent sources, book cards and the revie
 });
 
 
+test('Wizard book preparation updates the earned source atomically and never guesses a second class',t=>{
+ const {store,view,db,hero}=preparedMulticlass(t);
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ const catalogId='srd51:2014:spell:banishment',other='srd51:2014:spell:dimension-door';
+ const level=raiseRequest(view,{classKey:'wizard-class',choice:{kind:'manual'},bookSelections:[other,catalogId]});
+ view.raiseMulticlass(level);
+ const wizardBookSource='level-book-'+level.mutationId;
+ const before=view.read(),history=readMulticlassGraph(db,hero).eventReviews;
+ const prepared=mutation(view,{characterId:hero,catalogId,status:'prepared',wizardBookSource});
+ assert.equal(before.multiclassProfile.wizardBookMarks.length,2);
+ assert.throws(()=>view.setSpell({...prepared,wizardBookSource:'not-earned'}),{status:409});
+ assert.throws(()=>view.setSpell({...prepared,status:'remove'}),{status:422});
+ assert.throws(()=>view.setSpell({...prepared,expectedRevision:before.revision-1}),{status:409});
+ sqliteFailure(db,true);
+ assert.throws(()=>view.setSpell(prepared),/synthetic composition failure/);
+ sqliteFailure(db,false);
+ assert.deepEqual(view.read(),before);
+ view.setSpell(prepared);
+ const saved=view.read();
+ assert.equal(saved.revision,before.revision+1);
+ assert.equal(saved.spellbook.find(row=>row.catalogId===catalogId).status,'prepared');
+ const count=()=>view.read().multiclassProfile.spellPreparation.find(row=>row.classKey==='wizard-class').ordinaryPrepared;
+ assert.equal(count(),1);
+ assert.deepEqual(saved.characterSheet.counters,before.characterSheet.counters);
+ assert.deepEqual(saved.state,before.state);
+ view.setSpell(prepared);
+ assert.deepEqual(view.read(),saved);
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.classGraph.spells.find(row=>row.catalogId===catalogId).state,'prepared');
+ const manual={...prepared};
+ delete manual.wizardBookSource;
+ assert.throws(()=>view.setSpell(manual),{status:409});
+ view.setSpell(mutation(view,{characterId:hero,catalogId,status:'known',wizardBookSource}));
+ assert.equal(count(),0);
+ view.setSpell(mutation(view,{characterId:hero,catalogId,status:'prepared'}));
+ assert.equal(count(),0,'manual-only mark stays independent');
+ view.saveMulticlassSpellSource(mutation(view,{version:1,characterId:hero,catalogId,
+  classKey:'artificer-class',sourceKey:null,state:'prepared'}));
+ assert.deepEqual(view.read().multiclassProfile.wizardBookMarks.map(row=>row.catalogId),[other]);
+ assert.throws(()=>view.setSpell(mutation(view,{characterId:hero,catalogId,status:'prepared',wizardBookSource})),{status:409});
+ assert.deepEqual(readMulticlassGraph(db,hero).eventReviews,history);
+ view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.equal(count(),1);
+ assert.equal(view.read().spellbook.find(row=>row.catalogId===catalogId).status,'prepared');
+});
+
 test('protected Wizard learning is atomic, keeps other classes and transfers its exact book review',async t=>{
  const {store,view,db,hero,after,backupFile}=preparedMulticlass(t);
  store.catalog.installBundled({version:store.catalog.previewBundled().version});
@@ -3003,6 +3049,10 @@ test('protected Wizard learning is atomic, keeps other classes and transfers its
  const response=await call(command);
  assert.equal(response.status,200,await response.clone().text());
  const saved=await response.json(), sourceKey='level-book-'+command.mutationId;
+ const mark=mutation(view,{characterId:hero,catalogId:door,status:'prepared',wizardBookSource:sourceKey});
+ assert.equal((await send('/api/spellbook',mark,false)).status,401);
+ assert.equal((await send('/api/spellbook',{...mark,catalogId:banishment})).status,409);
+ assert.equal(view.read().revision,saved.revision);
  assert.equal(saved.multiclassRaise.classLevel,7);
  assert.deepEqual(saved.multiclassRaise.review.book,{maximumCircle:4,warnings:[],
   choices:[banishment,door].map(catalogId=>({catalogId,sourceKey,warnings:[]}))});

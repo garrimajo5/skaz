@@ -387,6 +387,10 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
           if (request.headers['x-skaz-client'] !== 'local-v1') throw new AppError(403, 'Запрос должен исходить из приложения');
           const data = await body(request);
           if (!data || typeof data !== 'object' || Array.isArray(data)) throw new AppError(400, 'Неверный запрос');
+          if(pathname==='/api/spellbook'&&Object.hasOwn(data,'wizardBookSource')&&
+            (!classAdvancement||!sessions||!individualWrites||typeof view.saveMulticlassSpellSource!=='function')){
+            throw new AppError(403,'Подготовка по классу недоступна');
+          }
           if (pathname === '/api/import/active' && data.file?.app === campaignMemoryApp) throw new AppError(422,'Для картотеки нужен отдельный импорт');
           if(pathname==='/api/import/active'&&data?.file?.app===multiclassTransferApp) {
             return json(response,422,{error:'Мультиклассовый пакет требует защищённый маршрут переноса'});

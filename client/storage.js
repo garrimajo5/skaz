@@ -72,6 +72,7 @@ const SkazStorage = (() => {
   let runeShaper=null,highSorcery=null,adeptSpells=[],touchedSpells=[],initiateSpells=[],cartomancer=null;
   let featCounterRules=new Map(),featLimitWrites=false;
   let featShortRestAvailable=false,initiativeFeatCounterIds=new Set(),featCounterIds=[],proficiencyFeatCounterIds=new Set();
+  let wizardBookMarks=new Map();
   let multiclassClassLabel=null,multiclassHistory=false,requiresLevelReview=false;
   const multiclassTransferApp='skaz-multiclass-transfer-draft';
   const isMulticlassTransfer=file=>file?.app===multiclassTransferApp;
@@ -104,6 +105,7 @@ const SkazStorage = (() => {
     classSkills=payload.classSkills?structuredClone(payload.classSkills):null;
     unlimitedResources=Array.isArray(payload.unlimitedResources)?structuredClone(payload.unlimitedResources):[];
     classGrantedIds=new Set(payload.classGrantedSpellIds||[]);
+    wizardBookMarks=new Map((payload.multiclassProfile?.wizardBookMarks??[]).map(row=>[row.catalogId,row]));
     const boundSlots=Array.isArray(payload.multiclassProfile?.slotBindings)?payload.multiclassProfile.slotBindings:[];
     const spellSlots=[...(payload.spellSlotCounterIds??[]),...boundSlots.map(item=>item.counterId)];
     spellSlotCounterIds=new Set(spellSlots);
@@ -2416,9 +2418,17 @@ const SkazStorage = (() => {
     const backId=returnToCard?'spellbook-reader-back':'spellbook-search-back';
     const backLabel=returnToCard?'К карточке заклинания':'К поиску';
     const alwaysNote='<p>Постоянно подготовлено умением класса. Не входит в обычный предел подготовки; снять подготовку или удалить нельзя. Применение учитывай по правилам своего умения.</p>';
-    const removable=selected&&!classGrantedIds.has(entry.id);
-    const editForm=editable?`<p>Отметка не меняет ячейки и эффекты.${classGrantedIds.has(entry.id)?" Заклинание связано с историей класса; удалить его нельзя.":selected?" Удаление убирает запись только из списка персонажа.":""}</p>
-      <form id="spellbook-form" data-fit-dialog-viewport data-safe-entry><label for="spellbook-status">Отметка</label><div class="catalog-write-controls"><select id="spellbook-status">${spellLearning==='known'?'<option value="known" selected>Известно</option>':`<option value="known" ${selected==='known'?'selected':''}>Изучено</option><option value="prepared" ${selected==='prepared'?'selected':''}>Подготовлено</option>`}${removable?'<option value="remove">Убрать</option>':''}</select>${catalogSaveButton('spellbook-save',selected?'Сохранить отметку':'Добавить в книгу',removable?'Убрать из книги':null)}</div>${catalogSaveFeedback('spellbook-save')}</form>`:'';
+    const wizard=selected&&advancementEnabled()&&spellLearning!=='known'?wizardBookMarks.get(entry.id):null;
+    const removable=selected&&!wizard&&!classGrantedIds.has(entry.id);
+    const wizardStatus=wizard?.state==='prepared'?'prepared':'known';
+    const currentMark=wizard&&selected!==wizardStatus?'manual-'+selected:selected;
+    const options=wizard?[
+      ['known','В книге · Волшебник'],['prepared','Подготовлено · Волшебник'],
+      ['manual-known','Изучено · только отметка'],['manual-prepared','Подготовлено · только отметка']
+    ]:spellLearning==='known'?[['known','Известно']]:[['known','Изучено'],['prepared','Подготовлено']];
+    const marks=options.map(([value,label])=>`<option value="${value}" ${currentMark===value?'selected':''}>${label}</option>`).join('');
+    const editForm=editable?`<p>Отметка не меняет ячейки и эффекты.${wizard?' Волшебник сейчас: '+(wizardStatus==='prepared'?'подготовлено':'в книге')+'. «Только отметка» не меняет подготовку класса.':classGrantedIds.has(entry.id)?" Заклинание связано с историей класса; удалить его нельзя.":selected?" Удаление убирает запись только из списка персонажа.":""}</p>
+      <form id="spellbook-form" data-fit-dialog-viewport data-safe-entry><label for="spellbook-status">Отметка</label><div class="catalog-write-controls"><select id="spellbook-status">${marks}${removable?'<option value="remove">Убрать</option>':''}</select>${catalogSaveButton('spellbook-save',selected?'Сохранить отметку':'Добавить в книгу',removable?'Убрать из книги':null)}</div>${catalogSaveFeedback('spellbook-save')}</form>`:'';
     modal(`${editable?`<div class="overline">${esc(state.profile.name)}</div>`:''}<h2 data-close-on-route-change tabindex="-1" autofocus>${esc(entry.name.ru)}</h2>${returnToSearch?`<p class="small" id="spellbook-search-identity">${SkazUI.spellIdentityMarkup(entry)}</p>`:''}<div class="spellbook-context">${goBack?`<button type="button" class="text-button" id="${backId}">${backLabel}</button>`:''}${typeof SkazArt==='undefined'?'':SkazArt.markup(entry,'card')}</div>${alwaysPrepared?alwaysNote:editForm}<p class="session-text">${esc(entry.text||(alwaysPrepared?'':'Сохранена только справочная ссылка; текста нет.'))}</p><p>${esc(entry.source.title)} · ${esc(entry.source.version)}</p><p>${esc(entry.source.terms)}</p>${sourceLink}${entry.source.attribution?`<p>${esc(entry.source.attribution)}</p><p>${esc(entry.source.changes)}</p>`:''}`,{onCancel:goBack,revealFocusOnResize:editable});
     const back=goBack?$('#'+backId):null;
     if(back)back.onclick=()=>{if(!goBack())closeModal();};
@@ -2430,7 +2440,10 @@ const SkazStorage = (() => {
     }
     bindCatalogSave({
       formId:'spellbook-form',fieldId:'spellbook-status',saveId:'spellbook-save',back,
-      operation:'spell-set',catalogId:entry.id,readData:status=>({status}),
+      operation:'spell-set',catalogId:entry.id,readData:value=>{
+        if(wizard&&(value==='known'||value==='prepared'))return {status:value,wizardBookSource:wizard.sourceKey};
+        return {status:value.replace(/^manual-/,'')};
+      },
       staleMessage:'Игра изменилась. Открой список заново.',
       retryMessage:'Подтверждение не получено. Повтори отправку той же отметки.',
       savedMessage:spellSavedMessage,afterSave:afterSave||(returnToCard?null:spellbook),

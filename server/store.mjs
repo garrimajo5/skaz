@@ -23,7 +23,7 @@ import {confirmSpecialtySpell,planSpecialtyPreparation,specialtySourceIdentity,u
 import {confirmLegacySubclassSpell,isLegacySubclassStepKey,planLegacySubclassStep,usesLegacySubclassSteps} from './multiclass-subclass-progression.mjs';
 import {isNativeSubclassSourceKey,planNativeSubclassSpells,usesNativeSubclassSteps,usesReviewedFighterRogueChoices} from './multiclass-native-subclass.mjs';
 import {usesThirdCasterCantripLearning,usesThirdCasterSpellLearning} from './multiclass-class-learning.mjs';
-import {expandedWizardBookScope,usesExpandedWizardBooks} from './multiclass-wizard-learning.mjs';
+import {expandedWizardBookScope,usesExpandedWizardBooks,wizardBookMarks} from './multiclass-wizard-learning.mjs';
 import {isNativeLandCantripKey,planNativeLandCantrip,usesNativeLandSteps,usesNativeUnderdark} from './multiclass-native-land.mjs';
 import {setupMulticlassProfiles,readMulticlassGraph,hasMulticlassProfile,writeMulticlassGraph,writeMulticlassSpellSource,writeMulticlassSpellAgreement,writeMulticlassSlotBinding,replaceMulticlassBaseline,writeMulticlassRaise,readMulticlassRaiseReceipt,writeArcaneRecovery,readArcaneRecoveryReceipt,writeNaturalRecovery,readNaturalRecoveryReceipt} from './multiclass-profile-store.mjs';
 import {confirmedClassRows,displayClassRows,projectMulticlassPreview,projectMulticlassProfile} from './multiclass-preview.mjs';
@@ -275,6 +275,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     const requiresLevelReview=confirmedRows&&!levelsMatch&&characterSheet&&!advancement&&
       classGraph.classes.length>1&&!classGraph.subclasses?.length&&isEditableMulticlassBaseline(classGraph);
     const slotWarnings=multiclassProfile?multiclassSlotWarnings(evidence,classGraph):[];
+    const bookMarks=multiclassWrites&&userId&&levelsMatch?wizardBookMarks(classGraph):[];
     const spellSettings=multiclassProfile?projectClassSpellSettings(evidence,classGraph):null;
     const skillLevel=multiclassProfile?.entryTraining.length?characterSheet?.level:advancement?.level;
     const spellLearning = advancement ? spellLearningMode({classId:advancement.classId}) : characterSheet ? spellLearningMode({manual:true,selectedMode:characterSheet.spellLearning}) : spellLearningMode({classId:"bard"});
@@ -297,6 +298,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       ...(multiclassProfile?{multiclassClassLabel:levelsMatch
         ?displayClassRows(multiclassProfile,characterSheet?.className).map(row=>recognizedSheetClass(row.classId).name+' '+row.level).join(' / '):null,
         multiclassProfile:{...multiclassProfile,...(requiresLevelReview?{requiresLevelReview:true}:{}),...(slotWarnings.length?{slotWarnings}:{}),
+        ...(bookMarks.length?{wizardBookMarks:bookMarks}:{}),
         ...(spellSettings.warnings.length?{spellWarnings:spellSettings.warnings}:{}),
         ...(spellSettings.preparation.length?{spellPreparation:spellSettings.preparation}:{}),
         ...(spellSettings.knowledge.length?{spellKnowledge:spellSettings.knowledge}:{}),
@@ -1299,6 +1301,14 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         if([13,14,15].includes(current.advancement?.version)&&payload.status==='remove'&&current.classGrantedSpellIds.includes(payload.catalogId))throw new AppError(409,'Заклинание связано с историей повышения; удаление требует отдельной замены');
         if([11,12].includes(current.advancement?.version)&&current.advancement.subclass.bonusCantrip.catalogId===payload.catalogId&&payload.status==='remove')throw new AppError(409,'Дополнительный заговор Круга Земли связан с историей выбора; удалить его нельзя');
         if(protectedSpell&&payload.status!=='prepared')throw new AppError(409,'Заклинание постоянно подготовлено умением класса; снять подготовку или удалить его нельзя');
+        if(payload.wizardBookSource){
+          if(!multiclassWrites||!userId)throw new AppError(403,'Подготовка по классу недоступна');
+          const source=current.multiclassProfile?.wizardBookMarks?.find(row=>
+            row.catalogId===payload.catalogId&&row.sourceKey===payload.wizardBookSource);
+          if(!source||current.context.characterId!==payload.characterId)
+            throw new AppError(409,'Источник книги изменился. Открой заклинание заново.');
+          writeMulticlassSpellSource(db,payload.characterId,{...source,state:payload.status==='prepared'?'prepared':'book'});
+        }
         setSpell(db, payload, request.mutationId,current.context.characterId);
         if(protectedSpell||current.advancement&&current.multiclassProfile?.entryTraining.length) {
           verifyStoredClass(current,{spellbook:readSpellbook(db,current.context.characterId)});

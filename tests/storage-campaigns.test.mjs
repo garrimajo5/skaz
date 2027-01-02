@@ -1208,6 +1208,32 @@ test('a spell editor opened from the book search is bound to the same route',asy
  assert.equal(returned,1);
 });
 
+test('Wizard mark retries the original source while manual and flag-off marks keep the old payload',async()=>{
+ for(const [enabled,value,linked] of [[true,'prepared',true],[true,'manual-prepared',false],[false,'prepared',false]]){
+  const calls=[],entry={id:'test:spell',kind:'spell',name:{ru:'Тест'},source:{title:'Own',version:'1',terms:'Own'}};
+  const source={catalogId:entry.id,classKey:'wizard',sourceKey:'level-book-test',state:'book'};
+  const h=harness(memory(),memory(),async(url,options)=>{
+   if(url==='/api/workspace')return response({...payload(3),spellLearning:'spellbook',multiclassProfile:{wizardBookMarks:[source]}});
+   assert.equal(url,'/api/spellbook');
+   calls.push(JSON.parse(options.body));
+   if(calls.length===1)return {ok:false,status:503,json:async()=>({error:'Ответ потерян'})};
+   return response({...payload(4),replayed:true,spellbook:[{catalogId:entry.id,status:'prepared'}]});
+  });
+  if(enabled)h.advancementEnabled();
+  await h.api.boot();
+  h.api.editSpell(entry,'known',null,{afterSave:()=>{}});
+  assert.equal(h.dialog().includes('Подготовлено · Волшебник'),enabled);
+  const submit=()=>h.get('#spellbook-form').onsubmit({preventDefault(){}});
+  h.get('#spellbook-status').value=value;
+  await submit();
+  h.get('#spellbook-status').value='known';
+  await submit();
+  assert.deepEqual(calls,[calls[0],calls[0]]);
+  assert.equal(calls[0].status,'prepared');
+  assert.equal(calls[0].wizardBookSource,linked?source.sourceKey:undefined);
+ }
+});
+
 test('nested spell editor preserves its route on cancellation and an exact retry',async()=>{
  const calls=[], entry={id:'test:spell',kind:'spell',name:{ru:'Тест'},source:{title:'Own',version:'1',terms:'Own'}};
  const h=harness(memory(),memory(),async(url,options)=>{
