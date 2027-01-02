@@ -404,7 +404,11 @@ const SkazMulticlassAdvancement=(()=>{
      const correction=el(body,'div');
      correction.className='advancement-level-correction';
      correction.hidden=true;
-     let manualIntent=null;
+     // Keep the explicit choice across refreshes of the same unconfirmed sheet.
+     function manualHint(){
+      const selected=!suggested&&baseline.find(row=>row.classId===intendedRaise);
+      return selected?'Сейчас '+name(selected.classId)+' '+selected.level+'. Подтверди состав, чтобы выбрать повышение до '+(Number(selected.level)+1)+'.':instruction;
+     }
      // Only offer the original sheet if a single existing class gained one level.
      // Never infer a baseline from edited classes or a reconciliation.
      function nextClass(){
@@ -437,8 +441,8 @@ const SkazMulticlassAdvancement=(()=>{
         row.level=String(from);
         field.value=row.level;
         clearResolvedProblem();
-        manualIntent=row.classId;
-        hint.textContent='Сейчас '+name(row.classId)+' '+from+'. Подтверди состав, чтобы выбрать повышение до '+to+'.';
+        intendedRaise=row.classId;
+        updateChoice();
         confirm.focus();
        });
       }
@@ -556,7 +560,7 @@ const SkazMulticlassAdvancement=(()=>{
       const offer=source&&baselineProblem()?.control===sumNotice;
       confirm.hidden=Boolean(offer);
       recover.hidden=!offer;
-      const text=offer?'Сохраним текущий состав из листа. Новый уровень — на шаге «Итог».':instruction;
+      const text=offer?'Сохраним текущий состав из листа. Новый уровень — на шаге «Итог».':manualHint();
       if(hint.textContent!==text)hint.textContent=text;
       if(offer){
        const choice=name(source.classId)+' '+source.level+' → '+(Number(source.level)+1);
@@ -565,7 +569,7 @@ const SkazMulticlassAdvancement=(()=>{
       }
      }
      function clearResolvedProblem(){
-      manualIntent=null;
+      intendedRaise=null;
       updateChoice();
       if(!recover.hidden){
        clearBaselineProblem();
@@ -608,7 +612,6 @@ const SkazMulticlassAdvancement=(()=>{
        control.parentElement.scrollIntoView?.({block:'center'});
        return;
       }
-      intendedRaise=manualIntent;
       confirmRows(baseline,confirm);
      },true);
      updateChoice();
@@ -1561,7 +1564,7 @@ const SkazMulticlassAdvancement=(()=>{
     }
    }
   }
-  function fail(error,writeRejected=false,{preserveFocus=false}={}){
+  function fail(error,writeRejected=false,{preserveFocus=false,confirmedRows=null}={}){
    if(!writeRejected&&error.status!==409){
     report(error.message);
     return;
@@ -1611,9 +1614,13 @@ const SkazMulticlassAdvancement=(()=>{
       (firstClassId?' (первый класс — '+name(firstClassId)+')':'')+'. Проверь новые уровни перед подтверждением.';
      resetComposition(fresh);
     }
-    current=fresh;
     unconfirmed=false;
     onWriteSettled();
+    if(confirmedRows&&fresh.multiclass.rows.length){
+     showSavedClasses(fresh,confirmedRows,refresh,'Уровни сверены. Выбери следующий шаг.');
+     return;
+    }
+    current=fresh;
     if(!uncertain&&sameStep){await loadPlan(refresh,{recoveryReason:reason});return;}
     target=null;
     draft=null;
@@ -1628,6 +1635,28 @@ const SkazMulticlassAdvancement=(()=>{
     recovery.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant'});
     title.focus({preventScroll:true});
    }
+  }
+  function showSavedClasses(fresh,confirmedRows,origin,message){
+   // A confirmation and its refresh can straddle another
+   // device's level-up. Never carry a 6 → 7 selection over to 7 → 8.
+   const {rows,requiresLevelReview}=fresh.multiclass;
+   const changed=confirmedRows&&(rows.length!==confirmedRows.length||confirmedRows.some(saved=>
+    !rows.some(row=>row.classId===saved.classId&&row.level===saved.level)));
+   let update=null;
+   if(changed||requiresLevelReview){
+    onLevelsChanged();
+    const chosen=intendedRaise&&rows.find(row=>row.classId===intendedRaise);
+    const detail=Number.isInteger(chosen?.level)?name(chosen.classId)+' · текущий уровень '+chosen.level+'. ':'';
+    update='После сверки уровни изменились. '+detail+
+     (rows.length&&!requiresLevelReview?'Выбери класс для нового повышения.':'Проверь текущий состав.');
+    resetComposition(fresh);
+    target=null;
+    preferredEntry=null;
+   }
+   current=fresh;
+   const raiseKey=!update&&intendedRaise&&rows.find(row=>row.classId===intendedRaise)?.key;
+   report(update?'':raiseKey?'Текущие уровни сохранены. Для повышения нажми «Далее».':message);
+   render('class',{node:origin,raiseKey},update);
   }
   async function readSavedClasses(message,confirmedRows){
    const origin=body.contains(document.activeElement)?document.activeElement:null;
@@ -1647,26 +1676,7 @@ const SkazMulticlassAdvancement=(()=>{
      const fresh=await transport.classes();
      if(!alive())return;
      if(!fresh.multiclass)throw Error('Мультиклассовый план сейчас недоступен.');
-     // A successful POST and the subsequent GET can straddle another
-     // device's level-up. Never carry a 6 → 7 selection over to 7 → 8.
-     const {rows,requiresLevelReview}=fresh.multiclass;
-     const changed=confirmedRows&&(rows.length!==confirmedRows.length||confirmedRows.some(saved=>
-      !rows.some(row=>row.classId===saved.classId&&row.level===saved.level)));
-     let update=null;
-     if(changed||requiresLevelReview){
-      onLevelsChanged();
-      const chosen=intendedRaise&&rows.find(row=>row.classId===intendedRaise);
-      const detail=Number.isInteger(chosen?.level)?name(chosen.classId)+' · текущий уровень '+chosen.level+'. ':'';
-      update='После сверки уровни изменились. '+detail+
-       (rows.length&&!requiresLevelReview?'Выбери класс для нового повышения.':'Проверь текущий состав.');
-      resetComposition(fresh);
-      target=null;
-      preferredEntry=null;
-     }
-     current=fresh;
-     const raiseKey=!update&&intendedRaise&&rows.find(row=>row.classId===intendedRaise)?.key;
-     report(update?'':raiseKey?'Текущие уровни сохранены. Для повышения нажми «Далее».':message);
-     render('class',{node:retry.hidden?origin:retry,raiseKey},update);
+     showSavedClasses(fresh,confirmedRows,retry.hidden?origin:retry,message);
     }catch(error){
      if(!alive())return;
      report(error.message);
@@ -1709,7 +1719,7 @@ const SkazMulticlassAdvancement=(()=>{
     else if(error.notApplied===true){
      pending=null;
      if(!unconfirmed)onWriteSettled();
-     fail(error,true,{preserveFocus:!ownsFocus()});
+     fail(error,true,{preserveFocus:!ownsFocus(),confirmedRows});
     }
     else{
      unconfirmed=true;
