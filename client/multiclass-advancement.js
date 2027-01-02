@@ -604,6 +604,7 @@ const SkazMulticlassAdvancement=(()=>{
       '. Можно продолжить.':'';
     return [option.value,message];
    }));
+   if(onManual)action(body,'Изменить уровни вручную',onManual).className='text-button advancement-manual-link';
    const selection=el(body,'div');
    selection.className='advancement-class-selection';
    const grid=el(selection,'div');
@@ -684,7 +685,6 @@ const SkazMulticlassAdvancement=(()=>{
     }
    };
    showRequirements();
-   if(onManual)action(body,'Изменить уровни вручную',onManual).className='text-button advancement-manual-link';
    return title;
   }
   const trainingLabel=kind=>kind==='skill'?'Навык':'Музыкальный инструмент';
