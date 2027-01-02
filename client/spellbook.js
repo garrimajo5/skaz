@@ -75,7 +75,32 @@ const SkazSpellbook = (() => {
     }
     return true;
   }
-  function filtered(){const q=query.toLocaleLowerCase('ru');return data.filter(item=>(scope==='all'||(knownCaster()?'known':item.status)===scope)&&(!level||(level==='unknown'?item.entry.spell?.level===undefined:item.entry.spell?.level===Number(level)))&&(!ritual||item.entry.spell?.ritual===(ritual==='true'))&&(!concentration||item.entry.spell?.concentration===(concentration==='true'))&&(item.entry.name.ru+' '+item.entry.name.en).toLocaleLowerCase('ru').includes(q)).sort((a,b)=>(a.entry.spell?.level??99)-(b.entry.spell?.level??99)||a.entry.name.ru.localeCompare(b.entry.name.ru,'ru'));}
+  function filtered(){
+    const q=query.toLocaleLowerCase('ru');
+    const eligible=data.filter(({entry})=>{
+      const spell=entry.spell;
+      return (!level||(level==='unknown'?spell?.level===undefined:spell?.level===Number(level)))&&
+        (!ritual||spell?.ritual===(ritual==='true'))&&
+        (!concentration||spell?.concentration===(concentration==='true'))&&
+        (entry.name.ru+' '+entry.name.en).toLocaleLowerCase('ru').includes(q);
+    });
+    const matches=eligible.filter(item=>scope==='all'||(knownCaster()?'known':item.status)===scope);
+    matches.sort((a,b)=>(a.entry.spell?.level??99)-(b.entry.spell?.level??99)||a.entry.name.ru.localeCompare(b.entry.name.ru,'ru'));
+    return {matches,eligibleCount:eligible.length};
+  }
+  function emptyBookResults(eligibleCount){
+    let title='Заклинания не найдены',hint='Измени название или выбранные фильтры.';
+    if(!data.length){
+      title='Твоя книга пока пуста';
+      hint='Открой справочник, выбери заклинание и добавь его в свой список.';
+    }else if(eligibleCount&&!knownCaster()&&scope!=='all'){
+      const other=scope==='prepared'?'Изучено':'Подготовлено';
+      title=query||level||ritual||concentration?'В этом разделе совпадений нет':
+        scope==='prepared'?'Нет подготовленных заклинаний':'Все заклинания подготовлены';
+      hint='Посмотри в разделе «'+other+'» ('+eligibleCount+').';
+    }
+    return `<div class="panel"><h2 data-book-empty tabindex="-1">${title}</h2><p>${hint}</p></div>`;
+  }
   function spellCardName(item){
     const editable=!item.alwaysPrepared&&SkazStorage.can('character');
     const name=SkazUI.spellControlName(item.entry,data.map(({entry})=>entry));
@@ -131,9 +156,9 @@ const SkazSpellbook = (() => {
     if(status==='loading')return '<p class="empty">Открываем книгу заклинаний…</p>';
     if(status==='waiting-resource')return '<p class="empty" role="status">Книга появится после подтверждения или сверки очереди.</p>';
     if(status==='error'||status==='retrying')return `<div class="panel"><h2>Книга пока недоступна</h2><p id="personal-spell-load-error">${escape(error)}</p><button type="button" id="personal-spell-retry" aria-disabled="${loading()}">${retryLabel()}</button></div>`;
-    const matches=filtered();
+    const {matches,eligibleCount}=filtered();
     offset=Math.min(offset,Math.floor(Math.max(0,matches.length-1)/limit)*limit);
-    if(!matches.length)return `<div class="panel"><h2 data-book-empty tabindex="-1">${data.length?'Заклинания не найдены':'Твоя книга пока пуста'}</h2><p>${data.length?'Измени название или выбранные фильтры.':'Открой справочник, выбери заклинание и добавь его в свой список.'}</p></div>`;
+    if(!matches.length)return emptyBookResults(eligibleCount);
     return `<p class="catalog-count">Найдено: ${matches.length}</p>
       ${spellGroups(matches.slice(offset,offset+limit))}
       <div class="map-pagination"><button id="personal-spell-prev" ${offset===0?'disabled':''}>Назад</button>

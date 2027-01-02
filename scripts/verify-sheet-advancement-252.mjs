@@ -447,6 +447,10 @@ async function checkDraftSource(composition=null,scenario=''){
      if(additions.length){
       await page.goto('http://127.0.0.1:4337/#spells');
       const book=page.locator('.personal-book');
+      await book.locator('[data-book-empty]').waitFor();
+      assert.equal(await book.locator('[data-book-scope="prepared"]').getAttribute('aria-pressed'),'true');
+      assert.match(await book.innerText(),/Нет подготовленных заклинаний/);
+      assert.match(await book.innerText(),/«Изучено» \(2\)/);
       await book.locator('[data-book-scope="known"]').tap();
       for(const name of ['Магический глаз','Изгнание']){
        const title=book.getByText(name,{exact:true});

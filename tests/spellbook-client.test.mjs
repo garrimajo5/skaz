@@ -28,6 +28,36 @@ function harness(preparedDefault=false,canEdit=true,revealReadingFocus=()=>{},re
 }
 const settle=()=>new Promise(r=>setImmediate(r));
 const item=(i=0)=>({catalogId:'spell:'+i,status:i%2?'prepared':'known',entry:{id:'spell:'+i,kind:'spell',name:{ru:'Заклинание '+i,en:'Magic '+i},spell:{level:i%3,castingTime:'<action>',range:{type:'feet',feet:60},duration:'1 минута',concentration:false,ritual:true}}});
+test('book directs a wizard to learned spells without changing the prepared filter',async()=>{
+ const h=harness(true);
+ h.view();h.tasks.shift()();h.requests[0].resolve({entries:[item(0),item(2)],spellLearning:'spellbook'});await settle();
+ assert.match(h.region.innerHTML,/Нет подготовленных заклинаний/);
+ assert.match(h.region.innerHTML,/«Изучено» \(2\)/);
+ assert.doesNotMatch(h.region.innerHTML,/data-personal-spell=/);
+ h.search('Magic','prepared','2',{ritual:'true',concentration:'false'});
+ assert.match(h.region.innerHTML,/«Изучено» \(1\)/);
+ h.click('',{bookScope:'known'});
+ assert.match(h.region.innerHTML,/data-personal-spell="spell:2"/);
+ assert.doesNotMatch(h.region.innerHTML,/data-personal-spell="spell:0"/);
+ h.search('Magic','prepared','2',{ritual:'false'});
+ assert.match(h.region.innerHTML,/Заклинания не найдены/);
+ assert.doesNotMatch(h.region.innerHTML,/«Изучено»/);
+ assert.equal(h.edits.length,0);
+});
+test('prepared entries and known-only classes never suggest an unavailable scope',async()=>{
+ for(const spellLearning of ['prepared','known']){
+  const h=harness(true);
+  h.view();h.tasks.shift()();h.requests[0].resolve({entries:[item(1)],spellLearning});await settle();
+  h.click('',{bookScope:'known'});
+  if(spellLearning==='known'){
+   assert.match(h.region.innerHTML,/data-personal-spell="spell:1"/);
+   assert.doesNotMatch(h.region.innerHTML,/«Подготовлено»/);
+  }else{
+   assert.match(h.region.innerHTML,/Все заклинания подготовлены/);
+   assert.match(h.region.innerHTML,/«Подготовлено» \(1\)/);
+  }
+ }
+});
 test('explicit book search reveals its first match or empty heading, never a draft or stale game',async()=>{
  const revealed=[];
  const h=harness(true,true,el=>revealed.push(el.id||'empty'),card=>revealed.push(card.dataset.personalSpell));
@@ -104,7 +134,7 @@ test('saving the last filtered spell focuses its empty heading only in the origi
  const saved=h.edits[0][2];
  h.setKey('hero:1');h.view();h.tasks.shift()();
  h.requests[1].resolve({entries:[{...item(1),status:'known'}]});await settle();
- assert.match(h.region.innerHTML,/data-book-empty tabindex="-1">Заклинания не найдены/);
+ assert.match(h.region.innerHTML,/data-book-empty tabindex="-1">В этом разделе совпадений нет/);
  const heading={focus:()=>h.focusControl('empty-heading')};
  h.region.querySelector=selector=>selector==='[data-book-empty]'?heading:null;
  saved();
@@ -410,7 +440,7 @@ test('book groups cards by circle and keeps a single accessible reader with shor
 
 test('book starts with prepared spells, explicit scope changes retain query and reset restores prepared',async()=>{
  const h=harness(true);assert.match(h.view(),/data-book-scope="prepared" aria-pressed="true"/);h.tasks.shift()();h.requests[0].resolve({entries:[item(0),item(1),item(2)]});await settle();assert.match(h.region.innerHTML,/Заклинание 1/);assert.doesNotMatch(h.region.innerHTML,/Заклинание 0|Заклинание 2/);
- h.click('',{bookScope:'all'});h.view();h.search('Magic 2','all');assert.match(h.region.innerHTML,/Заклинание 2/);h.click('',{bookScope:'prepared'});h.view();h.search('Magic 2','prepared');assert.match(h.region.innerHTML,/Заклинания не найдены/);
+ h.click('',{bookScope:'all'});h.view();h.search('Magic 2','all');assert.match(h.region.innerHTML,/Заклинание 2/);h.click('',{bookScope:'prepared'});h.view();h.search('Magic 2','prepared');assert.match(h.region.innerHTML,/В этом разделе совпадений нет.*«Изучено» \(1\)/);
  h.click('personal-spell-reset');assert.match(h.view(),/data-book-scope="prepared" aria-pressed="true"/);assert.match(h.view(),/book-spell-card/);assert.doesNotMatch(h.view(),/catalog-card/);
 });
 
