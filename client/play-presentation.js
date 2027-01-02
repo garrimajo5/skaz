@@ -533,13 +533,14 @@ const SkazPlayPresentation = (() => {
    *   plan:{mode:string,notice?:string|null},sourceWarnings?:string[],sourceWarningAccepted?:boolean}} result
    * @param {boolean} hasCosts
    */
-  function sourcePreview({source,plan,sourceWarnings,sourceWarningAccepted},hasCosts){
+  function sourcePreview({source,plan,sourceWarnings,sourceWarningAccepted},hasCosts,selectedCost){
     const info=[];
     if(source?.dc!=null&&Number.isInteger(source.dc))info.push('СЛ '+source.dc);
     if(source?.attack!=null&&Number.isInteger(source.attack))info.push('Атака '+(source.attack>=0?'+':'')+source.attack);
     if(plan.notice==='above-own-class-circle')info.push('Круг выше доступного классу');
     if(sourceWarnings?.length)info.push(sourceWarningAccepted?'Согласовано с мастером':'Проверь список заклинаний класса');
     if(plan.mode==='cantrip')info.push('Заговор без расхода ячейки');
+    else if(selectedCost)info.push('−1 ячейка · '+selectedCost.level+' круг');
     else if(hasCosts)info.push('Выбери ячейку');
     else info.push(plan.mode==='manual'?'Источник требует сверки. Доступен ручной выбор.':'Нет доступных привязанных ячеек. Можно выбрать вручную.');
     return info.join(' · ');

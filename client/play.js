@@ -782,6 +782,7 @@ const SkazPlay = (()=>{
     if(ticket!==attempt||!visible())return;
     const {plan}=result;
     const choices=plan.mode==='slots'?plan.options.filter(option=>option.cost):[];
+    status.textContent=SkazPlayPresentation.sourcePreview(result,choices.length>0);
     if(plan.mode==='cantrip'){
      selection={sourceKey,cost:null};
      submit.disabled=false;
@@ -800,6 +801,7 @@ const SkazPlay = (()=>{
        if(ticket!==attempt||!visible())return;
        for(const node of group.querySelectorAll('button'))node.setAttribute('aria-pressed',String(node===option));
        selection={sourceKey,cost};
+       status.textContent=SkazPlayPresentation.sourcePreview(result,true,cost);
        submit.disabled=false;
       };
       option.onclick=selectCost;
@@ -807,7 +809,6 @@ const SkazPlay = (()=>{
       if(sources.length===1&&choices.length===1)selectCost();
      }
     }
-    status.textContent=SkazPlayPresentation.sourcePreview(result,choices.length>0);
    }catch(error){if(ticket===attempt&&visible())status.textContent=error.message;}
   }
   buttons.forEach((button,index)=>button.onclick=()=>selectSource(button,index));

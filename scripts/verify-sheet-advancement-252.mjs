@@ -213,6 +213,7 @@ async function checkFourthCast(page,dialog,store){
  await form.waitFor();
  await form.getByRole('button',{name:'Общая · 4 круг',pressed:true}).waitFor();
  assert.equal(await form.getByRole('button',{name:'Волшебник',pressed:true}).count(),1);
+ assert.match(await form.locator('#source-preview').innerText(),/−1 ячейка · 4 круг$/);
  assert.equal(store.read().revision,before.revision);
  const [reply]=await Promise.all([page.waitForResponse(path,{timeout:5000}),form.getByRole('button',{name:'Сотворить'}).tap()]);
  assert.equal(reply.status(),200);
