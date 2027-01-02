@@ -1500,11 +1500,16 @@ test('a verified composition can retry its class read twice without another save
  assert.equal(q.button('Подтвердить состав'),undefined);
  assert.equal(editor.writeUnconfirmed,false);
  const pendingRead=retry.onclick();
- assert.equal(retry.disabled,true);
+ assert.equal(retry.disabled,false);
+ assert.equal(retry.getAttribute('aria-disabled'),'true');
+ assert.equal(retry.getAttribute('data-advancement-waiting'),'Загружаю…');
+ assert.equal(q.root.ownerDocument.activeElement,retry);
  await retry.onclick();
  assert.equal(reads,2);
  resolveRead();
  await pendingRead;
+ assert.equal(retry.getAttribute('aria-disabled'),null);
+ assert.equal(retry.getAttribute('data-advancement-waiting'),null);
  assert.equal(q.button('Перечитать классы'),retry);
  assert.equal(q.root.ownerDocument.activeElement,retry);
  assert.equal(retry.disabled,false);

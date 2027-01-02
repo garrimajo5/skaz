@@ -294,7 +294,7 @@ async function checkRaisedHeroAndSummon(page,{name,hits,max}){
 // Use one synthetic owner in memory. Opening the wizard must never save a draft.
 async function checkDraftSource(composition=null,scenario=''){
  const retry=scenario==='--composition-retry',conflict=scenario==='--composition-conflict',cancel=scenario==='--composition-cancel';
- const saveFeat=scenario==='--composition-feat';
+ const saveFeat=scenario==='--composition-feat',readback=scenario==='--composition-readback';
  const wizardFirst=scenario==='--composition-first',reversed=scenario==='--composition-reversed';
  const checkNextLevel=scenario==='--composition'||reversed||wizardFirst||saveFeat;
  const options={classAdvancement:true,multiclassRead:true,multiclassWrites:true,featWrites:checkNextLevel};
@@ -333,6 +333,15 @@ async function checkDraftSource(composition=null,scenario=''){
      // Hold the first reply until the second physical tap, independent of server speed.
      const doubleTap=scenario==='--composition'||reversed?Promise.withResolvers():null;
      const confirm='/api/class-advancement/multiclass-confirm',raise='/api/class-advancement/multiclass-raise';
+     let reads=0;
+     const reread=readback?Promise.withResolvers():null;
+     if(readback)await page.route('http://127.0.0.1:4337/api/class-advancement/classes*',async route=>{
+      if(!writes.includes(confirm))return route.continue();
+      reads++;
+      if(reads===2)await reread.promise;
+      if(reads<=2)return route.abort('connectionreset');
+      return route.continue();
+     });
      const dropResponses=new Set(retry?[confirm,raise]:[]);
      await page.route('http://127.0.0.1:4337/api/class-advancement/multiclass-*',async route=>{
       const req=route.request(),path=new URL(req.url()).pathname;
@@ -457,7 +466,47 @@ async function checkDraftSource(composition=null,scenario=''){
       }finally{doubleTap.resolve();}
      }else await recover.tap();
      if(retry)await repeat(confirm,start+1);
+     if(readback){
+      const refresh=dialog.getByRole('button',{name:'Перечитать классы'});
+      await refresh.waitFor();
+      const reachable=()=>refresh.evaluate(el=>{
+       const r=el.getBoundingClientRect();
+       return el===document.activeElement&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+      });
+      const before=await refresh.boundingBox();
+      assert.ok(await reachable());
+      assert.equal(store.read().revision,start+1);
+      assert.deepEqual(writes,[confirm]);
+      try{
+       const sent=page.waitForRequest(req=>new URL(req.url()).pathname==='/api/class-advancement/classes',{timeout:3000});
+       await page.keyboard.press('Enter');
+       await sent;
+       // Native disabled loses focus on the next painted frame.
+       await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+       assert.ok(await reachable(),'read retry lost focus');
+       assert.deepEqual(await refresh.boundingBox(),before);
+       assert.equal(await refresh.getAttribute('data-advancement-waiting'),'Загружаю…');
+       await page.keyboard.press('Enter');
+       if(width>600){
+        await page.keyboard.press('Tab');
+        assert.ok(await dialog.locator('.dialog-close').evaluate(el=>document.activeElement===el));
+       }
+      }finally{reread.resolve();}
+      await dialog.getByRole('button',{name:'Перечитать классы',disabled:false}).waitFor();
+      assert.equal(reads,2);
+      if(width>600){
+       assert.ok(await dialog.locator('.dialog-close').evaluate(el=>document.activeElement===el),'retry stole focus');
+       await page.keyboard.press('Shift+Tab');
+      }
+      assert.ok(await reachable());
+      assert.deepEqual(await refresh.boundingBox(),before);
+      await refresh.tap();
+     }
      await dialog.locator('.advancement-class-card').first().waitFor();
+     if(readback){
+      assert.equal(reads,3);
+      assert.ok(await dialog.getByRole('heading',{name:'В каком классе получить уровень?'}).evaluate(el=>el===document.activeElement));
+     }
      assert.ok(await dialog.getByRole('radio',{name:/^Волшебник/}).isChecked());
      await dialog.getByRole('button',{name:/^Далее/}).tap();
      await dialog.getByText(/Волшебник · 6\s*→\s*7/).first().waitFor();
@@ -473,7 +522,7 @@ async function checkDraftSource(composition=null,scenario=''){
      };
      const priorSlots=structuredClone(store.read().state.slots);
      const priorBook=store.read().spellbook.map(row=>row.catalogId);
-     const additions=(retry||cancel||saveFeat||wizardFirst||reversed)?['srd51:2014:spell:arcane-eye','srd51:2014:spell:banishment']:[];
+     const additions=(retry||cancel||saveFeat||wizardFirst||reversed||readback)?['srd51:2014:spell:arcane-eye','srd51:2014:spell:banishment']:[];
      await dialog.getByRole('button',{name:/^Далее/}).tap();
      await checkCircles();
      assert.equal(await dialog.locator('input[aria-label$="· 5 круг"]').count(),0);
@@ -718,7 +767,7 @@ async function checkDraftSource(composition=null,scenario=''){
 try{
  const scenario=process.argv.find(arg=>arg.startsWith('--composition'));
  if(scenario){
-  assert.ok(['--composition','--composition-retry','--composition-conflict','--composition-cancel','--composition-feat','--composition-first','--composition-reversed'].includes(scenario));
+  assert.ok(['--composition','--composition-retry','--composition-conflict','--composition-cancel','--composition-feat','--composition-first','--composition-reversed','--composition-readback'].includes(scenario));
   for(const size of [[820,1180,'polar'],[412,915,'polar']])await checkDraftSource(size,scenario);
  }else await checkAll();
 }finally{await browser.close()}
