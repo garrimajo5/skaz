@@ -643,6 +643,12 @@ async function checkDraftSource(composition=null,scenario=''){
       assert.ok(await save.evaluate(el=>el===document.activeElement));
       assert.equal(await error.isVisible(),false);
       assert.deepEqual(writes,[]);
+      const manualFirst=process.argv.includes('--manual-first');
+      if(manualFirst){
+       const first=dialog.getByLabel('Первый класс, если известен');
+       await first.selectOption('artificer');
+       await save.tap();
+      }
       if(process.argv.includes('--manual-conflict')||process.argv.includes('--manual-raised')){
        const raised=process.argv.includes('--manual-raised');
        const other=store.forUser(userId,'other-window',{write:true});
@@ -686,13 +692,18 @@ async function checkDraftSource(composition=null,scenario=''){
        console.log(width,raised?'prior promotion requires a new selection':'unrelated revision keeps wizard');
        continue;
       }
-      await page.keyboard.press('Enter');
+      if(!manualFirst)await page.keyboard.press('Enter');
       if(retry)await repeat(confirm,start+1);
       await dialog.locator('.advancement-class-card').first().waitFor();
       assert.deepEqual(writes,expected(confirm));
       assert.equal(store.read().revision,start+1);
       assert.equal(store.read().characterSheet.level,9);
       assert.deepEqual(errors,[]);
+      if(manualFirst){
+       const profile=store.forUser(userId,'sheet-level-view').read().multiclassProfile;
+       assert.equal(profile.classes.find(row=>row.key===profile.firstClassKey)?.classId,'artificer');
+       if(process.env.SKAZ_COMPOSITION_SHOTS)await page.screenshot({path:resolve(process.env.SKAZ_COMPOSITION_SHOTS,'manual-first-'+width+'.png')});
+      }
       if(!typed){
        const selected=dialog.getByRole('radio',{name:/^Волшебник/});
        assert.ok(await selected.isChecked());
@@ -1485,6 +1496,10 @@ try{
  if(process.argv.includes('--final-conflict')){
   assert.equal(scenario,'--composition-ready');
   assert.ok(!process.argv.includes('--bound-fourth'));
+ }
+ if(process.argv.includes('--manual-first')){
+  assert.equal(scenario,'--composition-unknown');
+  assert.ok(!['--manual-conflict','--manual-raised','--typed-correction'].some(flag=>process.argv.includes(flag)));
  }
  if(process.argv.includes('--manual-conflict')||process.argv.includes('--manual-raised')){
   assert.ok(!(process.argv.includes('--manual-conflict')&&process.argv.includes('--manual-raised')));

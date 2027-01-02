@@ -2009,7 +2009,13 @@ test('manual target corrects only the chosen row and forgets stale offers after 
  assert.deepEqual([first.value,second.value],['1','8']);
  assert.equal(q.root.ownerDocument.activeElement,save);
  assert.equal(q.button('Волшебник 8 → 9'),undefined);
- assert.ok(walk(q.root).some(node=>node.textContent.includes('Сейчас Волшебник 8')));
+ const startingClass=fields('Первый класс, если известен')[0];
+ for(const value of ['fighter','wizard','']){
+  startingClass.value=value;
+  startingClass.emit('change');
+  assert.ok(walk(q.root).some(node=>node.textContent.includes('Сейчас Волшебник 8')));
+  assert.deepEqual(writes,[]);
+ }
  fill(first,'2');fill(second,'7');
  assert.ok(!walk(q.root).some(node=>node.textContent.includes('Сейчас Волшебник 8')));
  assert.deepEqual(writes,[]);
