@@ -332,7 +332,7 @@ test('a spell rejection guides only to the server-named group and preserves its 
  const choices=[{id:first,kind:'cantrips',count:1,required:true},{id:second,kind:'spellbook-spells',count:2,required:true}];
  const options={
   [first]:[{spellId:'light',name:{ru:'Свет',en:'Light'},level:0}],
-  [second]:[{spellId:'web',name:{ru:'Паутина',en:'Web'},level:2}]
+  [second]:[{spellId:'web',name:{ru:'Паутина',en:'Web'},level:2},{spellId:'sleep',name:{ru:'Сон',en:'Sleep'},level:1}]
  };
  let choiceId='old-choice';
  await e.mount(e.root,{
@@ -344,6 +344,11 @@ test('a spell rejection guides only to the server-named group and preserves its 
  const searches=walk(e.root).filter(node=>node.type==='search');
  const chosen=walk(e.root).find(node=>node.type==='checkbox'&&node.value==='web');
  chosen.checked=true;chosen.emit('change');
+ const circle=walk(e.root).find(node=>node['aria-label']==='Круг');
+ assert.deepEqual(circle.children.map(option=>option.value),['','1','2']);
+ circle.value='1';circle.emit('change');
+ assert.equal(chosen.parent.hidden,false);
+ assert.equal(chosen.parent.children.at(-1).textContent,'Выбрано · вне поиска');
  searches[1].value='поиск';searches[1].emit('input');
  await check.onclick();
  assert.equal(e.button('К выбору заклинаний'),undefined);
@@ -354,6 +359,7 @@ test('a spell rejection guides only to the server-named group and preserves its 
  guide.onclick();
  assert.equal(e.document.activeElement,searches[1]);
  assert.equal(searches[1].value,'поиск');
+ assert.equal(circle.value,'1');
  assert.equal(chosen.checked,true);
  assert.equal(e.button('Подтвердить повышение').hidden,true);
 });

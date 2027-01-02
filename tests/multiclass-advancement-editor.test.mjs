@@ -323,7 +323,7 @@ test('each spell picker restores its search and selected entries after reviewing
  const bookOther={catalogId:'book-sleep',level:1,name:{ru:'Сон',en:'Sleep'}};
  const knownOther={catalogId:'known-touch',level:0,name:{ru:'Касание',en:'Touch'}};
  const planned={...plan,spellChoices:{
-  bookOptions:{options:[bookSpell,bookOther]},bookChoice:{count:1},
+  bookOptions:{options:[bookSpell,bookOther,{catalogId:'book-dark',level:2,name:{ru:'Тьма',en:'Darkness'}}]},bookChoice:{count:1},
   learning:[{kind:'cantrips',count:1,options:[knownSpell,knownOther]}],
  }};
  q.mount(q.root,{info:entryShape,transport:{
@@ -343,11 +343,23 @@ test('each spell picker restores its search and selected entries after reviewing
  await go('raise:review-fighter');
  check(label('Огненные ладони / Burning Hands · 1 круг'));
  check(label('Свет / Light · заговор'));
+ const circle=label('Круг');
+ assert.deepEqual(circle.children.map(o=>o.value),['','1','2']);
+ assert.equal(walk(q.root).filter(node=>node.getAttribute('aria-label')==='Круг').length,1);
+ circle.value='2';circle.emit('change');
+ assert.equal(label('Сон / Sleep · 1 круг').parentElement.hidden,true);
+ assert.equal(label('Тьма / Darkness · 2 круг').parentElement.hidden,false);
+ const chosen=label('Огненные ладони / Burning Hands · 1 круг');
+ assert.equal(chosen.parentElement.hidden,false);
+ assert.equal(chosen.parentElement.children.at(-1).textContent,'Выбрано · вне поиска');
  type(fields()[0],'  HAND BURN ');
+ assert.equal(label('Тьма / Darkness · 2 круг').parentElement.hidden,true);
+ circle.value='1';circle.emit('change');
  type(fields()[1],'Нет такого');
  next();
  check(label('Остальные классовые эффекты сверены вручную'));
  const assertDraft=()=>{
+  assert.equal(label('Круг').value,'1');
   assert.deepEqual(fields().map(node=>node.value),['  HAND BURN ','Нет такого']);
   assert.equal(label('Огненные ладони / Burning Hands · 1 круг').checked,true);
   assert.equal(label('Свет / Light · заговор').checked,true);
@@ -373,6 +385,7 @@ test('each spell picker restores its search and selected entries after reviewing
  await q.button('Подтвердить повышение').onclick();
  assert.equal(writes.length,1);
  assert.deepEqual(JSON.parse(writes[0]).bookSelections,['book-fire']);
+ assert.doesNotMatch(writes[0],/spellSearch|HAND BURN/);
  await q.button('Обновить план').onclick();
  next();
  assertDraft();
@@ -384,6 +397,7 @@ test('each spell picker restores its search and selected entries after reviewing
  back();
  back();
  await go('enter:wizard');
+ assert.equal(label('Круг').value,'');
  assert.deepEqual(fields().map(node=>node.value),['','']);
  assert.equal(label('Огненные ладони / Burning Hands · 1 круг').checked,false);
  assert.equal(label('Касание / Touch · заговор').parentElement.hidden,false);

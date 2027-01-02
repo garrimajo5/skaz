@@ -374,6 +374,38 @@ el('p','Подтверждается прежний покровитель Ис�
    (classSaveBenefits==null||name(classSaveBenefits.origin?.name)&&items(classSaveBenefits.saveProficiencies,id=>Object.hasOwn(abilityNames,id))&&typeof classSaveBenefits.deathSaveProficiency==='boolean')&&
    (classCheckBenefits==null||name(classCheckBenefits.origin?.name)&&integers(classCheckBenefits.bonus));
  }
+ function createSpellFilters(parent,options,state,onChange){
+  const controls=el('div',undefined,parent);
+  controls.className='advancement-spell-filters';
+  function control(label,tag){
+   const wrapper=el('label',label,controls);
+   wrapper.className='advancement-field';
+   const node=el(tag,undefined,wrapper);
+   node.setAttribute('aria-label',label);
+   return node;
+  }
+  const search=control('Найти заклинание','input');
+  search.type='search';
+  search.value=state.query??'';
+  search.addEventListener('input',()=>{
+   state.query=search.value;
+   onChange();
+  });
+  const levels=[...new Set(options.map(option=>option.level).filter(Number.isInteger))].sort((a,b)=>a-b);
+  // A refreshed plan may no longer offer the previously selected circle.
+  if(levels.length<2||!levels.some(level=>String(level)===state.circle))state.circle='';
+  if(levels.length>1){
+   const select=control('Круг','select');
+   el('option','Все',select).value='';
+   for(const level of levels)el('option',level===0?'Заговор':String(level),select).value=String(level);
+   select.value=state.circle;
+   select.addEventListener('change',()=>{
+    state.circle=select.value;
+    onChange();
+   });
+  }
+  return search;
+ }
  function createSpellResults(parent,search){
   const results=el('div',undefined,parent);
   results.className='advancement-spell-results';
@@ -381,15 +413,14 @@ el('p','Подтверждается прежний покровитель Ис�
   queryNote.setAttribute('role','status');
   const list=el('div',undefined,results);
   list.className='advancement-spells';
-  search.addEventListener('input',()=>{list.scrollTop=0;});
-  function filter(rows){
+  function filter(rows,circle=''){
    results.hidden=!rows.length;
    const focused=document.activeElement;
    let returnFocus=false;
    const rank=SkazCatalogSearch.createSearchRank(search.value);
    let matches=0;
    for(const row of rows){
-    const matched=Number.isFinite(rank(row));
+    const matched=(circle===''||String(row.level)===circle)&&Number.isFinite(rank(row));
     if(matched)matches++;
     row.label.hidden=!matched&&!row.box.checked;
     if(row.label.hidden&&focused===row.box)returnFocus=true;
@@ -403,7 +434,7 @@ el('p','Подтверждается прежний покровитель Ис�
      row.note=null;
     }
    }
-   const query=search.value.trim()?'Найдено: '+matches:'В списке: '+rows.length;
+   const query=search.value.trim()||circle!==''?'Найдено: '+matches:'В списке: '+rows.length;
    if(queryNote.textContent!==query)queryNote.textContent=query;
    if(returnFocus)search.focus();
   }
@@ -793,7 +824,11 @@ el('p','Подтверждается прежний покровитель Ис�
      select.addEventListener('change',()=>{help.textContent=data.styleOptions[choice.id].find(s=>s.id===select.value)?.text||'Стиль ещё не выбран.';});
      controls.set(choice.id,()=>select.value?[select.value]:[]);
     }else if(data.options[choice.id]){
-     const searchLabel=el('label','Найти заклинание',fs),search=el('input',undefined,searchLabel);search.type='search';searchLabel.className='advancement-field';
+     const filters={};
+     const search=createSpellFilters(fs,data.options[choice.id],filters,()=>{
+      list.scrollTop=0;
+      updateFilter();
+     });
      spellSearch.set(choice.id,search);
      const count=el('p','Выбрано 0 из '+choice.count,fs);count.setAttribute('aria-live','polite');
      const {list,filter}=createSpellResults(fs,search),rows=[];
@@ -810,10 +845,9 @@ el('p','Подтверждается прежний покровитель Ис�
       const source=spell.expandedSource?' · расширенный список Исчадия':'';
       el('span',spell.name.ru+' / '+spell.name.en+' · '+circle+source,label);
       label.className='advancement-field';
-      rows.push({label,box,name:spell.name,note:null});
+      rows.push({label,box,name:spell.name,level:spell.level,note:null});
      }
-     const updateFilter=()=>filter(rows);
-     search.addEventListener('input',updateFilter);
+     const updateFilter=()=>filter(rows,filters.circle);
      list.addEventListener('change',updateFilter);
      updateFilter();
      const updateCount=()=>count.textContent='Выбрано '+rows.filter(r=>r.box.checked).length+' из '+choice.count;
@@ -1101,5 +1135,5 @@ el('p','Подтверждается прежний покровитель Ис�
   destroy(){closed=true;epoch++;pending=null;writeUnconfirmed=false;root.replaceChildren();}
  };
  }
- return {mount,featSummaryLabel,featCorrectionTarget,separateFeatRequirement,createSpellResults,refreshNamedOptions,classMismatchNotice,setButtonWaiting,refreshFeatOptions,featChargeSummaries,featRecoveryLabel,runeKnowledgeSummary};
+ return {mount,featSummaryLabel,featCorrectionTarget,separateFeatRequirement,createSpellFilters,createSpellResults,refreshNamedOptions,classMismatchNotice,setButtonWaiting,refreshFeatOptions,featChargeSummaries,featRecoveryLabel,runeKnowledgeSummary};
 })();

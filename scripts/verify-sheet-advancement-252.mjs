@@ -364,15 +364,36 @@ async function checkDraftSource(composition=null,scenario=''){
      assert.equal(await dialog.locator('input[aria-label$="· 5 круг"]').count(),0);
      if(additions.length){
       const search=dialog.getByRole('searchbox',{name:'Найти заклинание'});
+      const circle=dialog.getByRole('combobox',{name:'Круг',exact:true});
+      const levels=await circle.locator('option').evaluateAll(nodes=>nodes.map(node=>node.value));
+      assert.deepEqual(levels,['','1','2','3','4']);
+      if(!large){
+       const box=await search.boundingBox(),filter=await circle.boundingBox();
+       assert.ok(box.height>=44&&filter.height>=44&&box.x+box.width<=filter.x);
+       assert.equal(box.y,filter.y);
+       assert.ok(await search.evaluate(node=>{
+        const r=node.getBoundingClientRect();
+        return r.bottom<=innerHeight&&node.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+       }),'search reachable without scrolling');
+      }
+      await circle.selectOption('4');
+      const visible=dialog.locator('.advancement-spell-results input[type=checkbox]:visible');
+      const labels=await visible.evaluateAll(nodes=>nodes.map(node=>node.getAttribute('aria-label')));
+      assert.ok(labels.length>1&&labels.every(text=>text.endsWith('4 круг')));
+      if(process.env.SKAZ_COMPOSITION_SHOTS)await page.screenshot({path:resolve(process.env.SKAZ_COMPOSITION_SHOTS,'filtered-'+width+'.png')});
       const spells=['Магический глаз','Изгнание'];
       for(const spell of spells){
        await search.fill(spell);
        await dialog.getByRole('checkbox',{name:new RegExp(spell+'.*4 круг')}).check();
       }
       await search.fill('');
+      await circle.selectOption('1');
+      assert.equal(await dialog.getByText('Выбрано · вне поиска',{exact:true}).count(),2);
       assert.match(await dialog.innerText(),/Выбрано 2 · обычно 2/);
+      await circle.selectOption('4');
       await dialog.getByRole('button',{name:/Назад/}).tap();
       await dialog.getByRole('button',{name:/^Далее/}).tap();
+      assert.equal(await circle.inputValue(),'4');
       for(const spell of spells)assert.ok(await dialog.getByRole('checkbox',{name:new RegExp(spell+'.*4 круг')}).isChecked());
      }
      await dialog.getByRole('button',{name:/^Далее/}).tap();
