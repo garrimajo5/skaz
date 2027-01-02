@@ -1862,6 +1862,35 @@ test('unambiguous old class labels prefill only an editable draft',async()=>{
  assert.equal(writes[0].body.firstClassId,null);
 });
 
+test('unknown original levels explain a premature increase without guessing or writing',()=>{
+ const q=editorFixture(),writes=[];
+ const info={...entryShape,level:9,multiclass:{...entryShape.multiclass,rows:[],classLabel:'Воин / Волшебник'}};
+ q.mount(q.root,{info,transport:{sendMulticlass:body=>writes.push(body)},onStep(){},onAccepted(){},isCurrent:()=>true});
+ const fields=label=>walk(q.root).filter(node=>node.getAttribute('aria-label')===label);
+ const [first,second]=fields('Уровень');
+ const pick=(field,value)=>{field.value=value;field.emit('change');};
+ pick(fields('Класс')[0],'fighter');
+ first.value='3';first.emit('input');
+ first.focus();
+ first.listeners.keyup[0]({key:'Enter',isComposing:true});
+ assert.equal(q.root.ownerDocument.activeElement,first);
+ first.listeners.keyup[0]({key:'Enter'});
+ assert.equal(q.root.ownerDocument.activeElement,fields('Класс')[1]);
+ pick(fields('Класс')[1],'wizard');
+ second.value='7';second.emit('input');
+ second.focus();
+ second.listeners.keyup[0]({key:'Enter'});
+ const confirm=q.button('Подтвердить состав');
+ assert.equal(q.root.ownerDocument.activeElement,confirm);
+ confirm.onclick();
+ const warning=q.root.ownerDocument.activeElement;
+ assert.match(warning.textContent,/10 из 9.*до повышения/);
+ assert.equal(second.value,'7');
+ second.value='6';second.emit('input');
+ assert.ok(warning.hidden);
+ assert.deepEqual(writes,[]);
+});
+
 test('a waiting multiclass button keeps focus and guards the same command',async()=>{
  const q=editorFixture(),writes=[];
  let rejectWrite,finishRetry;
