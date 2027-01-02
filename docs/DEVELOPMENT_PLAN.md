@@ -21,7 +21,7 @@
 
 ## Текущие направления и следующие шаги
 
-**Последнее по [#252](https://github.com/garrimajo5/skaz/issues/252).** Выпущен [8beed0bf](deployment.md). Проверены [повышение волшебника с 6 до 7](https://github.com/garrimajo5/skaz/pull/3506#issuecomment-8297142174) и [положение кнопки «Призывы»](https://github.com/garrimajo5/skaz/pull/3505).
+**Последнее по [#252](https://github.com/garrimajo5/skaz/issues/252).** Выпущен [0c6f4bdf](deployment.md). Проверены [повтор повышения и конфликт состава](https://github.com/garrimajo5/skaz/pull/3508), [компактная сверка](https://github.com/garrimajo5/skaz/pull/3509) и [уровень 10 после перезагрузки](design/qa/owner-acceptance-current-252.md#повышение-волшебника-с-6-до-7).
 В пяти разделах проверены [поиск после поворота и замена слова](design/qa/owner-acceptance-current-252.md#поиск-после-поворота).
 Проверены сохранение восьми блоков, [повышение](design/qa/owner-acceptance-current-252.md#повышение-с-открытым-листом), [сверка](https://github.com/garrimajo5/skaz/pull/3492), [возврат к полю после призыва](design/qa/owner-acceptance-current-252.md#возврат-к-целям-после-призыва) и [ввод чисел и отмена над клавиатурой](design/qa/owner-acceptance-current-252.md#отмена-и-ввод-чисел).
 На Xiaomi Pad 6 остаются две ориентации, экранная клавиатура и игра от двух часов.
