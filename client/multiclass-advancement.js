@@ -1366,10 +1366,16 @@ const SkazMulticlassAdvancement=(()=>{
    const circle=data.spellcasting?.after?.classCircles?.[data.classId];
    if(Number.isSafeInteger(circle)&&circle>0){
     el(parent,'p',name(data.classId)+' · собственный круг: '+circle+'.');
+    if(data.spellcasting.after.shared?.slots?.some((count,index)=>index+1>circle&&count>0)){
+     el(parent,'p','Общие ячейки выше '+circle+'-го круга позволяют усилить подходящие заклинания, но не открывают новые круги этому классу.');
+    }
    }
   }
   function renderSpellPools(parent,pools){
    if(!pools)return;
+   if(pools.after?.shared?.slots?.some(count=>count>0)||pools.after?.pact?.count){
+    el(parent,'p','По правилам указаны максимумы ячеек. Ручные счётчики ячеек и их остатки сохранятся.');
+   }
    const showShared=pool=>pool.shared?.slots?.map((count,i)=>count?i+1+' круг — '+count:null).filter(Boolean).join(', ')||'—';
    const showPact=pool=>pool.pact?.count?pool.pact.count+' яч. '+pool.pact.circle+' круга':'—';
    for(const [label,format] of [['Общие ячейки',showShared],['Магия договора',showPact]]){
