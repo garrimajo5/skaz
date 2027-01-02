@@ -190,7 +190,8 @@ async function checkDraftSource(composition=null,scenario=''){
   const {campaignId,characterId}=store.read().context;
   const command=data=>({characterId,expectedRevision:store.read().revision,mutationId:crypto.randomUUID(),...data});
   store.saveCharacterStats(command({stats:structuredClone(templateStats)}));
-  store.saveCharacterSheet(command({sheet:{ruleset:'5e-2014',ancestry:'',className:'Изобретатель 3 / Волшебник 6',subclass:'',level:9,counters:[]}}));
+  const manualSlots=composition?[{id:'slot-four',name:'Ячейки 4 круга',current:0,max:2}]:[];
+  store.saveCharacterSheet(command({sheet:{ruleset:'5e-2014',ancestry:'',className:'Изобретатель 3 / Волшебник 6',subclass:'',level:9,counters:manualSlots}}));
   store.access.apply({action:'bootstrap-owner',userId,displayName:'Тестовый герой',campaignId,characterId});
   if(!composition)store.forUser(userId,'sheet-level-view',{write:true}).confirmMulticlass(command({
    version:1,classes:[{classId:'artificer',level:3},{classId:'wizard',level:6}],firstClassId:'artificer'
@@ -256,7 +257,7 @@ async function checkDraftSource(composition=null,scenario=''){
      assert.ok(await recover.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}),'recovery within reach');
      if(conflict){
       // Another edit changed only the class split, not the overall level.
-      store.saveCharacterSheet(command({sheet:{ruleset:'5e-2014',ancestry:'',className:'Изобретатель 4 / Волшебник 5',subclass:'',level:9,counters:[]}}));
+      store.saveCharacterSheet(command({sheet:{ruleset:'5e-2014',ancestry:'',className:'Изобретатель 4 / Волшебник 5',subclass:'',level:9,counters:manualSlots}}));
       await recover.tap();
       await dialog.getByRole('button',{name:'Обновить план'}).tap();
       await save.waitFor();
@@ -289,11 +290,22 @@ async function checkDraftSource(composition=null,scenario=''){
      assert.equal(store.read().revision,start+1);
      assert.deepEqual(errors,[]);
      assert.deepEqual(writes,expected(confirm));
-     for(let step=2;step<=3;step++)await dialog.getByRole('button',{name:/^Далее/}).tap();
+     const checkCircles=async()=>{
+      const text=await dialog.innerText();
+      assert.match(text,/Волшебник · собственный круг: 4/);
+      assert.match(text,/выше 4-го круга.*не открывают новые круги/);
+      assert.match(text,/4 круг — 2 → .*4 круг — 3, 5 круг — 1/);
+      assert.match(text,/Ручные счётчики ячеек и их остатки сохранятся/);
+     };
+     const priorSlots=structuredClone(store.read().state.slots);
+     await dialog.getByRole('button',{name:/^Далее/}).tap();
+     await checkCircles();
+     await dialog.getByRole('button',{name:/^Далее/}).tap();
      await dialog.getByRole('checkbox',{name:/Остальные классовые эффекты/}).check();
      await dialog.getByRole('button',{name:'Проверить повышение'}).tap();
      const final=dialog.getByRole('button',{name:'Подтвердить повышение'});
      await final.waitFor();
+     await checkCircles();
      assert.match(await dialog.innerText(),/Общий уровень:\s*9\s*→\s*10/);
      assert.equal(store.read().revision,start+1);
      await final.tap();
@@ -303,6 +315,8 @@ async function checkDraftSource(composition=null,scenario=''){
      await page.reload();
      await page.locator('#advance-class').waitFor();
      assert.match(await page.locator('.play-hero-name').first().innerText(),/Изобретатель 3 \/ Волшебник 7 · 10 уровень/);
+     assert.deepEqual(store.read().state.slots,priorSlots);
+     assert.deepEqual(store.read().characterSheet.counters,[{id:'slot-four',name:'Ячейки 4 круга',current:0,max:2}]);
      assert.deepEqual(writes,[...expected(confirm),...expected(raise)]);
      if(retry)for(const path of [confirm,raise]){
       const bodies=attempts.get(path);

@@ -1371,6 +1371,8 @@ test('the final step keeps the class circle, book, learning groups and chosen re
  next();await tick();next();
  assert.match(text(),/Волшебник · собственный круг: 4/);
  assert.match(text(),/Общие ячейки:.*5 круг — 1/);
+ assert.match(text(),/выше 4-го круга.*не открывают новые круги/);
+ assert.match(text(),/Ручные счётчики ячеек и их остатки сохранятся/);
  toggle('Запись книги / Запись книги · 1 круг');
  toggle('Заговор света / Заговор света · заговор');
  toggle('Новое известное / Новое известное · 1 круг');
@@ -1404,7 +1406,7 @@ test('unconfirmed multiclass spellcasting leaves optional advancement available 
  const check=()=>{
   const text=walk(q.root).map(node=>node.textContent).join('\n');
   assert.match(text,/Общие ячейки: 1 круг — 4, 2 круг — 2 → неизвестно/);
-  assert.doesNotMatch(text,/Магия договора:|собственный круг/);
+  assert.doesNotMatch(text,/Магия договора:|собственный круг|усилить подходящие|максимумы ячеек/);
  };
  next();await tick();next();
  check();next();
