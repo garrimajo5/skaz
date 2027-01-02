@@ -234,6 +234,86 @@ async function checkFourthCast(page,dialog,store){
  assert.deepEqual(undone.characterSheet.counters,before.characterSheet.counters);
  assert.equal(undone.state.concentration,before.state.concentration);
 }
+async function checkFourthTransfer(page,dialog,view,original){
+ const before=view.read(),rest='**/api/resources/multiclass-rest',upload='**/api/import/game-multiclass';
+ for(const path of [rest,upload])await page.route(path,async route=>{
+  const response=await route.fetch({headers:{...route.request().headers(),origin:'https://fixture.invalid'}});
+  await route.fulfill({response});
+ });
+ await page.locator('#rest:visible').tap();
+ await page.locator('#short-rest').tap();
+ await dialog.getByLabel('Игровой день').fill('12');
+ await dialog.getByRole('button',{name:'Проверить день'}).press('Enter');
+ await dialog.getByLabel(/4 круг · потрачено 2/).selectOption('1');
+ await dialog.getByText(/сумма кругов 4 из 4/).waitFor();
+ const [reply]=await Promise.all([page.waitForResponse(rest),dialog.getByRole('button',{name:'Завершить короткий отдых'}).tap()]);
+ assert.equal(reply.status(),200);
+ const record=(await reply.json()).multiclassRest.arcaneRecovery;
+ assert.deepEqual(record.warnings,[]);
+ assert.equal(record.classLevel,7);
+ assert.deepEqual(record.slots,[{counterId:'slot-four',circle:4,before:1,after:2,maximum:3}]);
+ await dialog.waitFor({state:'hidden'});
+ const saved=view.read();
+ const untouched=original.read();
+ assert.deepEqual(untouched.context,saved.context);
+ assert.equal(saved.revision,before.revision+1);
+ assert.deepEqual(saved.spellbook,before.spellbook);
+ await page.locator('#session-menu-trigger:visible').tap();
+ await page.locator('#data-settings:visible').tap();
+ const [download]=await Promise.all([page.waitForEvent('download',{timeout:5000}),page.locator('#export-active').tap()]);
+ assert.equal(download.suggestedFilename(),'skaz-game-multiclass.json');
+ const bytes=[];
+ for await(const part of await download.createReadStream())bytes.push(part);
+ await download.delete();
+ const buffer=Buffer.concat(bytes),file=JSON.parse(buffer.toString('utf8'));
+ const withText=page.viewportSize().width===820;
+ assert.equal(file.game.schemaVersion,withText?17:16);
+ if(withText)assert.equal(file.game.characterBiography.goals,'Найти белую башню');
+ assert.deepEqual(file.arcaneRecoveries,[record]);
+ const submit=page.locator('#confirm-active-import');
+ async function preview(){
+  await page.locator('#import-state').setInputFiles({name:'synthetic.json',mimeType:'application/json',buffer});
+  await submit.waitFor();
+  assert.equal(view.read().revision,saved.revision);
+ }
+ await preview();
+ await page.keyboard.press('Escape');
+ await dialog.waitFor({state:'hidden'});
+ assert.deepEqual(view.read().context,saved.context);
+ await page.locator('#session-menu-trigger:visible').tap();
+ await page.locator('#data-settings:visible').tap();
+ await preview();
+ const [answer]=await Promise.all([page.waitForResponse(upload),submit.press('Enter')]);
+ assert.equal(answer.status(),200);
+ await dialog.waitFor({state:'hidden'});
+ const restored=view.read();
+ assert.deepEqual(restored.context,(await answer.json()).context);
+ assert.notEqual(restored.context.characterId,saved.context.characterId);
+ assert.notEqual(restored.context.campaignId,saved.context.campaignId);
+ assert.equal(restored.characterSheet.level,10);
+ assert.deepEqual(restored.characterSheet.counters,saved.characterSheet.counters);
+ assert.deepEqual(restored.spellbook,saved.spellbook);
+ assert.deepEqual(restored.characterBiography,saved.characterBiography);
+ for(const key of ['classes','spellSources','slotBindings'])assert.deepEqual(restored.multiclassProfile[key],saved.multiclassProfile[key],key);
+ const copy=view.exportActive('with-multiclass');
+ assert.deepEqual(copy.arcaneRecoveries,[record]);
+ assert.equal(file.classGraph.events.length,1);
+ assert.deepEqual(copy.classGraph.events,file.classGraph.events);
+ await page.reload();
+ await page.locator('[data-page="play"]:visible').first().tap();
+ await page.locator('#rest:visible').tap();
+ await page.locator('#short-rest').tap();
+ await dialog.getByLabel('Игровой день').fill('12');
+ await dialog.getByRole('button',{name:'Проверить день'}).tap();
+ await dialog.getByText(/В этот день уже использовано: 1/).waitFor();
+ await dialog.getByLabel(/4 круг · потрачено 1/).waitFor();
+ assert.equal(view.read().revision,restored.revision);
+ const other=original.read();
+ for(const key of ['context','characterSheet','characterStats','characterBiography','spellbook','multiclassProfile']){
+  assert.deepEqual(other[key],untouched[key],key);
+ }
+ console.log('M02 · IV 1/3 → 2/3, перенос через меню, история и день 12 OK');
+}
 async function checkReady(page,dialog,store){
  const before=store.read();
  const book=page.locator('.personal-book');
@@ -401,6 +481,9 @@ async function checkDraftSource(composition=null,scenario=''){
   // M02 uses Intelligence 16, unlike the default example sheet.
   if(boundFourth)stats.abilities.int=16;
   store.saveCharacterStats(command({stats}));
+  if(process.argv.includes('--transfer-fourth')&&composition?.[0]===820){
+   store.saveCharacterBiography(command({changes:{goals:'Найти белую башню'}}));
+  }
   const manualSlots=composition?[{id:'slot-four',name:'Ячейки 4 круга',current:0,max:2}]:[];
   store.saveCharacterSheet(command({sheet:{ruleset:'5e-2014',ancestry:'',className:unknown?'Изобретатель / Волшебник':reversed?'Волшебник 6 / Изобретатель 3':'Изобретатель 3 / Волшебник 6',subclass:'',level:9,counters:manualSlots}}));
   store.access.apply({action:'bootstrap-owner',userId,displayName:'Тестовый герой',campaignId,characterId});
@@ -417,6 +500,7 @@ async function checkDraftSource(composition=null,scenario=''){
     page.on('request',req=>{if(!['GET','HEAD'].includes(req.method()))writes.push(new URL(req.url()).pathname);});
     page.on('pageerror',err=>errors.push(err.message));
     await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
+    if(process.argv.includes('--transfer-fourth'))await page.addInitScript(()=>sessionStorage.setItem('skaz-tab-id','sheet-level-view'));
     await page.goto('http://127.0.0.1:4337/#hero');
     if(composition){
      const go=key=>page.locator('[data-page="'+key+'"]:visible').first().tap();
@@ -1045,6 +1129,8 @@ async function checkDraftSource(composition=null,scenario=''){
        const beforeCast=writes.length;
        await checkFourthCast(page,dialog,store.forUser(userId,'sheet-level-view',{write:true}));
        assert.deepEqual(writes.slice(beforeCast),['/api/resources/change','/api/resources/change']);
+       if(process.argv.includes('--transfer-fourth'))await checkFourthTransfer(page,dialog,
+        store.forUser(userId,'sheet-level-view',{write:true}),store.forUser(userId,'original-campaign-view'));
        assert.deepEqual(errors,[]);
       }
      }
@@ -1103,6 +1189,7 @@ try{
  const scenario=process.argv.find(arg=>arg.startsWith('--composition'));
  const fourthVariants=['--manual-fourth','--retry-fourth'].filter(flag=>process.argv.includes(flag));
  assert.ok(fourthVariants.length<=1,'Choose either manual correction or retry');
+ if(process.argv.includes('--transfer-fourth'))assert.ok(process.argv.includes('--bound-fourth')&&!process.argv.includes('--manual-fourth'));
  if(fourthVariants.length)assert.ok(process.argv.includes('--bound-fourth'),'These variants require --bound-fourth');
  if(process.argv.includes('--bound-fourth'))assert.equal(scenario,'--composition-ready');
  if(scenario){
