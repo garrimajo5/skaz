@@ -280,7 +280,7 @@ const SkazPlayPresentation = (() => {
    */
   function reserveActorHeight(screen,hero,summon=null) {
     const strip=screen.querySelector('.play-actor-strip');
-    if(!strip)return;
+    if(!(strip instanceof HTMLElement))return;
     const probe=document.createElement('div');
     probe.className='play-actor-measure';
     probe.setAttribute('aria-hidden','true');
@@ -290,6 +290,16 @@ const SkazPlayPresentation = (() => {
     SkazIcons.mount(probe);
     strip.append(probe);
     try{
+      // The compact summon has no wallet. Reuse the hero column as a ceiling
+      // so its free space goes to effects instead of pushing HP sideways.
+      const identity=summon&&probe.querySelector('.play-hero-name')?.getBoundingClientRect();
+      if(identity?.width){
+        strip.style.setProperty('--play-hero-column',identity.width+'px');
+        strip.style.setProperty('--play-hero-row',identity.height+'px');
+      }else{
+        strip.style.removeProperty('--play-hero-column');
+        strip.style.removeProperty('--play-hero-row');
+      }
       const height=Math.max(...Array.from(probe.children,node=>node.getBoundingClientRect().height));
       if(height)screen.style.setProperty('--play-actor-floor',height+'px');
     }finally{probe.remove();}

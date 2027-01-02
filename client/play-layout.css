@@ -1412,6 +1412,8 @@ body[data-page="hero"] > #toast.show[data-number-error] > span { max-block-size:
   .play-hero-name strong { white-space: normal; }
   /* The roster exposes the full name. Keep the hit target steady between summons. */
   .play-screen .play-hero-band[data-summon-band] .play-hero-name {
+    max-inline-size: min(100%, var(--play-hero-column, 100%));
+    min-block-size: var(--play-hero-row, 0px);
     min-inline-size: 0;
     overflow-wrap: anywhere;
   }
