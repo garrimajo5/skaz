@@ -361,7 +361,9 @@ const SkazMulticlassAdvancement=(()=>{
       ' до '+20*data.rows.length+'. Измени общий уровень вручную или оставь лист как есть.');
     }else if(current.classId&&!reconcile){
      el(body,'p','Подтверди сохранённую историю класса '+name(current.classId)+' перед добавлением нового класса.');
-     action(controls(),'Подтвердить текущий класс',()=>send('link',{classId:current.classId,confirmed:true}),true);
+     const link=action(controls(),'Подтвердить текущий класс',()=>{
+      if(!busy&&alive())return send('link',{classId:current.classId,confirmed:true},link);
+     },true);
     }else{
      if(reconcile){
       baseline.splice(0,baseline.length,...data.rows.map(row=>({classId:row.classId,level:String(row.level)})));
@@ -1588,6 +1590,7 @@ const SkazMulticlassAdvancement=(()=>{
    if(waitingButton)announceWaiting(waitingButton,'Сохраняю…');
    else report('Сохраняю…');
    const composition=kind==='link'||kind==='confirm';
+   const confirmedRows=kind==='link'?[{classId:payload.classId,level:current.level}]:payload.classes;
    const savedMessage=composition?'Состав классов сохранён.':'Повышение сохранено.';
    try{
     let result;
@@ -1600,10 +1603,10 @@ const SkazMulticlassAdvancement=(()=>{
     if(!alive())return;
     onWriteSettled();
     onAccepted(result,kind);
-    if(composition)await readSavedClasses(savedMessage,payload.classes);
+    if(composition)await readSavedClasses(savedMessage,confirmedRows);
    }catch(error){
     if(!alive())return;
-    if(!pending)await readSavedClasses(savedMessage,payload.classes);
+    if(!pending)await readSavedClasses(savedMessage,confirmedRows);
     else if(error.notApplied===true){
      pending=null;
      if(!unconfirmed)onWriteSettled();

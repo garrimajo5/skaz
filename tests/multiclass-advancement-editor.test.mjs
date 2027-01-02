@@ -2072,3 +2072,25 @@ for(const [fighter,wizard] of [[3,6],[3,7],[4,5]])test('composition reread keeps
  assert.equal(writes.length,1);
  assert.deepEqual(writes[0].classes.map(row=>row.level),[3,6]);
 });
+
+for(const level of [2,3])test('legacy link compares the original class before carrying a preferred entry to level '+level,async()=>{
+ const q=editorFixture(),writes=[];
+ const info={...entryShape,classId:'fighter',multiclass:{...entryShape.multiclass,rows:[]}};
+ const rows=[{key:'legacy-fighter',classId:'fighter',level,confirmed:1}];
+ let refresh=0;
+ q.mount(q.root,{info,preferredEntry:'wizard',transport:{
+  async sendMulticlass(body,kind){writes.push([kind,JSON.parse(body)]);return {};},
+  async classes(){return {...info,level,multiclass:{...info.multiclass,revision:3,canRaise:false,rows}};}
+ },onAccepted(){},onSingle(){},onLevelsChanged(){refresh++;},onStep(){},isCurrent:()=>true});
+ const link=q.button('Подтвердить текущий класс');
+ const sent=link.onclick();
+ assert.equal(link.getAttribute('aria-disabled'),'true');
+ link.onclick();
+ await sent;
+ assert.equal(writes.length,1);
+ assert.equal(writes[0][0],'link');
+ assert.equal(writes[0][1].classId,'fighter');
+ assert.equal(writes[0][1].classes,undefined);
+ assert.equal(refresh,level===2?0:1);
+ assert.deepEqual(walk(q.root).filter(node=>node.type==='radio'&&node.checked).map(node=>node.value),level===2?['enter:wizard']:[]);
+});
