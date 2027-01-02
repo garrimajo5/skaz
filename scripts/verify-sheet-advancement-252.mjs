@@ -240,11 +240,19 @@ async function checkDraftSource(composition=null,scenario=''){
      const save=dialog.getByRole('button',{name:'Подтвердить состав',exact:true});
      await save.waitFor();
      const levels=dialog.locator('input[type=number]');
+     assert.equal(await dialog.locator('button.primary:visible').count(),1);
+     for(const row of await dialog.locator('.advancement-composition-row').all()){
+      const [picker,level]=await Promise.all([row.locator('select').boundingBox(),row.locator('input').boundingBox()]);
+      assert.equal(picker.y,level.y);
+      assert.ok(picker.height>=44&&level.height>=44&&picker.x+picker.width<level.x);
+     }
      await levels.nth(1).fill('7');
      await save.tap();
      assert.deepEqual(writes,[]);
      const recover=dialog.getByRole('button',{name:/Подтвердить текущий состав и выбрать «Волшебник 6 → 7»/});
      await recover.waitFor();
+     assert.equal(await save.count(),0);
+     assert.equal(await dialog.locator('button.primary:visible').count(),1);
      assert.ok(await recover.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}),'recovery within reach');
      if(conflict){
       // Another edit changed only the class split, not the overall level.

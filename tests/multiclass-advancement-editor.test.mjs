@@ -1931,7 +1931,9 @@ test('only one future level offers confirmation of the original sheet, never a s
  q.button('Подтвердить состав').onclick();
  const recover=q.button('Подтвердить текущий состав и выбрать «Волшебник 6 → 7»');
  assert.equal(recover.hidden,false);
+ assert.equal(q.button('Подтвердить состав').hidden,true);
  change(art,'4');
+ assert.equal(q.button('Подтвердить состав').hidden,false);
  assert.equal(recover.hidden,true);
  recover.onclick();
  change(art,'3');change(wiz,'8');
