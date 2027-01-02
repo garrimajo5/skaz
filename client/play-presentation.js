@@ -255,7 +255,7 @@ const SkazPlayPresentation = (() => {
     const effects = view.conditions.map(condition => `<span class="play-condition-effect">${escape(condition)}</span>`);
     if (view.concentration) effects.unshift(`<span class="play-concentration-effect"><span class="ui-inline-icon" data-ui-icon="focus" aria-hidden="true"></span><span class="visually-hidden">Концентрация </span>${escape(view.concentration)}</span>`);
     if (status) effects.unshift(`<span class="play-condition-effect">${escape(status)}</span>`);
-    return `<div class="play-hero-band" role="group" aria-label="Состояние активного персонажа">
+    return `<div class="play-hero-band"${view.isSummon?' data-summon-band':''} role="group" aria-label="Состояние активного персонажа">
         <div class="play-hero-name">
           <span class="play-hero-initial" aria-hidden="true">${escape(initial)}</span>
           <div><small class="play-active-hero-label" aria-hidden="true">Активный персонаж</small>${name}<small>${escape(character)}</small>${subclasses?`<small class="play-hero-subclass">${subclasses}</small>`:''}</div>
@@ -273,21 +273,24 @@ const SkazPlayPresentation = (() => {
    * Measure the same hero strip at the current width even when the page
    * opened on a summon. The probe never participates in focus or layout.
    * @param {HTMLElement} screen
+   * On compact screens the turn counters follow the band. Include the
+   * summon with the largest hit point value to account for wrapped rows.
    * @param {WorkspaceActor} hero
+   * @param {PlayBattleView['summon']} [summon]
    */
-  function reserveActorHeight(screen,hero) {
+  function reserveActorHeight(screen,hero,summon=null) {
     const strip=screen.querySelector('.play-actor-strip');
     if(!strip)return;
     const probe=document.createElement('div');
     probe.className='play-actor-measure';
     probe.setAttribute('aria-hidden','true');
     probe.setAttribute('inert','');
-    probe.innerHTML=actorBand(hero);
+    probe.innerHTML=actorBand(hero)+(summon?actorBand(battleActor(hero,summon)):'');
     probe.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
     SkazIcons.mount(probe);
     strip.append(probe);
     try{
-      const height=probe.firstElementChild?.getBoundingClientRect().height;
+      const height=Math.max(...Array.from(probe.children,node=>node.getBoundingClientRect().height));
       if(height)screen.style.setProperty('--play-actor-floor',height+'px');
     }finally{probe.remove();}
   }
@@ -422,12 +425,17 @@ const SkazPlayPresentation = (() => {
     }
   }
 
+  /** @param {WorkspaceActor} view @param {PlayBattleView['summon']} summon @returns {WorkspaceActor} */
+  function battleActor(view,summon){
+    return summon?{...view,heroName:summon.name,className:summon.number?'Призыв №'+summon.number:'Призыв',subclass:'',level:null,hp:summon.hp,maxHp:summon.maxHp,rosterPeak:summon.rosterPeak,
+      armorClass:summon.armorClass??null,tempHp:undefined,healthStatus:undefined,conditions:[],concentration:null,gold:undefined,isSummon:true}:view;
+  }
+
   /** @param {QuickAccessScreen} view */
   function screen(view) {
     const initiative = `${view.initiative >= 0 ? '+' : ''}${view.initiative}`;
     const {round=0,turnCounts={},summonCount=0,summon=null}=view.battle||{};
-    const actor=summon?{...view,heroName:summon.name,className:summon.number?'Призыв №'+summon.number:'Призыв',subclass:'',level:null,hp:summon.hp,maxHp:summon.maxHp,rosterPeak:summon.rosterPeak,
-      armorClass:summon.armorClass??null,tempHp:undefined,healthStatus:undefined,conditions:[],concentration:null,gold:undefined,isSummon:true}:view;
+    const actor=battleActor(view,summon);
     // Keep the same line wrapping when a manual summon has no stat block.
     const statBlock=summon?'<button type="button" '+(summon.hasStatBlock?
       'id="play-summon-stat-block" aria-haspopup="dialog"':

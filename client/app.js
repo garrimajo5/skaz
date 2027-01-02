@@ -5474,7 +5474,10 @@ function syncPlayReadingOrder(){
  const rail=screen?.querySelector(':scope > .play-combat-bar');
  if(!actions||!rail)return;
  const actionsFirst=getComputedStyle(screen).getPropertyValue('--play-actions-first').trim()==='1';
- if(actionsFirst&&screen.hasAttribute('data-play-summon-id'))SkazPlayPresentation.reserveActorHeight(screen,SkazPlay.actorView());
+ if(screen.hasAttribute('data-has-summons')){
+  if(actionsFirst&&!screen.hasAttribute('data-play-summon-id'))screen.style.removeProperty('--play-actor-floor');
+  else SkazPlay.reserveActorHeight(screen,actionsFirst);
+ }
  const focus=document.activeElement, remembered=workspaceResizeFocus;
  // Move existing controls so keyboard order follows the layout and actor changes
  // can't move the arrows by the height of the hero's wallet and resource dock.
