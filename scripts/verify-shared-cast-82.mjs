@@ -54,20 +54,63 @@ try{
   await route.fulfill({response});
  });
  const bindingPath='**/api/class-advancement/multiclass-slot-binding';
+ const bindingCommands=[];
+ let dropBinding=ordinary;
  await page.route(bindingPath,async route=>{
   const response=await route.fetch({headers:{...route.request().headers(),origin:'https://fixture.invalid'}});
+  bindingCommands.push(route.request().postDataJSON());
+  if(dropBinding&&response.status()===200){
+   dropBinding=false;
+   return route.abort('failed');
+  }
   await route.fulfill({response});
  });
  await page.goto('http://127.0.0.1:4337/#spells');
  const link=async([pool,counterId,circle],unlink=false)=>{
-  await page.locator('#bind-sheet-magic:visible').tap();
+  const first=dropBinding,open=page.locator('#bind-sheet-magic:visible');
+  const before=view.read().revision;
+  if(first)await open.press('Enter');
+  else await open.tap();
   const form=page.locator('#magic-binding');
   const label=(pool==='shared'?'Общие':'Договор')+' · '+circle+' круг'+(unlink?' · связан':'');
-  await form.locator('[name=slot]').selectOption({label});
-  if(!unlink)await form.locator('[name=counter]').selectOption(counterId);
+  const slot=form.locator('[name=slot]'),counter=form.locator('[name=counter]');
+  const submit=form.getByRole('button',{name:unlink?'Снять связь':'Связать',exact:true});
+  assert.equal(await form.locator('button').isDisabled(),true);
+  if(first){
+   await page.keyboard.press('Tab');
+   assert.ok(await slot.evaluate(node=>node===document.activeElement));
+   await page.keyboard.press('ArrowDown');
+   assert.equal(await slot.locator('option:checked').innerText(),label);
+   await page.keyboard.press('Tab');
+   assert.ok(await counter.evaluate(node=>node===document.activeElement));
+   await page.keyboard.press('ArrowDown');
+   assert.equal(await counter.inputValue(),counterId);
+   await page.keyboard.press('Tab');
+   assert.ok(await submit.evaluate(node=>node===document.activeElement));
+  }else{
+   await slot.selectOption({label});
+   if(!unlink)await counter.selectOption(counterId);
+  }
   assert.equal(await form.evaluate(node=>node.scrollWidth<=node.clientWidth),true);
-  const [response]=await Promise.all([page.waitForResponse(bindingPath),form.getByRole('button',{name:unlink?'Снять связь':'Связать',exact:true}).tap()]);
-  assert.equal(response.status(),200);
+  if(first){
+   const failure=page.waitForEvent('requestfailed',{predicate:req=>req.url().endsWith('/multiclass-slot-binding')});
+   await page.keyboard.press('Enter');
+   await failure;
+   assert.equal(view.read().revision,before+1);
+   await form.getByText(/Закрой окно/).waitFor();
+   await page.keyboard.press('Escape');
+   await page.reload();
+   await page.locator('#session-menu-trigger:visible').press('Enter');
+   const [retry]=await Promise.all([page.waitForResponse(bindingPath),page.locator('#sync-retry:visible').press('Enter')]);
+   assert.equal((await retry.json()).replayed,true);
+   assert.deepEqual(bindingCommands[1],bindingCommands[0]);
+   await page.locator('#sync-retry:visible').waitFor({state:'hidden'});
+   await page.keyboard.press('Escape');
+  }else{
+   const [response]=await Promise.all([page.waitForResponse(bindingPath),submit.tap()]);
+   assert.equal(response.status(),200);
+  }
+  assert.equal(view.read().revision,before+1);
   await form.waitFor({state:'hidden'});
   assert.deepEqual(view.read().characterSheet.counters,counters);
   assert.equal(view.read().multiclassProfile.slotBindings.find(row=>row.pool===pool&&row.circle===circle)?.counterId,unlink?undefined:counterId);

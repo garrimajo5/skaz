@@ -854,6 +854,30 @@ async function checkDraftSource(composition=null,scenario=''){
       await page.keyboard.press('Escape');
       await dialog.waitFor({state:'hidden'});
       assert.deepEqual(writes.slice(offset),['/api/spellbook']);
+      await go('spells');
+      assert.equal(await page.locator('#bind-sheet-magic').count(),0);
+      await page.route('http://127.0.0.1:4337/api/character-sheet',async route=>{
+       const response=await route.fetch({headers:{...route.request().headers(),origin:'https://fixture.invalid'}});
+       await route.fulfill({response});
+      });
+      // The old 0/2 counter is manual. Align it explicitly, retaining two spent slots.
+      await page.locator('#edit-sheet-magic').tap();
+      await dialog.locator('#counter-max-0').fill('3');
+      await dialog.locator('#counter-current-0').fill('1');
+      await dialog.locator('#sheet-form button[type=submit]').tap();
+      await dialog.locator('#sheet-confirm').tap();
+      await dialog.waitFor({state:'hidden'});
+      await page.locator('#bind-sheet-magic').tap();
+      await dialog.locator('[name=slot]').selectOption({label:'Общие · 4 круг'});
+      await dialog.locator('[name=counter]').selectOption('slot-four');
+      await dialog.getByRole('button',{name:'Связать',exact:true}).tap();
+      await dialog.waitFor({state:'hidden'});
+      await page.reload();
+      await page.locator('#bind-sheet-magic').tap();
+      await dialog.locator('[name=slot]').selectOption({label:'Общие · 4 круг · связан'});
+      assert.match(await dialog.locator('[name=counter] option:checked').innerText(),/1\/3/);
+      assert.deepEqual(store.read().characterSheet.counters,[{id:'slot-four',name:'Ячейки 4 круга',current:1,max:3}]);
+      assert.deepEqual(writes.slice(offset),['/api/spellbook','/api/character-sheet','/api/class-advancement/multiclass-slot-binding']);
       assert.deepEqual(errors,[]);
      }
      console.log(width,scenario,saveFeat?'wizard 6→7→8, total 11, feat and book OK':'wizard 6→7 and total 9→10 after reload OK');
