@@ -288,21 +288,23 @@ async function checkDraftSource(composition=null,scenario=''){
      assert.equal(await dialog.locator('button.primary:visible').count(),1);
      for(const row of await dialog.locator('.advancement-composition-row').all()){
       const [picker,level]=await Promise.all([row.locator('select').boundingBox(),row.locator('input').boundingBox()]);
+      const remove=await row.locator('button').boundingBox();
+      assert.ok(remove.width>=44&&remove.height>=44&&remove.x>=level.x+level.width&&remove.x+remove.width<=width);
       assert.equal(picker.y,level.y);
       assert.ok(picker.height>=44&&level.height>=44&&picker.x+picker.width<level.x);
      }
+     const recover=dialog.getByRole('button',{name:/Волшебник 6 → 7 — подтвердить текущий состав/});
+     await levels.nth(1).focus();
+     const beforeInput=await levels.nth(1).boundingBox(),beforeSave=await save.boundingBox();
      await levels.nth(1).fill('7');
-     if(cancel){
-      for(let i=0;i<8;i++){
-       await page.keyboard.press('Tab');
-       if(await save.evaluate(el=>el===document.activeElement))break;
-      }
-      assert.ok(await save.evaluate(el=>el===document.activeElement));
-      await page.keyboard.press('Enter');
-     }else await save.tap();
+     assert.ok(await levels.nth(1).evaluate(el=>el===document.activeElement));
      assert.deepEqual(writes,[]);
-     const recover=dialog.getByRole('button',{name:/Подтвердить текущий состав и выбрать «Волшебник 6 → 7»/});
-     await recover.waitFor();
+     if(process.env.SKAZ_COMPOSITION_SHOTS)await page.screenshot({path:resolve(process.env.SKAZ_COMPOSITION_SHOTS,'direct-'+width+'.png')});
+     assert.equal(await recover.count(),1,'One explicit confirmation directly after typing 7');
+     const afterInput=await levels.nth(1).boundingBox(),afterSave=await recover.boundingBox();
+     assert.deepEqual(afterInput,beforeInput,'the focused level must not move');
+     assert.deepEqual(afterSave,beforeSave,'the primary action must stay in place');
+     assert.ok(afterSave.y>=0&&afterSave.y+afterSave.height<=height);
      assert.equal(await save.count(),0);
      assert.equal(await dialog.locator('button.primary:visible').count(),1);
      assert.ok(await recover.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}),'recovery within reach');
@@ -319,9 +321,8 @@ async function checkDraftSource(composition=null,scenario=''){
       assert.deepEqual(errors,[]);
       assert.match(await dialog.innerText(),/До обновления ты ввёл: Изобретатель 3 \/ Волшебник 7/);
       await levels.nth(1).fill('6');
-      await save.tap();
       assert.equal(await recover.count(),0);
-      await dialog.getByRole('button',{name:/Подтвердить текущий состав и выбрать «Волшебник 5 → 6»/}).tap();
+      await dialog.getByRole('button',{name:/Волшебник 5 → 6 — подтвердить текущий состав/}).tap();
       await dialog.locator('.advancement-class-card').first().waitFor();
       assert.ok(await dialog.getByRole('radio',{name:/^Волшебник/}).isChecked());
       await dialog.getByRole('button',{name:/^Далее/}).tap();
@@ -333,8 +334,10 @@ async function checkDraftSource(composition=null,scenario=''){
       continue;
      }
      if(cancel){
-      assert.match(await dialog.locator(':focus').innerText(),/Это уже следующий уровень/);
-      await page.keyboard.press('Tab');
+      for(let i=0;i<8;i++){
+       await page.keyboard.press('Tab');
+       if(await recover.evaluate(el=>el===document.activeElement))break;
+      }
       assert.ok(await recover.evaluate(el=>el===document.activeElement));
       await page.keyboard.press('Enter');
      }else await recover.tap();
