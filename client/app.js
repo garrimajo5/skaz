@@ -3073,12 +3073,15 @@ function restoreWorkspaceDialogFocus() {
 }
 function hasCardTitle(target){return target.dataset?.catalogEntry!==undefined||target.dataset?.personalSpell!==undefined;}
 function catalogTitle(target){return target.querySelector('strong')||target;}
-function revealCatalogTitle(target){
+function revealCatalogTitle(target,{showCard=false}={}){
  const name=catalogTitle(target);
- if(!workspaceControlVisible(name,{fully:true})){
+ const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
+ const card=target.getBoundingClientRect();
+ // Keep the focused book result clear of bottom navigation when it fits.
+ const clipped=showCard&&card.height<=bottom-top-12&&(card.top<top||card.bottom>bottom);
+ if(clipped||!workspaceControlVisible(name,{fully:true})){
   // Show the start of the card, unless a tall illustration would hide its title.
-  const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
-  const card=target.getBoundingClientRect(),title=name.getBoundingClientRect();
+  const title=name.getBoundingClientRect();
   const anchor=title.bottom-card.top<=bottom-top-12?card:title;
   window.scrollBy({top:Math.floor(anchor.top-top-6),behavior:'instant'});
  }

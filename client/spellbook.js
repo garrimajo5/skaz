@@ -237,7 +237,7 @@ const SkazSpellbook = (() => {
     const target=cards.find(button=>button.dataset.personalSpell===catalogId)||cards[index];
     if(target){
       target.focus({preventScroll:true});
-      revealCatalogTitle(target);
+      revealCatalogTitle(target,{showCard:true});
       return;
     }
     const heading=region?.querySelector?.('[data-book-empty]');

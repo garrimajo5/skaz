@@ -523,11 +523,15 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
   z-index: 1;
  }
 }
-@media (min-width: 961px) {
+@media (min-width: 740px) {
  /* Share the row equally while intrinsic minimums still allow large type to wrap. */
  #dialog:is([data-class-advancement="multiclass"],[data-class-advancement="single"]) .advancement-steps > li {
   flex: 1 1 0;
   min-inline-size: min-content;
+ }
+}
+@media (min-width: 961px) {
+ #dialog:is([data-class-advancement="multiclass"],[data-class-advancement="single"]) .advancement-steps > li {
   font-size: .8125rem;
   padding-inline: 6px;
  }
@@ -547,11 +551,7 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
  #dialog:is([data-class-advancement="multiclass"],[data-class-advancement="single"]) .advancement-steps > li {
   padding-inline: 5px;
   font-size: 0.78rem;
-  flex-grow: 1.08;
  }
- #dialog:is([data-class-advancement="multiclass"],[data-class-advancement="single"]) .advancement-steps > li:first-child { flex-grow: 0.84; }
- #dialog:is([data-class-advancement="multiclass"],[data-class-advancement="single"]) .advancement-steps > li:nth-child(4) { flex-grow: 1.45; }
- #dialog:is([data-class-advancement="multiclass"],[data-class-advancement="single"]) .advancement-steps > li:last-child { flex-grow: 0.7; }
  #dialog:is([data-class-advancement="multiclass"],[data-class-advancement="single"]) .advancement-steps > li::before {
   flex-basis: 24px;
   height: 24px;
@@ -729,6 +729,7 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 #class-advancement-host .advancement-composition-row select { width:100%; }
 #dialog #class-advancement-host .advancement-composition-row :is(input,select,button) {
  min-height:50px;
+ padding-block:5px;
 }
 #class-advancement-host .advancement-composition-row > button {
  min-inline-size:44px;
@@ -741,7 +742,7 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
   padding:8px;
   gap:6px;
  }
- #class-advancement-host .advancement-composition-row .advancement-field:first-of-type { flex-basis:132px; }
+ #class-advancement-host .advancement-composition-row .advancement-field:first-of-type { flex-basis:max(132px, 12ch); }
  #class-advancement-host .advancement-composition-row input[type=number] { width:64px; }
  #class-advancement-host .advancement-composition-row :is(input,select) { padding-inline:6px; }
 }
