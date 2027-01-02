@@ -1846,7 +1846,11 @@ test('unambiguous old class labels prefill only an editable draft',async()=>{
  assert.equal(writes.length,0);
  levels[0].value='4';levels[0].emit('input');
  levels[1].value='5';levels[1].emit('input');
- q.button('Подтвердить состав').onclick();await tick();
+ const confirmation=q.button('Подтвердить состав');
+ confirmation.onclick();
+ assert.equal(confirmation.getAttribute('data-advancement-waiting'),'Сохраняю…');
+ await tick();
+ assert.equal(confirmation.getAttribute('data-advancement-waiting'),null);
  assert.equal(writes.length,1);
  assert.equal(writes[0].kind,'confirm');
  assert.deepEqual(writes[0].body.classes,[{classId:'artificer',level:4},{classId:'wizard',level:5}]);
@@ -1978,7 +1982,11 @@ test('only one future level offers confirmation of the original sheet, never a s
  assert.equal(recover.hidden,true);
  change(wiz,'7');
  assert.equal(writes.length,0);
- recover.onclick();recover.onclick();await tick();
+ recover.onclick();
+ assert.equal(recover.getAttribute('data-advancement-waiting'),'Сохраняю…');
+ assert.equal(recover.getAttribute('aria-disabled'),'true');
+ recover.onclick();await tick();
+ assert.equal(recover.getAttribute('data-advancement-waiting'),null);
  assert.equal(writes.length,1);
  assert.equal(writes[0].kind,'confirm');
  assert.equal(writes[0].body.firstClassId,'artificer');

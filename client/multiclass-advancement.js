@@ -394,9 +394,9 @@ const SkazMulticlassAdvancement=(()=>{
       const row=changed[0],source=suggested[baseline.indexOf(row)];
       return row.classId===source.classId&&Number(row.level)===Number(source.level)+1?source:null;
      }
-     function confirmRows(rows){
+     function confirmRows(rows,button){
       const classes=rows.map(row=>({classId:row.classId,level:Number(row.level)}));
-      void send('confirm',{classes,firstClassId});
+      void send('confirm',{classes,firstClassId},button);
      }
      function showSum(message){
       sumNotice.hidden=false;
@@ -522,7 +522,7 @@ const SkazMulticlassAdvancement=(()=>{
       const source=nextClass();
       if(!source||busy||recover.hidden||baselineProblem()?.control!==sumNotice)return;
       intendedRaise=source.classId;
-      confirmRows(suggested);
+      confirmRows(suggested,recover);
      },true);
      const confirm=action(actions,reconcile?'Подтвердить уровни':'Подтвердить состав',()=>{
       if(busy||confirm.hidden)return;
@@ -546,7 +546,7 @@ const SkazMulticlassAdvancement=(()=>{
        return;
       }
       intendedRaise=null;
-      confirmRows(baseline);
+      confirmRows(baseline,confirm);
      },true);
      updateChoice();
     }
