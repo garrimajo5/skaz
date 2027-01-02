@@ -321,6 +321,21 @@ async function checkDraftSource(composition=null,scenario=''){
      await dialog.getByRole('button',{name:'Проверить повышение'}).tap();
      const final=dialog.getByRole('button',{name:'Подтвердить повышение'});
      await final.waitFor();
+     const checkAction=()=>final.evaluate(button=>{
+      const rect=button.getBoundingClientRect();
+      const hit=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
+      return rect.top>=0&&rect.bottom<=innerHeight&&rect.height>=44&&button.contains(hit);
+     });
+     assert.ok(await checkAction(),'confirmation hidden when review opens');
+     if(retry){
+      await dialog.locator('#dialog-content').evaluate(node=>node.scrollTop=node.scrollHeight);
+      const top=(await final.locator('..').boundingBox()).y;
+      for(const name of ['Магический глаз','Изгнание']){
+       const spell=await dialog.getByText(new RegExp(name)).last().boundingBox();
+       assert.ok(spell.y>=0&&spell.y+spell.height<=top,'book entry covered by confirmation');
+      }
+      assert.ok(await checkAction(),'confirmation hidden at end of review');
+     }
      await checkCircles();
      assert.match(await dialog.innerText(),/Общий уровень:\s*9\s*→\s*10/);
      assert.equal(store.read().revision,start+1);
