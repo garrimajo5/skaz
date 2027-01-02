@@ -407,7 +407,8 @@ const SkazMulticlassAdvancement=(()=>{
      }
      const first=reconcile?null:select(body,'Первый класс, если известен',firstClassOptions(),firstClassId,value=>{
       firstClassId=value||null;
-      clearResolvedProblem();
+      // The starting class does not change which row the player corrected.
+      clearResolvedProblem({rowsChanged:false});
      });
      // Keep the editable levels next to the confirmation, including when
      // the wizard is the first row and the keyboard reduces the viewport.
@@ -584,8 +585,8 @@ const SkazMulticlassAdvancement=(()=>{
        recover.setAttribute('aria-label',choice+' — подтвердить текущий состав и выбрать повышение');
       }
      }
-     function clearResolvedProblem(){
-      intendedRaise=null;
+     function clearResolvedProblem({rowsChanged=true}={}){
+      if(rowsChanged)intendedRaise=null;
       updateChoice();
       if(!recover.hidden){
        clearBaselineProblem();
