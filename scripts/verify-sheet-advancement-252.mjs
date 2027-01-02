@@ -652,6 +652,50 @@ async function checkDraftSource(composition=null,scenario=''){
       assert.deepEqual(writes,[confirm]);
       assert.equal(store.read().characterSheet.level,9);
       assert.deepEqual(errors,[]);
+      const assertHealth=async maximum=>{
+       const {state}=store.read();
+       assert.deepEqual([state.hp,state.maxHp],[28,maximum]);
+       const hits=page.locator('#hero-hp-value');
+       await hits.waitFor({state:'attached'});
+       assert.equal((await hits.textContent()).replace(/\s/g,''),'28/'+maximum);
+      };
+      await assertHealth(38);
+      if(!typed){
+       // Resume after cancellation. Explicitly choose Wizard again and commit once.
+       await dialog.locator('label.advancement-class-choice').filter({hasText:'Волшебник'}).tap();
+       const next=dialog.getByRole('button',{name:/^Далее/});
+       await next.tap();
+       const method=dialog.getByLabel('Способ',{exact:true});
+       if(keyboard){
+        await method.selectOption('manual');
+        await dialog.getByLabel('Новый максимум',{exact:true}).fill('45');
+       }
+       const maximum=keyboard?45:44;
+       const summary='Максимум хитов: 38 → '+maximum+'. Текущие: 28.';
+       assert.ok((await dialog.locator('.advancement-hit-preview').innerText()).includes(summary));
+       await next.tap();
+       await dialog.getByRole('searchbox',{name:'Найти заклинание'}).waitFor();
+       await next.tap();
+       await dialog.getByRole('checkbox',{name:/Остальные классовые эффекты/}).check();
+       await dialog.getByRole('button',{name:'Проверить повышение'}).tap();
+       const apply=dialog.getByRole('button',{name:'Подтвердить повышение'});
+       await apply.waitFor();
+       assert.ok((await dialog.innerText()).includes(summary));
+       assert.deepEqual(writes,[confirm]);
+       await assertHealth(38);
+       await apply.tap();
+       await dialog.waitFor({state:'hidden'});
+       await page.reload();
+       await page.locator('#advance-class').waitFor();
+       assert.match(await page.locator('.play-hero-name').first().innerText(),/Изобретатель 3 \/ Волшебник 7 · 10 уровень/);
+       await assertHealth(maximum);
+       assert.equal(store.read().characterSheet.level,10);
+       assert.deepEqual(writes,[confirm,raise]);
+       assert.equal(store.read().revision,start+2);
+       assert.deepEqual(store.read().characterSheet.counters,manualSlots);
+       assert.deepEqual(errors,[]);
+       console.log(width,'resumed 3/7, HP 28/'+maximum+' after reload OK');
+      }
       console.log(width,'unknown class split · 10/9 corrected 3/6, one confirmation, cancel and reload OK');
       continue;
      }
