@@ -214,6 +214,55 @@ async function checkPreparationCycle(page,dialog,store){
  assert.deepEqual(after.characterSheet.counters,before.characterSheet.counters);
  assert.deepEqual(after.spellbook,before.spellbook);
 }
+// A confirmed multiclass label can take three lines. A summon has no wallet.
+// The same HP tap must still reach the selected actor after switching.
+async function checkRaisedHeroAndSummon(page){
+ const tap=selector=>page.locator(selector).first().tap();
+ const box=async selector=>{
+  const rect=await page.locator(selector).boundingBox();
+  assert.ok(rect,selector);
+  return rect;
+ };
+ await tap('[data-page=play]:visible');
+ const health='#workspace-health',manager='#play-summons';
+ const initial=await box(health),roster=await box(manager),turn=await box('#play-turn-attack');
+ const label=await page.locator(health).getAttribute('aria-label');
+ await tap(manager);
+ const form=page.locator('#play-summon-form');
+ await form.locator('[name=name]').fill('Страж');
+ await form.locator('[name=hp]').fill('7');
+ await form.locator('[name=maximum]').fill('12');
+ await form.locator('[type=submit]').tap();
+ const actor=page.locator('.play-screen[data-play-summon-id]');
+ await actor.waitFor();
+ const id=await actor.getAttribute('data-play-summon-id');
+ const hp=await box(health);
+ assert.ok(Math.abs(initial.x-hp.x)<=2&&Math.abs(initial.y-hp.y)<=2,'HP moved between hero and summon');
+ assert.deepEqual(await box(manager),roster);
+ assert.deepEqual(await box('#play-turn-attack'),turn);
+ await page.touchscreen.tap(initial.x+initial.width/2,initial.y+initial.height/2);
+ const current=form.locator('[name=hp]');
+ await current.waitFor();
+ assert.equal(await current.inputValue(),'7');
+ assert.equal(await form.locator('[name=name]').count(),0);
+ await current.fill('0');
+ await current.press('Enter');
+ await form.waitFor({state:'hidden'});
+ assert.equal(await actor.getAttribute('data-play-summon-id'),id);
+ assert.match(await page.locator(health).getAttribute('aria-label'),/0 из 12/);
+ await tap('#play-actor-next');
+ assert.equal(await page.locator(health).getAttribute('aria-label'),label);
+ assert.deepEqual(await box(health),initial);
+ await tap('#play-actor-next');
+ assert.equal(await actor.getAttribute('data-play-summon-id'),id);
+ await tap('#play-remove-active-summon');
+ await tap('#play-confirm-remove-summon');
+ assert.equal(await page.locator('#play-actor-next').count(),0);
+ assert.deepEqual(await box(health),initial);
+ await tap('#workspace-hero-link');
+ await page.locator('#advance-class').waitFor();
+}
+
 // The standalone fixture does not expose the individual multiclass route.
 // Use one synthetic owner in memory. Opening the wizard must never save a draft.
 async function checkDraftSource(composition=null,scenario=''){
@@ -476,6 +525,7 @@ async function checkDraftSource(composition=null,scenario=''){
        return new Set([...range.getClientRects()].map(r=>r.top)).size;
       });
       assert.equal(lines,1,'10 and its level label should fit together');
+      await checkRaisedHeroAndSummon(page);
       if(process.env.SKAZ_COMPOSITION_SHOTS)await page.screenshot({path:resolve(process.env.SKAZ_COMPOSITION_SHOTS,'order-'+width+'.png')});
      }
      if(checkNextLevel){
