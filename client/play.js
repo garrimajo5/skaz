@@ -702,14 +702,15 @@ const SkazPlay = (()=>{
   const choices=circles.length>1?castLevelControls(item,circles,levels,circle,name):'';
   const agreement=manual&&SkazCasting.manualAgreement(snapshot,item.catalogId,level);
   const manualCopy=manual?SkazPlayPresentation.manualCastCopy(level,!!sheet,!!choices,!!agreement):null;
-  const label=!Number.isInteger(level)?'круг не указан':manualCopy?manualCopy.label:state.hp===0?'0 HP':level===0?'Применить':'Сотворить';
+  const shared=state.hp>0&&sharedCastSources(item).length>0;
+  const label=shared?'Выбрать класс':!Number.isInteger(level)?'круг не указан':manualCopy?manualCopy.label:state.hp===0?'0 HP':level===0?'Применить':'Сотворить';
   const showCost=enabled||Boolean(reviewHint)&&canCast;
-  const cost=manualCopy?.cost??SkazPlayPresentation.castCost(showCost,level,!!sheet,circle);
+  const cost=shared?'Источник':manualCopy?.cost??SkazPlayPresentation.castCost(showCost,level,!!sheet,circle);
   const visibleCost=choices&&!manual?SkazPlayPresentation.castCost(showCost,level,!!sheet,circle,true):cost;
   const reserveManual=level>0&&(sheet?sheet.counters.length>0:circles.length>0);
   const note=spell?.concentration?SkazPlayPresentation.concentrationNote({manual,reserveManual,current:state.concentration}):null;
   const detail=note?.description;
-  const copy=manualCopy?.html??SkazPlayPresentation.commandCopy(label,visibleCost,level===0||!sheet,reserveManual,!!choices);
+  const copy=(!shared&&manualCopy)?manualCopy.html:SkazPlayPresentation.commandCopy(label,visibleCost,level===0||!sheet,reserveManual,!!choices);
   return '<div class="play-casting-controls">'+choices+'<button class="play-cast play-action-command" data-play-cast="'+escape(item.catalogId)+'" '+(enabled?'':'disabled')+' aria-label="'+escape(label+': '+name+(cost?' · '+cost:'')+(detail?' · '+detail:'')+reviewHint)+'">'+copy+(note?.html??'')+'</button></div>';
  }
  function openManualCast(item,captured,snapshot,trigger){
@@ -747,15 +748,92 @@ const SkazPlay = (()=>{
    }
   };
  }
- function openCast(item,trigger){
+ function sharedCastSources(item){
+  const sources=SkazStorage.spellSources?.(item.catalogId)??[];
+  return new Set(sources.map(row=>row.classKey)).size>1?sources:[];
+ }
+ function openSourceCast(item,trigger,sources,captured){
+  const route=typeof routeVersion==='number'?routeVersion:null;
+  const changing=item.entry.spell.concentration&&state.concentration;
+  const checks=changing&&SkazPlayPresentation.checkPreview(state.concentrationChecks?.length??0);
+  modal('<h2 id="play-cast-title">'+escape(item.entry.name.ru)+'</h2><form id="play-cast-form" data-source-cast data-close-on-route-change>'+
+   '<fieldset class="cast-counters"><legend>От какого класса сотворить?</legend>'+
+   sources.map((row,i)=>'<button type="button" data-source-index="'+i+'" aria-pressed="false">'+
+    escape(SkazCatalog.spellClassName(row.classId))+(row.state==='book'?' · в книге':'')+'</button>').join('')+
+   '</fieldset><p role="status" id="source-preview"></p><div data-costs></div>'+
+   (changing?'<p class="cast-warning">Сменит концентрацию «'+escape(state.concentration)+'» '+escape(checks||'')+'</p>':'')+
+   '<button type="submit" class="primary" aria-describedby="source-preview" disabled>'+(item.entry.spell.level?'Сотворить':'Применить заговор')+'</button>'+
+   '<button type="button" data-manual>Выбрать вручную</button></form>',{focusReturn:trigger,revealFocusOnResize:true});
+  const form=document.getElementById('play-cast-form'),status=form.querySelector('[role=status]');
+  const submit=form.querySelector('[type=submit]'),costs=form.querySelector('[data-costs]');
+  let attempt=0,selection=null,submitted=false;
+  const visible=()=>!submitted&&actionFormVisible(form.id,form,route);
+  const buttons=form.querySelectorAll('[data-source-index]');
+  buttons.forEach((button,index)=>button.onclick=async()=>{
+   if(!visible())return;
+   const ticket=++attempt,{sourceKey}=sources[index];
+   selection=null;
+   submit.disabled=true;
+   costs.replaceChildren();
+   buttons.forEach(node=>node.setAttribute('aria-pressed',String(node===button)));
+   status.textContent='Проверяю доступные ячейки…';
+   try{
+    const result=await SkazStorage.castPreview(item.catalogId,sourceKey,captured);
+    if(ticket!==attempt||!visible())return;
+    const {plan}=result;
+    const choices=plan.mode==='slots'?plan.options.filter(option=>option.cost):[];
+    if(plan.mode==='cantrip'){
+     selection={sourceKey,cost:null};
+     submit.disabled=false;
+    }else if(choices.length){
+     const group=document.createElement('fieldset');
+     const legend=document.createElement('legend');
+     legend.textContent='Ячейка для сотворения';
+     group.append(legend);
+     costs.append(group);
+     for(const {pool,cost} of choices){
+      const option=document.createElement('button');
+      option.type='button';
+      option.textContent=(pool==='pact'?'Договор':'Общая')+' · '+cost.level+' круг';
+      option.setAttribute('aria-pressed','false');
+      option.onclick=()=>{
+       if(ticket!==attempt||!visible())return;
+       for(const node of group.querySelectorAll('button'))node.setAttribute('aria-pressed',String(node===option));
+       selection={sourceKey,cost};
+       submit.disabled=false;
+      };
+      group.append(option);
+     }
+    }
+    status.textContent=SkazPlayPresentation.sourcePreview(result,choices.length>0);
+   }catch(error){if(ticket===attempt&&visible())status.textContent=error.message;}
+  });
+  form.querySelector('[data-manual]').onclick=()=>{
+   if(!visible())return;
+   if(captured!==SkazStorage.snapshotKey()){status.textContent='Игра изменилась. Открой заклинание заново';return;}
+   openCast(item,trigger,true);
+  };
+  form.onsubmit=event=>{
+   event.preventDefault();
+   if(!selection||!visible())return;
+   try{
+    SkazStorage.castSpell(item.catalogId,selection.cost,captured,selection.sourceKey);
+    submitted=true;
+    closeModal();
+   }catch(error){status.textContent=error.message;}
+  };
+ }
+ function openCast(item,trigger,manualOnly=false){
   const captured=SkazStorage.snapshotKey(),spell=item.entry.spell,snapshot=castingSnapshot(),manual=!!snapshot.characterSheet;
   if(!Number.isInteger(spell?.level)||!SkazStorage.canResource?.())return;
+  const sources=manualOnly?[]:sharedCastSources(item);
+  if(state.hp>0&&sources.length)return openSourceCast(item,trigger,sources,captured);
   const {levels,counters}=SkazCasting.choices(snapshot,spell.level);
   if(spell.level>0&&!levels.length&&!counters.length)return openManualCast(item,captured,snapshot,trigger);
   if(state.hp<=0)return;
   const changingFocus=spell.concentration&&state.concentration;
   const directCost=spell.level===0?null:{kind:'slot',level:selectedLevel(item)};
-  if(!(manual&&spell.level>0)&&!changingFocus){try{SkazStorage.castSpell(item.catalogId,directCost,captured);}catch(error){toast(error.message);}return;}
+  if(!manualOnly&&!(manual&&spell.level>0)&&!changingFocus){try{SkazStorage.castSpell(item.catalogId,directCost,captured);}catch(error){toast(error.message);}return;}
   const openedRoute=typeof routeVersion==='number'?routeVersion:null;
   let counterId=counters[0]?.id,circle=manual?spell.level:selectedLevel(item),submitted=false;
   const warning=changingFocus?'<p class="cast-warning" id="cast-replacement">Сменит концентрацию «'+escape(state.concentration)+'»</p>':'';

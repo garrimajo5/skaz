@@ -10,6 +10,15 @@ const sheetSource=await readFile(new URL('../client/character-sheet.js',import.m
 const presentationSource=await readFile(new URL('../client/play-presentation.js',import.meta.url),'utf8');
 const source=await readFile(new URL('../client/play.js',import.meta.url),'utf8');
 const uiSource=await readFile(new URL('../client/ui.js',import.meta.url),'utf8');
+test('shared spell shows server stats, manual fallback and a nonblocking warning independently of the selected slot',()=>{
+ const preview=vm.runInNewContext(presentationSource+';SkazPlayPresentation.sourcePreview');
+ const result={source:{dc:13,attack:0},plan:{mode:'slots',notice:'above-own-class-circle'},sourceWarnings:['class-list']};
+ assert.equal(preview(result,true),'СЛ 13 · Атака +0 · Круг выше доступного классу · Проверь список заклинаний класса · Выбери ячейку');
+ assert.match(preview({...result,sourceWarningAccepted:true},false),/Согласовано с мастером · Нет доступных/);
+ assert.equal(preview({source:null,plan:{mode:'manual'}},false),'Источник требует сверки. Доступен ручной выбор.');
+ assert.equal(preview({source:{attack:-1},plan:{mode:'cantrip'}},false),'Атака -1 · Заговор без расхода ячейки');
+});
+
 function harness({selectionStatus,sheetSaveStatus,spellLearning=null,questRequest=null,dialog=null,openBestiary=null,environment={}}={}){const elements=new Map(dialog?[['dialog',dialog]]:[]),handlers={},requests=[],reads=[],spends=[],casts=[],chargeEdits=[],chargeReturnTargets=[],memory=new Map();let snapshot='a',owner='hero-a',html='',nativeCancel=null,modalReturn=null;const lists=['spells','items','scopes'].map(kind=>({dataset:{playList:kind},scrollTop:0,scrollLeft:0,scrollWidth:405,clientWidth:328,querySelector:()=>null}));const get=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',value:'',textContent:'',open:true,querySelector:selector=>id==='play-content'&&selector==='[data-play-list="scopes"]'?lists[2]:null,focus(){},scrollIntoView(){},setAttribute(name,value){this[name]=value;}});return elements.get(id);};
  const context=vm.createContext({requestAnimationFrame:callback=>queueMicrotask(callback),...environment,structuredClone,CSS:{escape:String},crypto:{randomUUID:()=> 'test-manual-cast'},page:'play',location:{protocol:'http:'},state:{profile:{name:'Hero'},journal:[],notes:[],hp:20,maxHp:38,slots:{1:0,2:2,3:1}},sessionStorage:{getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)},queueMicrotask,URLSearchParams,AbortSignal,revealConsumablesFocus(){},
  document:{body:{closest:()=>null},getElementById:get,querySelectorAll:selector=>selector==='[data-play-list]'?lists:[],addEventListener:(event,fn)=>handlers[event]=fn},modal:(value,{onCancel=null,focusReturn=null,revealFocusOnResize=false}={})=>{html=value;nativeCancel=onCancel;modalReturn=focusReturn;get('dialog').open=true;get('dialog').revealFocusOnResize=revealFocusOnResize;},closeModal:()=>get('dialog').open=false,toast(){},go:value=>context.page=value,

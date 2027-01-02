@@ -1824,5 +1824,5 @@ const SkazCatalog = (() => {
     referenceReturn={onBack,valid,label,returnOnEscape,focusReturn,spellFactsLevel};
     showDetails(entry);
   }
-  return { view, updateResources, updateSheetReaderStatus, rememberResults, captureResultFocus, captureSearchFocus, resumeQuery:scheduleSearch, reload: load, reviewedFeatText,openReference,readSnapshot,offerSetup,openBestiary };
+  return { spellClassName:id=>classLabels[id]||({fighter:'Воин',rogue:'Плут',monk:'Монах',barbarian:'Варвар'})[id]||'Класс', view, updateResources, updateSheetReaderStatus, rememberResults, captureResultFocus, captureSearchFocus, resumeQuery:scheduleSearch, reload: load, reviewedFeatText,openReference,readSnapshot,offerSetup,openBestiary };
 })();
