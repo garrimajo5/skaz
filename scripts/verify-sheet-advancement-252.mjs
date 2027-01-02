@@ -179,7 +179,7 @@ async function check(width,height,theme,defaults){
 // The standalone fixture does not expose the individual multiclass route.
 // Use one synthetic owner in memory. Opening the wizard must never save a draft.
 async function checkDraftSource(composition=null,scenario=''){
- const retry=scenario==='--composition-retry',conflict=scenario==='--composition-conflict';
+ const retry=scenario==='--composition-retry',conflict=scenario==='--composition-conflict',cancel=scenario==='--composition-cancel';
  const options={classAdvancement:true,multiclassRead:true,multiclassWrites:true};
  const store=openStore(':memory:',options);
  const userId='sheet-level-test';
@@ -248,7 +248,14 @@ async function checkDraftSource(composition=null,scenario=''){
       assert.ok(picker.height>=44&&level.height>=44&&picker.x+picker.width<level.x);
      }
      await levels.nth(1).fill('7');
-     await save.tap();
+     if(cancel){
+      for(let i=0;i<8;i++){
+       await page.keyboard.press('Tab');
+       if(await save.evaluate(el=>el===document.activeElement))break;
+      }
+      assert.ok(await save.evaluate(el=>el===document.activeElement));
+      await page.keyboard.press('Enter');
+     }else await save.tap();
      assert.deepEqual(writes,[]);
      const recover=dialog.getByRole('button',{name:/Подтвердить текущий состав и выбрать «Волшебник 6 → 7»/});
      await recover.waitFor();
@@ -281,7 +288,12 @@ async function checkDraftSource(composition=null,scenario=''){
       console.log(width,'conflict: corrected class split after refresh OK');
       continue;
      }
-     await recover.tap();
+     if(cancel){
+      assert.match(await dialog.locator(':focus').innerText(),/Это уже следующий уровень/);
+      await page.keyboard.press('Tab');
+      assert.ok(await recover.evaluate(el=>el===document.activeElement));
+      await page.keyboard.press('Enter');
+     }else await recover.tap();
      if(retry)await repeat(confirm,start+1);
      await dialog.locator('.advancement-class-card').first().waitFor();
      assert.ok(await dialog.getByRole('radio',{name:/^Волшебник/}).isChecked());
@@ -299,11 +311,11 @@ async function checkDraftSource(composition=null,scenario=''){
      };
      const priorSlots=structuredClone(store.read().state.slots);
      const priorBook=store.read().spellbook.map(row=>row.catalogId);
-     const additions=retry?['srd51:2014:spell:arcane-eye','srd51:2014:spell:banishment']:[];
+     const additions=(retry||cancel)?['srd51:2014:spell:arcane-eye','srd51:2014:spell:banishment']:[];
      await dialog.getByRole('button',{name:/^Далее/}).tap();
      await checkCircles();
      assert.equal(await dialog.locator('input[aria-label$="· 5 круг"]').count(),0);
-     if(retry){
+     if(additions.length){
       const search=dialog.getByRole('searchbox',{name:'Найти заклинание'});
       const spells=['Магический глаз','Изгнание'];
       for(const spell of spells){
@@ -339,6 +351,26 @@ async function checkDraftSource(composition=null,scenario=''){
      await checkCircles();
      assert.match(await dialog.innerText(),/Общий уровень:\s*9\s*→\s*10/);
      assert.equal(store.read().revision,start+1);
+     if(cancel){
+      const summary=await dialog.innerText();
+      assert.match(summary,/Магический глаз/);
+      assert.match(summary,/Изгнание/);
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({state:'hidden'});
+      await page.reload();
+      await page.locator('#advance-class').tap();
+      await dialog.locator('.advancement-class-card').first().waitFor();
+      assert.match(await dialog.innerText(),/Волшебник\s+Текущий класс · 6\s*→\s*7/);
+      assert.equal(store.read().revision,start+1);
+      assert.equal(store.read().characterSheet.level,9);
+      assert.deepEqual(store.read().characterSheet.counters,manualSlots);
+      assert.deepEqual(store.read().spellbook.map(row=>row.catalogId),priorBook);
+      assert.deepEqual(store.read().state.slots,priorSlots);
+      assert.deepEqual(writes,[confirm]);
+      assert.deepEqual(errors,[]);
+      console.log(width,'cancel: composition kept, no level or book changes');
+      continue;
+     }
      await final.tap();
      if(retry)await repeat(raise,start+2);
      await dialog.waitFor({state:'hidden'});
@@ -349,6 +381,16 @@ async function checkDraftSource(composition=null,scenario=''){
      const saved=store.read().spellbook;
      assert.deepEqual(saved.map(row=>row.catalogId).sort(),[...priorBook,...additions].sort());
      for(const id of additions)assert.equal(saved.find(row=>row.catalogId===id).status,'known');
+     if(additions.length){
+      await page.goto('http://127.0.0.1:4337/#spells');
+      const book=page.locator('.personal-book');
+      await book.locator('[data-book-scope="known"]').tap();
+      for(const name of ['Магический глаз','Изгнание']){
+       const title=book.getByText(name,{exact:true});
+       await title.waitFor();
+       assert.equal(await title.count(),1);
+      }
+     }
      assert.deepEqual(store.read().state.slots,priorSlots);
      assert.deepEqual(store.read().characterSheet.counters,[{id:'slot-four',name:'Ячейки 4 круга',current:0,max:2}]);
      assert.deepEqual(writes,[...expected(confirm),...expected(raise)]);
@@ -412,7 +454,7 @@ async function checkDraftSource(composition=null,scenario=''){
 try{
  const scenario=process.argv.find(arg=>arg.startsWith('--composition'));
  if(scenario){
-  assert.ok(['--composition','--composition-retry','--composition-conflict'].includes(scenario));
+  assert.ok(['--composition','--composition-retry','--composition-conflict','--composition-cancel'].includes(scenario));
   for(const size of [[820,1180,'polar'],[412,915,'polar']])await checkDraftSource(size,scenario);
  }else await checkAll();
 }finally{await browser.close()}
