@@ -349,6 +349,14 @@ const SkazMulticlassAdvancement=(()=>{
    wizardViewport?.setAttribute('data-advancement-navigation',String(stepNumber));
    return navigationRow(body,stepNumber,5,back,next,label);
   }
+  function reserveMessages(container,messages){
+   for(const message of new Set(messages)){
+    if(!message)continue;
+    const measure=el(container,'p',message);
+    measure.className='advancement-entry-notice-measure';
+    measure.setAttribute('aria-hidden','true');
+   }
+  }
   function renderClass(classUpdate){
    const data=current.multiclass;
    const reconcile=data.requiresLevelReview===true;
@@ -382,10 +390,15 @@ const SkazMulticlassAdvancement=(()=>{
      const note=reconcile?'Сумма уровней классов отличается от уровня в листе. Исправь числа для расчётов. Хиты, ячейки и книга останутся без изменений.':canSuggestRaise?'Подтверди состав или прибавь 1 к уровню нужного класса.':
       'Укажи существующие классы и их текущие уровни.';
      const instruction=canSuggestRaise?note:note+' Уровень в листе: '+(current.level??'не указан')+'.';
-     const hint=el(body,'p',instruction);
+     const offerHint='Сохраним текущий состав из листа. Новый уровень — на шаге «Итог».';
+     const hintSlot=canSuggestRaise?el(body,'div'):body;
+     if(canSuggestRaise){
+      hintSlot.className='advancement-entry-notices';
+      reserveMessages(hintSlot,[instruction,offerHint]);
+     }
+     const hint=el(hintSlot,'p',instruction);
      hint.setAttribute('aria-live','polite');
      const classes=[['','Выбери класс'],...names];
-     const rowContainer=el(body,'div');
      const fields=[];
      let shownProblem=null,fieldNotice=null;
      function firstClassOptions(){
@@ -396,6 +409,9 @@ const SkazMulticlassAdvancement=(()=>{
       firstClassId=value||null;
       clearResolvedProblem();
      });
+     // Keep the editable levels next to the confirmation, including when
+     // the wizard is the first row and the keyboard reduces the viewport.
+     const rowContainer=el(body,'div');
      const sumNotice=el(body,'p');
      sumNotice.setAttribute('role','alert');
      sumNotice.tabIndex=-1;
@@ -560,7 +576,7 @@ const SkazMulticlassAdvancement=(()=>{
       const offer=source&&baselineProblem()?.control===sumNotice;
       confirm.hidden=Boolean(offer);
       recover.hidden=!offer;
-      const text=offer?'Сохраним текущий состав из листа. Новый уровень — на шаге «Итог».':manualHint();
+      const text=offer?offerHint:manualHint();
       if(hint.textContent!==text)hint.textContent=text;
       if(offer){
        const choice=name(source.classId)+' '+source.level+' → '+(Number(source.level)+1);
@@ -655,12 +671,7 @@ const SkazMulticlassAdvancement=(()=>{
    const requirements=el(selection,'div');
    requirements.className='advancement-entry-notices';
    // The tallest wrapped notice sets the row height before the player changes class.
-   for(const message of new Set(messages.values())){
-    if(!message)continue;
-    const measure=el(requirements,'p',message);
-    measure.className='advancement-entry-notice-measure';
-    measure.setAttribute('aria-hidden','true');
-   }
+   reserveMessages(requirements,messages.values());
    const notice=el(requirements,'p');
    notice.className='advancement-entry-requirements';
    notice.setAttribute('role','status');
