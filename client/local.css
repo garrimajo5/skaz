@@ -704,6 +704,13 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 #class-advancement-host select{min-width:0;max-width:100%}
 #class-advancement-host .advancement-resource select{width:100%}
 #class-advancement-host .advancement-field { display:grid; gap:6px; margin-block:8px; }
+#class-advancement-host .advancement-level-correction:not([hidden]) {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 8px;
+}
+#class-advancement-host .advancement-level-correction p { flex-basis: 100%; margin: 0; }
+#class-advancement-host .advancement-level-correction button { min-height: var(--touch); flex: 1 1 9rem; }
 #class-advancement-host fieldset.advancement-composition-row {
  display:flex;
  flex-wrap:wrap;

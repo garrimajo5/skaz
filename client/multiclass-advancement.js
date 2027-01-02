@@ -393,6 +393,10 @@ const SkazMulticlassAdvancement=(()=>{
      sumNotice.tabIndex=-1;
      sumNotice.className='notice';
      sumNotice.hidden=true;
+     const correction=el(body,'div');
+     correction.className='advancement-level-correction';
+     correction.hidden=true;
+     let manualIntent=null;
      // Only offer the original sheet if a single existing class gained one level.
      // Never infer a baseline from edited classes or a reconciliation.
      function nextClass(){
@@ -406,9 +410,30 @@ const SkazMulticlassAdvancement=(()=>{
       const classes=rows.map(row=>({classId:row.classId,level:Number(row.level)}));
       void send('confirm',{classes,firstClassId},button);
      }
-     function showSum(message){
+     function showSum(problem){
       sumNotice.hidden=false;
-      sumNotice.textContent=message;
+      sumNotice.textContent=problem.message;
+      correction.replaceChildren();
+      correction.hidden=true;
+      if(!problem.canCorrect)return;
+      const candidates=baseline.filter(row=>Number(row.level)>1);
+      if(!candidates.length)return;
+      correction.hidden=false;
+      el(correction,'p','Уже прибавил уровень? Выбери класс, чтобы исправить черновик до подтверждения.');
+      for(const row of candidates){
+       const to=Number(row.level),from=to-1;
+       const choice=name(row.classId)+' '+from+' → '+to;
+       action(correction,choice,()=>{
+        if(busy||!alive()||correction.hidden||shownProblem!==problem)return;
+        const field=fields[baseline.indexOf(row)].level;
+        row.level=String(from);
+        field.value=row.level;
+        clearResolvedProblem();
+        manualIntent=row.classId;
+        hint.textContent='Сейчас '+name(row.classId)+' '+from+'. Подтверди состав, чтобы выбрать повышение до '+to+'.';
+        confirm.focus();
+       });
+      }
      }
      const actions=controls();
      actions.setAttribute('data-advancement-composition-actions','');
@@ -497,7 +522,9 @@ const SkazMulticlassAdvancement=(()=>{
        const advice=!reconcile&&total===current.level+1
         ?'Укажи уровни до повышения. Новый уровень выберешь после подтверждения состава.'
         :'Проверь уровни классов.';
-       return {control:sumNotice,message:'Сумма уровней: '+total+' из '+current.level+'. '+advice};
+       const canCorrect=!suggested&&!reconcile&&!preferredEntry&&!current.sheetClass&&
+        Number.isSafeInteger(current.level)&&current.level<20&&total===current.level+1;
+       return {control:sumNotice,canCorrect,message:'Сумма уровней: '+total+' из '+current.level+'. '+advice};
       }
       return null;
      }
@@ -506,6 +533,8 @@ const SkazMulticlassAdvancement=(()=>{
       if(shownProblem.control===sumNotice){
        sumNotice.hidden=true;
        sumNotice.textContent='';
+       correction.hidden=true;
+       correction.replaceChildren();
       }else{
        shownProblem.control.removeAttribute('aria-invalid');
        shownProblem.control.removeAttribute('aria-describedby');
@@ -528,6 +557,7 @@ const SkazMulticlassAdvancement=(()=>{
       }
      }
      function clearResolvedProblem(){
+      manualIntent=null;
       updateChoice();
       if(!recover.hidden){
        clearBaselineProblem();
@@ -540,7 +570,7 @@ const SkazMulticlassAdvancement=(()=>{
        return;
       }
       if(fieldNotice)fieldNotice.textContent=latest.message;
-      else showSum(latest.message);
+      else showSum(latest);
       shownProblem=latest;
      }
      const recover=action(actions,'',()=>{
@@ -555,7 +585,7 @@ const SkazMulticlassAdvancement=(()=>{
       shownProblem=baselineProblem();
       if(shownProblem){
        if(shownProblem.control===sumNotice){
-        showSum(shownProblem.message);
+        showSum(shownProblem);
         sumNotice.focus({preventScroll:true});
         sumNotice.scrollIntoView?.({block:'start'});
         return;
@@ -570,7 +600,7 @@ const SkazMulticlassAdvancement=(()=>{
        control.parentElement.scrollIntoView?.({block:'center'});
        return;
       }
-      intendedRaise=null;
+      intendedRaise=manualIntent;
       confirmRows(baseline,confirm);
      },true);
      updateChoice();

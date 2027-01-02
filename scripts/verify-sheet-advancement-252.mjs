@@ -596,6 +596,7 @@ async function checkDraftSource(composition=null,scenario=''){
       assert.ok(picker.height>=44&&level.height>=44&&picker.x+picker.width<level.x);
      }
      const recover=dialog.getByRole('button',{name:/Волшебник 6 → 7 — подтвердить текущий состав/});
+     const keyboard=process.argv.includes('--keyboard');
      if(unknown){
       const picks=dialog.locator('.advancement-composition-row select');
       await picks.first().selectOption('artificer');
@@ -613,10 +614,21 @@ async function checkDraftSource(composition=null,scenario=''){
       }));
       assert.deepEqual(writes,[]);
       assert.equal(await levels.nth(1).inputValue(),'7');
-      await levels.nth(1).fill('6');
-      assert.equal(await error.isVisible(),false);
-      await levels.nth(1).press('Enter');
+      if(process.env.SKAZ_COMPOSITION_SHOTS)await page.screenshot({path:resolve(process.env.SKAZ_COMPOSITION_SHOTS,'manual-'+width+'.png')});
+      const correct=dialog.getByRole('button',{name:'Волшебник 6 → 7',exact:true});
+      const typed=process.argv.includes('--typed-correction');
+      if(typed){
+       await levels.nth(1).fill('6');
+       await levels.nth(1).press('Enter');
+      }else if(keyboard){
+       await page.keyboard.press('Tab');
+       await page.keyboard.press('Tab');
+       assert.ok(await correct.evaluate(el=>el===document.activeElement));
+       await page.keyboard.press('Enter');
+      }else await correct.tap();
+      assert.equal(await levels.nth(1).inputValue(),'6');
       assert.ok(await save.evaluate(el=>el===document.activeElement));
+      assert.equal(await error.isVisible(),false);
       assert.deepEqual(writes,[]);
       await page.keyboard.press('Enter');
       await dialog.locator('.advancement-class-card').first().waitFor();
@@ -624,7 +636,23 @@ async function checkDraftSource(composition=null,scenario=''){
       assert.equal(store.read().revision,start+1);
       assert.equal(store.read().characterSheet.level,9);
       assert.deepEqual(errors,[]);
-      console.log(width,'unknown class split · 10/9 visible, corrected 3/6, one confirmation OK');
+      if(!typed){
+       const selected=dialog.getByRole('radio',{name:/^Волшебник/});
+       assert.ok(await selected.isChecked());
+       assert.ok(await selected.evaluate(el=>el===document.activeElement));
+       await dialog.getByRole('button',{name:/^Далее/}).tap();
+       await dialog.getByText(/Волшебник · 6\s*→\s*7/).first().waitFor();
+      }
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({state:'hidden'});
+      await page.reload();
+      await page.locator('#advance-class').tap();
+      await dialog.locator('.advancement-class-card').first().waitFor();
+      assert.equal(await dialog.getByRole('radio',{name:/^Волшебник.*6\s*→\s*7/}).count(),1);
+      assert.deepEqual(writes,[confirm]);
+      assert.equal(store.read().characterSheet.level,9);
+      assert.deepEqual(errors,[]);
+      console.log(width,'unknown class split · 10/9 corrected 3/6, one confirmation, cancel and reload OK');
       continue;
      }
      if(wizardFirst){
@@ -644,7 +672,6 @@ async function checkDraftSource(composition=null,scenario=''){
      }
      const wizardLevel=levels.nth(reversed?0:1);
      assert.equal(await wizardLevel.inputValue(),'6');
-     const keyboard=process.argv.includes('--keyboard');
      async function setKeyboard(open){
       return page.evaluate(async shown=>{
        if(shown)Object.defineProperty(visualViewport,'height',{configurable:true,value:Math.floor(innerHeight*0.56)});
@@ -1271,8 +1298,9 @@ try{
  if(process.argv.includes('--transfer-fourth'))assert.ok(process.argv.includes('--bound-fourth')&&!process.argv.includes('--manual-fourth'));
  if(fourthVariants.length)assert.ok(process.argv.includes('--bound-fourth'),'These variants require --bound-fourth');
  if(process.argv.includes('--bound-fourth'))assert.equal(scenario,'--composition-ready');
+ if(process.argv.includes('--typed-correction'))assert.equal(scenario,'--composition-unknown');
  if(scenario){
-  if(process.argv.includes('--keyboard'))assert.ok(['--composition','--composition-reversed','--composition-ready'].includes(scenario));
+  if(process.argv.includes('--keyboard'))assert.ok(['--composition','--composition-reversed','--composition-ready','--composition-unknown'].includes(scenario));
   assert.ok(['--composition','--composition-unknown','--composition-retry','--composition-conflict','--composition-cancel','--composition-feat','--composition-first','--composition-reversed','--composition-readback','--composition-other-window','--composition-ready'].includes(scenario));
   for(const size of [[820,1180,'polar'],[412,915,'polar']])await checkDraftSource(size,scenario);
  }else await checkAll();

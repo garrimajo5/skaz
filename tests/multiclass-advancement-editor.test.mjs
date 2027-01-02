@@ -1910,6 +1910,37 @@ test('unknown original levels explain a premature increase without guessing or w
  assert.deepEqual(writes,[]);
 });
 
+test('manual target corrects only the chosen row and forgets stale offers after edits',()=>{
+ const q=editorFixture(),writes=[];
+ const info={...entryShape,level:9,multiclass:{...entryShape.multiclass,rows:[],classLabel:'Воин / Волшебник'}};
+ q.mount(q.root,{info,transport:{sendMulticlass:body=>writes.push(body)},onStep(){},onAccepted(){},isCurrent:()=>true});
+ const fields=label=>walk(q.root).filter(node=>node.getAttribute('aria-label')===label);
+ const [first,second]=fields('Уровень');
+ const fill=(field,value)=>{field.value=value;field.emit('input');};
+ for(const [index,picker] of fields('Класс').entries()){
+  picker.value=index?'wizard':'fighter';picker.emit('change');
+ }
+ fill(first,'3');fill(second,'7');
+ const save=q.button('Подтвердить состав');
+ save.onclick();
+ const stale=q.button('Волшебник 6 → 7');
+ assert.ok(stale);
+ fill(first,'4');
+ assert.equal(q.button('Волшебник 6 → 7'),undefined);
+ stale.onclick();
+ assert.equal(second.value,'7');
+ fill(first,'1');fill(second,'9');
+ assert.equal(q.button('Воин 0 → 1'),undefined);
+ q.button('Волшебник 8 → 9').onclick();
+ assert.deepEqual([first.value,second.value],['1','8']);
+ assert.equal(q.root.ownerDocument.activeElement,save);
+ assert.equal(q.button('Волшебник 8 → 9'),undefined);
+ assert.ok(walk(q.root).some(node=>node.textContent.includes('Сейчас Волшебник 8')));
+ fill(first,'2');fill(second,'7');
+ assert.ok(!walk(q.root).some(node=>node.textContent.includes('Сейчас Волшебник 8')));
+ assert.deepEqual(writes,[]);
+});
+
 test('a waiting multiclass button keeps focus and guards the same command',async()=>{
  const q=editorFixture(),writes=[];
  let rejectWrite,finishRetry;
