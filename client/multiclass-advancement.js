@@ -358,9 +358,12 @@ const SkazMulticlassAdvancement=(()=>{
       baseline.splice(0,baseline.length,...data.rows.map(row=>({classId:row.classId,level:String(row.level)})));
       firstClassId=data.rows.find(row=>row.key===data.firstClassKey)?.classId??null;
      }
-     const note=reconcile?'Сумма уровней классов отличается от уровня в листе. Исправь числа для расчётов. Хиты, ячейки и книга останутся без изменений.':suggested?'Подтверди текущие уровни без прибавки. Класс для повышения выберешь на следующем экране.':
+     const canSuggestRaise=Boolean(!reconcile&&suggested&&current.level<20);
+     const note=reconcile?'Сумма уровней классов отличается от уровня в листе. Исправь числа для расчётов. Хиты, ячейки и книга останутся без изменений.':canSuggestRaise?'Подтверди состав или прибавь 1 к уровню нужного класса.':
       'Укажи существующие классы и их текущие уровни.';
-     el(body,'p',note+' Уровень в листе: '+(current.level??'не указан')+'.');
+     const instruction=canSuggestRaise?note:note+' Уровень в листе: '+(current.level??'не указан')+'.';
+     const hint=el(body,'p',instruction);
+     hint.setAttribute('aria-live','polite');
      const classes=[['','Выбери класс'],...names];
      const rowContainer=el(body,'div');
      const fields=[];
@@ -377,7 +380,7 @@ const SkazMulticlassAdvancement=(()=>{
      // Only offer the original sheet if a single existing class gained one level.
      // Never infer a baseline from edited classes or a reconciliation.
      function nextClass(){
-      if(reconcile||!suggested||baseline.length!==suggested.length)return null;
+      if(!canSuggestRaise||baseline.length!==suggested.length)return null;
       const changed=baseline.filter((row,i)=>row.classId!==suggested[i].classId||Number(row.level)!==Number(suggested[i].level));
       if(changed.length!==1)return null;
       const row=changed[0],source=suggested[baseline.indexOf(row)];
@@ -387,23 +390,9 @@ const SkazMulticlassAdvancement=(()=>{
       const classes=rows.map(row=>({classId:row.classId,level:Number(row.level)}));
       void send('confirm',{classes,firstClassId});
      }
-     const recover=action(body,'',()=>{
-      const source=nextClass();
-      if(!source||busy||recover.hidden)return;
-      intendedRaise=source.classId;
-      confirmRows(suggested);
-     },true);
-     recover.hidden=true;
      function showSum(message){
-      const source=nextClass();
       sumNotice.hidden=false;
-      recover.hidden=!source;
-      confirm.hidden=Boolean(source);
       sumNotice.textContent=message;
-      if(source){
-       sumNotice.textContent='Это уже следующий уровень. Сначала подтверди текущий состав: '+suggested.map(row=>name(row.classId)+' '+row.level).join(' / ')+'. Само повышение сохранишь на шаге «Итог».';
-       recover.textContent='Подтвердить текущий состав и выбрать «'+name(source.classId)+' '+source.level+' → '+(Number(source.level)+1)+'»';
-      }
      }
      const actions=controls();
      const add=reconcile?null:action(actions,'Добавить строку',()=>{
@@ -420,6 +409,7 @@ const SkazMulticlassAdvancement=(()=>{
       for(const [index,{group,remove}] of fields.entries()){
        group.children[0].textContent='Класс '+(index+1);
        remove.setAttribute('aria-label','Убрать класс '+(index+1));
+       remove.title='Убрать строку '+(index+1);
        remove.hidden=baseline.length===1;
       }
      }
@@ -448,7 +438,7 @@ const SkazMulticlassAdvancement=(()=>{
       });
       level.min='1';
       level.max='20';
-      const remove=reconcile?null:action(group,'Убрать строку',()=>{
+      const remove=reconcile?null:action(group,'×',()=>{
        if(baseline.length<=1)return;
        const index=baseline.indexOf(row);
        baseline.splice(index,1);
@@ -482,8 +472,6 @@ const SkazMulticlassAdvancement=(()=>{
       if(!shownProblem)return;
       if(shownProblem.control===sumNotice){
        sumNotice.hidden=true;
-       recover.hidden=true;
-       confirm.hidden=false;
        sumNotice.textContent='';
       }else{
        shownProblem.control.removeAttribute('aria-invalid');
@@ -493,7 +481,25 @@ const SkazMulticlassAdvancement=(()=>{
       }
       shownProblem=null;
      }
+     function updateChoice(){
+      const source=nextClass();
+      const offer=source&&baselineProblem()?.control===sumNotice;
+      confirm.hidden=Boolean(offer);
+      recover.hidden=!offer;
+      const text=offer?'Сохраним текущий состав из листа. Новый уровень — на шаге «Итог».':instruction;
+      if(hint.textContent!==text)hint.textContent=text;
+      if(offer){
+       const choice=name(source.classId)+' '+source.level+' → '+(Number(source.level)+1);
+       recover.textContent=choice.replace(' → ','\u00a0→\u00a0');
+       recover.setAttribute('aria-label',choice+' — подтвердить текущий состав и выбрать повышение');
+      }
+     }
      function clearResolvedProblem(){
+      updateChoice();
+      if(!recover.hidden){
+       clearBaselineProblem();
+       return;
+      }
       if(!shownProblem)return;
       const latest=baselineProblem();
       if(!latest||latest.control!==shownProblem.control){
@@ -504,7 +510,14 @@ const SkazMulticlassAdvancement=(()=>{
       else showSum(latest.message);
       shownProblem=latest;
      }
+     const recover=action(actions,'',()=>{
+      const source=nextClass();
+      if(!source||busy||recover.hidden||baselineProblem()?.control!==sumNotice)return;
+      intendedRaise=source.classId;
+      confirmRows(suggested);
+     },true);
      const confirm=action(actions,reconcile?'Подтвердить уровни':'Подтвердить состав',()=>{
+      if(busy||confirm.hidden)return;
       clearBaselineProblem();
       shownProblem=baselineProblem();
       if(shownProblem){
@@ -527,6 +540,7 @@ const SkazMulticlassAdvancement=(()=>{
       intendedRaise=null;
       confirmRows(baseline);
      },true);
+     updateChoice();
     }
     const actions=controls();
     if(onSingle&&!current.automaticRestriction)action(actions,'К обычному повышению',()=>onSingle({restorePicker:!data.rows.length}));

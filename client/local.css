@@ -694,6 +694,21 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 #dialog #class-advancement-host .advancement-composition-row :is(input,select,button) {
  min-height:50px;
 }
+#class-advancement-host .advancement-composition-row > button {
+ min-inline-size:44px;
+ padding:0 6px;
+ font-size:1.35rem;
+}
+@media (max-width: 600px) {
+ #class-advancement-host fieldset.advancement-composition-row {
+  margin-inline:0;
+  padding:8px;
+  gap:6px;
+ }
+ #class-advancement-host .advancement-composition-row .advancement-field:first-of-type { flex-basis:132px; }
+ #class-advancement-host .advancement-composition-row input[type=number] { width:64px; }
+ #class-advancement-host .advancement-composition-row :is(input,select) { padding-inline:6px; }
+}
 #class-advancement-host .advancement-hit-choice > div:not(.advancement-action-error) {
  display:grid;
  grid-template-columns:repeat(auto-fill,minmax(min(100%,max(40%,16rem)),1fr));

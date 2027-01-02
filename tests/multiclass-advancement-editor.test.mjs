@@ -1930,10 +1930,24 @@ test('only one future level offers confirmation of the original sheet, never a s
  const [art,wiz]=walk(q.root).filter(node=>node.getAttribute('aria-label')==='Уровень');
  const change=(field,value)=>{field.value=value;field.emit('input');};
  change(wiz,'7');
- q.button('Подтвердить состав').onclick();
- const recover=q.button('Подтвердить текущий состав и выбрать «Волшебник 6 → 7»');
+ const recover=q.button('Волшебник 6\u00a0→\u00a07');
+ assert.equal(writes.length,0);
  assert.equal(recover.hidden,false);
  assert.equal(q.button('Подтвердить состав').hidden,true);
+ const first=walk(q.root).find(node=>node.getAttribute('aria-label')==='Первый класс, если известен');
+ first.value='fighter';first.emit('change');
+ assert.equal(recover.hidden,true);
+ recover.onclick();
+ assert.equal(writes.length,0);
+ first.value='artificer';first.emit('change');
+ assert.equal(recover.hidden,false);
+ change(wiz,'6');
+ assert.equal(recover.hidden,true);
+ assert.equal(q.button('Подтвердить состав').hidden,false);
+ change(art,'4');
+ assert.equal(recover.hidden,false);
+ assert.match(recover.getAttribute('aria-label'),/Изобретатель 3 → 4/);
+ change(art,'3');change(wiz,'7');
  change(art,'4');
  assert.equal(q.button('Подтвердить состав').hidden,false);
  assert.equal(recover.hidden,true);
@@ -1945,8 +1959,25 @@ test('only one future level offers confirmation of the original sheet, never a s
  recover.onclick();recover.onclick();await tick();
  assert.equal(writes.length,1);
  assert.equal(writes[0].kind,'confirm');
+ assert.equal(writes[0].body.firstClassId,'artificer');
  assert.deepEqual(writes[0].body.classes,rows.map(({classId,level})=>({classId,level})));
  assert.equal(walk(q.root).find(node=>node.type==='radio'&&node.checked).value,'raise:w');
+});
+
+for(const total of [19,20])test('composition shortcut respects total hero level '+total,()=>{
+ const q=editorFixture(),writes=[];
+ const info={...entryShape,level:total,multiclass:{...entryShape.multiclass,rows:[],classLabel:'Воин 3 / Волшебник '+(total-3)}};
+ q.mount(q.root,{info,transport:{sendMulticlass:async body=>writes.push(body)},onStep(){},isCurrent:()=>true});
+ const wiz=walk(q.root).filter(node=>node.getAttribute('aria-label')==='Уровень')[1];
+ assert.equal(wiz.value,String(total-3));
+ wiz.value=String(total-2);wiz.emit('input');
+ const confirm=q.button('Подтвердить состав');
+ assert.equal(confirm.hidden,total<20);
+ if(total===20){
+  confirm.onclick();
+  assert.ok(walk(q.root).some(node=>node.textContent.includes('21 из 20')));
+ }
+ assert.deepEqual(writes,[]);
 });
 
 for(const changed of [true,false])test('composition conflict refreshes only changed class sources: '+changed,async()=>{
@@ -1966,8 +1997,7 @@ for(const changed of [true,false])test('composition conflict refreshes only chan
  const first=()=>walk(q.root).find(node=>node.getAttribute('aria-label')==='Первый класс, если известен');
  first().value='fighter';first().emit('change');
  levels()[1].value='7';levels()[1].emit('input');
- q.button('Подтвердить состав').onclick();
- q.button('Подтвердить текущий состав и выбрать «Волшебник 6 → 7»').onclick();
+ q.button('Волшебник 6\u00a0→\u00a07').onclick();
  await tick();
  await q.button('Обновить план').onclick();
  assert.deepEqual(levels().map(el=>el.value),changed?['4','5']:['3','7']);
@@ -1976,9 +2006,8 @@ for(const changed of [true,false])test('composition conflict refreshes only chan
  if(changed){
   levels()[1].value='6';levels()[1].emit('input');
  }
- q.button('Подтвердить состав').onclick();
  const choice=changed?'5 → 6':'6 → 7';
- q.button('Подтвердить текущий состав и выбрать «Волшебник '+choice+'»').onclick();
+ q.button('Волшебник '+choice.replace(' → ','\u00a0→\u00a0')).onclick();
  await tick();
  assert.equal(writes.length,2);
  assert.equal(writes[1].expectedRevision,2);
