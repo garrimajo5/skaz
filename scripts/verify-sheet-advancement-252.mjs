@@ -597,8 +597,29 @@ async function checkDraftSource(composition=null,scenario=''){
       if(process.env.SKAZ_COMPOSITION_SHOTS)await page.screenshot({path:resolve(process.env.SKAZ_COMPOSITION_SHOTS,'filtered-'+width+'.png')});
       const spells=['Магический глаз','Изгнание'];
       for(const spell of spells){
+       const choice=dialog.getByRole('checkbox',{name:new RegExp(spell+'.*4 круг')});
+       if(!keyboard){
+        await search.fill(spell);
+        await choice.check();
+        continue;
+       }
+       await search.tap();
+       const height=await setKeyboard(true);
+       const before=await search.boundingBox();
        await search.fill(spell);
-       await dialog.getByRole('checkbox',{name:new RegExp(spell+'.*4 круг')}).check();
+       await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+       assert.deepEqual(await search.boundingBox(),before,'filtering keeps the search in place');
+       assert.ok(before.y>=0&&before.y+before.height<=height);
+       const box=await choice.boundingBox();
+       assert.ok(box.y>=0&&box.y+box.height<=height,'matching spell above keyboard');
+       if(process.env.SKAZ_COMPOSITION_SHOTS&&spell===spells[1])await page.screenshot({
+        path:resolve(process.env.SKAZ_COMPOSITION_SHOTS,'book-keyboard-'+width+'.png'),
+        clip:{x:0,y:0,width,height}
+       });
+       // Locator.check() would auto-scroll, masking a choice hidden under the keyboard.
+       await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+       assert.ok(await choice.isChecked());
+       await setKeyboard(false);
       }
       await search.fill('');
       await circle.selectOption('1');

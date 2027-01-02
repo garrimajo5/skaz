@@ -5057,6 +5057,14 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false,saveF
    readingMargin=end-targetBounds.bottom;
   }
  }
+ // Leave room for matching spells while the search keyboard is open.
+ if(advancementField&&field.type==='search'){
+  const results=field.closest('.advancement-spell-filters')?.nextElementSibling;
+  if(results?.classList?.contains('advancement-spell-results')&&!results.hidden){
+   const space=bottom-top-targetBounds.height-2*clearance-1;
+   readingMargin=Math.max(0,Math.min(space,results.getBoundingClientRect().bottom-targetBounds.bottom));
+  }
+ }
  // A tall class card cannot fit above Next. Keep its title and as many details as fit together.
  if(classTitle&&!showClassText){
   readingMargin=Math.max(0,bottom-top-targetBounds.height-2*clearance);
