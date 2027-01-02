@@ -178,7 +178,7 @@ async function check(width,height,theme,defaults){
 }
 // The standalone fixture does not expose the individual multiclass route.
 // Use one synthetic owner in memory. Opening the wizard must never save a draft.
-async function checkDraftSource(){
+async function checkDraftSource(composition=null){
  const options={classAdvancement:true,multiclassRead:true,multiclassWrites:true};
  const store=openStore(':memory:',options);
  const userId='sheet-level-test';
@@ -191,12 +191,12 @@ async function checkDraftSource(){
   store.saveCharacterStats(command({stats:structuredClone(templateStats)}));
   store.saveCharacterSheet(command({sheet:{ruleset:'5e-2014',ancestry:'',className:'Изобретатель 3 / Волшебник 6',subclass:'',level:9,counters:[]}}));
   store.access.apply({action:'bootstrap-owner',userId,displayName:'Тестовый герой',campaignId,characterId});
-  store.forUser(userId,'sheet-level-view',{write:true}).confirmMulticlass(command({
+  if(!composition)store.forUser(userId,'sheet-level-view',{write:true}).confirmMulticlass(command({
    version:1,classes:[{classId:'artificer',level:3},{classId:'wizard',level:6}],firstClassId:'artificer'
   }));
   const start=store.read().revision;
   await new Promise((ok,fail)=>server.once('error',fail).listen(4337,'127.0.0.1',ok));
-  for(const [width,height,theme] of [[320,568,'coal'],[568,320,'atlas'],[820,1180,'polar'],[1180,820,'coal'],[1512,982,'polar']]){
+  for(const [width,height,theme] of composition?[composition]:[[320,568,'coal'],[568,320,'atlas'],[820,1180,'polar'],[1180,820,'coal'],[1512,982,'polar']]){
    const page=await browser.newPage({hasTouch:true,viewport:{width,height}});
    page.setDefaultTimeout(5000);
    try{
@@ -205,6 +205,31 @@ async function checkDraftSource(){
     page.on('pageerror',err=>errors.push(err.message));
     await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
     await page.goto('http://127.0.0.1:4337/#hero');
+    if(composition){
+     // Model the HTTPS reverse proxy only for this in-memory fixture.
+     await page.route('http://127.0.0.1:4337/api/class-advancement/multiclass-*',async route=>route.fulfill({response:await route.fetch({headers:{...route.request().headers(),origin:'https://fixture.invalid'}})}));
+     const dialog=page.locator('#dialog');
+     await page.locator('#advance-class').tap();
+     const save=dialog.getByRole('button',{name:'Подтвердить состав',exact:true});
+     await save.waitFor();
+     const levels=dialog.locator('input[type=number]');
+     await levels.nth(1).fill('7');
+     await save.tap();
+     assert.deepEqual(writes,[]);
+     const recover=dialog.getByRole('button',{name:/Подтвердить текущий состав и выбрать «Волшебник 6 → 7»/});
+     await recover.waitFor();
+     assert.ok(await recover.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}),'recovery within reach');
+     await recover.tap();
+     await dialog.locator('.advancement-class-card').first().waitFor();
+     assert.ok(await dialog.getByRole('radio',{name:/^Волшебник/}).isChecked());
+     await dialog.getByRole('button',{name:/^Далее/}).tap();
+     await dialog.getByText(/Волшебник · 6\s*→\s*7/).first().waitFor();
+     assert.equal(store.read().revision,start+1);
+     assert.deepEqual(errors,[]);
+     assert.deepEqual(writes,['/api/class-advancement/multiclass-confirm']);
+     console.log(width,'wizard 6→7 after confirming 3 + 6 OK');
+     continue;
+    }
     await page.locator('#sheet-edit').tap();
     const dialog=page.locator('#dialog'),advance=page.locator('#advance-class');
     const goals=page.locator('#hero-bio-input-goals'),wis=page.locator('#hero-number-wis');
@@ -254,6 +279,11 @@ async function checkDraftSource(){
  }finally{server.closeAllConnections();server.close();store.close();}
 }
 try{
+ if(process.argv.includes('--composition')){
+  for(const size of [[820,1180,'polar'],[412,915,'polar']])await checkDraftSource(size);
+ }else await checkAll();
+}finally{await browser.close()}
+async function checkAll(){
  await checkDraftSource();
  if(process.argv.includes('--undo-profile')){
   await check(320,212,'coal',false);
@@ -268,4 +298,4 @@ try{
  await check(820,1180,'coal',false);
  await check(1180,820,'atlas',true);
  await check(1512,982,'polar',false);
-}finally{await browser.close()}
+}
