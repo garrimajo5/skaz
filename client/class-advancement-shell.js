@@ -169,7 +169,9 @@ const SkazClassAdvancementShell=(()=>{
      refreshOnClose=false;
      if(kind==='raise'||kind==='enter'){
       closeModal();
-      if(!document.getElementById('dialog')?.open)toast('Уровень '+result.characterSheet.level+' сохранён');
+      const review=SkazStorage.slotReviewCount?.()&&SkazStorage.canBindSlots?.();
+      if(!document.getElementById('dialog')?.open)toast('Уровень '+result.characterSheet.level+' сохранён'+
+       (review?'. Проверь остаток в «Магия → Сверить ячейки».':''));
      }
     },
    });

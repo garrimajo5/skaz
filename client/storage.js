@@ -949,6 +949,7 @@ const SkazStorage = (() => {
     }
   }
   const canBindSlots=()=>advancementEnabled()&&profileEditorsAvailable()&&characterPermission()&&slotChoices.length>0;
+  const slotReviewCount=()=>slotChoices.filter(row=>row.adjustment).length;
   function editSlotBinding(trigger){
     if(!canBindSlots()||status!=='ready'||pending||resourceQueue?.length)return toast('Дождись сохранения игры');
     const key=snapshotKey(),rows=slotChoices;
@@ -959,15 +960,23 @@ const SkazStorage = (() => {
       return counter?counter.name+' · '+counter.current+'/'+counter.max:'Нет счётчика';
     };
     modal('<h2>Связать ячейки со счётчиками</h2><form id="magic-binding" data-close-on-route-change>'+
-      '<p>Для заклинаний разных классов выбери запас и соответствующий счётчик. Связь не меняет остаток.</p>'+
+      '<p>Выбери запас и счётчик. Привязка и снятие связи сохраняют остаток.</p>'+
       '<label>Запас ячеек<select name="slot" required><option value="">Выбери запас</option></select></label>'+
       '<label>Счётчик<select name="counter" required></select></label>'+
-      '<p role="status"></p><button class="primary" type="submit">Связать</button></form>',{focusReturn:trigger});
+      '<p role="status" id="magic-binding-preview"></p><div class="actions">'+
+      '<button class="primary" type="submit" aria-describedby="magic-binding-preview">Связать</button></div></form>',{focusReturn:trigger});
     const form=document.getElementById('magic-binding'),slot=form.elements.namedItem('slot');
     const counter=form.elements.namedItem('counter'),button=form.querySelector('button'),note=form.querySelector('[role=status]');
-    rows.forEach((row,i)=>slot.add(new Option(title(row)+(row.counterId?' · связан':''),String(i))));
+    const unlink=document.createElement('button');
+    unlink.type='submit';
+    unlink.textContent='Снять связь';
+    const balance=value=>value.current+'/'+value.maximum;
+    rows.forEach((row,i)=>slot.add(new Option(title(row)+(row.adjustment?' · сверить':row.counterId?' · связан':''),String(i))));
+    const suggested=rows.findIndex(row=>row.adjustment?.mode==='preserve-spent');
+    if(suggested>=0&&slotReviewCount()===1)slot.value=String(suggested);
     function refresh(){
       const row=rows[slot.value];
+      unlink.remove();
       counter.replaceChildren();
       button.disabled=!row;
       if(!row){
@@ -982,8 +991,17 @@ const SkazStorage = (() => {
         counter.add(new Option('Выбери счётчик',''));
         for(const id of row.counterIds)counter.add(new Option(label(id),id));
       }
-      button.textContent=row.counterId?'Снять связь':'Связать';
-      note.textContent=row.counterId?'Сам счётчик останется у героя.':'Показаны свободные счётчики с максимумом '+row.maximum+'.';
+      const adjustment=row.adjustment;
+      if(adjustment?.mode==='preserve-spent'){
+        note.textContent='Ячейки '+balance(adjustment.before)+' → '+balance(adjustment.after)+
+          '. Потрачено: '+adjustment.spent+'. Связь сохранится.';
+        button.textContent='Обновить максимум';
+        button.after(unlink);
+      }else{
+        button.textContent=row.counterId?'Снять связь':'Связать';
+        note.textContent=adjustment?'Нужна ручная сверка. Сними связь и проверь остаток в «Магия → Настроить». Сам счётчик останется у героя.':
+          row.counterId?'Сам счётчик останется у героя.':'Показаны свободные счётчики с максимумом '+row.maximum+'.';
+      }
     }
     slot.onchange=refresh;
     refresh();
@@ -992,14 +1010,21 @@ const SkazStorage = (() => {
       if(button.disabled||document.getElementById('magic-binding')!==form||!document.getElementById('dialog').open)return;
       const row=rows[slot.value];
       if(!row)return;
-      const counterId=row.counterId?null:counter.value;
+      const canAdjust=row.adjustment?.mode==='preserve-spent';
+      const preserveSpent=canAdjust&&event.submitter===button;
+      if(canAdjust&&!preserveSpent&&event.submitter!==unlink)return;
+      const counterId=row.counterId?(preserveSpent?row.counterId:null):counter.value;
       if(!row.counterId&&!row.counterIds.includes(counterId))return;
-      button.disabled=slot.disabled=counter.disabled=true;
+      button.disabled=unlink.disabled=slot.disabled=counter.disabled=true;
       try{
         const result=await saveCharacterSetting('multiclass-slot-binding',canBindSlots()&&status==='ready',
-          {version:1,pool:row.pool,circle:row.circle,counterId},key);
+          {version:1,pool:row.pool,circle:row.circle,counterId,...(preserveSpent?{preserveSpent:true}:{})},key);
         if(document.getElementById('magic-binding')===form)closeModal();
-        if(sameWorkspaceContext(result.context))toast(title(row)+(counterId?' · связан счётчик '+label(counterId):' · связь снята'));
+        if(sameWorkspaceContext(result.context)){
+          const saved=result.multiclassSlotBinding?.balance;
+          const text=saved?balance(saved.before)+' → '+balance(saved.after):counterId?'связан счётчик '+label(counterId):'связь снята';
+          toast(title(row)+' · '+text);
+        }
       }catch(error){note.textContent=error.message+' Закрой окно и сверь состояние игры.';}
     };
   }
@@ -3347,5 +3372,5 @@ const SkazStorage = (() => {
   function isSpellSlotCounter(id,proposedName){
     return spellSlotCounterIds.has(id)||/^(?:ячейки|ячейка)\s+[1-9](?:\s*[-‑]?(?:го|й))?\s+круга$/iu.test((proposedName??characterSheet?.counters.find(c=>c.id===id)?.name??'').trim());
   }
-  return { showPendingInventoryAdd, walletOpensInventory, runeShaper:()=>structuredClone(runeShaper),saveRuneShaper,highSorcery:()=>structuredClone(highSorcery),saveHighSorcery,adeptSpells:()=>structuredClone(adeptSpells),saveAdeptSpell,touchedSpells:()=>structuredClone(touchedSpells),saveTouchedSpell,initiateSpells:()=>structuredClone(initiateSpells),saveInitiateSpell,initiateSpellPreview,cartomancer:()=>structuredClone(cartomancer),cartomancerPreview,saveCartomancer,biography:()=>({...characterBiography}), statsFields,saveBiography, shortRestProfile, confirmProfileInitiative, featInitiativeRecoveryAvailable, featShortRestAvailable:()=>featShortRestAvailable, hasBoundFeatCounters:()=>featCounterIds.length>0||Boolean(characterSheet?.dragonbornBreath||runeShaper?.hasInscriptions||highSorcery?.counterIds.length||highSorcery?.needsRest), historyAvailable, revealMenuFocus, resourceWriteInFlight:()=>resourceSending, campaignPeopleAvailable, campaignApi, classCheckBenefits:()=>classCheckBenefits?structuredClone(classCheckBenefits):null,classSaveBenefits:()=>classSaveBenefits?structuredClone(classSaveBenefits):null,classFeats:()=>structuredClone(classFeats),classSkills:()=>classSkills?structuredClone(classSkills):null,unlimitedResources:()=>structuredClone(unlimitedResources),isSpellSlotCounter,isBoundClassCounter:id=>boundClassCounterIds.has(id),featCounterRule:id=>featCounterRules.get(id),canAgreeFeatLimits:()=>featLimitWrites,isProficiencyFeatCounter:id=>proficiencyFeatCounterIds.has(id),spellLearningMode:()=>spellLearning, editCharges, playResourceLists, selectionStatus, sheetSaveStatus, spellSaveState, reviewSpellSave, sheetRefusalMessage:()=>sheetRefusals.get(pending), refreshAfterAdvancement:()=>load({retainPages:advancementPages}), acceptAdvancement, hasMulticlassProfile:()=>multiclassHistory, requiresLevelReview:()=>requiresLevelReview, characterClassLabel:()=>multiclassClassLabel||characterSheet?.className||'', editStats, advancementAvailable, advancementScope, personalTransferScope, reloadAfterArtTransfer, personalArtReadScope, personalArtScope, canBindSlots,spellSources,castPreview,castSpell,pendingResourceIndices,inventoryData,spendInventoryOne,pendingCount,canResource,resourceConflictInContext,resourceReadPending,resourceDelta,resourceGeneration:()=>resourceGeneration,flushResources, showExamples, sheetDraft:(read,restore,variant)=>entityFormDraft('sheet',{id:activeContext.characterId},activeContext.characterId,read,restore,SkazCharacterSheet.validDraft,variant),sheet:()=>structuredClone(characterSheet),saveSheet,startSheetSave,changeCounter,stats:()=>structuredClone(characterStats||baseStats),manualStats:()=>characterStats!==null,membersData, changeMembers, readyToDisplay:()=>demo||loaded, can, profileEditorsAvailable, decorate, access:()=>permissions?{...permissions}:null, commit, paint, settings, sessionReviewData, newCharacter, inventory, updateInventoryResources, addInventory, removeInventory, spellbook, spellbookData, editSpell, setSpell, queuedSpellbook, questList, editQuest, proposalsData, newProposal, reviewProposal, questsData, setQuestStep, placesData, editPlace, snapshotKey, preference, setTheme, currentSession, sessionTitle, sessionDate: () => sessionInfo?.playedOn || '', contextKey: () => JSON.stringify(activeContext), editable: () => can('character'), boot: () => demo ? paint() : load() };
+  return { showPendingInventoryAdd, walletOpensInventory, runeShaper:()=>structuredClone(runeShaper),saveRuneShaper,highSorcery:()=>structuredClone(highSorcery),saveHighSorcery,adeptSpells:()=>structuredClone(adeptSpells),saveAdeptSpell,touchedSpells:()=>structuredClone(touchedSpells),saveTouchedSpell,initiateSpells:()=>structuredClone(initiateSpells),saveInitiateSpell,initiateSpellPreview,cartomancer:()=>structuredClone(cartomancer),cartomancerPreview,saveCartomancer,biography:()=>({...characterBiography}), statsFields,saveBiography, shortRestProfile, confirmProfileInitiative, featInitiativeRecoveryAvailable, featShortRestAvailable:()=>featShortRestAvailable, hasBoundFeatCounters:()=>featCounterIds.length>0||Boolean(characterSheet?.dragonbornBreath||runeShaper?.hasInscriptions||highSorcery?.counterIds.length||highSorcery?.needsRest), historyAvailable, revealMenuFocus, resourceWriteInFlight:()=>resourceSending, campaignPeopleAvailable, campaignApi, classCheckBenefits:()=>classCheckBenefits?structuredClone(classCheckBenefits):null,classSaveBenefits:()=>classSaveBenefits?structuredClone(classSaveBenefits):null,classFeats:()=>structuredClone(classFeats),classSkills:()=>classSkills?structuredClone(classSkills):null,unlimitedResources:()=>structuredClone(unlimitedResources),isSpellSlotCounter,isBoundClassCounter:id=>boundClassCounterIds.has(id),featCounterRule:id=>featCounterRules.get(id),canAgreeFeatLimits:()=>featLimitWrites,isProficiencyFeatCounter:id=>proficiencyFeatCounterIds.has(id),spellLearningMode:()=>spellLearning, editCharges, playResourceLists, selectionStatus, sheetSaveStatus, spellSaveState, reviewSpellSave, sheetRefusalMessage:()=>sheetRefusals.get(pending), refreshAfterAdvancement:()=>load({retainPages:advancementPages}), acceptAdvancement, hasMulticlassProfile:()=>multiclassHistory, requiresLevelReview:()=>requiresLevelReview, characterClassLabel:()=>multiclassClassLabel||characterSheet?.className||'', editStats, advancementAvailable, advancementScope, personalTransferScope, reloadAfterArtTransfer, personalArtReadScope, personalArtScope, canBindSlots,slotReviewCount,spellSources,castPreview,castSpell,pendingResourceIndices,inventoryData,spendInventoryOne,pendingCount,canResource,resourceConflictInContext,resourceReadPending,resourceDelta,resourceGeneration:()=>resourceGeneration,flushResources, showExamples, sheetDraft:(read,restore,variant)=>entityFormDraft('sheet',{id:activeContext.characterId},activeContext.characterId,read,restore,SkazCharacterSheet.validDraft,variant),sheet:()=>structuredClone(characterSheet),saveSheet,startSheetSave,changeCounter,stats:()=>structuredClone(characterStats||baseStats),manualStats:()=>characterStats!==null,membersData, changeMembers, readyToDisplay:()=>demo||loaded, can, profileEditorsAvailable, decorate, access:()=>permissions?{...permissions}:null, commit, paint, settings, sessionReviewData, newCharacter, inventory, updateInventoryResources, addInventory, removeInventory, spellbook, spellbookData, editSpell, setSpell, queuedSpellbook, questList, editQuest, proposalsData, newProposal, reviewProposal, questsData, setQuestStep, placesData, editPlace, snapshotKey, preference, setTheme, currentSession, sessionTitle, sessionDate: () => sessionInfo?.playedOn || '', contextKey: () => JSON.stringify(activeContext), editable: () => can('character'), boot: () => demo ? paint() : load() };
 })();
