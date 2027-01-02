@@ -1392,7 +1392,7 @@ test('the final step keeps the class circle, book, learning groups and chosen re
  const next=()=>q.button('Далее →').onclick();
  next();await tick();next();
  assert.match(text(),/Волшебник · собственный круг: 4/);
- assert.match(text(),/Общие ячейки:.*5 круг — 1/);
+ assert.deepEqual(slotRows(q),[['1','4','4'],['2','3','3'],['3','3','3'],['4','2','3'],['5','0','1']]);
  assert.match(text(),/выше 4-го круга.*не открывают новые круги/);
  assert.match(text(),/Ручные счётчики ячеек и их остатки сохранятся/);
  toggle('Запись книги / Запись книги · 1 круг');
@@ -1414,6 +1414,25 @@ test('the final step keeps the class circle, book, learning groups and chosen re
  assert.deepEqual(writes[0].spellSelections,{cantrips:['cantrip'],'known-spells':['known']});
  assert.deepEqual(writes[0].spellReplacement,{catalogId:'old',sourceKey:'own-source',newCatalogId:'replacement'});
 });
+function slotRows(q){
+ const body=walk(q.root).find(node=>node.tagName==='tbody');
+ return body?.children.map(row=>row.children.map(cell=>cell.children[0]?.textContent??cell.textContent))??[];
+}
+test('slot preview keeps unknown starting limits, pact slots and shared slots separate',async()=>{
+ for(const before of [null,{shared:{slots:[2]},pact:{count:1,circle:1}},{shared:{slots:[]},pact:{count:2,circle:2}}]){
+  const q=editorFixture();
+  const after={shared:{slots:[]},pact:{count:2,circle:2}};
+  if(!before)after.shared.slots=[2];
+  const forecast={...plan,spellcasting:{before,after}};
+  q.mount(q.root,{info:entryShape,transport:{
+   async multiclassPlan(){return {plan:forecast};},
+  },onStep(){},onAccepted(){},isCurrent:()=>true});
+  q.button('Далее →').onclick();await tick();q.button('Далее →').onclick();
+  assert.deepEqual(slotRows(q),!before?[['1','неизвестно','2']]:before.shared.slots.length?[['1','2','0']]:[]);
+  const pact=walk(q.root).find(node=>node.textContent?.startsWith('Магия договора:'));
+  assert.equal(pact.textContent,'Магия договора: '+(!before?'неизвестно → ':before.pact.count===1?'1 яч. 1 круга → ':'')+'2 яч. 2 круга.');
+ }
+});
 test('unconfirmed multiclass spellcasting leaves optional advancement available through the final step',async()=>{
  const q=editorFixture(),writes=[];
  const forecast={...plan,spellcasting:{
@@ -1427,7 +1446,7 @@ test('unconfirmed multiclass spellcasting leaves optional advancement available 
  const next=()=>q.button('Далее →').onclick();
  const check=()=>{
   const text=walk(q.root).map(node=>node.textContent).join('\n');
-  assert.match(text,/Общие ячейки: 1 круг — 4, 2 круг — 2 → неизвестно/);
+  assert.deepEqual(slotRows(q),[['1','4','неизвестно'],['2','2','неизвестно']]);
   assert.doesNotMatch(text,/Магия договора:|собственный круг|усилить подходящие|максимумы ячеек/);
  };
  next();await tick();next();

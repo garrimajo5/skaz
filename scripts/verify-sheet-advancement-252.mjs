@@ -876,9 +876,12 @@ async function checkDraftSource(composition=null,scenario=''){
       const text=await dialog.innerText();
       assert.match(text,/Волшебник · собственный круг: 4/);
       assert.match(text,/выше 4-го круга.*не открывают новые круги/);
-      assert.match(text,/4 круг — 2 → .*4 круг — 3, 5 круг — 1/);
+      const limits=dialog.getByRole('table',{name:'Общие ячейки · максимум'});
+      assert.deepEqual(await limits.getByRole('row').evaluateAll(rows=>rows.map(row=>Array.from(row.cells,cell=>cell.textContent))),[
+       ['Круг','Сейчас','После'],['1','4','4'],['2','3','3'],['3','3','3'],['4','2','3'],['5','0','1'],
+      ]);
+      assert.deepEqual(await limits.locator('strong').allTextContents(),['3','1']);
       if(boundFourth){
-       assert.match(text,/Общие ячейки: 1 круг — 4, 2 круг — 3, 3 круг — 3, 4 круг — 2 → 1 круг — 4, 2 круг — 3, 3 круг — 3, 4 круг — 3, 5 круг — 1\./);
        assert.match(text,/Волшебник · предел: 9 → 10\./);
        assert.match(text,/Изобретатель · предел: 4\./);
       }
@@ -888,8 +891,11 @@ async function checkDraftSource(composition=null,scenario=''){
      const priorBook=store.read().spellbook.map(row=>row.catalogId);
      const additions=(ready||retry||cancel||saveFeat||wizardFirst||reversed||readback)?['srd51:2014:spell:arcane-eye','srd51:2014:spell:banishment']:[];
      await dialog.getByRole('button',{name:/^Далее/}).tap();
-     await checkCircles();
      await captureStep('circles');
+     const compare=dialog.getByText('Сравнить ячейки по кругам',{exact:true});
+     await compare.tap();
+     await checkCircles();
+     await compare.tap();
      assert.equal(await dialog.locator('input[aria-label$="· 5 круг"]').count(),0);
      if(additions.length){
       const search=dialog.getByRole('searchbox',{name:'Найти заклинание'});

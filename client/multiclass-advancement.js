@@ -926,7 +926,7 @@ const SkazMulticlassAdvancement=(()=>{
    form.className='class-advancement advancement-spell-step';
    const spells=plan.spellChoices;
    renderOwnSpellCircle(form,plan);
-   renderSpellPools(form,plan.spellcasting);
+   renderSpellPools(form,plan.spellcasting,{compact:true});
    renderPreparation(form,spells?.preparation);
    const hasChoices=spells?.bookOptions||spells?.learning?.length||spells?.replacement?.fromOptions?.length;
    if(!hasChoices)el(form,'p','На этой ступени нет выбора заклинаний.');
@@ -1419,19 +1419,43 @@ const SkazMulticlassAdvancement=(()=>{
     }
    }
   }
-  function renderSpellPools(parent,pools){
+  function renderSpellPools(parent,pools,{compact=false}={}){
    if(!pools)return;
    if(pools.after?.shared?.slots?.some(count=>count>0)||pools.after?.pact?.count){
     el(parent,'p','По правилам указаны максимумы ячеек. Ручные счётчики ячеек и их остатки сохранятся.');
    }
-   const showShared=pool=>pool.shared?.slots?.map((count,i)=>count?i+1+' круг — '+count:null).filter(Boolean).join(', ')||'—';
-   const showPact=pool=>pool.pact?.count?pool.pact.count+' яч. '+pool.pact.circle+' круга':'—';
-   for(const [label,format] of [['Общие ячейки',showShared],['Магия договора',showPact]]){
-    const before=pools.before?format(pools.before):null,after=pools.after?format(pools.after):null;
-    if((before&&before!=='—')||(after&&after!=='—')){
-     const change=before===after?after:(before??'неизвестно')+' → '+(after??'неизвестно');
-     el(parent,'p',label+': '+change+'.');
+   const slots=pool=>pool?pool.shared?.slots??[]:null;
+   const before=slots(pools.before),after=slots(pools.after);
+   const count=(values,index)=>values===null?null:values[index]??0;
+   let rows;
+   for(let i=0;i<Math.max(before?.length??0,after?.length??0);i++){
+    const from=count(before,i),to=count(after,i);
+    if(!from&&!to)continue;
+    if(!rows){
+     const container=compact?el(parent,'details'):parent;
+     if(compact){
+      container.className='advancement-slot-details';
+      el(container,'summary','Сравнить ячейки по кругам');
+     }
+     const table=el(container,'table');
+     table.className='advancement-slot-limits';
+     el(table,'caption','Общие ячейки · максимум');
+     const header=el(el(table,'thead'),'tr');
+     for(const label of ['Круг','Сейчас','После'])el(header,'th',label).setAttribute('scope','col');
+     rows=el(table,'tbody');
     }
+    const row=el(rows,'tr');
+    el(row,'th',String(i+1)).setAttribute('scope','row');
+    el(row,'td',String(from??'неизвестно'));
+    const result=el(row,'td');
+    const changed=from!==null&&to!==null&&from!==to;
+    if(changed)el(result,'strong',String(to));
+    else result.textContent=String(to??'неизвестно');
+   }
+   const pact=pool=>!pool?'неизвестно':pool.pact?.count?pool.pact.count+' яч. '+pool.pact.circle+' круга':'—';
+   if(pools.before?.pact?.count||pools.after?.pact?.count){
+    const from=pact(pools.before),to=pact(pools.after);
+    el(parent,'p','Магия договора: '+(from===to?to:from+' → '+to)+'.');
    }
   }
   function renderPreparation(parent,preparation){
