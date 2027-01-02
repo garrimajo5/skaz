@@ -599,8 +599,14 @@ async function checkDraftSource(composition=null,scenario=''){
       const [picker,level]=await Promise.all([row.locator('select').boundingBox(),row.locator('input').boundingBox()]);
       const remove=await row.locator('button').boundingBox();
       assert.ok(remove.width>=44&&remove.height>=44&&remove.x>=level.x+level.width&&remove.x+remove.width<=width);
-      assert.equal(picker.y,level.y);
-      assert.ok(picker.height>=44&&level.height>=44&&picker.x+picker.width<level.x);
+      assert.ok(picker.height>=44&&level.height>=44);
+      if(large&&picker.y!==level.y){
+       assert.ok(picker.y+picker.height<level.y&&picker.width>=level.width+remove.width);
+       assert.equal(level.y,remove.y);
+      }else{
+       assert.equal(picker.y,level.y);
+       assert.ok(picker.x+picker.width<level.x);
+      }
      }
      const recover=dialog.getByRole('button',{name:/Волшебник 6 → 7 — подтвердить текущий состав/});
      const keyboard=process.argv.includes('--keyboard');
@@ -797,8 +803,10 @@ async function checkDraftSource(composition=null,scenario=''){
      });
      assert.equal(await recover.count(),1,'One explicit confirmation directly after typing 7');
      const afterInput=await wizardLevel.boundingBox(),afterSave=await recover.boundingBox();
-     assert.deepEqual(afterInput,beforeInput,'the focused level must not move');
-     assert.deepEqual(afterSave,beforeSave,'the primary action must stay in place');
+     // With a minimum font size Edge rounds fractional scroll offsets to CSS pixels.
+     const pixelBox=box=>large?{...box,y:Math.round(box.y)}:box;
+     assert.deepEqual(pixelBox(afterInput),pixelBox(beforeInput),'the focused level must not move');
+     assert.deepEqual(pixelBox(afterSave),pixelBox(beforeSave),'the primary action must stay in place');
      assert.ok(afterSave.y>=0&&afterSave.y+afterSave.height<=limit,'confirmation under keyboard');
      if(keyboard){
       assert.ok(afterInput.y>=0&&afterInput.y+afterInput.height<=limit);
@@ -914,13 +922,21 @@ async function checkDraftSource(composition=null,scenario=''){
       const nav=node.querySelector('.advancement-wizard-nav');
       const action=nav.lastElementChild;
       const button=action.getBoundingClientRect();
-      const top=node.querySelector('.advancement-steps').getBoundingClientRect();
-      return {x:rect.x,y:rect.y,height:rect.height,width:rect.width,steps:top.top,
+      const steps=node.querySelector('.advancement-steps');
+      const top=steps.getBoundingClientRect();
+      const parts=Array.from(steps.children,item=>item.getBoundingClientRect());
+      const widths=parts.map(part=>part.width);
+      const aligned=parts.length===5&&parts.every(part=>Math.abs(part.top-parts[0].top)<1)&&
+       Math.max(...widths)<=Math.min(...widths)*1.2&&steps.scrollWidth<=steps.clientWidth+1;
+      return {x:rect.x,y:rect.y,height:rect.height,width:rect.width,steps:top.top,aligned,
        left:top.left,right:button.right,bottom:button.bottom,
        visible:action.contains(document.elementFromPoint(button.left+button.width/2,button.top+button.height/2))};
      });
      const initial=ready&&!large?await frame():null;
-     if(initial)assert.ok(initial.visible,'class action visible');
+     if(initial){
+      assert.ok(initial.visible,'class action visible');
+      assert.ok(initial.aligned,'five balanced steps in one row');
+     }
      if(process.env.SKAZ_COMPOSITION_SHOTS)await page.screenshot({path:resolve(process.env.SKAZ_COMPOSITION_SHOTS,'class-'+width+'.png')});
      if(readback){
       assert.equal(reads,3);
@@ -999,6 +1015,7 @@ async function checkDraftSource(composition=null,scenario=''){
       if(initial){
        const position=await frame();
        assert.ok(position.visible,name+' action visible');
+       assert.ok(position.aligned,name+' step alignment');
        for(const key of ['x','y','height','width','steps','left','right','bottom']){
         assert.ok(Math.abs(position[key]-initial[key])<=1,name+' '+key+' moved from '+initial[key]+' to '+position[key]);
        }
