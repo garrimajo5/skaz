@@ -2158,7 +2158,7 @@ test('only one future level offers confirmation of the original sheet, never a s
  const chosen=walk(q.root).find(node=>node.type==='radio'&&node.checked);
  assert.equal(chosen.value,'raise:w');
  assert.equal(q.root.ownerDocument.activeElement,chosen);
- assert.ok(walk(q.root).some(node=>node.textContent==='Текущие уровни сохранены. Для повышения нажми «Далее».'));
+ assert.ok(walk(q.root).some(node=>node.textContent==='В листе — Изобретатель 3 / Волшебник 6. Для повышения нажми «Далее».'));
 });
 
 for(const total of [19,20])test('composition shortcut respects total hero level '+total,()=>{
@@ -2309,6 +2309,7 @@ for(const [fighter,wizard] of [[3,6],[3,7],[4,5]])test('composition reread keeps
  const selected=walk(q.root).filter(node=>node.type==='radio'&&node.checked);
  assert.deepEqual(selected.map(node=>node.value),changed?[]:['raise:w']);
  assert.equal(walk(q.root).some(node=>node.textContent.includes('После сверки уровни изменились')),changed);
+ assert.equal(walk(q.root).some(node=>node.textContent.startsWith('В листе — Волшебник 6 / Воин 3.')),!changed);
  assert.equal(writes.length,1);
  assert.deepEqual(writes[0].classes.map(row=>row.level),[3,6]);
 });
