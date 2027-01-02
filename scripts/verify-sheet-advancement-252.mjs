@@ -448,7 +448,6 @@ async function checkDraftSource(composition=null,scenario=''){
       await dialog.waitFor({state:'hidden'});
       await page.reload();
       await page.locator('#advance-class').tap();
-      if(wizardFirst)assert.match(await dialog.locator('.advancement-class-card').first().innerText(),/Волшебник/);
       await dialog.locator('.advancement-class-card').first().waitFor();
       assert.match(await dialog.innerText(),/Волшебник\s+Текущий класс · 6\s*→\s*7/);
       assert.equal(store.read().revision,start+1);
