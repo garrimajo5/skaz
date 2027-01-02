@@ -637,6 +637,49 @@ async function checkDraftSource(composition=null,scenario=''){
       assert.ok(await save.evaluate(el=>el===document.activeElement));
       assert.equal(await error.isVisible(),false);
       assert.deepEqual(writes,[]);
+      if(process.argv.includes('--manual-conflict')||process.argv.includes('--manual-raised')){
+       const raised=process.argv.includes('--manual-raised');
+       const other=store.forUser(userId,'other-window',{write:true});
+       if(raised){
+        other.confirmMulticlass(command({version:1,classes:[{classId:'artificer',level:3},{classId:'wizard',level:6}],firstClassId:null}));
+        const key=other.read().multiclassProfile.classes.find(row=>row.classId==='wizard').key;
+        other.raiseMulticlass(command({version:1,classKey:key,hitPoints:{kind:'fixed'},choice:{kind:'manual'},reviewedManually:true}));
+       }else store.saveCharacterBiography(command({changes:{goals:'Найти белую башню'}}));
+       await page.keyboard.press('Enter');
+       await dialog.getByRole('button',{name:'Обновить план'}).tap();
+       if(!raised){
+        await save.waitFor();
+        assert.deepEqual(await levels.evaluateAll(inputs=>inputs.map(input=>input.value)),['3','6']);
+        assert.deepEqual(writes,[confirm]);
+        await save.tap();
+       }
+       await dialog.locator('.advancement-class-card').first().waitFor();
+       if(process.env.SKAZ_COMPOSITION_SHOTS)await page.screenshot({path:resolve(process.env.SKAZ_COMPOSITION_SHOTS,(raised?'raised':'note')+'-'+width+'.png')});
+       assert.equal(store.read().revision,start+2);
+       assert.equal(store.read().characterSheet.level,raised?10:9);
+       assert.deepEqual(writes,raised?[confirm]:[confirm,confirm]);
+       const next=dialog.getByRole('button',{name:/^Далее/});
+       assert.equal(await next.isDisabled(),raised);
+       if(raised){
+        assert.equal(await dialog.getByRole('radio',{checked:true}).count(),0);
+        const warning=dialog.getByText(/Волшебник · текущий уровень 7/);
+        assert.ok(await warning.evaluate(node=>{
+         const r=node.getBoundingClientRect();
+         return node.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+        }));
+        await page.keyboard.press('Escape');
+        await dialog.waitFor({state:'hidden'});
+        await page.locator('.play-hero-name').filter({hasText:'Волшебник 7 · 10 уровень'}).first().waitFor();
+        assert.deepEqual(writes,[confirm]);
+       }else{
+        assert.ok(await dialog.getByRole('radio',{name:/^Волшебник/}).isChecked());
+        await next.tap();
+        await dialog.getByText(/Волшебник · 6\s*→\s*7/).first().waitFor();
+       }
+       assert.deepEqual(errors,[]);
+       console.log(width,raised?'prior promotion requires a new selection':'unrelated revision keeps wizard');
+       continue;
+      }
       await page.keyboard.press('Enter');
       if(retry)await repeat(confirm,start+1);
       await dialog.locator('.advancement-class-card').first().waitFor();
@@ -1365,6 +1408,11 @@ try{
  if(process.argv.includes('--transfer-fourth'))assert.ok(process.argv.includes('--bound-fourth')&&!process.argv.includes('--manual-fourth'));
  if(fourthVariants.length)assert.ok(process.argv.includes('--bound-fourth'),'These variants require --bound-fourth');
  if(process.argv.includes('--bound-fourth'))assert.equal(scenario,'--composition-ready');
+ if(process.argv.includes('--manual-conflict')||process.argv.includes('--manual-raised')){
+  assert.ok(!(process.argv.includes('--manual-conflict')&&process.argv.includes('--manual-raised')));
+  assert.equal(scenario,'--composition-unknown');
+  assert.ok(!process.argv.includes('--retry-manual')&&!process.argv.includes('--typed-correction'));
+ }
  if(process.argv.includes('--retry-manual')){
   assert.equal(scenario,'--composition-unknown');
   assert.ok(!process.argv.includes('--typed-correction'));

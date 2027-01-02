@@ -2108,6 +2108,56 @@ for(const total of [19,20])test('composition shortcut respects total hero level 
  assert.deepEqual(writes,[]);
 });
 
+for(const scenario of ['hp','edited','confirmed','raised','reassigned'])test('manual promotion intent after a rejected confirmation: '+scenario,async()=>{
+ const q=editorFixture(),writes=[];
+ const info={...entryShape,level:9,multiclass:{...entryShape.multiclass,rows:[],classLabel:'Воин / Волшебник'}};
+ const levels=scenario==='raised'?[3,7]:scenario==='reassigned'?[4,5]:[3,6];
+ const rows=[{key:'f',classId:'fighter',level:levels[0],confirmed:1},{key:'w',classId:'wizard',level:levels[1],confirmed:1}];
+ const needsConfirmation=['hp','edited'].includes(scenario);
+ let reads=0;
+ q.mount(q.root,{info,transport:{
+  async sendMulticlass(body){
+   writes.push(JSON.parse(body));
+   if(writes.length===1)throw Object.assign(Error('Лист обновлён'),{status:409,notApplied:true});
+   return {};
+  },
+  async classes(){
+   reads++;
+   return {...info,level:levels[0]+levels[1],multiclass:{...info.multiclass,revision:1+reads,hp:7,
+    rows:reads===1&&needsConfirmation?[]:rows}};
+  }
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ const fields=label=>walk(q.root).filter(node=>node.getAttribute('aria-label')===label);
+ const fill=(node,value,type)=>{node.value=value;node.emit(type);};
+ fill(fields('Класс')[0],'fighter','change');
+ fill(fields('Уровень')[0],'3','input');
+ fill(fields('Класс')[1],'wizard','change');
+ fill(fields('Уровень')[1],'7','input');
+ q.button('Подтвердить состав').onclick();
+ q.button('Волшебник 6 → 7').onclick();
+ q.button('Подтвердить состав').onclick();
+ await tick();
+ await q.button('Обновить план').onclick();
+ assert.equal(writes.length,1);
+ if(needsConfirmation){
+  assert.deepEqual(fields('Уровень').map(field=>field.value),['3','6']);
+  if(scenario==='edited'){
+   fill(fields('Уровень')[1],'5','input');
+   fill(fields('Уровень')[1],'6','input');
+  }
+  q.button('Подтвердить состав').onclick();
+  await tick();
+  assert.equal(writes.length,2);
+  assert.notEqual(writes[0].mutationId,writes[1].mutationId);
+  assert.equal(writes[1].expectedRevision,2);
+  assert.deepEqual(writes[1].classes,writes[0].classes);
+ }
+ const selected=walk(q.root).filter(node=>node.type==='radio'&&node.checked);
+ const changed=['raised','reassigned'].includes(scenario);
+ assert.deepEqual(selected.map(node=>node.value),changed?[]:[scenario==='edited'?'raise:f':'raise:w']);
+ assert.equal(q.button('Далее →').disabled,changed);
+});
+
 for(const changed of [true,false])test('composition conflict refreshes only changed class sources: '+changed,async()=>{
  const q=editorFixture(),writes=[];
  const info={...entryShape,level:9,multiclass:{...entryShape.multiclass,rows:[],classLabel:'Воин 3 / Волшебник 6'}};
