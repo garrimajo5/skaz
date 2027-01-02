@@ -883,9 +883,10 @@ test('Tab reveals a multiclass field and its label above the sticky wizard contr
  assert.equal(region.scrollTop,52,'a long class list keeps the field in view first');
 
  field.type='search';
- const results={classList:{contains:name=>name==='advancement-spell-results'},
-  getBoundingClientRect:()=>({bottom:940-region.scrollTop})};
- field.closest=selector=>selector==='.advancement-spell-filters'?{nextElementSibling:results}:closest(selector);
+ const results={getBoundingClientRect:()=>({bottom:940-region.scrollTop})};
+ const filters={nextElementSibling:{textContent:'Выбрано 0 из 2'},
+  parentElement:{querySelector:s=>s===':scope > .advancement-spell-results'?results:null}};
+ field.closest=selector=>selector==='.advancement-spell-filters'?filters:closest(selector);
  region.scrollTop=0;
  vm.runInContext('revealWorkspaceDialogControl()',context);
  assert.equal(region.scrollTop,270,'show results without scrolling the search label away');
