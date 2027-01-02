@@ -183,6 +183,56 @@ async function routeSpellbookWrites(page){
   await route.fulfill({response});
  });
 }
+async function checkFourthCast(page,dialog,store){
+ const before=store.read(),path='**/api/resources/change';
+ const id='srd51:2014:spell:banishment';
+ await page.keyboard.press('Escape');
+ await dialog.waitFor({state:'hidden'});
+ await page.route(path,async route=>{
+  const response=await route.fetch({headers:{...route.request().headers(),origin:'https://fixture.invalid'}});
+  await route.fulfill({response});
+ });
+ await page.locator('[data-page="play"]:visible').first().tap();
+ const cast=page.locator('[data-play-cast="'+id+'"]:visible').first();
+ await cast.waitFor();
+ const form=dialog.locator('#play-cast-form');
+ // A preview for a stale revision must never authorise the proposed spend.
+ await page.route('**/api/resources/multiclass-cast?*',async route=>{
+  const response=await route.fetch();
+  await route.fulfill({response,json:{...await response.json(),revision:before.revision-1}});
+ },{times:1});
+ await cast.tap();
+ await form.getByText(/Игра изменилась/).waitFor();
+ assert.equal(await form.getByRole('button',{name:'Сотворить'}).isDisabled(),true);
+ await form.getByRole('button',{name:'Выбрать вручную'}).tap();
+ assert.match(await form.locator('#cast-counter-price').textContent(),/Ячейки 4 круга\s+−1 · 4\s+круг/);
+ await page.keyboard.press('Escape');
+ await dialog.waitFor({state:'hidden'});
+ assert.equal(store.read().revision,before.revision);
+ await cast.tap();
+ await form.waitFor();
+ await form.getByRole('button',{name:'Общая · 4 круг',pressed:true}).waitFor();
+ assert.equal(await form.getByRole('button',{name:'Волшебник',pressed:true}).count(),1);
+ assert.equal(store.read().revision,before.revision);
+ const [reply]=await Promise.all([page.waitForResponse(path,{timeout:5000}),form.getByRole('button',{name:'Сотворить'}).tap()]);
+ assert.equal(reply.status(),200);
+ const receipt=(await reply.json()).resourceReceipt;
+ assert.equal(receipt.castingOrigin?.pool,'shared');
+ assert.equal(receipt.castingOrigin.circle,4);
+ const {classKey,sourceKey}=receipt.castingOrigin.source;
+ assert.equal(before.multiclassProfile.classes.find(row=>row.key===classKey)?.classId,'wizard');
+ assert.ok(before.multiclassProfile.spellSources.some(row=>row.sourceKey===sourceKey&&row.classKey===classKey&&row.catalogId===id));
+ const after=store.read();
+ assert.equal(after.revision,before.revision+1);
+ assert.deepEqual(after.characterSheet.counters,[{id:'slot-four',name:'Ячейки 4 круга',current:0,max:3}]);
+ assert.equal(after.state.concentration,'Изгнание');
+ assert.deepEqual(after.spellbook,before.spellbook);
+ await Promise.all([page.waitForResponse(path),page.locator('#undo:visible').tap()]);
+ const undone=store.read();
+ assert.equal(undone.revision,before.revision+2);
+ assert.deepEqual(undone.characterSheet.counters,before.characterSheet.counters);
+ assert.equal(undone.state.concentration,before.state.concentration);
+}
 async function checkReady(page,dialog,store){
  const before=store.read();
  const book=page.locator('.personal-book');
@@ -941,8 +991,14 @@ async function checkDraftSource(composition=null,scenario=''){
       assert.deepEqual(store.read().characterSheet.counters,[{id:'slot-four',name:'Ячейки 4 круга',current:1,max:3}]);
       assert.deepEqual(writes.slice(offset),preserveFourth?['/api/spellbook',binding,...(dropResponses.has(binding)?[binding]:[])]:['/api/spellbook',...(boundFourth?[binding]:[]),'/api/character-sheet',binding]);
       assert.deepEqual(errors,[]);
+      if(preserveFourth){
+       const beforeCast=writes.length;
+       await checkFourthCast(page,dialog,store.forUser(userId,'sheet-level-view',{write:true}));
+       assert.deepEqual(writes.slice(beforeCast),['/api/resources/change','/api/resources/change']);
+       assert.deepEqual(errors,[]);
+      }
      }
-     console.log(width,scenario,preserveFourth?'wizard 6→7, fourth slot 0/2 → 1/3 without unlink OK':boundFourth?'wizard 6→7, fourth slot linked at 0/2, unlinked, manually aligned and linked at 1/3 OK':saveFeat?'wizard 6→7→8, total 11, feat and book OK':'wizard 6→7 and total 9→10 after reload OK');
+     console.log(width,scenario,preserveFourth?'wizard 6→7, fourth slot 0/2 → 1/3, cast 0/3 and undo 1/3 OK':boundFourth?'wizard 6→7, fourth slot linked at 0/2, unlinked, manually aligned and linked at 1/3 OK':saveFeat?'wizard 6→7→8, total 11, feat and book OK':'wizard 6→7 and total 9→10 after reload OK');
      continue;
     }
     await page.locator('#sheet-edit').tap();

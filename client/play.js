@@ -757,7 +757,7 @@ const SkazPlay = (()=>{
   const changing=item.entry.spell.concentration&&state.concentration;
   const checks=changing&&SkazPlayPresentation.checkPreview(state.concentrationChecks?.length??0);
   modal('<h2 id="play-cast-title">'+escape(item.entry.name.ru)+'</h2><form id="play-cast-form" data-source-cast data-close-on-route-change>'+
-   '<fieldset class="cast-counters"><legend>От какого класса сотворить?</legend>'+
+   '<fieldset class="cast-counters"><legend>'+(sources.length===1?'Источник заклинания':'От какого класса сотворить?')+'</legend>'+
    sources.map((row,i)=>'<button type="button" data-source-index="'+i+'" aria-pressed="false">'+
     escape(SkazCatalog.spellClassName(row.classId))+(row.state==='book'?' · в книге':'')+'</button>').join('')+
    '</fieldset><p role="status" id="source-preview"></p><div data-costs></div>'+
@@ -769,7 +769,7 @@ const SkazPlay = (()=>{
   let attempt=0,selection=null,submitted=false;
   const visible=()=>!submitted&&actionFormVisible(form.id,form,route);
   const buttons=form.querySelectorAll('[data-source-index]');
-  buttons.forEach((button,index)=>button.onclick=async()=>{
+  async function selectSource(button,index){
    if(!visible())return;
    const ticket=++attempt,{sourceKey}=sources[index];
    selection=null;
@@ -796,18 +796,22 @@ const SkazPlay = (()=>{
       option.type='button';
       option.textContent=(pool==='pact'?'Договор':'Общая')+' · '+cost.level+' круг';
       option.setAttribute('aria-pressed','false');
-      option.onclick=()=>{
+      const selectCost=()=>{
        if(ticket!==attempt||!visible())return;
        for(const node of group.querySelectorAll('button'))node.setAttribute('aria-pressed',String(node===option));
        selection={sourceKey,cost};
        submit.disabled=false;
       };
+      option.onclick=selectCost;
       group.append(option);
+      if(sources.length===1&&choices.length===1)selectCost();
      }
     }
     status.textContent=SkazPlayPresentation.sourcePreview(result,choices.length>0);
    }catch(error){if(ticket===attempt&&visible())status.textContent=error.message;}
-  });
+  }
+  buttons.forEach((button,index)=>button.onclick=()=>selectSource(button,index));
+  if(sources.length===1)void selectSource(buttons[0],0);
   form.querySelector('[data-manual]').onclick=()=>{
    if(!visible())return;
    if(captured!==SkazStorage.snapshotKey()){status.textContent='Игра изменилась. Открой заклинание заново';return;}
@@ -829,6 +833,12 @@ const SkazPlay = (()=>{
   const sources=manualOnly?[]:sharedCastSources(item);
   if(state.hp>0&&sources.length)return openSourceCast(item,trigger,sources,captured);
   const {levels,counters}=SkazCasting.choices(snapshot,spell.level);
+  if(!manualOnly&&state.hp>0&&spell.level>0&&counters.length){
+   const single=SkazStorage.spellSources?.(item.catalogId)??[];
+   if(single.length===1&&single[0].state==='prepared'&&SkazStorage.hasBoundSlotFor?.(counters)){
+    return openSourceCast(item,trigger,single,captured);
+   }
+  }
   if(spell.level>0&&!levels.length&&!counters.length)return openManualCast(item,captured,snapshot,trigger);
   if(state.hp<=0)return;
   const changingFocus=spell.concentration&&state.concentration;
