@@ -234,10 +234,20 @@ async function checkFourthCast(page,dialog,store){
  assert.deepEqual(undone.characterSheet.counters,before.characterSheet.counters);
  assert.equal(undone.state.concentration,before.state.concentration);
 }
-async function checkFourthTransfer(page,dialog,view,original){
+async function checkFourthTransfer(page,dialog,view,original,store){
+ const count=store.campaigns().length,attempts=[];
+ const loseAnswer=process.argv.includes('--retry-import');
+ let applied=null;
  const before=view.read(),rest='**/api/resources/multiclass-rest',upload='**/api/import/game-multiclass';
  for(const path of [rest,upload])await page.route(path,async route=>{
   const response=await route.fetch({headers:{...route.request().headers(),origin:'https://fixture.invalid'}});
+  if(path===upload){
+   attempts.push(route.request().postDataBuffer());
+   if(loseAnswer&&attempts.length===1&&response.ok()){
+    applied=await response.json();
+    return route.abort('connectionreset');
+   }
+  }
   await route.fulfill({response});
  });
  await page.locator('#rest:visible').tap();
@@ -283,11 +293,33 @@ async function checkFourthTransfer(page,dialog,view,original){
  await page.locator('#session-menu-trigger:visible').tap();
  await page.locator('#data-settings:visible').tap();
  await preview();
- const [answer]=await Promise.all([page.waitForResponse(upload),submit.press('Enter')]);
+ assert.equal(store.campaigns().length,count);
+ let send=submit;
+ if(loseAnswer){
+  await submit.press('Enter');
+  await dialog.waitFor({state:'hidden'});
+  await page.locator('#session-menu-trigger:visible').press('Enter');
+  send=page.locator('#sync-retry:visible');
+  await send.waitFor();
+  assert.ok(applied);
+  assert.equal(store.campaigns().length,count+1);
+  assert.deepEqual(view.read().context,applied.context);
+ }
+ const [answer]=await Promise.all([page.waitForResponse(upload),send.press('Enter')]);
  assert.equal(answer.status(),200);
  await dialog.waitFor({state:'hidden'});
  const restored=view.read();
- assert.deepEqual(restored.context,(await answer.json()).context);
+ const result=await answer.json();
+ assert.equal(store.campaigns().length,count+1);
+ assert.equal(attempts.length,loseAnswer?2:1);
+ assert.equal(Boolean(result.replayed),loseAnswer);
+ if(loseAnswer){
+  assert.deepEqual(attempts[1],attempts[0]);
+  assert.deepEqual(result.context,applied.context);
+  assert.equal(result.revision,applied.revision);
+  await send.waitFor({state:'hidden'});
+ }
+ assert.deepEqual(restored.context,result.context);
  assert.notEqual(restored.context.characterId,saved.context.characterId);
  assert.notEqual(restored.context.campaignId,saved.context.campaignId);
  assert.equal(restored.characterSheet.level,10);
@@ -312,7 +344,7 @@ async function checkFourthTransfer(page,dialog,view,original){
  for(const key of ['context','characterSheet','characterStats','characterBiography','spellbook','multiclassProfile']){
   assert.deepEqual(other[key],untouched[key],key);
  }
- console.log('M02 · IV 1/3 → 2/3, перенос через меню, история и день 12 OK');
+ console.log('M02 · IV 1/3 → 2/3, перенос через меню, история и день 12 OK · запросов',attempts.length,'· новых кампаний',store.campaigns().length-count);
 }
 async function checkReady(page,dialog,store){
  const before=store.read();
@@ -1130,7 +1162,7 @@ async function checkDraftSource(composition=null,scenario=''){
        await checkFourthCast(page,dialog,store.forUser(userId,'sheet-level-view',{write:true}));
        assert.deepEqual(writes.slice(beforeCast),['/api/resources/change','/api/resources/change']);
        if(process.argv.includes('--transfer-fourth'))await checkFourthTransfer(page,dialog,
-        store.forUser(userId,'sheet-level-view',{write:true}),store.forUser(userId,'original-campaign-view'));
+        store.forUser(userId,'sheet-level-view',{write:true}),store.forUser(userId,'original-campaign-view'),store);
        assert.deepEqual(errors,[]);
       }
      }
@@ -1189,6 +1221,7 @@ try{
  const scenario=process.argv.find(arg=>arg.startsWith('--composition'));
  const fourthVariants=['--manual-fourth','--retry-fourth'].filter(flag=>process.argv.includes(flag));
  assert.ok(fourthVariants.length<=1,'Choose either manual correction or retry');
+ if(process.argv.includes('--retry-import'))assert.ok(process.argv.includes('--transfer-fourth'));
  if(process.argv.includes('--transfer-fourth'))assert.ok(process.argv.includes('--bound-fourth')&&!process.argv.includes('--manual-fourth'));
  if(fourthVariants.length)assert.ok(process.argv.includes('--bound-fourth'),'These variants require --bound-fourth');
  if(process.argv.includes('--bound-fourth'))assert.equal(scenario,'--composition-ready');
