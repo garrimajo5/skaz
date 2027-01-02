@@ -290,9 +290,9 @@ const SkazPlayPresentation = (() => {
     SkazIcons.mount(probe);
     strip.append(probe);
     try{
-      // The compact summon has no wallet. Reuse the hero column as a ceiling
+      // The summon has no wallet. Reuse the hero column as a ceiling
       // so its free space goes to effects instead of pushing HP sideways.
-      const identity=summon&&probe.querySelector('.play-hero-name')?.getBoundingClientRect();
+      const identity=probe.querySelector('.play-hero-name')?.getBoundingClientRect();
       if(identity?.width){
         strip.style.setProperty('--play-hero-column',identity.width+'px');
         strip.style.setProperty('--play-hero-row',identity.height+'px');

@@ -225,6 +225,27 @@ async function checkRaisedHeroAndSummon(page,{name,hits,max}){
  };
  await tap('[data-page=play]:visible');
  const health='#workspace-health',manager='#play-summons';
+ const landscape=async(previous)=>{
+  if(page.viewportSize().width!==820)return null;
+  await page.setViewportSize({width:1180,height:820});
+  try{
+   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+   const rect=await box(health);
+   const target=await page.locator(health).evaluate((el,r)=>{
+    return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+   },previous??rect);
+   assert.ok(target,'HP not tappable after rotation');
+   if(previous){
+    assert.ok(Math.abs(rect.x-previous.x)<=2,'landscape HP moved horizontally');
+    assert.ok(Math.abs(rect.y-previous.y)<=2,'landscape HP moved vertically');
+   }
+   return rect;
+  }finally{
+   await page.setViewportSize({width:820,height:1180});
+   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+  }
+ };
+ const wide=await landscape();
  const initial=await box(health),roster=await box(manager),turn=await box('#play-turn-attack');
  const label=await page.locator(health).getAttribute('aria-label');
  await tap(manager);
@@ -236,6 +257,7 @@ async function checkRaisedHeroAndSummon(page,{name,hits,max}){
  const actor=page.locator('.play-screen[data-play-summon-id]');
  await actor.waitFor();
  const id=await actor.getAttribute('data-play-summon-id');
+ await landscape(wide);
  const hp=await box(health);
  // The longer value may need to grow to the left on a phone.
  if(max<100)assert.ok(Math.abs(initial.x-hp.x)<=2,'ordinary HP moved horizontally');
@@ -262,6 +284,7 @@ async function checkRaisedHeroAndSummon(page,{name,hits,max}){
  await tap('#play-remove-active-summon');
  await tap('#play-confirm-remove-summon');
  assert.equal(await page.locator('#play-actor-next').count(),0);
+ await landscape(wide);
  assert.deepEqual(await box(health),initial);
  await tap('#workspace-hero-link');
  await page.locator('#advance-class').waitFor();
