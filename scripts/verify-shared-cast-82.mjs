@@ -157,7 +157,27 @@ try{
    assert.deepEqual(view.read().characterSheet.counters,before.characterSheet.counters);
    assert.equal(view.read().state.concentration,before.state.concentration);
    assert.deepEqual(errors,[]);
-   console.log('Полярис · Волшебник · две цены, явная смена на',target,'и отмена OK');
+   // The next cast loses its receipt. A retry must retain the selected pool
+   // even after the player reloads the sheet.
+   await page.reload();
+   await cast.tap();
+   await form.getByRole('button',{name:target,exact:true}).tap();
+   const baseline=view.read().revision;
+   loseReply=true;
+   const lost=page.waitForEvent('requestfailed',{predicate:req=>req.url().endsWith('/api/resources/change')});
+   await confirm.tap();
+   await lost;
+   assert.equal(view.read().revision,baseline+1);
+   assert.equal(lostCommand.resource.classSource,'source-wizard');
+   await Promise.all([page.waitForResponse('**/api/resources/change'),page.reload()]);
+   await page.locator('[data-play-cast]:enabled').first().waitFor();
+   assert.equal(replay.replayed,true);
+   assert.deepEqual(replay.resourceReceipt.castingOrigin,castingOrigin);
+   assert.equal(view.read().revision,baseline+1);
+   assert.deepEqual(view.read().characterSheet.counters.map(row=>row.current),ordinary?[4,0]:[2,1]);
+   assert.equal(commands.length,4);
+   assert.deepEqual(errors,[]);
+   console.log('Полярис · Волшебник · две цены, явная смена на',target,'отмена и повтор после перезагрузки OK');
   }else if(ordinary){
    const artisan=form.getByText('Изобретатель');
    await artisan.tap();
