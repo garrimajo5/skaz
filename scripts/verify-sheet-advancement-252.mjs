@@ -384,7 +384,8 @@ async function checkDraftSource(composition=null,scenario=''){
  const saveFeat=scenario==='--composition-feat',readback=otherWindow||scenario==='--composition-readback';
  const wizardFirst=scenario==='--composition-first',reversed=scenario==='--composition-reversed';
  const checkNextLevel=scenario==='--composition'||reversed||wizardFirst||saveFeat;
- const options={classAdvancement:true,multiclassRead:true,multiclassWrites:true,featWrites:checkNextLevel};
+ const boundFourth=ready&&process.argv.includes('--bound-fourth');
+ const options={classAdvancement:true,multiclassRead:true,multiclassWrites:true,featWrites:checkNextLevel||boundFourth};
  const store=openStore(':memory:',options);
  const userId='sheet-level-test';
  const sessions={authenticate:()=>userId,check:()=>userId,login(){throw Error('No login in fixture');},logout(){}};
@@ -392,11 +393,14 @@ async function checkDraftSource(composition=null,scenario=''){
  try{
   store.catalog.installBundled({version:store.catalog.previewBundled().version});
   // The baseline bundle does not install the separately reviewed feat catalog.
-  const feats=checkNextLevel?reviewedFeatReferences():[];
-  if(checkNextLevel)store.catalog.importEntries({schemaVersion:1,entries:feats},{apply:true,withBundledLinks:true});
+  const feats=options.featWrites?reviewedFeatReferences():[];
+  if(options.featWrites)store.catalog.importEntries({schemaVersion:1,entries:feats},{apply:true,withBundledLinks:true});
   const {campaignId,characterId}=store.read().context;
   const command=data=>({characterId,expectedRevision:store.read().revision,mutationId:crypto.randomUUID(),...data});
-  store.saveCharacterStats(command({stats:structuredClone(templateStats)}));
+  const stats=structuredClone(templateStats);
+  // M02 uses Intelligence 16, unlike the default example sheet.
+  if(boundFourth)stats.abilities.int=16;
+  store.saveCharacterStats(command({stats}));
   const manualSlots=composition?[{id:'slot-four',name:'Ячейки 4 круга',current:0,max:2}]:[];
   store.saveCharacterSheet(command({sheet:{ruleset:'5e-2014',ancestry:'',className:reversed?'Волшебник 6 / Изобретатель 3':'Изобретатель 3 / Волшебник 6',subclass:'',level:9,counters:manualSlots}}));
   store.access.apply({action:'bootstrap-owner',userId,displayName:'Тестовый герой',campaignId,characterId});
@@ -655,7 +659,6 @@ async function checkDraftSource(composition=null,scenario=''){
      assert.equal(store.read().revision,start+1);
      assert.deepEqual(errors,[]);
      assert.deepEqual(writes,expected(confirm));
-     const boundFourth=ready&&process.argv.includes('--bound-fourth');
      const preserveFourth=boundFourth&&!process.argv.includes('--manual-fourth');
      const binding='/api/class-advancement/multiclass-slot-binding';
      if(boundFourth){
@@ -680,6 +683,11 @@ async function checkDraftSource(composition=null,scenario=''){
       assert.match(text,/Волшебник · собственный круг: 4/);
       assert.match(text,/выше 4-го круга.*не открывают новые круги/);
       assert.match(text,/4 круг — 2 → .*4 круг — 3, 5 круг — 1/);
+      if(boundFourth){
+       assert.match(text,/Общие ячейки: 1 круг — 4, 2 круг — 3, 3 круг — 3, 4 круг — 2 → 1 круг — 4, 2 круг — 3, 3 круг — 3, 4 круг — 3, 5 круг — 1\./);
+       assert.match(text,/Волшебник · предел: 9 → 10\./);
+       assert.match(text,/Изобретатель · предел: 4\./);
+      }
       assert.match(text,/Ручные счётчики ячеек и их остатки сохранятся/);
      };
      const priorSlots=structuredClone(store.read().state.slots);
@@ -744,7 +752,7 @@ async function checkDraftSource(composition=null,scenario=''){
       for(const spell of spells)assert.ok(await dialog.getByRole('checkbox',{name:new RegExp(spell+'.*4 круг')}).isChecked());
      }
      await dialog.getByRole('button',{name:/^Далее/}).tap();
-     if(checkNextLevel)assert.equal(await dialog.getByLabel('Что получить',{exact:true}).count(),0);
+     if(options.featWrites)assert.equal(await dialog.getByLabel('Что получить',{exact:true}).count(),0);
      await dialog.getByRole('checkbox',{name:/Остальные классовые эффекты/}).check();
      await dialog.getByRole('button',{name:'Проверить повышение'}).tap();
      const final=dialog.getByRole('button',{name:'Подтвердить повышение'});
@@ -921,8 +929,8 @@ async function checkDraftSource(composition=null,scenario=''){
       await next.tap();
       await dialog.getByText(/Волшебник · 7\s*→\s*8/).first().waitFor();
       await next.tap();
-      await dialog.getByText(/Волшебник · предел: 8 → 9\. Подготовлено: 1\./).waitFor();
-      await dialog.getByText(/Изобретатель · предел: 2\. Подготовлено: 0\./).waitFor();
+      await dialog.getByText(boundFourth?/Волшебник · предел: 10 → 11\. Подготовлено: 1\./:/Волшебник · предел: 8 → 9\. Подготовлено: 1\./).waitFor();
+      await dialog.getByText(boundFourth?/Изобретатель · предел: 4\. Подготовлено: 0\./:/Изобретатель · предел: 2\. Подготовлено: 0\./).waitFor();
       await page.keyboard.press('Escape');
       await dialog.waitFor({state:'hidden'});
       assert.deepEqual(writes.slice(offset),['/api/spellbook']);
