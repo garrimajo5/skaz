@@ -311,8 +311,9 @@ const SkazMulticlassAdvancement=(()=>{
    clearBody();
    const title={class:()=>renderClass(classUpdate),changes:renderChanges,spells:renderSpells,abilities:renderAbilities,review:renderReview}[next]();
    if(!alive()||initialStep&&!focusInitialStep||refreshFocus&&!restoring&&!activeHere)return;
-   const selected=returningToClass&&body.querySelector('.advancement-class-choice input:checked:not(:disabled)');
-   if(selected){
+   const requested=refreshFocus?.raiseKey;
+   const selected=(returningToClass||requested)&&body.querySelector('.advancement-class-choice input:checked:not(:disabled)');
+   if(selected&&(returningToClass||selected.value==='raise:'+requested)){
     selected.focus({preventScroll:true});
     onStepFocus();
     return;
@@ -1583,8 +1584,9 @@ const SkazMulticlassAdvancement=(()=>{
       preferredEntry=null;
      }
      current=fresh;
-     report(update?'':message);
-     render('class',{node:retry.hidden?origin:retry},update);
+     const raiseKey=!update&&intendedRaise&&rows.find(row=>row.classId===intendedRaise)?.key;
+     report(update?'':raiseKey?'Текущие уровни сохранены. Для повышения нажми «Далее».':message);
+     render('class',{node:retry.hidden?origin:retry,raiseKey},update);
     }catch(error){
      if(!alive())return;
      report(error.message);

@@ -2025,7 +2025,10 @@ test('only one future level offers confirmation of the original sheet, never a s
  assert.equal(writes[0].kind,'confirm');
  assert.equal(writes[0].body.firstClassId,'artificer');
  assert.deepEqual(writes[0].body.classes,rows.map(({classId,level})=>({classId,level})));
- assert.equal(walk(q.root).find(node=>node.type==='radio'&&node.checked).value,'raise:w');
+ const chosen=walk(q.root).find(node=>node.type==='radio'&&node.checked);
+ assert.equal(chosen.value,'raise:w');
+ assert.equal(q.root.ownerDocument.activeElement,chosen);
+ assert.ok(walk(q.root).some(node=>node.textContent==='Текущие уровни сохранены. Для повышения нажми «Далее».'));
 });
 
 for(const total of [19,20])test('composition shortcut respects total hero level '+total,()=>{

@@ -785,6 +785,7 @@ async function checkDraftSource(composition=null,scenario=''){
       await refresh.tap();
      }
      await dialog.locator('.advancement-class-card').first().waitFor();
+     if(process.env.SKAZ_COMPOSITION_SHOTS)await page.screenshot({path:resolve(process.env.SKAZ_COMPOSITION_SHOTS,'class-'+width+'.png')});
      if(readback){
       assert.equal(reads,3);
       if(otherWindow){
@@ -808,10 +809,23 @@ async function checkDraftSource(composition=null,scenario=''){
        console.log(width,'other window raised once, updated sheet after close');
        continue;
       }
-      assert.ok(await dialog.getByRole('heading',{name:'В каком классе получить уровень?'}).evaluate(el=>el===document.activeElement));
      }
-     assert.ok(await dialog.getByRole('radio',{name:/^Волшебник/}).isChecked());
-     await dialog.getByRole('button',{name:/^Далее/}).tap();
+     const chosen=dialog.getByRole('radio',{name:/^Волшебник/});
+     assert.ok(await chosen.isChecked());
+     await dialog.getByText('Текущие уровни сохранены. Для повышения нажми «Далее».').waitFor();
+     assert.ok(await chosen.evaluate(el=>{
+      const card=el.nextElementSibling,r=card.getBoundingClientRect();
+      return el===document.activeElement&&card.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+     }),'selected Wizard in focus and visible');
+     const proceed=dialog.getByRole('button',{name:/^Далее/});
+     if(keyboard&&ready){
+      await page.keyboard.press('Tab');
+      assert.ok(await proceed.evaluate(el=>{
+       const r=el.getBoundingClientRect();
+       return el===document.activeElement&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+      }),'one Tab to the next visible step');
+      await page.keyboard.press('Enter');
+     }else await proceed.tap();
      await dialog.getByText(/Волшебник · 6\s*→\s*7/).first().waitFor();
      assert.equal(store.read().revision,start+1);
      assert.deepEqual(errors,[]);
