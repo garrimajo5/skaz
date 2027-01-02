@@ -689,6 +689,7 @@ async function checkDraftSource(composition=null,scenario=''){
        await page.locator('#advance-class').waitFor();
        assert.match(await page.locator('.play-hero-name').first().innerText(),/Изобретатель 3 \/ Волшебник 7 · 10 уровень/);
        await assertHealth(maximum);
+       assert.equal(store.read().characterSheet.level,10);
        assert.deepEqual(writes,[confirm,raise]);
        assert.equal(store.read().revision,start+2);
        assert.deepEqual(store.read().characterSheet.counters,manualSlots);
