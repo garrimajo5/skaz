@@ -454,6 +454,17 @@ const SkazMulticlassAdvancement=(()=>{
       });
       level.min='1';
       level.max='20';
+      level.setAttribute('enterkeyhint','next');
+      // Move only after key release so holding Enter cannot confirm a write.
+      const enter=event=>event.key==='Enter'&&!event.isComposing&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey;
+      level.addEventListener('keydown',event=>{if(enter(event))event.preventDefault();});
+      level.addEventListener('keyup',event=>{
+       if(!enter(event)||busy||!alive()||document.activeElement!==level)return;
+       const next=fields[fields.findIndex(field=>field.level===level)+1];
+       if(recover.hidden&&next?.classPicker&&!next.classPicker.value)next.classPicker.focus();
+       else if(recover.hidden&&next&&!next.level.value)next.level.focus();
+       else (recover.hidden?confirm:recover).focus();
+      });
       const remove=reconcile?null:action(group,'×',()=>{
        if(baseline.length<=1)return;
        const index=baseline.indexOf(row);
@@ -481,7 +492,12 @@ const SkazMulticlassAdvancement=(()=>{
        seen.add(row.classId);
       }
       if(firstClassId&&!seen.has(firstClassId))return {control:first,message:'Первый класс должен быть в списке. Выбери его заново или оставь пустым.'};
-      if(total!==current.level)return {control:sumNotice,message:'Сумма уровней: '+total+' из '+current.level+'. Проверь уровни классов.'};
+      if(total!==current.level){
+       const advice=!reconcile&&total===current.level+1
+        ?'Укажи уровни до повышения. Новый уровень выберешь после подтверждения состава.'
+        :'Проверь уровни классов.';
+       return {control:sumNotice,message:'Сумма уровней: '+total+' из '+current.level+'. '+advice};
+      }
       return null;
      }
      function clearBaselineProblem(){

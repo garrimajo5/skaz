@@ -379,7 +379,7 @@ async function checkRaisedHeroAndSummon(page,{name,hits,max}){
 // Use one synthetic owner in memory. Opening the wizard must never save a draft.
 async function checkDraftSource(composition=null,scenario=''){
  const retry=scenario==='--composition-retry',conflict=scenario==='--composition-conflict',cancel=scenario==='--composition-cancel';
- const ready=scenario==='--composition-ready';
+ const ready=scenario==='--composition-ready',unknown=scenario==='--composition-unknown';
  const otherWindow=scenario==='--composition-other-window';
  const saveFeat=scenario==='--composition-feat',readback=otherWindow||scenario==='--composition-readback';
  const wizardFirst=scenario==='--composition-first',reversed=scenario==='--composition-reversed';
@@ -402,7 +402,7 @@ async function checkDraftSource(composition=null,scenario=''){
   if(boundFourth)stats.abilities.int=16;
   store.saveCharacterStats(command({stats}));
   const manualSlots=composition?[{id:'slot-four',name:'Ячейки 4 круга',current:0,max:2}]:[];
-  store.saveCharacterSheet(command({sheet:{ruleset:'5e-2014',ancestry:'',className:reversed?'Волшебник 6 / Изобретатель 3':'Изобретатель 3 / Волшебник 6',subclass:'',level:9,counters:manualSlots}}));
+  store.saveCharacterSheet(command({sheet:{ruleset:'5e-2014',ancestry:'',className:unknown?'Изобретатель / Волшебник':reversed?'Волшебник 6 / Изобретатель 3':'Изобретатель 3 / Волшебник 6',subclass:'',level:9,counters:manualSlots}}));
   store.access.apply({action:'bootstrap-owner',userId,displayName:'Тестовый герой',campaignId,characterId});
   if(!composition)store.forUser(userId,'sheet-level-view',{write:true}).confirmMulticlass(command({
    version:1,classes:[{classId:'artificer',level:3},{classId:'wizard',level:6}],firstClassId:'artificer'
@@ -480,6 +480,37 @@ async function checkDraftSource(composition=null,scenario=''){
       assert.ok(picker.height>=44&&level.height>=44&&picker.x+picker.width<level.x);
      }
      const recover=dialog.getByRole('button',{name:/Волшебник 6 → 7 — подтвердить текущий состав/});
+     if(unknown){
+      const picks=dialog.locator('.advancement-composition-row select');
+      await picks.first().selectOption('artificer');
+      await levels.first().fill('3');
+      await levels.first().press('Enter');
+      assert.ok(await picks.nth(1).evaluate(el=>el===document.activeElement));
+      await picks.nth(1).selectOption('wizard');
+      await levels.nth(1).fill('7');
+      await save.tap();
+      const error=dialog.getByText(/Сумма уровней: 10 из 9.*до повышения/);
+      await error.waitFor();
+      assert.ok(await error.evaluate(el=>{
+       const r=el.getBoundingClientRect();
+       return el===document.activeElement&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+      }));
+      assert.deepEqual(writes,[]);
+      assert.equal(await levels.nth(1).inputValue(),'7');
+      await levels.nth(1).fill('6');
+      assert.equal(await error.isVisible(),false);
+      await levels.nth(1).press('Enter');
+      assert.ok(await save.evaluate(el=>el===document.activeElement));
+      assert.deepEqual(writes,[]);
+      await page.keyboard.press('Enter');
+      await dialog.locator('.advancement-class-card').first().waitFor();
+      assert.deepEqual(writes,[confirm]);
+      assert.equal(store.read().revision,start+1);
+      assert.equal(store.read().characterSheet.level,9);
+      assert.deepEqual(errors,[]);
+      console.log(width,'unknown class split · 10/9 visible, corrected 3/6, one confirmation OK');
+      continue;
+     }
      if(wizardFirst){
       const first=dialog.getByLabel('Первый класс, если известен');
       const available=()=>first.locator('option').evaluateAll(nodes=>nodes.map(option=>option.value));
@@ -583,8 +614,18 @@ async function checkDraftSource(composition=null,scenario=''){
        await page.touchscreen.tap(x,y);
        assert.deepEqual(writes,[confirm]);
       }finally{doubleTap.resolve();}
+     }else if(keyboard&&ready){
+      await page.keyboard.down('Enter');
+      await page.keyboard.down('Enter');
+      assert.ok(await wizardLevel.evaluate(el=>document.activeElement===el));
+      await page.keyboard.up('Enter');
+      assert.ok(await recover.evaluate(el=>document.activeElement===el));
+      assert.deepEqual(writes,[]);
+      assert.equal(store.read().revision,start);
+      await setKeyboard(false);
+      await page.keyboard.press('Enter');
      }else await recover.tap();
-     if(keyboard)await setKeyboard(false);
+     if(keyboard&&!ready)await setKeyboard(false);
      if(retry)await repeat(confirm,start+1);
      if(readback){
       const refresh=dialog.getByRole('button',{name:'Перечитать классы'});
@@ -1066,7 +1107,7 @@ try{
  if(process.argv.includes('--bound-fourth'))assert.equal(scenario,'--composition-ready');
  if(scenario){
   if(process.argv.includes('--keyboard'))assert.ok(['--composition','--composition-reversed','--composition-ready'].includes(scenario));
-  assert.ok(['--composition','--composition-retry','--composition-conflict','--composition-cancel','--composition-feat','--composition-first','--composition-reversed','--composition-readback','--composition-other-window','--composition-ready'].includes(scenario));
+  assert.ok(['--composition','--composition-unknown','--composition-retry','--composition-conflict','--composition-cancel','--composition-feat','--composition-first','--composition-reversed','--composition-readback','--composition-other-window','--composition-ready'].includes(scenario));
   for(const size of [[820,1180,'polar'],[412,915,'polar']])await checkDraftSource(size,scenario);
  }else await checkAll();
 }finally{await browser.close()}
