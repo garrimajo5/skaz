@@ -1139,6 +1139,27 @@ async function checkDraftSource(composition=null,scenario=''){
       console.log(width,'cancel: composition kept, no level or book changes');
       continue;
      }
+     if(process.argv.includes('--final-conflict')){
+      const other=store.forUser(userId,'other-window',{write:true});
+      const key=other.read().multiclassProfile.classes.find(row=>row.classId==='wizard').key;
+      other.raiseMulticlass(command({version:1,classKey:key,hitPoints:{kind:'fixed'},choice:{kind:'manual'},reviewedManually:true}));
+      await final.tap();
+      await dialog.getByRole('button',{name:'Обновить план'}).tap();
+      await dialog.locator('.advancement-class-card').first().waitFor();
+      if(process.env.SKAZ_COMPOSITION_SHOTS)await page.screenshot({path:resolve(process.env.SKAZ_COMPOSITION_SHOTS,'final-race-'+width+'.png')});
+      assert.equal(await dialog.getByRole('radio',{checked:true}).count(),0);
+      assert.ok(await dialog.getByRole('button',{name:/^Далее/}).isDisabled());
+      assert.equal(await final.count(),0);
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({state:'hidden'});
+      await page.locator('.play-hero-name').filter({hasText:'Волшебник 7 · 10 уровень'}).first().waitFor();
+      assert.equal(store.read().revision,beforeRaise+1);
+      assert.deepEqual(store.read().spellbook.map(row=>row.catalogId),priorBook);
+      assert.deepEqual(writes,[confirm,raise]);
+      assert.deepEqual(errors,[]);
+      console.log(width,'concurrent final promotion: no stale book or second level');
+      continue;
+     }
      await final.tap();
      if(retry)await repeat(raise,start+2);
      await dialog.waitFor({state:'hidden'});
@@ -1408,6 +1429,10 @@ try{
  if(process.argv.includes('--transfer-fourth'))assert.ok(process.argv.includes('--bound-fourth')&&!process.argv.includes('--manual-fourth'));
  if(fourthVariants.length)assert.ok(process.argv.includes('--bound-fourth'),'These variants require --bound-fourth');
  if(process.argv.includes('--bound-fourth'))assert.equal(scenario,'--composition-ready');
+ if(process.argv.includes('--final-conflict')){
+  assert.equal(scenario,'--composition-ready');
+  assert.ok(!process.argv.includes('--bound-fourth'));
+ }
  if(process.argv.includes('--manual-conflict')||process.argv.includes('--manual-raised')){
   assert.ok(!(process.argv.includes('--manual-conflict')&&process.argv.includes('--manual-raised')));
   assert.equal(scenario,'--composition-unknown');
