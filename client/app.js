@@ -4906,6 +4906,7 @@ function rememberDialogReadingFocus(content,scrolled=false){
 }
 function isKeyboardAdvancementField(field){
  return field?.matches?.('#dialog[data-class-advancement="multiclass"] #class-advancement-host .advancement-field :is(input,select):focus-visible')
+  ||field?.matches?.('#dialog[data-class-advancement="single"] #class-advancement-host .advancement-spell-filters input[type=search]:focus-visible')
   ||field?.matches?.('#dialog[data-class-advancement="single"] #class-advancement-host .dialog-actions > button:focus-visible');
 }
 function questStepForDescription(field){
@@ -5055,6 +5056,14 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false,saveF
   const end=action?.getBoundingClientRect().bottom;
   if(end>targetBounds.bottom&&end-targetBounds.top+2*clearance+1<=bottom-top){
    readingMargin=end-targetBounds.bottom;
+  }
+ }
+ // Leave room for matching spells while the search keyboard is open.
+ if(advancementField&&field.type==='search'){
+  const results=field.closest('.advancement-spell-filters')?.parentElement?.querySelector(':scope > .advancement-spell-results');
+  if(results&&!results.hidden){
+   const space=bottom-top-targetBounds.height-2*clearance-1;
+   readingMargin=Math.max(0,Math.min(space,results.getBoundingClientRect().bottom-targetBounds.bottom));
   }
  }
  // A tall class card cannot fit above Next. Keep its title and as many details as fit together.
