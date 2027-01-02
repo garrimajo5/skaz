@@ -1150,6 +1150,13 @@ async function checkDraftSource(composition=null,scenario=''){
       assert.equal(await dialog.getByRole('radio',{checked:true}).count(),0);
       assert.ok(await dialog.getByRole('button',{name:/^Далее/}).isDisabled());
       assert.equal(await final.count(),0);
+      const reminder=dialog.getByText(/Сверь во вкладке «Магия» выбор из прежнего плана/);
+      const prior=await reminder.innerText();
+      for(const name of ['Магический глаз','Изгнание'])assert.ok(prior.includes(name));
+      assert.ok(await reminder.evaluate(node=>{
+       const rect=node.getBoundingClientRect();
+       return rect.top>=0&&rect.bottom<=innerHeight&&node.contains(document.elementFromPoint(rect.x+rect.width/2,rect.bottom-4));
+      }),'spell reminder remains visible');
       await page.keyboard.press('Escape');
       await dialog.waitFor({state:'hidden'});
       await page.locator('.play-hero-name').filter({hasText:'Волшебник 7 · 10 уровень'}).first().waitFor();
