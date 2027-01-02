@@ -656,3 +656,15 @@ test('book restores a matching selection once without focusing or overwriting an
  input.value='Луч огня';h.restoreFilters(input);
  assert.equal(ranges.length,1);
 });
+
+test('only casting conditions beyond three short lines span the book card, escaping text',async()=>{
+ const h=harness();h.view();h.tasks.shift()();
+ const a=item(0),b=item(1);
+ a.entry.spell.castingTime='а'.repeat(36);
+ b.entry.spell.castingTime='б'.repeat(34)+'<x>';
+ h.requests[0].resolve({entries:[a,b]});await settle();
+ const html=h.region.innerHTML;
+ assert.equal(html.match(/data-long-casting/g)?.length,1);
+ assert.ok(html.indexOf('а'.repeat(36))>=0&&html.indexOf('а'.repeat(36))<html.indexOf('data-long-casting'));
+ assert.match(html,/б{34}&lt;x&gt;/);
+});

@@ -237,14 +237,14 @@ async function verify(browser,theme,size){
      range.selectNodeContents(label);
      return range.getClientRects().length===1;
     });
-    return {unbroken,columns:getComputedStyle(node).gridTemplateColumns.split(' ').length,
+    return {unbroken,longCasting:node.hasAttribute("data-long-casting"),columns:getComputedStyle(node).gridTemplateColumns.split(' ').length,
      fits:node.scrollWidth<=node.clientWidth+1,labels:labels.map(el=>el.textContent)};
    }));
    assert.equal(facts.length,await cards.count());
    for(const fact of facts){
     assert.deepEqual(fact.labels,['Время','Дистанция','Длительность']);
     assert.ok(fact.unbroken&&fact.fits,id+' '+JSON.stringify(fact));
-    if(width===1512&&size===0&&!mode)assert.equal(fact.columns,3);
+    if(width===1512&&size===0&&!mode)assert.equal(fact.columns,fact.longCasting?2:3);
    }
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),id);
   }

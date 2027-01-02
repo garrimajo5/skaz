@@ -1258,6 +1258,19 @@ async function check(page,width,font){
   if(!status.visible||width===320||width===568)await page.screenshot({path:join(out,width+'-'+font+'.png')});
   if(mode!=='observe')assert.ok(status.visible&&status.focused);
   if(mode==='short-book'){
+   const reaction=results.locator('[data-personal-spell="srd51:2014:spell:counterspell"]');
+   const metrics=await reaction.locator('.book-spell-facts').evaluate(row=>{
+    const [time,range,duration]=Array.from(row.children,node=>node.getBoundingClientRect());
+    return {width:row.clientWidth,time:time.width,range:range.width,height:row.clientHeight,
+     aligned:Math.abs(range.top-duration.top)<1,overflow:row.scrollWidth-row.clientWidth};
+   });
+   assert.ok(metrics.aligned&&metrics.overflow<=1&&Math.abs(metrics.width-metrics.time)<=1
+    &&Math.abs(metrics.width-2*metrics.range)<=1,JSON.stringify(metrics));
+   const short=await cards.last().locator('.book-spell-facts').evaluate(row=>
+    Array.from(row.children,node=>node.getBoundingClientRect().top));
+   assert.equal(short.length,3);
+   assert.ok(Math.max(...short)-Math.min(...short)<1);
+   console.log(width,metrics);
    await page.screenshot({path:join(out,'last-'+width+'.png')});
    return;
   }

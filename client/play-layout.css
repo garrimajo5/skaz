@@ -2744,6 +2744,10 @@ body[data-page="play"] .play-row .skaz-art:not(.skaz-art-loaded) .skaz-art-fallb
   .book-spell-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .book-spell-facts > span { display: grid; align-content: start; align-items: normal; justify-content: normal; }
   .book-spell-facts > span + span { border-block-start: 0; border-inline-start: 1px solid var(--line); }
+  .book-spell-facts[data-long-casting] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .book-spell-facts[data-long-casting] > span:first-child { grid-column: 1 / -1; }
+  .book-spell-facts[data-long-casting] > span + span { border-block-start: 1px solid var(--line); }
+  .book-spell-facts[data-long-casting] > span:nth-child(2) { border-inline-start: 0; }
 }
 .book-spell-missing { padding: 8px 10px; color: var(--muted); }
 .book-spell-tags {
