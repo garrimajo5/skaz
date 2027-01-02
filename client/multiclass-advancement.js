@@ -226,8 +226,9 @@ const SkazMulticlassAdvancement=(()=>{
   let current=info,step=null,closed=false,busy=false,pending=null,unconfirmed=false;
   let target=null,plan=null,draft=null,checked=null,reviewedSelection=null,clearPlanError=null,recoveryNote=null;
   const suggested=current.multiclass.rows.length?null:suggestClassRows(current);
+  let intendedRaise=null;
   const baseline=current.sheetClass?[{classId:current.sheetClass.slug,level:String(current.level)}]:
-   suggested??[{classId:'',level:''},{classId:'',level:''}];
+   suggested?.map(row=>({...row}))??[{classId:'',level:''},{classId:'',level:''}];
   let firstClassId=null;
   const status=el(root,'p');
   status.className='advancement-wizard-status';
@@ -352,14 +353,10 @@ const SkazMulticlassAdvancement=(()=>{
       baseline.splice(0,baseline.length,...data.rows.map(row=>({classId:row.classId,level:String(row.level)})));
       firstClassId=data.rows.find(row=>row.key===data.firstClassKey)?.classId??null;
      }
-     const note=reconcile?'Сумма уровней классов отличается от уровня в листе. Исправь числа для расчётов. Хиты, ячейки и книга останутся без изменений.':suggested?'Классы и уровни подставлены из листа. Проверь состав перед подтверждением.':
+     const note=reconcile?'Сумма уровней классов отличается от уровня в листе. Исправь числа для расчётов. Хиты, ячейки и книга останутся без изменений.':suggested?'Подтверди текущие уровни без прибавки. Класс для повышения выберешь на следующем экране.':
       'Укажи существующие классы и их текущие уровни.';
      el(body,'p',note+' Уровень в листе: '+(current.level??'не указан')+'.');
      const classes=[['','Выбери класс'],...names];
-     const sumNotice=el(body,'p');
-     sumNotice.tabIndex=-1;
-     sumNotice.className='notice';
-     sumNotice.hidden=true;
      const rowContainer=el(body,'div');
      const fields=[];
      let shownProblem=null,fieldNotice=null;
@@ -367,6 +364,41 @@ const SkazMulticlassAdvancement=(()=>{
       firstClassId=value||null;
       clearResolvedProblem();
      });
+     const sumNotice=el(body,'p');
+     sumNotice.setAttribute('role','alert');
+     sumNotice.tabIndex=-1;
+     sumNotice.className='notice';
+     sumNotice.hidden=true;
+     // Only offer the original sheet if a single existing class gained one level.
+     // Never infer a baseline from edited classes or a reconciliation.
+     function nextClass(){
+      if(reconcile||!suggested||baseline.length!==suggested.length)return null;
+      const changed=baseline.filter((row,i)=>row.classId!==suggested[i].classId||Number(row.level)!==Number(suggested[i].level));
+      if(changed.length!==1)return null;
+      const row=changed[0],source=suggested[baseline.indexOf(row)];
+      return row.classId===source.classId&&Number(row.level)===Number(source.level)+1?source:null;
+     }
+     function confirmRows(rows){
+      const classes=rows.map(row=>({classId:row.classId,level:Number(row.level)}));
+      void send('confirm',{classes,firstClassId});
+     }
+     const recover=action(body,'',()=>{
+      const source=nextClass();
+      if(!source||busy||recover.hidden)return;
+      intendedRaise=source.classId;
+      confirmRows(suggested);
+     },true);
+     recover.hidden=true;
+     function showSum(message){
+      const source=nextClass();
+      sumNotice.hidden=false;
+      recover.hidden=!source;
+      sumNotice.textContent=message;
+      if(source){
+       sumNotice.textContent='Это уже следующий уровень. Сначала подтверди текущий состав: '+suggested.map(row=>name(row.classId)+' '+row.level).join(' / ')+'. Само повышение сохранишь на шаге «Итог».';
+       recover.textContent='Подтвердить текущий состав и выбрать «'+name(source.classId)+' '+source.level+' → '+(Number(source.level)+1)+'»';
+      }
+     }
      const actions=controls();
      const add=reconcile?null:action(actions,'Добавить строку',()=>{
       if(baseline.length>=names.size)return;
@@ -443,6 +475,7 @@ const SkazMulticlassAdvancement=(()=>{
       if(!shownProblem)return;
       if(shownProblem.control===sumNotice){
        sumNotice.hidden=true;
+       recover.hidden=true;
        sumNotice.textContent='';
       }else{
        shownProblem.control.removeAttribute('aria-invalid');
@@ -459,7 +492,8 @@ const SkazMulticlassAdvancement=(()=>{
        clearBaselineProblem();
        return;
       }
-      (fieldNotice??sumNotice).textContent=latest.message;
+      if(fieldNotice)fieldNotice.textContent=latest.message;
+      else showSum(latest.message);
       shownProblem=latest;
      }
      action(actions,reconcile?'Подтвердить уровни':'Подтвердить состав',()=>{
@@ -467,8 +501,7 @@ const SkazMulticlassAdvancement=(()=>{
       shownProblem=baselineProblem();
       if(shownProblem){
        if(shownProblem.control===sumNotice){
-        sumNotice.textContent=shownProblem.message;
-        sumNotice.hidden=false;
+        showSum(shownProblem.message);
         sumNotice.focus({preventScroll:true});
         sumNotice.scrollIntoView?.({block:'start'});
         return;
@@ -483,8 +516,8 @@ const SkazMulticlassAdvancement=(()=>{
        control.parentElement.scrollIntoView?.({block:'center'});
        return;
       }
-      const classes=baseline.map(row=>({classId:row.classId,level:Number(row.level)}));
-      void send('confirm',{classes,firstClassId});
+      intendedRaise=null;
+      confirmRows(baseline);
      },true);
     }
     const actions=controls();
@@ -502,9 +535,12 @@ const SkazMulticlassAdvancement=(()=>{
      target:{kind:'raise',classKey:row.key},legacy});
    }
    options.push(...entryOptions(data,data.rows.map(row=>row.classId)));
+   const intendedKey=intendedRaise&&data.rows.find(row=>row.classId===intendedRaise)?.key;
    const retained=target&&target.kind+':'+(target.classKey??target.classId);
    let selected=options.find(option=>option.value===retained)??
+    options.find(option=>intendedKey&&option.target.classKey===intendedKey)??
     options.find(option=>option.value==='enter:'+preferredEntry)??options[0];
+   intendedRaise=null;
    preferredEntry=null;
    const messages=new Map(options.map(option=>{
     const warnings=option.requirements?.filter(row=>row.state!=='met')??[];

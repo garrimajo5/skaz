@@ -1915,3 +1915,32 @@ test('the multiclass picker presents the checked charge rule only for the chosen
  assert.equal(warning(),true);
  assert.ok(q.button('Подтвердить повышение'));
 });
+
+test('only one future level offers confirmation of the original sheet, never a silent level write',async()=>{
+ const q=editorFixture(),writes=[];
+ const classes=[...entryShape.multiclass.classes,{slug:'artificer',name:{ru:'Изобретатель'}}];
+ const info={...entryShape,level:9,multiclass:{...entryShape.multiclass,classes,rows:[],classLabel:'Изобретатель 3 / Волшебник 6'}};
+ const rows=[{key:'a',classId:'artificer',level:3,confirmed:1},{key:'w',classId:'wizard',level:6,confirmed:1}];
+ q.mount(q.root,{info,transport:{
+  sendMulticlass:async(body,kind)=>{writes.push({body:JSON.parse(body),kind});return {};},
+  classes:async()=>({...info,multiclass:{...info.multiclass,rows,revision:2}})
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ const [art,wiz]=walk(q.root).filter(node=>node.getAttribute('aria-label')==='Уровень');
+ const change=(field,value)=>{field.value=value;field.emit('input');};
+ change(wiz,'7');
+ q.button('Подтвердить состав').onclick();
+ const recover=q.button('Подтвердить текущий состав и выбрать «Волшебник 6 → 7»');
+ assert.equal(recover.hidden,false);
+ change(art,'4');
+ assert.equal(recover.hidden,true);
+ recover.onclick();
+ change(art,'3');change(wiz,'8');
+ assert.equal(recover.hidden,true);
+ change(wiz,'7');
+ assert.equal(writes.length,0);
+ recover.onclick();recover.onclick();await tick();
+ assert.equal(writes.length,1);
+ assert.equal(writes[0].kind,'confirm');
+ assert.deepEqual(writes[0].body.classes,rows.map(({classId,level})=>({classId,level})));
+ assert.equal(walk(q.root).find(node=>node.type==='radio'&&node.checked).value,'raise:w');
+});
