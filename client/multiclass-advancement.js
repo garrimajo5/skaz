@@ -108,8 +108,8 @@ const SkazMulticlassAdvancement=(()=>{
   const warningNote=el(marker,'span');
   warningNote.className='advancement-choice-warning advancement-spell-count-warning';
   warningNote.hidden=!Number.isSafeInteger(count);
-  const search=field(container,'Найти заклинание','search',searchState.query,value=>{
-   searchState.query=value;
+  const search=SkazClassAdvancement.createSpellFilters(container,options,searchState,()=>{
+   results.list.scrollTop=0;
    filter();
   });
   const results=SkazClassAdvancement.createSpellResults(container,search);
@@ -123,10 +123,10 @@ const SkazMulticlassAdvancement=(()=>{
     filter();
    });
    const label=box.parentElement;
-   return {name,label,box,note:null};
+   return {name,label,box,level:option.level,note:null};
   });
   function filter(){
-   results.filter(rows);
+   results.filter(rows,searchState.circle);
    const selection=describeSpellCount(selected.size,count);
    for(const [node,message] of [[selectionNote,selection.text],[warningNote,selection.warning]]){
     if(node.textContent!==message)node.textContent=message;
