@@ -120,12 +120,15 @@ body[data-workspace-shell="shared"] .shell main {
 }
 .play-hero-band {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) auto auto minmax(0, 1.5fr) auto;
+  grid-template-columns: minmax(0, var(--play-name-track, 1.3fr)) auto auto minmax(0, 1.5fr) auto;
   align-items: center;
   gap: 12px 20px;
   padding: 12px var(--play-safe-end) 12px var(--play-gutter);
   background: var(--workspace-hero-bg, var(--panel));
   border-block: 1px solid var(--line);
+}
+.play-actor-strip > .play-hero-band[data-summon-band] {
+  --play-name-track: var(--play-hero-column, 1.3fr);
 }
 .play-hero-band small { display: block; color: var(--muted); }
 .play-hero-band strong { font-size: 18px; font-weight: 600; }
