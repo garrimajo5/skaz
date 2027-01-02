@@ -178,7 +178,8 @@ async function check(width,height,theme,defaults){
 }
 // The standalone fixture does not expose the individual multiclass route.
 // Use one synthetic owner in memory. Opening the wizard must never save a draft.
-async function checkDraftSource(composition=null){
+async function checkDraftSource(composition=null,scenario=''){
+ const retry=scenario==='--composition-retry',conflict=scenario==='--composition-conflict';
  const options={classAdvancement:true,multiclassRead:true,multiclassWrites:true};
  const store=openStore(':memory:',options);
  const userId='sheet-level-test';
@@ -207,7 +208,33 @@ async function checkDraftSource(composition=null){
     await page.goto('http://127.0.0.1:4337/#hero');
     if(composition){
      // Model the HTTPS reverse proxy only for this in-memory fixture.
-     await page.route('http://127.0.0.1:4337/api/class-advancement/multiclass-*',async route=>route.fulfill({response:await route.fetch({headers:{...route.request().headers(),origin:'https://fixture.invalid'}})}));
+     const attempts=new Map();
+     const confirm='/api/class-advancement/multiclass-confirm',raise='/api/class-advancement/multiclass-raise';
+     await page.route('http://127.0.0.1:4337/api/class-advancement/multiclass-*',async route=>{
+      const req=route.request(),path=new URL(req.url()).pathname;
+      const response=await route.fetch({headers:{...req.headers(),origin:'https://fixture.invalid'}});
+      if(retry&&response.ok()&&[confirm,raise].includes(path)){
+       const bodies=attempts.get(path)??[];
+       bodies.push(req.postDataBuffer());
+       attempts.set(path,bodies);
+       if(bodies.length===1)return route.abort('connectionreset');
+      }
+      await route.fulfill({response});
+     });
+     const expected=path=>retry?[path,path]:[path];
+     async function repeat(path,revision){
+      const button=dialog.getByRole('button',{name:'Повторить сохранение'});
+      await button.waitFor();
+      assert.equal(store.read().revision,revision);
+      if(width>600)await page.setViewportSize(path===confirm?{width:height,height:width}:{width,height});
+      await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+      assert.ok(await button.evaluate(el=>{
+       const r=el.getBoundingClientRect();
+       return el===document.activeElement&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+      }),'retry reachable with focus: '+path);
+      if(path===confirm)await page.keyboard.press('Enter');
+      else await button.tap();
+     }
      const dialog=page.locator('#dialog');
      await page.locator('#advance-class').tap();
      const save=dialog.getByRole('button',{name:'Подтвердить состав',exact:true});
@@ -219,14 +246,41 @@ async function checkDraftSource(composition=null){
      const recover=dialog.getByRole('button',{name:/Подтвердить текущий состав и выбрать «Волшебник 6 → 7»/});
      await recover.waitFor();
      assert.ok(await recover.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}),'recovery within reach');
+     if(conflict){
+      // Another edit changed only the class split, not the overall level.
+      store.saveCharacterSheet(command({sheet:{ruleset:'5e-2014',ancestry:'',className:'Изобретатель 4 / Волшебник 5',subclass:'',level:9,counters:[]}}));
+      await recover.tap();
+      await dialog.getByRole('button',{name:'Обновить план'}).tap();
+      await save.waitFor();
+      assert.match(await dialog.innerText(),/Изобретатель 4 \/ Волшебник 5/);
+      assert.deepEqual(await levels.evaluateAll(inputs=>inputs.map(input=>input.value)),['4','5']);
+      assert.equal(store.read().revision,start+1);
+      assert.deepEqual(writes,[confirm]);
+      assert.deepEqual(errors,[]);
+      assert.match(await dialog.innerText(),/До обновления ты ввёл: Изобретатель 3 \/ Волшебник 7/);
+      await levels.nth(1).fill('6');
+      await save.tap();
+      assert.equal(await recover.count(),0);
+      await dialog.getByRole('button',{name:/Подтвердить текущий состав и выбрать «Волшебник 5 → 6»/}).tap();
+      await dialog.locator('.advancement-class-card').first().waitFor();
+      assert.ok(await dialog.getByRole('radio',{name:/^Волшебник/}).isChecked());
+      await dialog.getByRole('button',{name:/^Далее/}).tap();
+      await dialog.getByText(/Волшебник · 5\s*→\s*6/).first().waitFor();
+      assert.equal(store.read().revision,start+2);
+      assert.deepEqual(writes,[confirm,confirm]);
+      assert.deepEqual(errors,[]);
+      console.log(width,'conflict: corrected class split after refresh OK');
+      continue;
+     }
      await recover.tap();
+     if(retry)await repeat(confirm,start+1);
      await dialog.locator('.advancement-class-card').first().waitFor();
      assert.ok(await dialog.getByRole('radio',{name:/^Волшебник/}).isChecked());
      await dialog.getByRole('button',{name:/^Далее/}).tap();
      await dialog.getByText(/Волшебник · 6\s*→\s*7/).first().waitFor();
      assert.equal(store.read().revision,start+1);
      assert.deepEqual(errors,[]);
-     assert.deepEqual(writes,['/api/class-advancement/multiclass-confirm']);
+     assert.deepEqual(writes,expected(confirm));
      for(let step=2;step<=3;step++)await dialog.getByRole('button',{name:/^Далее/}).tap();
      await dialog.getByRole('checkbox',{name:/Остальные классовые эффекты/}).check();
      await dialog.getByRole('button',{name:'Проверить повышение'}).tap();
@@ -235,14 +289,20 @@ async function checkDraftSource(composition=null){
      assert.match(await dialog.innerText(),/Общий уровень:\s*9\s*→\s*10/);
      assert.equal(store.read().revision,start+1);
      await final.tap();
+     if(retry)await repeat(raise,start+2);
      await dialog.waitFor({state:'hidden'});
      assert.equal(store.read().revision,start+2);
      await page.reload();
      await page.locator('#advance-class').waitFor();
      assert.match(await page.locator('.play-hero-name').first().innerText(),/Изобретатель 3 \/ Волшебник 7 · 10 уровень/);
-     assert.deepEqual(writes,['/api/class-advancement/multiclass-confirm','/api/class-advancement/multiclass-raise']);
+     assert.deepEqual(writes,[...expected(confirm),...expected(raise)]);
+     if(retry)for(const path of [confirm,raise]){
+      const bodies=attempts.get(path);
+      assert.equal(bodies.length,2);
+      assert.ok(bodies[0]?.length&&bodies[0].equals(bodies[1]),'retry changed request: '+path);
+     }
      assert.deepEqual(errors,[]);
-     console.log(width,'wizard 6→7 and total 9→10 after reload OK');
+     console.log(width,scenario,'wizard 6→7 and total 9→10 after reload OK');
      continue;
     }
     await page.locator('#sheet-edit').tap();
@@ -294,8 +354,10 @@ async function checkDraftSource(composition=null){
  }finally{server.closeAllConnections();server.close();store.close();}
 }
 try{
- if(process.argv.includes('--composition')){
-  for(const size of [[820,1180,'polar'],[412,915,'polar']])await checkDraftSource(size);
+ const scenario=process.argv.find(arg=>arg.startsWith('--composition'));
+ if(scenario){
+  assert.ok(['--composition','--composition-retry','--composition-conflict'].includes(scenario));
+  for(const size of [[820,1180,'polar'],[412,915,'polar']])await checkDraftSource(size,scenario);
  }else await checkAll();
 }finally{await browser.close()}
 async function checkAll(){
