@@ -2687,6 +2687,45 @@ function returnFromCampaign(){
  if(focus)focus.focus({preventScroll:true});
  else if(back.page!=='play')document.getElementById('main').focus({preventScroll:true});
 }
+async function pactRestDialog(trigger,key){
+ modal('<h2>Короткий отдых</h2><div id="pact-rest-preview">'+
+  '<p role="status">Проверяю остатки…</p><ul hidden></ul>'+
+  '<p class="small">Общие ячейки, хиты и концентрация не изменятся. Кости хитов учитывай вручную.</p>'+
+  '<div class="actions"><button type="button" class="primary" hidden>Завершить короткий отдых</button>'+
+  '<button type="button" data-back>Назад</button></div></div>',{focusReturn:trigger,revealFocusOnResize:true});
+ const root=$('#pact-rest-preview'),status=root.querySelector('[role=status]'),list=root.querySelector('ul');
+ const submit=root.querySelector('.primary'),back=root.querySelector('[data-back]');
+ const visible=()=>root.isConnected&&$('#dialog').open;
+ back.onclick=()=>{if(visible()&&!back.disabled)restDialog(trigger);};
+ try{
+  const result=await SkazStorage.previewPactRest(key);
+  if(!visible())return;
+  const {plan,featCharges=[],channelDivinity}=result;
+  const changes=[...plan.changes,...featCharges,channelDivinity?.change].filter(Boolean);
+  const counters=SkazStorage.sheet().counters;
+  for(const change of changes){
+   const item=document.createElement('li');
+   const name=change.pool==='pact'?'Договор · '+change.circle+' круг':
+    counters.find(row=>row.id===change.counterId)?.name||'Счётчик';
+   item.textContent=name+' · '+change.before+' → '+change.after;
+   list.append(item);
+  }
+  const review=plan.mode!=='review'||plan.unresolved.length>0;
+  status.textContent=review?'Проверь связь Договора в «Магии». Неподтверждённые ячейки останутся без изменений.':
+   changes.length?'После отдыха восстановятся':'Все доступные заряды уже восстановлены.';
+  if(!changes.length)return;
+  list.hidden=false;
+  submit.hidden=false;
+  submit.onclick=async()=>{
+   if(!visible()||submit.disabled)return;
+   submit.disabled=back.disabled=true;
+   try{
+    await SkazStorage.savePactRest(key);
+    if(visible()){closeModal();toast('Короткий отдых завершён');}
+   }catch(error){if(visible())status.textContent=error.message+' Закрой окно и сверь состояние игры.';}
+  };
+ }catch(error){if(visible())status.textContent=error.message;}
+}
 function restDialog(trigger=null) {
  if(!SkazStorage.can('character')||trigger?.getAttribute?.('aria-disabled')==='true')return;
  const start=SkazHealth.longRestStart(state);
@@ -2703,6 +2742,7 @@ function restDialog(trigger=null) {
   return;
  }
  const profile=Boolean(SkazStorage.sheet?.());
+ const pactRest=profile&&SkazStorage.pactRestAvailable?.()===true;
  const shortFeatRest=profile&&SkazStorage.featShortRestAvailable?.()===true;
  const cartomancerRest=profile&&SkazStorage.cartomancer?.()?.writable===true;
  const confirmedProfileRest=profile&&(SkazStorage.hasBoundFeatCounters()||cartomancerRest);
@@ -2715,7 +2755,7 @@ function restDialog(trigger=null) {
   ?'Длительный отдых восстановит хиты до максимума, снимет временные хиты и завершит концентрацию. '+resources+inscriptions+(cartomancerRest?' После отдыха можно подготовить карту Картоманта.':'')
   :'Долгий отдых восстановит хиты, ячейки и вдохновение. Короткий восстановит вдохновение барда 5-го уровня. Кости хитов не расходуются.';
  const action=zeroHpRest?'Длительный отдых при 0 хитов':profile?'Длительный отдых':'Долгий';
- const short=shortFeatRest||!profile?'<button id="short-rest">'+(profile?'Завершить короткий отдых':zeroHpRest?'Короткий отдых':'Короткий')+'</button>':'';
+ const short=pactRest?'<button id="short-rest">Короткий отдых</button>':shortFeatRest||!profile?'<button id="short-rest">'+(profile?'Завершить короткий отдых':zeroHpRest?'Короткий отдых':'Короткий')+'</button>':'';
  const actions=`<button id="long-rest" class="${zeroHpRest?'':'primary'}">${action}</button>`;
  const description=`${shortFeatRest?'<p class="rest-details">Короткий отдых восстанавливает привязанные ресурсы по их правилам.</p>':''}
   <p class="rest-details">${details}</p>`;
@@ -2735,8 +2775,9 @@ function restDialog(trigger=null) {
   // Keep the original Rest trigger while replacing the contents of this dialog.
   hpDialog(true);
  };
- if(shortFeatRest||!profile)$('#short-rest').onclick=async()=>{
+ if(pactRest||shortFeatRest||!profile)$('#short-rest').onclick=async()=>{
   if(!current())return;
+  if(pactRest)return pactRestDialog(trigger,restKey);
   const undoControl=healthUndoControl();
   closeModal();
   if(shortFeatRest){

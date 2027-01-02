@@ -698,7 +698,13 @@ test('protected casts and rests use independent pools through the ordinary resou
     const rest=command(view,{version:1,characterId:hero,rest:'short-rest'});
     const restored=await request('multiclass-rest',rest);
     assert.equal(restored.status,200,await restored.clone().text());
-    assert.deepEqual((await restored.json()).multiclassRest.changes,[{counterId:'pact-second',before:1,after:2}]);
+    const recovery=await restored.json();
+    assert.equal(recovery.permissions.character,true);
+    assert.deepEqual(recovery.multiclassRest.changes,[{counterId:'pact-second',before:1,after:2}]);
+    const recoveredAgain=await (await request('multiclass-rest',rest)).json();
+    assert.equal(recoveredAgain.replayed,true);
+    assert.deepEqual(recoveredAgain.permissions,recovery.permissions);
+    assert.deepEqual(recoveredAgain.multiclassRest,recovery.multiclassRest);
     const replay=await (await request(operation,move)).json();
     assert.equal(replay.replayed,true);
     assert.deepEqual(replay.multiclassSlotBinding,saved.multiclassSlotBinding);

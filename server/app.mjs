@@ -258,7 +258,8 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
           if(request.method==='POST') {
             if(!sessions||typeof view.restMulticlass!=='function')return json(response,404,{error:'Запись отдыха недоступна'});
             if(request.headers['x-skaz-client']!=='local-v1')throw new AppError(403,'Запрос должен исходить из приложения');
-            return json(response,200,view.restMulticlass(await body(request,2048)));
+            const result=view.restMulticlass(await body(request,2048));
+            return json(response,200,{...result,permissions:view.permissions()});
           }
           return json(response,405,{error:'Метод не поддерживается'},{Allow:'GET, POST'});
         }

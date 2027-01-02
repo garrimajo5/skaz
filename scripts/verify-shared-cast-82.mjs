@@ -153,6 +153,13 @@ try{
   assert.equal(raised.multiclassRaise.classLevel,5);
   assert.deepEqual(raised.characterSheet.counters,counters);
   await dialog.waitFor({state:'hidden'});
+  await page.locator('[data-page="play"]:visible').first().tap();
+  await page.locator('#rest:visible').tap();
+  await page.locator('#short-rest').tap();
+  await dialog.getByText(/Проверь связь Договора/).waitFor();
+  assert.equal(await dialog.getByRole('button',{name:'Завершить короткий отдых'}).count(),0);
+  await page.keyboard.press('Escape');
+  assert.equal(view.read().revision,raised.revision);
   await page.locator('[data-page="spells"]:visible').first().tap();
   const open=page.locator('#bind-sheet-magic'),form=page.locator('#magic-binding');
   await open.tap();
@@ -241,6 +248,52 @@ try{
    assert.equal(view.read().revision,baseline+1);
    assert.deepEqual(view.read().characterSheet.counters.map(row=>row.current),ordinary?[4,0]:movePact?[2,0]:[2,1]);
    assert.equal(commands.length,4);
+   if(movePact){
+    const preRest=view.read(),restPath='**/api/resources/multiclass-rest';
+    const lostRest=viewport.width===412;
+    const writes=[];
+    await page.route(restPath,async route=>{
+     writes.push(route.request().postDataJSON());
+     const response=await route.fetch({headers:{...route.request().headers(),origin:'https://fixture.invalid'}});
+     assert.equal(response.status(),200);
+     if(lostRest&&writes.length===1)return route.abort('failed');
+     await route.fulfill({response});
+    });
+    const rest=page.locator('#rest:visible'),short=page.locator('#short-rest');
+    const preview=page.locator('#pact-rest-preview');
+    const accept=preview.getByRole('button',{name:'Завершить короткий отдых'});
+    await rest.tap();
+    await short.tap();
+    await preview.getByText('Договор · 3 круг · 0 → 2').waitFor();
+    assert.equal(await preview.locator('li').count(),1);
+    await preview.getByRole('button',{name:'Назад'}).press('Enter');
+    assert.equal(view.read().revision,preRest.revision);
+    await short.press('Enter');
+    if(lostRest){
+     await accept.tap();
+     await preview.getByText(/Закрой окно/).waitFor();
+     await page.keyboard.press('Escape');
+     await page.reload();
+     await page.locator('#session-menu-trigger:visible').press('Enter');
+    }
+    const button=lostRest?page.locator('#sync-retry:visible'):accept;
+    const [answer]=await Promise.all([page.waitForResponse(restPath),button.press('Enter')]);
+    const saved=await answer.json();
+    assert.equal(Boolean(saved.replayed),lostRest);
+    assert.equal(saved.permissions.character,true);
+    assert.deepEqual(saved.multiclassRest.changes,[{counterId:'pact-second',before:0,after:2}]);
+    if(lostRest)assert.deepEqual(writes[1],writes[0]);
+    assert.equal(view.read().revision,preRest.revision+1);
+    assert.deepEqual(view.read().state,preRest.state);
+    assert.deepEqual(view.read().characterSheet.counters.map(row=>row.current),[2,2]);
+    await page.locator('#sync-retry:visible').waitFor({state:'hidden'});
+    await page.keyboard.press('Escape');
+    await rest.tap();
+    await short.tap();
+    await preview.getByText(/уже восстановлены/).waitFor();
+    assert.equal(await accept.count(),0);
+    assert.equal(writes.length,lostRest?2:1);
+   }
    assert.deepEqual(errors,[]);
    console.log('Полярис · Волшебник · две цены, явная смена на',target,'отмена и повтор после перезагрузки OK');
   }else if(ordinary){
