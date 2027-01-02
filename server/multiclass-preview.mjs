@@ -1,7 +1,7 @@
 import { AppError } from './state.mjs';
 import { isReviewedCatalogEntry, reviewedBaseClassSpellOptions } from './catalog.mjs';
 import { expandedWizardBookScope } from './multiclass-wizard-learning.mjs';
-import { spellChoiceOptions } from './class-progression.mjs';
+import { recognizedSheetClass, spellChoiceOptions } from './class-progression.mjs';
 import { multiclassFeatOptions } from './class-feats.mjs';
 import { previewMulticlassAdvancement } from './multiclass-plan.mjs';
 import { classSpellcastingFacts, isThirdCastingSubclass } from './multiclass-spellcasting.mjs';
@@ -194,10 +194,23 @@ export function hasCoherentMulticlassLevel(snapshot,classes) {
 }
 
 // Display only. Never reorder stored rows, transfer data or inputs to calculations.
-export function displayClassRows(profile) {
+export function displayClassRows(profile,label) {
+ const rows=[...(profile?.classes??[])];
  const order=new Map((profile?.entryTraining??[]).map(({classKey,heroLevel})=>[classKey,heroLevel]));
  if(profile?.firstClassKey)order.set(profile.firstClassKey,-1);
- return [...(profile?.classes??[])].sort((a,b)=>(order.get(a.key)??0)-(order.get(b.key)??0));
+ // When the starting class is unknown, keep the relative order of the
+ // original sheet. The suffixes can be stale and never supply levels.
+ if(!profile?.firstClassKey&&typeof label==='string'){
+  const initial=rows.filter(row=>!order.has(row.key));
+  const parts=label.split('/');
+  if(initial.length>1&&parts.length===initial.length){
+   const ids=parts.map(part=>recognizedSheetClass(part.trim().replace(/\s+[1-9]\d?$/u,''))?.slug);
+   if(new Set(ids).size===ids.length&&initial.every(row=>ids.includes(row.classId))){
+    for(const row of initial)order.set(row.key,ids.indexOf(row.classId)-ids.length);
+   }
+  }
+ }
+ return rows.sort((a,b)=>(order.get(a.key)??0)-(order.get(b.key)??0));
 }
 
 export function confirmedClassRows(snapshot,graph) {

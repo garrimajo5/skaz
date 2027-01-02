@@ -295,8 +295,8 @@ async function checkRaisedHeroAndSummon(page,{name,hits,max}){
 async function checkDraftSource(composition=null,scenario=''){
  const retry=scenario==='--composition-retry',conflict=scenario==='--composition-conflict',cancel=scenario==='--composition-cancel';
  const saveFeat=scenario==='--composition-feat';
- const wizardFirst=scenario==='--composition-first';
- const checkNextLevel=scenario==='--composition'||wizardFirst||saveFeat;
+ const wizardFirst=scenario==='--composition-first',reversed=scenario==='--composition-reversed';
+ const checkNextLevel=scenario==='--composition'||reversed||wizardFirst||saveFeat;
  const options={classAdvancement:true,multiclassRead:true,multiclassWrites:true,featWrites:checkNextLevel};
  const store=openStore(':memory:',options);
  const userId='sheet-level-test';
@@ -311,7 +311,7 @@ async function checkDraftSource(composition=null,scenario=''){
   const command=data=>({characterId,expectedRevision:store.read().revision,mutationId:crypto.randomUUID(),...data});
   store.saveCharacterStats(command({stats:structuredClone(templateStats)}));
   const manualSlots=composition?[{id:'slot-four',name:'Ячейки 4 круга',current:0,max:2}]:[];
-  store.saveCharacterSheet(command({sheet:{ruleset:'5e-2014',ancestry:'',className:'Изобретатель 3 / Волшебник 6',subclass:'',level:9,counters:manualSlots}}));
+  store.saveCharacterSheet(command({sheet:{ruleset:'5e-2014',ancestry:'',className:reversed?'Волшебник 6 / Изобретатель 3':'Изобретатель 3 / Волшебник 6',subclass:'',level:9,counters:manualSlots}}));
   store.access.apply({action:'bootstrap-owner',userId,displayName:'Тестовый герой',campaignId,characterId});
   if(!composition)store.forUser(userId,'sheet-level-view',{write:true}).confirmMulticlass(command({
    version:1,classes:[{classId:'artificer',level:3},{classId:'wizard',level:6}],firstClassId:'artificer'
@@ -331,7 +331,7 @@ async function checkDraftSource(composition=null,scenario=''){
      // Model the HTTPS reverse proxy only for this in-memory fixture.
      const attempts=new Map();
      // Hold the first reply until the second physical tap, independent of server speed.
-     const doubleTap=scenario==='--composition'?Promise.withResolvers():null;
+     const doubleTap=scenario==='--composition'||reversed?Promise.withResolvers():null;
      const confirm='/api/class-advancement/multiclass-confirm',raise='/api/class-advancement/multiclass-raise';
      const dropResponses=new Set(retry?[confirm,raise]:[]);
      await page.route('http://127.0.0.1:4337/api/class-advancement/multiclass-*',async route=>{
@@ -389,20 +389,22 @@ async function checkDraftSource(composition=null,scenario=''){
       assert.deepEqual(await available(),['','artificer','wizard']);
       assert.equal(await first.inputValue(),'wizard');
      }
-     await levels.nth(1).focus();
-     const beforeInput=await levels.nth(1).boundingBox(),beforeSave=await save.boundingBox();
+     const wizardLevel=levels.nth(reversed?0:1);
+     assert.equal(await wizardLevel.inputValue(),'6');
+     await wizardLevel.focus();
+     const beforeInput=await wizardLevel.boundingBox(),beforeSave=await save.boundingBox();
      if(doubleTap){
       await page.keyboard.press('Control+a');
       await page.keyboard.press('Backspace');
-      assert.equal(await levels.nth(1).inputValue(),'');
+      assert.equal(await wizardLevel.inputValue(),'');
       assert.deepEqual(writes,[]);
       await page.keyboard.press('7');
-     }else await levels.nth(1).fill('7');
-     assert.ok(await levels.nth(1).evaluate(el=>el===document.activeElement));
+     }else await wizardLevel.fill('7');
+     assert.ok(await wizardLevel.evaluate(el=>el===document.activeElement));
      assert.deepEqual(writes,[]);
      if(process.env.SKAZ_COMPOSITION_SHOTS)await page.screenshot({path:resolve(process.env.SKAZ_COMPOSITION_SHOTS,'direct-'+width+'.png')});
      assert.equal(await recover.count(),1,'One explicit confirmation directly after typing 7');
-     const afterInput=await levels.nth(1).boundingBox(),afterSave=await recover.boundingBox();
+     const afterInput=await wizardLevel.boundingBox(),afterSave=await recover.boundingBox();
      assert.deepEqual(afterInput,beforeInput,'the focused level must not move');
      assert.deepEqual(afterSave,beforeSave,'the primary action must stay in place');
      assert.ok(afterSave.y>=0&&afterSave.y+afterSave.height<=height);
@@ -421,7 +423,7 @@ async function checkDraftSource(composition=null,scenario=''){
       assert.deepEqual(writes,[confirm]);
       assert.deepEqual(errors,[]);
       assert.match(await dialog.innerText(),/До обновления ты ввёл: Изобретатель 3 \/ Волшебник 7/);
-      await levels.nth(1).fill('6');
+      await wizardLevel.fill('6');
       assert.equal(await recover.count(),0);
       await dialog.getByRole('button',{name:/Волшебник 5 → 6 — подтвердить текущий состав/}).tap();
       await dialog.locator('.advancement-class-card').first().waitFor();
@@ -468,7 +470,7 @@ async function checkDraftSource(composition=null,scenario=''){
      };
      const priorSlots=structuredClone(store.read().state.slots);
      const priorBook=store.read().spellbook.map(row=>row.catalogId);
-     const additions=(retry||cancel||saveFeat||wizardFirst)?['srd51:2014:spell:arcane-eye','srd51:2014:spell:banishment']:[];
+     const additions=(retry||cancel||saveFeat||wizardFirst||reversed)?['srd51:2014:spell:arcane-eye','srd51:2014:spell:banishment']:[];
      await dialog.getByRole('button',{name:/^Далее/}).tap();
      await checkCircles();
      assert.equal(await dialog.locator('input[aria-label$="· 5 круг"]').count(),0);
@@ -557,7 +559,7 @@ async function checkDraftSource(composition=null,scenario=''){
      await page.reload();
      await page.locator('#advance-class').waitFor();
      const heroName=page.locator('.play-hero-name').first();
-     assert.match(await heroName.innerText(),wizardFirst?/Волшебник 7 \/ Изобретатель 3 · 10 уровень/:/Изобретатель 3 \/ Волшебник 7 · 10 уровень/);
+     assert.match(await heroName.innerText(),wizardFirst||reversed?/Волшебник 7 \/ Изобретатель 3 · 10 уровень/:/Изобретатель 3 \/ Волшебник 7 · 10 уровень/);
      if(wizardFirst){
       const lines=await heroName.locator('.play-hero-link + small').evaluate(node=>{
        const range=document.createRange(),start=node.textContent.indexOf('10 уровень');
@@ -572,7 +574,8 @@ async function checkDraftSource(composition=null,scenario=''){
      }
      if(checkNextLevel){
       await page.locator('#advance-class').tap();
-      if(wizardFirst)assert.match(await dialog.locator('.advancement-class-card').first().innerText(),/Волшебник/);
+      if(reversed)assert.equal(store.forUser(userId,'sheet-level-view').read().multiclassProfile.firstClassKey,null);
+      if(wizardFirst||reversed)assert.match(await dialog.locator('.advancement-class-card').first().innerText(),/Волшебник/);
       await dialog.locator('.advancement-class-card').first().waitFor();
       const wizard=dialog.locator('label.advancement-class-choice').filter({hasText:'Волшебник'});
       assert.match(await wizard.innerText(),/7\s*→\s*8/);
@@ -712,7 +715,7 @@ async function checkDraftSource(composition=null,scenario=''){
 try{
  const scenario=process.argv.find(arg=>arg.startsWith('--composition'));
  if(scenario){
-  assert.ok(['--composition','--composition-retry','--composition-conflict','--composition-cancel','--composition-feat','--composition-first'].includes(scenario));
+  assert.ok(['--composition','--composition-retry','--composition-conflict','--composition-cancel','--composition-feat','--composition-first','--composition-reversed'].includes(scenario));
   for(const size of [[820,1180,'polar'],[412,915,'polar']])await checkDraftSource(size,scenario);
  }else await checkAll();
 }finally{await browser.close()}
