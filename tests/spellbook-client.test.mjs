@@ -36,7 +36,12 @@ test('book directs a wizard to learned spells without changing the prepared filt
  assert.doesNotMatch(h.region.innerHTML,/data-personal-spell=/);
  h.search('Magic','prepared','2',{ritual:'true',concentration:'false'});
  assert.match(h.region.innerHTML,/«Изучено» \(1\)/);
- h.click('',{bookScope:'known'});
+ assert.match(h.region.innerHTML,/data-book-show="known"/);
+ const card={dataset:{personalSpell:'spell:2'},focus:()=>h.focusControl('result')};
+ h.region.querySelectorAll=()=>h.region.innerHTML.includes('data-personal-spell="spell:2"')?[card]:[];
+ h.click('',{bookShow:'known'});
+ delete h.region.querySelectorAll;
+ assert.equal(h.activeControl(),'result');
  assert.match(h.region.innerHTML,/data-personal-spell="spell:2"/);
  assert.doesNotMatch(h.region.innerHTML,/data-personal-spell="spell:0"/);
  h.search('Magic','prepared','2',{ritual:'false'});
@@ -51,10 +56,16 @@ test('prepared entries and known-only classes never suggest an unavailable scope
   h.click('',{bookScope:'known'});
   if(spellLearning==='known'){
    assert.match(h.region.innerHTML,/data-personal-spell="spell:1"/);
-   assert.doesNotMatch(h.region.innerHTML,/«Подготовлено»/);
+   assert.doesNotMatch(h.region.innerHTML,/«Подготовлено»|data-book-show/);
+   h.click('',{bookShow:'prepared'});
+   assert.match(h.region.innerHTML,/data-personal-spell="spell:1"/);
   }else{
    assert.match(h.region.innerHTML,/Все заклинания подготовлены/);
+   assert.match(h.region.innerHTML,/data-book-show="prepared"/);
    assert.match(h.region.innerHTML,/«Подготовлено» \(1\)/);
+   h.click('',{bookShow:'prepared'});
+   assert.match(h.region.innerHTML,/data-personal-spell="spell:1"/);
+   assert.equal(h.edits.length,0);
   }
  }
 });

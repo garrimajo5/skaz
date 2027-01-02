@@ -237,7 +237,8 @@ async function checkPreparationCycle(page,dialog,store){
   assert.deepEqual(store.read().spellbook.map(row=>row.status),[status,status]);
  }
  await markBoth('prepared','Подготовлено');
- await book.locator('[data-book-scope="prepared"]').tap();
+ await book.getByRole('button',{name:'Открыть «Подготовлено» (2)'}).press('Enter');
+ assert.ok(await cards.first().evaluate(node=>node===document.activeElement));
  await markBoth('known','Изучено');
  const after=store.read();
  assert.equal(after.revision,before.revision+4);
@@ -801,7 +802,20 @@ async function checkDraftSource(composition=null,scenario=''){
       assert.equal(await book.locator('[data-book-scope="prepared"]').getAttribute('aria-pressed'),'true');
       assert.match(await book.innerText(),/Нет подготовленных заклинаний/);
       assert.match(await book.innerText(),/«Изучено» \(2\)/);
-      await book.locator('[data-book-scope="known"]').tap();
+      if(ready){
+       const show=book.getByRole('button',{name:'Открыть «Изучено» (2)'});
+       if(process.env.SKAZ_COMPOSITION_SHOTS)await book.screenshot({
+        path:resolve(process.env.SKAZ_COMPOSITION_SHOTS,'ready-'+width+'.png')
+       });
+       await show.tap();
+       const first=book.locator('[data-personal-spell]').first();
+       await first.waitFor();
+       await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+       assert.ok(await first.evaluate(el=>{
+        const rect=el.getBoundingClientRect();
+        return document.activeElement===el&&el.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2));
+       }),'first learned spell must receive visible focus');
+      }else await book.locator('[data-book-scope="known"]').tap();
       for(const name of ['Магический глаз','Изгнание']){
        const title=book.getByText(name,{exact:true});
        await title.waitFor();
