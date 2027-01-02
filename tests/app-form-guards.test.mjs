@@ -3239,6 +3239,33 @@ test('concentration focus preserves an unanswered control and moves safely after
  assert.equal(h.run('JSON.stringify(focused)'),JSON.stringify(['pass','next question']));
 });
 
+test('a summon switch keeps the direct sheet bookmark without enabling other routes or drafts',()=>{
+ const h=harness({hash:'#play'});
+ const result=h.run(`(()=>{
+  const draft={},saved={id:'goals',draft,from:'play',context:'first',sheet:{test:true}};
+  const restored=[];
+  sheetDraftReturn=saved;
+  page='play';
+  routeVersion++;
+  const nav={};
+  if(sheetDraftOnReturn(nav,'hero')!==saved||sheetDraftOnReturn(null,'hero')||sheetDraftOnReturn(nav,'inventory'))return false;
+  page='spells';
+  if(sheetDraftOnReturn(nav,'hero'))return false;
+  page='hero';
+  restoreSheetReturn=sheet=>restored.push(sheet);
+  biographyDrafts.set('goals',draft);
+  SkazStorage.contextKey=()=>'other';
+  resumeSheetDraft(saved);
+  SkazStorage.contextKey=()=>'first';
+  biographyDrafts.set('goals',{});
+  resumeSheetDraft(saved);
+  biographyDrafts.set('goals',draft);
+  resumeSheetDraft(saved);
+  return restored.length===1&&restored[0]===saved.sheet;
+ })()`);
+ assert.equal(result,true);
+});
+
 test('closing the last check restores only the same sheet draft without scrolling',()=>{
  const h=harness({hash:'#hero'});
  h.run(`

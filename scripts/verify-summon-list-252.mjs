@@ -13,12 +13,13 @@ const retry=process.argv[4]==='--hero-retry';
 const keyboard=process.argv[4]==='--undo-navigation';
 const itemCheck=process.argv[4]==='--item-check';
 const itemReceipt=itemCheck||process.argv[4]==='--item-receipt';
-const onlyReceipt=itemReceipt||keyboard||retry||process.argv[4]==='--hero-receipt';
+const sheetMode=process.argv[4]==='--sheet-draft';
+const onlyReceipt=sheetMode||itemReceipt||keyboard||retry||process.argv[4]==='--hero-receipt';
 const [pkg,dir]=process.argv.slice(2);
 const rotation=process.argv[4]==='--editor-rotation';
 const onlyTurn=process.argv[4]==='--turn-identity';
 const mode=process.argv[onlyReceipt||onlyTurn||rotation?5:4];
-if(!pkg||!dir||mode&&mode!=='--large-type')throw new Error('Usage: node scripts/verify-summon-list-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--item-check|--item-receipt|--hero-receipt|--hero-retry|--undo-navigation|--turn-identity|--editor-rotation] [--large-type]');
+if(!pkg||!dir||mode&&mode!=='--large-type')throw new Error('Usage: node scripts/verify-summon-list-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--sheet-draft|--item-check|--item-receipt|--hero-receipt|--hero-retry|--undo-navigation|--turn-identity|--editor-rotation] [--large-type]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const themeAudit=readFileSync(new URL('./browser-theme-audit.js',import.meta.url),'utf8');
 const origin='http://127.0.0.1:4337';
@@ -51,6 +52,7 @@ async function run(size){
   if(rotation)return await checkEditorRotation(openGame,size[0]);
   if(keyboard)return await checkUndoNavigation(await openGame(size[0]),dir,...size);
   if(itemReceipt)return await checkItemReceipt(await openGame(size[0]),dir,...size);
+  if(sheetMode)return await checkOpenSheet(await openGame(size[0]),...size);
   if(size)return await checkHeroReceipt(await openGame(size[0]),dir,...size,retry);
   if(onlyTurn)return await checkTurnIdentity(await openGame(),dir,frame);
   await checkList();
@@ -880,4 +882,60 @@ async function checkCampaignReturn(){
  assert.equal(await id(),first);
  assert.equal(await l('.play-hp-current').innerText(),'0');
  console.log('OK: 0 HP, wolf, campaign, round 2, two rotations, reload');
+}
+
+async function checkOpenSheet({page,l,id,tap,add},theme,width,height){
+ const read=async()=>await (await fetch(origin+'/api/workspace')).json();
+ const ready=async()=>{await l('#sync-status[data-state=ready]').waitFor();await frame(page)};
+ const nav=async tab=>{await tap(l('nav:visible [data-page='+tab+']:visible').first());await l('body[data-page='+tab+']').waitFor()};
+ const counts=async expected=>assert.deepEqual(await l('[data-turn-remaining]').allTextContents(),expected.split(''));
+ const mark=async kind=>{
+  await tap(l('#play-turn-'+kind));
+  await l('#play-turn-form [name=remaining]').fill('0');
+  await tap(l('#play-turn-form button[type=submit]'));
+ };
+ const goals=l('#hero-bio-input-goals'),wis=l('#hero-number-wis');
+ try{
+  const start=await read();
+  await page.setViewportSize({width,height});await frame(page);
+  await nav('hero');await tap(l('#sheet-edit'));
+  await wis.fill('15');await tap(l('#hero-jump-goals'));await goals.fill('Найти маяк');
+  await goals.evaluate(el=>el.setSelectionRange(6,10,'backward'));
+  await nav('play');
+  await tap(l('#play-battle-toggle'));
+  await mark('action');await counts('1011');
+  await tap(l('[data-play-cast$=":magic-missile"]'));await ready();
+  const first=await add(1,'Ворон сумеречной долины');
+  assert.ok(first);await mark('reaction');await counts('1110');
+  assert.equal(await id(),first);
+  await tap(l('#toast.show #undo'));await ready();
+  assert.equal((await read()).state.slots[1],3);
+  await tap(l('#play-next-round'));await counts('1111');
+  await mark('bonus');await counts('1101');
+  await page.setViewportSize({width:height,height:width});await frame(page);
+  await nav('hero');await frame(page);
+  assert.deepEqual(await goals.evaluate(el=>{
+   const r=el.getBoundingClientRect();
+   return [el.selectionStart,el.selectionEnd,el.selectionDirection,el===document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)];
+  }),[6,10,'backward',true]);
+  assert.equal(await goals.inputValue(),'Найти маяк');
+  assert.equal(await wis.inputValue(),'15');
+  await tap(l('#hero-jump-goals'));await page.keyboard.press('Tab');await frame(page);
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'hero-bio-input-goals');
+  await page.keyboard.insertText('башню');
+  assert.equal(await goals.inputValue(),'Найти башню');
+  await tap(l('#sheet-save'));await ready();
+  const final=await read();
+  assert.equal(final.characterBiography.goals,'Найти башню');
+  assert.equal(final.state.hp,start.state.hp);
+  assert.equal(final.state.slots[1],start.state.slots[1]);
+  await nav('play');
+  assert.equal(await id(),first);await counts('1101');
+  await tap(l('#play-actor-prev'));await counts('1111');
+  await nav('hero');await page.reload();await ready();
+  await tap(l('#sheet-edit'));
+  assert.equal(await wis.inputValue(),'15');
+  assert.equal(await goals.inputValue(),'Найти башню');
+  console.log('sheet-draft',theme,width,height,'OK');
+ }finally{await page.close()}
 }
