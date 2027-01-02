@@ -381,6 +381,16 @@ async function checkDraftSource(composition=null,scenario=''){
      const saved=store.read().spellbook;
      assert.deepEqual(saved.map(row=>row.catalogId).sort(),[...priorBook,...additions].sort());
      for(const id of additions)assert.equal(saved.find(row=>row.catalogId===id).status,'known');
+     if(additions.length){
+      await page.goto('http://127.0.0.1:4337/#spells');
+      const book=page.locator('.personal-book');
+      await book.locator('[data-book-scope="known"]').tap();
+      for(const name of ['Магический глаз','Изгнание']){
+       const title=book.getByText(name,{exact:true});
+       await title.waitFor();
+       assert.equal(await title.count(),1);
+      }
+     }
      assert.deepEqual(store.read().state.slots,priorSlots);
      assert.deepEqual(store.read().characterSheet.counters,[{id:'slot-four',name:'Ячейки 4 круга',current:0,max:2}]);
      assert.deepEqual(writes,[...expected(confirm),...expected(raise)]);
