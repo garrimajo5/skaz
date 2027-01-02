@@ -37,7 +37,7 @@ import {projectMulticlassRest,validateMulticlassRest,restCharacterSheet,multicla
 import {applyArcaneRecovery,arcaneRecoveryHistoryLimit} from './multiclass-arcane-recovery.mjs';
 import {applyNaturalRecovery,naturalRecoveryHistoryLimit,prepareNativeNaturalRecovery,usesNativeNaturalRecovery} from './multiclass-natural-recovery.mjs';
 import {baselineGraph,isEditableMulticlassBaseline,validateMulticlassBaseline} from './multiclass-baseline.mjs';
-import {confirmSlotBinding,multiclassSlotWarnings,readSlotCounterReconciliation,reconcileSlotCounter,validateMulticlassSlotBinding} from './multiclass-slot-binding.mjs';
+import {confirmSlotBinding,slotBindingChoices,multiclassSlotWarnings,readSlotCounterReconciliation,reconcileSlotCounter,validateMulticlassSlotBinding} from './multiclass-slot-binding.mjs';
 import {classSpellSourceKey,checkMulticlassSpellSettings,prepareMulticlassSpellAgreement,projectClassSpellSettings,
  usesArchetypeSchoolAgreements,usesArchetypeSourceAgreements,usesSpellListAgreements,usesWarlockListAgreements,validateMulticlassSpellSettings} from './multiclass-spell-settings.mjs';
 import {multiclassTransferApp,multiclassCatalogRoots,multiclassTransferPackage,parseMulticlassTransfer,reviewNeedsClassLearningFormat,validateMulticlassEventReview} from './multiclass-transfer.mjs';
@@ -275,6 +275,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     const requiresLevelReview=confirmedRows&&!levelsMatch&&characterSheet&&!advancement&&
       classGraph.classes.length>1&&!classGraph.subclasses?.length&&isEditableMulticlassBaseline(classGraph);
     const slotWarnings=multiclassProfile?multiclassSlotWarnings(evidence,classGraph):[];
+    const slotChoices=multiclassWrites&&userId&&levelsMatch&&classGraph.classes.length>1?slotBindingChoices(evidence,classGraph):[];
     const bookMarks=multiclassWrites&&userId&&levelsMatch?wizardBookMarks(classGraph):[];
     const spellSettings=multiclassProfile?projectClassSpellSettings(evidence,classGraph):null;
     const skillLevel=multiclassProfile?.entryTraining.length?characterSheet?.level:advancement?.level;
@@ -298,6 +299,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       ...(multiclassProfile?{multiclassClassLabel:levelsMatch
         ?displayClassRows(multiclassProfile,characterSheet?.className).map(row=>recognizedSheetClass(row.classId).name+' '+row.level).join(' / '):null,
         multiclassProfile:{...multiclassProfile,...(requiresLevelReview?{requiresLevelReview:true}:{}),...(slotWarnings.length?{slotWarnings}:{}),
+        ...(slotChoices.length?{slotChoices}:{}),
         ...(bookMarks.length?{wizardBookMarks:bookMarks}:{}),
         ...(spellSettings.warnings.length?{spellWarnings:spellSettings.warnings}:{}),
         ...(spellSettings.preparation.length?{spellPreparation:spellSettings.preparation}:{}),

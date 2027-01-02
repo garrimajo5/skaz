@@ -28,9 +28,8 @@ try{
  const file=multiclassTransferPackage(view.exportActive(16),{classes,firstClassKey:null,events:[],feats:[],spells});
  const active=view.importActive(command(view,{destination:'new-campaign',file})).context;
  const bindings=ordinary?[['shared','shared-first',1],['shared','shared-fifth',5]]:[['shared','shared-second',2],['pact','pact-second',2]];
- for(const [pool,counterId,circle] of bindings){
-  view.bindMulticlassSlot(command(view,{version:1,characterId:active.characterId,pool,counterId,circle}));
- }
+ assert.equal(view.read().context.characterId,active.characterId);
+ assert.equal(view.read().multiclassProfile.slotBindings.length,0);
  await new Promise((ok,fail)=>server.once('error',fail).listen(4337,'127.0.0.1',ok));
  const errors=[],commands=[];
  let loseReply=false,lostCommand,replay;
@@ -54,7 +53,32 @@ try{
   }
   await route.fulfill({response});
  });
- await page.goto('http://127.0.0.1:4337/#play');
+ const bindingPath='**/api/class-advancement/multiclass-slot-binding';
+ await page.route(bindingPath,async route=>{
+  const response=await route.fetch({headers:{...route.request().headers(),origin:'https://fixture.invalid'}});
+  await route.fulfill({response});
+ });
+ await page.goto('http://127.0.0.1:4337/#spells');
+ const link=async([pool,counterId,circle],unlink=false)=>{
+  await page.locator('#bind-sheet-magic:visible').tap();
+  const form=page.locator('#magic-binding');
+  const label=(pool==='shared'?'Общие':'Договор')+' · '+circle+' круг'+(unlink?' · связан':'');
+  await form.locator('[name=slot]').selectOption({label});
+  if(!unlink)await form.locator('[name=counter]').selectOption(counterId);
+  assert.equal(await form.evaluate(node=>node.scrollWidth<=node.clientWidth),true);
+  const [response]=await Promise.all([page.waitForResponse(bindingPath),form.getByRole('button',{name:unlink?'Снять связь':'Связать',exact:true}).tap()]);
+  assert.equal(response.status(),200);
+  await form.waitFor({state:'hidden'});
+  assert.deepEqual(view.read().characterSheet.counters,counters);
+  assert.equal(view.read().multiclassProfile.slotBindings.find(row=>row.pool===pool&&row.circle===circle)?.counterId,unlink?undefined:counterId);
+ };
+ await link(bindings[0]);
+ if(ordinary){
+  await link(bindings[0],true);
+  await link(bindings[0]);
+ }
+ await link(bindings[1]);
+ await page.locator('[data-page="play"]:visible').first().tap();
  const cast=page.locator('[data-play-cast="'+catalogId+'"]:visible').first();
  try{
   await cast.waitFor();

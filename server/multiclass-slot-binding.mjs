@@ -56,6 +56,24 @@ function slotMaximum({slots,pact},{pool,circle}) {
   pact?.circle===circle?pact.count:slots||pact?0:undefined;
 }
 
+// Reuse the same class pools and ownership checks as the cast and write paths.
+// Unlinking must remain possible when a later level changed the required maximum.
+export function slotBindingChoices(snapshot,graph) {
+ const counters=snapshot.characterSheet?.counters??[],bindings=graph.slotBindings??[];
+ if(!counters.length&&!bindings.length)return [];
+ const rules=slotPoolRules(snapshot,graph),choices=[];
+ for(const pool of ['shared','pact'])for(let circle=1;circle<=9;circle++){
+  const maximum=slotMaximum(rules,{pool,circle})??0;
+  const bound=bindings.find(row=>row.pool===pool&&row.circle===circle);
+  if(!maximum&&!bound)continue;
+  const counterIds=bound?[]:counters.filter(row=>row.max===maximum&&row.current<=maximum&&
+   !bindings.some(item=>item.counterId===row.id)&&
+   !conflictsWithRecordedCounter(snapshot.advancement,{pool,circle,counterId:row.id},graph)).map(row=>row.id);
+  if(bound||counterIds.length)choices.push({pool,circle,maximum,counterId:bound?.counterId??null,counterIds});
+ }
+ return choices;
+}
+
 export function multiclassSlotWarnings(snapshot,graph) {
  if(!graph.slotBindings?.length)return [];
  const rules=slotPoolRules(snapshot,graph);
