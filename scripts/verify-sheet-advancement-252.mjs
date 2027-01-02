@@ -449,6 +449,9 @@ async function checkDraftSource(composition=null,scenario=''){
        const sent=page.waitForRequest(req=>new URL(req.url()).pathname===confirm&&req.method()==='POST');
        await page.touchscreen.tap(x,y);
        await sent;
+       assert.equal(await recover.getAttribute('data-advancement-waiting'),'Сохраняю…');
+       assert.deepEqual(await recover.boundingBox(),afterSave,'confirmation moved during save');
+       assert.equal(await recover.evaluate(el=>getComputedStyle(el,'::after').content),'"Сохраняю…"');
        await page.touchscreen.tap(x,y);
        assert.deepEqual(writes,[confirm]);
       }finally{doubleTap.resolve();}
